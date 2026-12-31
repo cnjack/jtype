@@ -6,6 +6,8 @@ name: Build and Push Docker Image
 on:
   push:
     branches: [main]
+    # Web-only revisions bypass the desktop release and updater manifest.
+    tags: ["web-[0-9]+.[0-9]+.[0-9]+-r[0-9]+"]
   workflow_call:
     inputs:
       tag:
@@ -51,8 +53,9 @@ jobs:
             latest=false
           tags: |
             type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' || (startsWith(github.ref, 'refs/tags/v') && !contains(github.ref, '-rc') && !contains(github.ref, '-beta')) }}
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value={{tag}},enable=${{ startsWith(github.ref, 'refs/tags/web-') }}
+            type=semver,pattern={{version}},enable=${{ !startsWith(github.ref, 'refs/tags/web-') }}
+            type=semver,pattern={{major}}.{{minor}},enable=${{ !startsWith(github.ref, 'refs/tags/web-') }}
             type=semver,pattern={{major}},enable=${{ startsWith(github.ref, 'refs/tags/v') && !contains(github.ref, '-rc') && !contains(github.ref, '-beta') }}
 
       - name: Resolve app version
@@ -62,10 +65,10 @@ jobs:
           RELEASE_TAG: ${{ inputs.tag }}
         run: |
           package_version="$(node -p "require('./package.json').version")"
-          # A tag never triggers this workflow directly anymore (release.yml
-          # drives tag builds via workflow_call, passing inputs.tag); the only
-          # other path is push:main, which falls through to version+sha.
-          if [[ -n "${RELEASE_TAG}" ]]; then
+          if [[ "$GITHUB_REF" == refs/tags/web-* ]]; then
+            [[ "$GITHUB_REF_NAME" =~ ^web-[0-9]+\.[0-9]+\.[0-9]+-r[0-9]+$ ]] || exit 1
+            version="${GITHUB_REF_NAME#web-}"
+          elif [[ -n "${RELEASE_TAG}" ]]; then
             version="${RELEASE_TAG#v}"
           else
             version="${package_version}+${GITHUB_SHA::7}"

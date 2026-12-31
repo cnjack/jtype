@@ -1248,7 +1248,7 @@ export function Workspace() {
     ], [documents, pdfBlobs]),
     read: async f => {
       if (!sameBook()) throw new Error()
-      if (f.pdf) return new Uint8Array(await api.downloadBlob(workspaceId!, f.path))
+      if (f.pdf) return new Uint8Array(await api.downloadBlob(workspaceId!, f.path, 'reference'))
       const doc = await api.getDocument(workspaceId!, f.id)
       if (!sameBook() || doc.documentId !== f.id || doc.relativePath !== f.path) throw new Error()
       return doc.content

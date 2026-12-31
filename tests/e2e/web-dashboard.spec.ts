@@ -2008,3 +2008,76 @@ test("web reading desk and focus mode preserve position across note switches and
     await page.goto("/workspaces/ws-1?doc=doc-1");
   });
 });
+
+test("a missing reference PDF waits for retry even if its path is still listed", async ({ page, context }) => {
+  const paper = await context.newPage();
+  await paper.setContent("<h1>Receipt 813</h1>");
+  const pdf = await paper.pdf({ width: "320px", height: "420px" });
+  await paper.close();
+  await mockApi(page, { workspaceRole: "viewer" });
+  let status = 404;
+  let reads = 0;
+  let listings = 0;
+  await page.route("**/api/v1/workspaces/ws-1/blobs**", route => {
+    if (route.request().url().includes("sinceClock")) {
+      listings++;
+      return route.fulfill({ json: [{ relativePath: "receipt.pdf", deletedClock: null }] });
+    }
+    reads++;
+    return status === 200
+      ? route.fulfill({ contentType: "application/pdf", body: pdf })
+      : route.fulfill({ status, json: { error: "not available" } });
+  });
+  await loginAs(page);
+  await page.goto("/workspaces/ws-1?doc=doc-1");
+  const editor = page.locator("#editor");
+  const side = page.getByRole("complementary", { name: "Reference" });
+  const open = async () => {
+    await page.getByLabel("Open beside").click();
+    await page.getByRole("dialog").getByRole("button", { name: /receipt.pdf/ }).click();
+  };
+  await expect(editor).toHaveValue(/Hello from cloud/);
+  await expect.poll(() => listings).toBeGreaterThan(0);
+  const initialListings = listings;
+  await open();
+  await expect(side).toContainText("Cannot open this reference");
+  await expect(side.getByLabel("Retry")).toBeEnabled();
+  await expect(editor).toHaveValue(/Hello from cloud/);
+  // StrictMode replays mount effects on the dev server. A missing file
+  // must not invalidate the manifest or trigger another mount.
+  const initialReads = reads;
+  expect([1, 2]).toContain(initialReads);
+  expect(listings).toBe(initialListings);
+  status = 200;
+  await side.getByLabel("Retry").click();
+  await expect(side.locator(".pdf-page-wrapper")).toContainText("Receipt 813");
+  expect(reads).toBe(initialReads + 1);
+  expect(listings).toBe(initialListings);
+  await side.getByLabel("Close reference").click();
+  await expect(side).toHaveCount(0);
+  status = 403;
+  await open();
+  await expect(page.getByText("Note access changed. Reload to check access.")).toBeVisible();
+  await expect(side).toHaveCount(0);
+  expect([1, 2]).toContain(reads - initialReads - 1);
+});
+
+test("opening a missing PDF in the primary pane still refreshes the manifest", async ({ page }) => {
+  await mockApi(page);
+  let available = true;
+  let relisted = false;
+  await page.route("**/api/v1/workspaces/ws-1/blobs**", route => {
+    if (route.request().url().includes("sinceClock")) {
+      if (!available) relisted = true;
+      return route.fulfill({ json: available ? [{ relativePath: "absent.pdf", deletedClock: null }] : [] });
+    }
+    available = false;
+    return route.fulfill({ status: 404, json: { error: "missing" } });
+  });
+  await loginAs(page);
+  await page.goto("/workspaces/ws-1?doc=doc-1");
+  const file = page.getByRole("button", { name: /absent\.pdf/ });
+  await file.first().click();
+  await expect.poll(() => relisted).toBe(true);
+  await expect(file).toHaveCount(0);
+});
