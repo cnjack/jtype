@@ -2644,3 +2644,35 @@ msgstr "レンダリングされたドキュメントがここに表示されま
 #: src/components/SiteThemePanel.tsx
 msgid "Your theme"
 msgstr "あなたのテーマ"
+
+#: src/pages/Workspace.tsx
+msgid "A note already exists at this path."
+msgstr "この場所には同名のノートがあります。"
+
+#: src/pages/Workspace.tsx
+msgid "Links: {count} · Files: {files}"
+msgstr "{files} ファイル内のリンク {count} 件"
+
+#: src/components/Layout.tsx
+msgid "Open settings"
+msgstr "設定を開く"
+
+#: src/pages/Workspace.tsx
+msgid "Rename and update links"
+msgstr "名前を変更してリンクを更新"
+
+#: src/pages/Workspace.tsx
+msgid "Rename failed. Refresh and check both paths."
+msgstr "名前の変更に失敗しました。更新して両方のパスを確認してください。"
+
+#: src/pages/Workspace.tsx
+msgid "Renamed"
+msgstr "名前を変更しました"
+
+#: src/pages/Workspace.tsx
+msgid "Review linked notes"
+msgstr "参照元を確認"
+
+#: src/pages/Workspace.tsx
+msgid "Sync changes before renaming this note."
+msgstr "変更を同期してから、ノートの名前を変更してください。"

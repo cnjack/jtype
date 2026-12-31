@@ -62,4 +62,10 @@ Standard Markdown links work too, for anything outside the vault:
 
 In a desktop vault, right-click a Markdown note and select **Rename**. Type the new name without its extension. Check the affected files and link count before confirming. Cancel leaves all files unchanged. The status bar offers **Undo rename** for the last note rename in this session. If a target already exists or a file has changed outside JType, check the files before trying again.
 
-Desktop and Web previews recognize links such as `[[projects/Launch#Timeline|Dates]]` and `[Dates](projects/Launch.md#Timeline)`. Use the full vault path in a wiki link when several notes share a name. Automatic link updates apply to local Markdown renames. They skip unresolved targets, frontmatter and code examples. Check other devices after syncing a renamed note.
+Desktop and Web previews recognize links such as `[[projects/Launch#Timeline|Dates]]` and `[Dates](projects/Launch.md#Timeline)`. Use the full vault path in a wiki link when several notes share a name. Automatic updates skip ambiguous links, frontmatter and code examples.
+
+### Rename in a cloud workspace
+
+Update the server and clients first. In the Web file tree or a bound desktop vault, right-click a note and choose **Rename**. Owners, admins and editors can rename online. Review linked notes before confirming. The note keeps its identity, history and favorites. A rename does not republish your site.
+
+Let pending saves finish and sync your devices before renaming. If a target exists or another edit arrives during review, keep both copies, sync and review again. If the connection drops after confirmation, check the current name on Web and sync the desktop before retrying. A local-only vault can rename offline. Desktop undo also checks for later edits.

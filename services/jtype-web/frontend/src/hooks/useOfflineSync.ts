@@ -51,9 +51,14 @@ export function useOfflineSync(remoteId: string | undefined, user: string | null
         if (current.current !== scope || getStoredUsername() !== user || getStoredToken() !== token) break
         if (!save.documentId) continue
         try {
+          // A move keeps the document ID. Resolve its current path without
+          // replacing the original base or trusting a new owner of the old name.
+          const latest = await api.getDocument(remoteId, save.documentId)
+          if (current.current !== scope || getStoredUsername() !== user || getStoredToken() !== token) break
+          if (latest.documentId !== save.documentId) { conflicts.push(save.documentId); continue }
           const result = await api.saveDocument(remoteId, {
             documentId: save.documentId,
-            relativePath: save.relativePath,
+            relativePath: latest.relativePath,
             content: save.content,
             title: inspectProperties(save.content)?.fields.title?.text || undefined,
             baseContentHash: save.baseContentHash || undefined,

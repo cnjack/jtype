@@ -342,6 +342,10 @@ pub fn build_app_with_trusted_oauth(
             get(handlers::document::list_documents),
         )
         .route(
+            "/api/v1/workspaces/:workspace_id/documents/rename",
+            post(handlers::document_rename::rename_document),
+        )
+        .route(
             "/api/v1/workspaces/:workspace_id/documents/save",
             post(handlers::document::save_document),
         )

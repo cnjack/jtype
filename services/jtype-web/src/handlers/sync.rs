@@ -38,8 +38,21 @@ pub async fn pull(
         since_clock,
     )
     .await?;
-    let documents = load_documents_since(&state.pool, &workspace_id, since_clock).await?;
-    let deleted_paths = load_deleted_paths_since(&state.pool, &workspace_id, since_clock).await?;
+    // A move and the destination document must be observed at the same
+    // revision, or a cursor can advance past a missing half of the move.
+    let mut tx = state.pool.begin().await?;
+    let documents = load_documents_since(&mut *tx, &workspace_id, since_clock).await?;
+    let mut deleted_paths = load_deleted_paths_since(&mut *tx, &workspace_id, since_clock).await?;
+    let renamed_paths = super::document_rename::load_moves(&mut tx, &workspace_id, since_clock).await?;
+    tx.commit().await?;
+    // Older clients understand the retired path as a deletion. New clients
+    // use the ID-bearing move first and remove it from their trash candidates.
+    for mv in renamed_paths.iter().filter(|_| since_clock > 0) {
+        deleted_paths.push(DeletedPath {
+            relative_path: mv.from_relative_path.clone(),
+            deleted_clock: mv.moved_clock,
+        });
+    }
     if let Some(device_id) = payload.device_id.as_deref() {
         let next_clock = folders
             .iter()
@@ -67,6 +80,7 @@ pub async fn pull(
         deleted_folders,
         documents,
         deleted_paths,
+        renamed_paths,
         conflicts,
         trash,
     }))
@@ -138,7 +152,12 @@ pub async fn push(
             doc,
             "desktop",
         )
-        .await?
+        .await.map_err(|error| match error {
+            // A concurrent move is a document conflict. Clients interpret a
+            // workspace-level 404 as an instruction to remove their binding.
+            AppError::NotFound => AppError::Conflict("Document moved during push. Pull again.".into()),
+            other => other,
+        })?
         {
             crate::handlers::document::SaveDocumentOutcome::Saved(doc, status, _created, _) => {
                 accepted += 1;
@@ -182,6 +201,7 @@ pub async fn push(
             &workspace_id,
             &user,
             &deleted.relative_path,
+            deleted.document_id.as_deref(),
             device_id.as_deref(),
         )
         .await?
@@ -447,8 +467,8 @@ pub async fn resolve_conflict(
 
 // ── Helpers ──
 
-async fn load_documents_since(
-    pool: &sqlx::Pool<sqlx::MySql>,
+async fn load_documents_since<'a>(
+    pool: impl sqlx::Executor<'a, Database = sqlx::MySql>,
     workspace_id: &str,
     since_clock: i64,
 ) -> Result<Vec<CloudDocument>, AppError> {
@@ -527,8 +547,8 @@ async fn load_open_conflicts(
         .collect()
 }
 
-async fn load_deleted_paths_since(
-    pool: &sqlx::Pool<sqlx::MySql>,
+async fn load_deleted_paths_since<'a>(
+    pool: impl sqlx::Executor<'a, Database = sqlx::MySql>,
     workspace_id: &str,
     since_clock: i64,
 ) -> Result<Vec<DeletedPath>, AppError> {
@@ -536,10 +556,12 @@ async fn load_deleted_paths_since(
         return Ok(Vec::new());
     }
     let rows = sqlx::query(
-        r#"SELECT relative_path, deleted_clock
-           FROM document_trash
-           WHERE workspace_id = ? AND deleted_clock > ? AND restored_at IS NULL
-           ORDER BY deleted_clock"#,
+        r#"SELECT t.relative_path, t.deleted_clock
+           FROM document_trash t
+           WHERE t.workspace_id = ? AND t.deleted_clock > ? AND t.restored_at IS NULL
+             AND NOT EXISTS (SELECT 1 FROM documents d
+                 WHERE d.workspace_id = t.workspace_id AND d.relative_path = t.relative_path)
+           ORDER BY t.deleted_clock"#,
     )
     .bind(workspace_id)
     .bind(since_clock)
@@ -560,6 +582,7 @@ async fn trash_document_by_relative_path(
     workspace_id: &str,
     user: &AuthUser,
     relative_path: &str,
+    expected_id: Option<&str>,
     device_id: Option<&str>,
 ) -> Result<Option<DeletedPath>, AppError> {
     let relative_path = normalize_relative_markdown_path(relative_path)?;
@@ -586,6 +609,13 @@ async fn trash_document_by_relative_path(
     };
 
     let document_id: String = row.try_get("id")?;
+    if let Some(id) = expected_id {
+        if id != document_id {
+            return Err(AppError::Conflict("Document identity changed. Sync before deleting.".into()));
+        }
+    } else {
+        super::document_rename::check_vacated_path(&mut tx, workspace_id, &relative_path).await?;
+    }
     let title: String = row.try_get("title")?;
     let content: String = row.try_get("content")?;
     let content_hash: String = row.try_get("content_hash")?;

@@ -2644,3 +2644,35 @@ msgstr "渲染后的文档将显示在此处。"
 #: src/components/SiteThemePanel.tsx
 msgid "Your theme"
 msgstr "你的主题"
+
+#: src/pages/Workspace.tsx
+msgid "A note already exists at this path."
+msgstr "该位置已有同名笔记。"
+
+#: src/pages/Workspace.tsx
+msgid "Links: {count} · Files: {files}"
+msgstr "{files} 个文件中的 {count} 条链接"
+
+#: src/components/Layout.tsx
+msgid "Open settings"
+msgstr "打开设置"
+
+#: src/pages/Workspace.tsx
+msgid "Rename and update links"
+msgstr "重命名并更新链接"
+
+#: src/pages/Workspace.tsx
+msgid "Rename failed. Refresh and check both paths."
+msgstr "重命名失败。请刷新并核对原路径和目标路径。"
+
+#: src/pages/Workspace.tsx
+msgid "Renamed"
+msgstr "已重命名"
+
+#: src/pages/Workspace.tsx
+msgid "Review linked notes"
+msgstr "确认受影响的笔记"
+
+#: src/pages/Workspace.tsx
+msgid "Sync changes before renaming this note."
+msgstr "请先同步改动，再重命名这篇笔记。"

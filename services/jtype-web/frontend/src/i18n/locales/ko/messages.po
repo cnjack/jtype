@@ -2644,3 +2644,35 @@ msgstr "렌더링된 문서가 여기에 표시됩니다."
 #: src/components/SiteThemePanel.tsx
 msgid "Your theme"
 msgstr "내 테마"
+
+#: src/pages/Workspace.tsx
+msgid "A note already exists at this path."
+msgstr "이미 같은 경로에 노트가 있습니다."
+
+#: src/pages/Workspace.tsx
+msgid "Links: {count} · Files: {files}"
+msgstr "파일 {files}개에 링크 {count}개"
+
+#: src/components/Layout.tsx
+msgid "Open settings"
+msgstr "설정 열기"
+
+#: src/pages/Workspace.tsx
+msgid "Rename and update links"
+msgstr "이름 변경 및 링크 업데이트"
+
+#: src/pages/Workspace.tsx
+msgid "Rename failed. Refresh and check both paths."
+msgstr "이름을 바꾸지 못했습니다. 새로 고침한 후 두 경로를 확인하세요."
+
+#: src/pages/Workspace.tsx
+msgid "Renamed"
+msgstr "이름 변경됨"
+
+#: src/pages/Workspace.tsx
+msgid "Review linked notes"
+msgstr "연결된 노트 확인"
+
+#: src/pages/Workspace.tsx
+msgid "Sync changes before renaming this note."
+msgstr "변경 사항을 동기화한 후 이 노트의 이름을 바꾸세요."

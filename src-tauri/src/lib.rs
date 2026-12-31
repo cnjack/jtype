@@ -80,6 +80,8 @@ struct VaultBindingStore {
 struct CloudSyncDocument {
     relative_path: String,
     expected_content: Option<String>,
+    #[serde(default)]
+    expect_missing: bool,
     content: String,
 }
 
@@ -325,9 +327,15 @@ fn rename_workspace_entry(
     from_relative_path: String,
     to_relative_path: String,
     edits: Option<Vec<note_rename::ReferenceEdit>>,
+    validate_only: Option<bool>,
 ) -> Result<WorkspaceSnapshot, String> {
     let root = PathBuf::from(root_path);
-    note_rename::rename(&root, &from_relative_path, &to_relative_path, &edits.unwrap_or_default())?;
+    let edits = edits.unwrap_or_default();
+    if validate_only == Some(true) {
+        note_rename::validate(&root, &from_relative_path, &to_relative_path, &edits)?;
+    } else {
+        note_rename::rename(&root, &from_relative_path, &to_relative_path, &edits)?;
+    }
     workspace::open_workspace(&root)
 }
 
@@ -489,7 +497,9 @@ fn apply_cloud_documents(
         if let Some(parent) = target.parent() {
             fs::create_dir_all(parent).map_err(|error| error.to_string())?;
         }
-        if let Some(base) = document.expected_content.as_deref().filter(|_| workspace::is_markdown_path(&target)) {
+        if document.expect_missing && workspace::is_markdown_path(&target) {
+            note_write::save(&target, &document.content, None, true)?;
+        } else if let Some(base) = document.expected_content.as_deref().filter(|_| workspace::is_markdown_path(&target)) {
             if !target.exists() || !note_write::save(&target, &document.content, Some(base), false)? {
                 continue;
             }
@@ -1061,9 +1071,25 @@ mod tests {
     fn doc(path: &str, content: &str) -> CloudSyncDocument {
         CloudSyncDocument {
             expected_content: None,
+            expect_missing: false,
             relative_path: path.to_string(),
             content: content.to_string(),
         }
+    }
+
+    #[test]
+    fn cloud_move_never_clobbers_a_file_created_after_the_tree_scan() {
+        let dir = tempdir().unwrap();
+        let path = dir.path().join("B.md");
+        fs::write(&path, "arrived late").unwrap();
+        let mut moving = doc("B.md", "cloud note");
+        moving.expect_missing = true;
+        assert!(apply_cloud_documents(
+            dir.path().to_string_lossy().into_owned(),
+            vec![moving],
+            vec![],
+        ).is_err());
+        assert_eq!(fs::read_to_string(path).unwrap(), "arrived late");
     }
 
     #[test]

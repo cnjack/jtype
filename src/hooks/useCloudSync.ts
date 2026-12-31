@@ -1,4 +1,7 @@
 import { useCallback, useRef } from "react";
+import type { DocumentMove } from "@shared/lib/cloudRename";
+import { isMarkdownPath } from "@shared/lib/fileTypes";
+import { movedPaths, syncIdentities, withVaultSync } from "../lib/vaultMoves";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { useAppDispatch, useAppState } from "../app/AppState";
 import { tauri } from "../lib/tauri";
@@ -43,7 +46,7 @@ export function useCloudSync() {
     const now = latest.current;
     const bound = currentVaultBinding(now.vaultBindings, binding.localVaultPath);
     if (now.workspace?.rootPath !== binding.localVaultPath || now.syncToken !== state.syncToken ||
-        (bound && bound.workspaceId !== binding.workspaceId)) throw new Error("Vault changed during sync");
+        bound?.workspaceId !== binding.workspaceId || now.vaultSettings[binding.localVaultPath]?.cloudSyncEnabled === false) throw new Error("Vault changed during sync");
   };
   const pollTimerRef = useRef<number | null>(null);
 
@@ -158,14 +161,17 @@ export function useCloudSync() {
       const result = (await response.json()) as { workspaces: CloudWorkspace[] };
       dispatch({ type: "SET_CLOUD_WORKSPACES", workspaces: result.workspaces });
       const roleByWorkspaceId = new Map(result.workspaces.map((workspace) => [workspace.id, workspace.role]));
-      const nextBindings = state.vaultBindings.map((binding) => {
+      if (latest.current.syncToken !== state.syncToken) return;
+      const bindings = latest.current.vaultBindings;
+      const nextBindings = bindings.map((binding) => {
         const workspaceRole = roleByWorkspaceId.get(binding.workspaceId);
         return workspaceRole && binding.workspaceRole !== workspaceRole ? { ...binding, workspaceRole } : binding;
       });
-      if (nextBindings.some((binding, index) => binding !== state.vaultBindings[index])) {
+      if (nextBindings.some((binding, index) => binding !== bindings[index])) {
         dispatch({ type: "SET_VAULT_BINDINGS", bindings: nextBindings });
         if (tauri.isAvailable) {
           for (const binding of nextBindings) {
+            if (currentVaultBinding(latest.current.vaultBindings, binding.localVaultPath)?.workspaceId !== binding.workspaceId) continue;
             await tauri.bindCloudWorkspace(binding);
           }
         }
@@ -377,13 +383,16 @@ export function useCloudSync() {
         // 3. Pull cloud changes and apply to disk (only overwrites files not locally modified)
         const pullResult = await pullCloudWorkspace(binding, options.skipRelativePath, syncBases, locallyDeletedPaths, { syncId });
         const remoteDeletedPaths = new Set(pullResult.deletedPaths);
+        const pulled = new Set(pullResult.documentPaths);
+        const identities = syncIdentities(binding);
         const remoteDeletedFolders = new Set(pullResult.deletedFolders);
         // Use receivedDocumentPaths (all docs the server returned) to protect against
         // incorrectly sending a deletion for a file the server actively has.
         // This prevents the bug where a locally-deleted file that was re-created on
         // the server gets re-deleted by the push.
         const serverActiveDocumentPaths = new Set(pullResult.receivedDocumentPaths);
-        const documentsForPush = documents.filter((d) => !remoteDeletedPaths.has(d.relativePath));
+        // Never send the pre-pull bytes under a newly observed document ID.
+        const documentsForPush = documents.filter((d) => !remoteDeletedPaths.has(d.relativePath) && !pulled.has(d.relativePath));
         const foldersForPush = folders.filter((f) => !remoteDeletedFolders.has(f.relativePath));
 
         // 4. Push with base content info so server can three-way merge
@@ -393,6 +402,7 @@ export function useCloudSync() {
             const baseHash = base != null ? await sha256Hex(base) : undefined;
             return {
               relativePath: d.relativePath,
+              documentId: identities.id(d.relativePath),
               title: d.title,
               content: d.content,
               baseContentHash: baseHash,
@@ -406,7 +416,7 @@ export function useCloudSync() {
           .filter((relativePath) => !remoteDeletedPaths.has(relativePath))
           .filter((relativePath) => !serverActiveDocumentPaths.has(relativePath))
           .filter((relativePath) => !options.skipRelativePath || relativePath !== options.skipRelativePath)
-          .map((relativePath) => ({ relativePath }));
+          .map((relativePath) => ({ relativePath, documentId: identities.id(relativePath) }));
 
         console.log(`[sync:${syncId}] ▶ PUSH INPUT`, {
           documentsForPush: documentsForPush.map((d) => d.relativePath),
@@ -415,6 +425,7 @@ export function useCloudSync() {
           remoteDeletedPaths: [...remoteDeletedPaths],
         });
 
+        requireVault(binding);
         const push = await httpRequest(`${getServiceUrl()}/api/v1/workspaces/${binding.workspaceId}/sync/push`, {
           method: "POST",
           headers: {
@@ -471,6 +482,7 @@ export function useCloudSync() {
         const basesToSave = pushData.documents.filter((d) =>
           d.mergeStatus !== "merged" || appliedPaths.has(d.relativePath)
         );
+        identities.update(basesToSave, deletedPaths.map(d => d.relativePath));
         if (tauri.isAvailable && basesToSave.length > 0) {
           try {
             await tauri.saveSyncBases(
@@ -527,12 +539,8 @@ export function useCloudSync() {
   // overlap — collecting stale local docs and clobbering each other's
   // sync-base/conflict writes. Each caller still gets its own return value;
   // bursty callers are additionally debounced upstream (App.tsx).
-  const syncChainRef = useRef<Promise<unknown>>(Promise.resolve());
-  const syncWorkspaceToWeb = useCallback((options: SyncWorkspaceOptions = {}): Promise<SyncPushDocument | undefined> => {
-    const run = syncChainRef.current.catch(() => {}).then(() => runSyncWorkspaceToWeb(options));
-    syncChainRef.current = run;
-    return run;
-  }, [runSyncWorkspaceToWeb]);
+  const syncWorkspaceToWeb = useCallback((options: SyncWorkspaceOptions = {}) =>
+    withVaultSync(() => runSyncWorkspaceToWeb(options)), [runSyncWorkspaceToWeb]);
 
   // Ref ensures pullCloudWorkspace/syncWorkspaceToWeb always call the latest
   // applyCloudDocuments without needing it as a dependency (which would cause
@@ -596,9 +604,64 @@ export function useCloudSync() {
       deletedFolders?: DeletedFolder[];
       documents: CloudDocument[];
       deletedPaths?: DeletedPath[];
+      renamedPaths?: DocumentMove[];
       conflicts: Array<Record<string, unknown>>;
       trash?: TrashSyncPayload;
     };
+    requireVault(binding);
+    const root = state.workspace.rootPath;
+    const moves = (pullData.renamedPaths ?? []).filter(m => m.toRelativePath);
+    const retired = new Set(moves.map(m => m.fromRelativePath));
+    const identities = syncIdentities(binding);
+    // An older server has only ordinary deletion tombstones.
+    pullData.deletedPaths = (pullData.deletedPaths ?? []).filter(d => !retired.has(d.relativePath));
+    if (tauri.isAvailable && (moves.length || !syncBases)) {
+      syncBases ??= await tauri.loadSyncBases(root);
+      const local = new Map((await tauri.collectSyncDocuments(root)).map(d => [d.relativePath,d.content]));
+      const targets = new Map(pullData.documents.map(d => [d.documentId,d]));
+      for (const move of moves) {
+        const from = move.fromRelativePath;
+        const to = move.toRelativePath!;
+        const target = targets.get(move.documentId);
+        const base = syncBases[from];
+        const text = local.get(from);
+        if (!target || target.relativePath !== to) throw new Error("Incomplete cloud rename. Sync again.");
+        // Check the destination before deciding whether this device ever
+        // knew the source. A new binding can have unrelated files at both.
+        if (local.has(to) && syncBases[to] === undefined && local.get(to) !== target.content) {
+          throw new Error("Local file occupies the renamed path: " + to);
+        }
+        if (text === undefined) continue;
+        if (base == null && sinceClock === 0 && !identities.id(from)) {
+          // Do not move an unrelated local file on a new binding.
+          continue;
+        }
+        const current = latest.current;
+        if (base !== text || (identities.id(from) && identities.id(from) !== move.documentId) ||
+            local.has(to) || (current.isDirty && [from,to].includes(current.currentRelativePath)) ||
+            [from,to].includes(skipRelativePath ?? "")) {
+          throw new Error("Local changes conflict with a cloud rename: " + from + " → " + to);
+        }
+        requireVault(binding);
+        const edits = isMarkdownPath(from)
+          ? [{ relativePath: from, before: text, after: target.content, count: 0 }] : [];
+        markCloudWrite(root + "/" + from, "DELETED_BY_CLOUD_PULL");
+        markCloudWrite(root + "/" + to, target.contentHash);
+        const workspace = await tauri.renameEntry(root, from, to, edits);
+        requireVault(binding);
+        movedPaths(root, from, to);
+        dispatch({ type: "UPDATE_WORKSPACE", workspace });
+        dispatch({ type: "RENAME_COMPLETED", plan: { root, from, to, edits }, undo: true });
+        const movedContent = edits[0]?.after ?? text;
+        local.delete(from);
+        local.set(to, movedContent);
+        syncBases[to] = movedContent;
+        delete syncBases[from];
+        identities.update([target], [from]);
+        await tauri.saveSyncBases(root, [{ relativePath: to, content: movedContent }]);
+        await tauri.deleteSyncBases(root, [from]);
+      }
+    }
     const pulledDocPaths = new Set(pullData.documents.map((d) => d.relativePath));
     const deletedInPull = (pullData.deletedPaths ?? []).map((d) => d.relativePath);
     // Hypothesis A detector: same path in BOTH documents and deletedPaths (zombie conflict)
@@ -623,13 +686,21 @@ export function useCloudSync() {
     // re-created it). We should apply it to respect the newer server state.
     let pullDocsToApply = [...pullData.documents];
     let expected: Map<string, string> | undefined;
-    if (syncBases && Object.keys(syncBases).length > 0 && tauri.isAvailable) {
+    if (syncBases && tauri.isAvailable) {
       const localDocs = await tauri.collectSyncDocuments(state.workspace.rootPath);
       const localContentMap = new Map(localDocs.map((d) => [d.relativePath, d.content]));
       expected = localContentMap;
       pullDocsToApply = pullDocsToApply.filter((cloudDoc) => {
         const localContent = localContentMap.get(cloudDoc.relativePath);
-        const baseContent = syncBases[cloudDoc.relativePath];
+        const baseContent = syncBases![cloudDoc.relativePath];
+        const localId = identities.id(cloudDoc.relativePath);
+        if (localId && localId !== cloudDoc.documentId && localContent !== baseContent) {
+          throw new Error("A different cloud document now uses this path: " + cloudDoc.relativePath);
+        }
+        if (baseContent == null && localContent != null && localContent !== cloudDoc.content &&
+            moves.some(move => move.toRelativePath === cloudDoc.relativePath)) {
+          throw new Error("Local file occupies the renamed path: " + cloudDoc.relativePath);
+        }
         // If no base exists (new file from cloud), apply it
         if (baseContent == null) return true;
         // If local content matches the base, local hasn't changed → safe to overwrite with cloud
@@ -652,6 +723,7 @@ export function useCloudSync() {
     // the user's next save.
     requireVault(binding);
     const appliedDocs = await applyCloudDocumentsRef.current(pullDocsToApply, pullData.folders ?? [], skipRelativePath, expected);
+    identities.update(appliedDocs, (pullData.deletedPaths ?? []).map(d => d.relativePath));
     if (tauri.isAvailable && appliedDocs.length > 0) {
       try {
         await tauri.saveSyncBases(
@@ -659,16 +731,8 @@ export function useCloudSync() {
           appliedDocs.map((d) => ({ relativePath: d.relativePath, content: d.content }))
         );
       } catch { /* non-critical */ }
-      // Remove restored documents from local trash so they don't re-appear in the trash list
-      try {
-        const localTrashItems = await tauri.listTrash(state.workspace.rootPath);
-        for (const doc of appliedDocs) {
-          const localItem = localTrashItems.find((item) => item.relativePath === doc.relativePath);
-          if (localItem) {
-            await tauri.permanentDeleteTrash(state.workspace.rootPath, localItem.trashId);
-          }
-        }
-      } catch { /* non-critical */ }
+      // Receiving a document is not a restore event. Its path can name an
+      // unrelated local trash item. Reconcile only by cloud trash ID below.
     }
     if (pullData.deletedPaths && pullData.deletedPaths.length > 0 && tauri.isAvailable) {
       // Collect local file list to check which paths actually exist before trashing
@@ -738,12 +802,6 @@ export function useCloudSync() {
               );
               if (localItem) {
                 try { await tauri.permanentDeleteTrash(state.workspace.rootPath, localItem.trashId); } catch { /* ignore */ }
-                try {
-                  const localTrashItems = await tauri.listTrash(state.workspace.rootPath);
-                  for (const item of localTrashItems.filter((item) => item.relativePath === localItem.relativePath)) {
-                    try { await tauri.permanentDeleteTrash(state.workspace.rootPath, item.trashId); } catch { /* ignore */ }
-                  }
-                } catch { /* ignore */ }
                 trashMetadata.items = trashMetadata.items.filter((item) => item.cloudTrashId !== trashId);
                 trashChanged = true;
               }
@@ -802,13 +860,14 @@ export function useCloudSync() {
     );
     const updatedBinding: VaultBinding = { ...binding, lastPulledClock: Number.isFinite(nextClock) ? nextClock : binding.lastPulledClock };
     if (tauri.isAvailable) {
+      requireVault(binding);
       const bindings = await tauri.bindCloudWorkspace(updatedBinding);
       dispatch({ type: "SET_VAULT_BINDINGS", bindings });
     }
     return {
-      deletedPaths: (pullData.deletedPaths ?? []).map((d) => d.relativePath),
+      deletedPaths: [...retired, ...(pullData.deletedPaths ?? []).map((d) => d.relativePath)],
       deletedFolders: (pullData.deletedFolders ?? []).map((d) => d.relativePath),
-      documentPaths: pullDocsToApply.map((d) => d.relativePath),
+      documentPaths: appliedDocs.map((d) => d.relativePath),
       // All documents the server returned in this pull response.
       // Used to prevent push from re-deleting files that the server actively has.
       receivedDocumentPaths: pullData.documents.map((d) => d.relativePath),
@@ -858,7 +917,10 @@ export function useCloudSync() {
     markCloudWriteBatch(hashEntries);
     const { workspace, writtenPaths } = await tauri.applyCloudDocuments(
       state.workspace.rootPath,
-      filtered.map((d) => ({ relativePath: d.relativePath, content: d.content, expectedContent: expected?.get(d.relativePath) })),
+      filtered.map((d) => ({
+        relativePath: d.relativePath, content: d.content, expectedContent: expected?.get(d.relativePath),
+        expectMissing: expected !== undefined && !expected.has(d.relativePath),
+      })),
       folders.map((f) => ({ relativePath: f.relativePath }))
     );
     if (!stillCurrent()) return [];
@@ -1112,7 +1174,7 @@ export function useCloudSync() {
   // (path + contentHash, metadata only) against local files and repairs drift,
   // mirroring syncAssets' proven loop for blobs. Pull-only and best-effort — a
   // failure never breaks normal sync. Returns a summary for the manual command.
-  const reconcileDocuments = useCallback(async (
+  const runReconcile = useCallback(async (
     binding: VaultBinding,
   ): Promise<{ inSync: number; repaired: number; localEdits: number; orphans: number } | undefined> => {
     if (!state.workspace || !state.syncToken || !tauri.isAvailable) return;
@@ -1182,7 +1244,9 @@ export function useCloudSync() {
     }
   }, [state.workspace, state.syncToken, getServiceUrl, pullCloudWorkspace]);
 
-  const pullOnly = useCallback(async (options: PullOnlyOptions = {}) => {
+  const reconcileDocuments = useCallback((binding: VaultBinding) =>
+    withVaultSync(() => runReconcile(binding)), [runReconcile]);
+  const runPull = useCallback(async (options: PullOnlyOptions = {}) => {
     console.log("[pullOnly] called with options:", options);
     if (!state.workspace || !state.syncToken) {
       console.log("[pullOnly] early exit: workspace =", !!state.workspace, "syncToken =", !!state.syncToken);
@@ -1223,6 +1287,9 @@ export function useCloudSync() {
     await syncAssets(binding, true);
     console.log("[pullOnly] pull completed");
   }, [state.workspace, state.syncToken, state.vaultBindings, state.vaultSettings, pullCloudWorkspace, syncAssets]);
+
+  const pullOnly = useCallback((options: PullOnlyOptions = {}) =>
+    withVaultSync(() => runPull(options)), [runPull]);
 
   return {
     getServiceUrl,
