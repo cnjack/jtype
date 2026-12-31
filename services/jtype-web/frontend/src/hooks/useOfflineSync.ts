@@ -1,209 +1,78 @@
-import { useState, useCallback, useEffect } from 'react'
-import {
-  saveDocumentOffline,
-  deleteDocumentOffline,
-  getPendingSaves,
-  clearPendingSave,
-  getSyncState,
-  updateSyncState,
-  updateDocumentCache,
-  findPendingSave,
-} from '../lib/offlineDb'
-import type { PendingSave } from '../lib/offlineDb'
-import { httpRequest } from '@shared/lib/http'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { inspectProperties } from '@shared/lib/noteProperties'
+import { api, getStoredToken, getStoredUsername, type SaveDocumentResponse } from '../api'
+import { clearPendingSave, getPendingSaves, queueNote, type PendingSave } from '../lib/offlineDb'
 
-export interface ReconcileResult {
-  pushed: number
-  conflicts: number
-  errors: number
-}
-
-export function useOfflineSync(workspaceId: string | undefined) {
-  const [hasPending, setHasPending] = useState(false)
+/** Replay the same ID-checked operation used by the online editor. Neither
+ * path reuse nor a particular string in the note can turn this into deletion. */
+export function useOfflineSync(remoteId: string | undefined, user: string | null, token: string) {
+  const scope = remoteId && user ? JSON.stringify([user, remoteId]) : undefined
   const [pendingCount, setPendingCount] = useState(0)
   const [reconciling, setReconciling] = useState(false)
+  const running = useRef(false)
+  const current = useRef(scope)
+  current.current = scope
 
-  useEffect(() => {
-    if (!workspaceId) {
-      setHasPending(false)
-      setPendingCount(0)
-      return
-    }
-    getPendingSaves(workspaceId).then(saves => {
-      setHasPending(saves.length > 0)
-      setPendingCount(saves.length)
-    })
-  }, [workspaceId])
+  const refresh = useCallback(async () => {
+    const rows = scope ? await getPendingSaves(scope) : []
+    if (scope === current.current) setPendingCount(rows.length)
+  }, [scope])
+  useEffect(() => { void refresh().catch(() => {}) }, [refresh])
+
+  const pendingFor = useCallback(async (documentId: string) => {
+    if (!scope) return undefined
+    const rows = await getPendingSaves(scope).catch(() => [])
+    return rows.find(row => row.documentId === documentId)
+  }, [scope])
 
   const saveOffline = useCallback(async (
-    relativePath: string,
-    content: string,
-    baseContentHash: string,
-    baseContent: string,
+    documentId: string, relativePath: string, content: string, baseContentHash: string, baseContent: string,
   ) => {
-    if (!workspaceId) return
-    try {
-      const existingPending = await findPendingSave(workspaceId, relativePath)
-      await saveDocumentOffline(workspaceId, relativePath, content, baseContentHash, baseContent)
-      setHasPending(true)
-      setPendingCount(prev => prev + (existingPending ? 0 : 1))
-    } catch (e: any) {
-      if (e.name === 'QuotaExceededError' || (e.target?.error?.name === 'QuotaExceededError')) {
-        throw new Error('Storage quota exceeded. Please free up browser storage space.')
-      }
-      throw e
-    }
-  }, [workspaceId])
+    if (!scope || scope !== current.current) throw new Error('Offline storage unavailable')
+    await queueNote({ workspaceId: scope, documentId, relativePath, content, baseContentHash, baseContent, savedAt: Date.now() })
+    await refresh()
+  }, [scope, refresh])
 
-  const deleteOffline = useCallback(async (relativePath: string) => {
-    if (!workspaceId) return
-    await deleteDocumentOffline(workspaceId, relativePath)
-    setHasPending(true)
-  }, [workspaceId])
+  const acknowledge = useCallback(async (pending: PendingSave) => {
+    if (scope !== pending.workspaceId) return
+    await clearPendingSave(pending)
+    await refresh()
+  }, [scope, refresh])
 
-  const reconcile = useCallback(async (token: string): Promise<ReconcileResult> => {
-    if (!workspaceId) return { pushed: 0, conflicts: 0, errors: 0 }
+  const reconcile = useCallback(async (accept: (sent: PendingSave, result: SaveDocumentResponse) => void) => {
+    if (!scope || !remoteId || running.current) return
+    running.current = true
     setReconciling(true)
-    const result: ReconcileResult = { pushed: 0, conflicts: 0, errors: 0 }
     try {
-      const syncState = await getSyncState(workspaceId)
-      const sinceClock = syncState?.lastSyncedClock ?? 0
-
-      const pullRes = await httpRequest(`/api/v1/workspaces/${workspaceId}/sync/pull`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({ sinceClock }),
-      })
-      if (!pullRes.ok) throw new Error('Pull failed')
-      const pullData = await pullRes.json()
-      const cloudChanges: Array<{
-        relativePath: string
-        action: string
-        content?: string
-        contentHash?: string
-        updatedClock?: number
-        deletedBy?: string
-      }> = pullData.changes ?? []
-      const maxClock = pullData.workspaceClock ?? sinceClock
-
-      const pending = await getPendingSaves(workspaceId)
-      const cloudMap = new Map(cloudChanges.map(c => [c.relativePath, c]))
-
-      const toPush: PendingSave[] = []
+      const pending = await getPendingSaves(scope)
+      const conflicts: string[] = []
+      let pushed = 0
       for (const save of pending) {
-        const cloud = cloudMap.get(save.relativePath)
-        const localDeleted = save.content === '__DELETED__'
-        const cloudDeleted = cloud?.action === 'deleted'
-
-        if (localDeleted && cloudDeleted) {
-          await clearPendingSave(save.id!)
-          continue
-        }
-        if (localDeleted && cloud && !cloudDeleted) {
-          result.conflicts++
-          await clearPendingSave(save.id!)
-          continue
-        }
-        if (!localDeleted && cloudDeleted) {
-          toPush.push(save)
-          continue
-        }
-        if (!localDeleted && cloud && !cloudDeleted) {
-          toPush.push(save)
-          continue
-        }
-        toPush.push(save)
-      }
-
-      const pushDocs = toPush
-        .filter(s => s.content !== '__DELETED__')
-        .map(s => ({
-          relativePath: s.relativePath,
-          content: s.content,
-          baseContentHash: s.baseContentHash || undefined,
-          baseContent: s.baseContent || undefined,
-        }))
-      const pushDeleted = toPush
-        .filter(s => s.content === '__DELETED__')
-        .map(s => ({ relativePath: s.relativePath }))
-
-      if (pushDocs.length > 0 || pushDeleted.length > 0) {
+        if (current.current !== scope || getStoredUsername() !== user || getStoredToken() !== token) break
+        if (!save.documentId) continue
         try {
-          const pushRes = await httpRequest(`/api/v1/workspaces/${workspaceId}/sync/push`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              ...(token ? { Authorization: `Bearer ${token}` } : {}),
-            },
-            body: JSON.stringify({
-              documents: pushDocs,
-              deletedPaths: pushDeleted,
-            }),
+          const result = await api.saveDocument(remoteId, {
+            documentId: save.documentId,
+            relativePath: save.relativePath,
+            content: save.content,
+            title: inspectProperties(save.content)?.fields.title?.text || undefined,
+            baseContentHash: save.baseContentHash || undefined,
+            baseContent: save.baseContent,
           })
-          if (pushRes.ok) {
-            const pushData = await pushRes.json().catch(() => ({}))
-            const accepted = pushData.accepted ?? 0
-            result.pushed += accepted
-            for (const doc of pushData.documents ?? []) {
-              await updateDocumentCache(
-                workspaceId,
-                doc.relativePath,
-                doc.content,
-                doc.contentHash,
-                doc.updatedClock || doc.clock || 0,
-              )
-            }
-            for (const save of toPush) {
-              await clearPendingSave(save.id!)
-            }
-          } else {
-            const body = await pushRes.json().catch(() => ({}))
-            if (body.conflicts && body.conflicts.length > 0) {
-              result.conflicts += body.conflicts.length
-              for (const save of toPush) {
-                await clearPendingSave(save.id!)
-              }
-            } else {
-              result.errors += toPush.length
-            }
-          }
-        } catch {
-          result.errors += toPush.length
-        }
-      } else {
-        for (const save of toPush) {
-          await clearPendingSave(save.id!)
+          if (current.current === scope) accept(save, result)
+          await clearPendingSave(save)
+          pushed++
+        } catch (error) {
+          if (error instanceof TypeError) break
+          conflicts.push(save.documentId)
         }
       }
-
-      for (const change of cloudChanges) {
-        const isPending = toPush.some(p => p.relativePath === change.relativePath)
-        if (isPending) continue
-        if (change.action === 'deleted') continue
-        if (change.content !== undefined && change.contentHash !== undefined && change.updatedClock !== undefined) {
-          await updateDocumentCache(
-            workspaceId,
-            change.relativePath,
-            change.content,
-            change.contentHash,
-            change.updatedClock,
-          )
-        }
-      }
-
-      await updateSyncState(workspaceId, maxClock)
-
-      const remaining = await getPendingSaves(workspaceId)
-      setHasPending(remaining.length > 0)
-      setPendingCount(remaining.length)
+      await refresh()
+      return { conflicts, pushed }
     } finally {
+      running.current = false
       setReconciling(false)
     }
-    return result
-  }, [workspaceId])
-
-  return { hasPending, pendingCount, reconciling, saveOffline, deleteOffline, reconcile }
+  }, [scope, user, token, remoteId, refresh])
+  return { pendingFor, acknowledge, hasPending: pendingCount > 0, pendingCount, reconciling, saveOffline, reconcile }
 }

@@ -141,8 +141,8 @@ msgid "Added to favorites."
 msgstr "즐겨찾기에 추가되었습니다."
 
 #: src/components/editor/EditorShell.tsx
-msgid "Advanced"
-msgstr "고급"
+#~ msgid "Advanced"
+#~ msgstr "고급"
 
 #: src/components/editor/FindBar.tsx
 msgid "All"
@@ -197,6 +197,11 @@ msgstr "굵게"
 #: src/components/editor/EditorShell.tsx
 msgid "Bold - Ctrl+B"
 msgstr "굵게 - Ctrl+B"
+
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Both versions are intact. Save your edits to a new file to reload the "
+"disk version, or close to keep editing."
+msgstr ""
 
 #: src/components/modals/AccountDialog.tsx
 msgid "Bound"
@@ -408,6 +413,10 @@ msgstr "PDF 내보내기를 준비할 수 없습니다."
 msgid "Could not prepare PDF page."
 msgstr "PDF 페이지를 준비할 수 없습니다."
 
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Could not save"
+msgstr "저장할 수 없습니다"
+
 #: src/components/modals/CreateFolderDialog.tsx
 #: src/components/modals/NewResourceDialog.tsx
 msgid "Create"
@@ -615,8 +624,8 @@ msgid "Edit properties in the board"
 msgstr "보드에서 속성 편집"
 
 #: src/components/editor/EditorShell.tsx
-msgid "Edits are written back to YAML frontmatter."
-msgstr "편집 내용이 YAML 프론트매터에 다시 기록됩니다."
+#~ msgid "Edits are written back to YAML frontmatter."
+#~ msgstr "편집 내용이 YAML 프론트매터에 다시 기록됩니다."
 
 #: src/components/sidebar/Sidebar.tsx
 msgid "Empty trash"
@@ -668,6 +677,11 @@ msgstr "즐겨찾기"
 #: src/components/sidebar/Sidebar.tsx
 msgid "Favorites"
 msgstr "즐겨찾기"
+
+#: src/components/modals/DiskConflictDialog.tsx
+#: src/hooks/useFileSystem.ts
+msgid "File changed on disk"
+msgstr "디스크 파일이 변경되었습니다"
 
 #~ msgid "Filter"
 #~ msgstr ""
@@ -802,6 +816,10 @@ msgstr "기울임꼴 - Ctrl+I"
 #: src/components/modals/NewResourceDialog.tsx
 msgid "Kanban board"
 msgstr "칸반 보드"
+
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Keep editing"
+msgstr "계속 편집"
 
 #: src/components/layout/Header.tsx
 msgid "Language"
@@ -1033,6 +1051,10 @@ msgstr "설치되지 않음"
 msgid "Numbered list"
 msgstr ""
 
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "On disk"
+msgstr "디스크 버전"
+
 #: src/components/editor/EditorShell.tsx
 msgid "Only web, email, and phone links can be opened from preview."
 msgstr "미리보기에서는 웹, 이메일, 전화 링크만 열 수 있습니다."
@@ -1161,8 +1183,8 @@ msgid "Profile"
 msgstr "프로필"
 
 #: src/components/editor/EditorShell.tsx
-msgid "Properties"
-msgstr "속성"
+#~ msgid "Properties"
+#~ msgstr "속성"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Properties, outline, links, and publish."
@@ -1321,6 +1343,14 @@ msgstr ""
 msgid "Save"
 msgstr "저장"
 
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Save a copy"
+msgstr "복사본 저장"
+
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Save a copy and reload"
+msgstr "복사본 저장 후 새로고침"
+
 #~ msgid "Save as template"
 #~ msgstr ""
 
@@ -1344,6 +1374,10 @@ msgstr ""
 #: src/hooks/useFileSystem.ts
 msgid "Saved {trimmed}."
 msgstr ""
+
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Saved a separate copy."
+msgstr "복사본을 저장했습니다."
 
 #: src/hooks/useFileSystem.ts
 msgid "Saving..."
@@ -1653,6 +1687,10 @@ msgstr "저장되지 않은 변경 사항이 있습니다. 저장하기 전에 �
 #: src/components/modals/AccountDialog.tsx
 #~ msgid "your account"
 #~ msgstr "내 계정"
+
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Your edits"
+msgstr "편집 내용"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Your rendered document will appear here."

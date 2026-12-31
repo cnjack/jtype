@@ -1,3 +1,4 @@
+import { checkNoteProperties } from "./noteProperties";
 import { checkAppearance, checkPdfZoom } from "./appearance";
 import { expect, test } from "@playwright/test";
 
@@ -198,8 +199,7 @@ test.beforeEach(async ({ page }) => {
             // "Save as" used by the draft flow when no workspace is open.
             const options = args.options as { defaultPath?: string };
             const name = (options.defaultPath ?? "Untitled.md").replace(/\\/g, "/");
-            const path = name.includes("/") ? `C:${name.startsWith("/") ? "" : "/"}${name}` : `C:/workspace/${name}`;
-            files[path] = "";
+            const path = /^[a-z]:/i.test(name) ? name : name.includes("/") ? `C:${name.startsWith("/") ? "" : "/"}${name}` : `C:/workspace/${name}`;
             return path;
           }
           if (cmd === "read_binary_file" && args.path === "C:/workspace/sample.pdf") return window.__E2E_PDF__;
@@ -246,8 +246,11 @@ test.beforeEach(async ({ page }) => {
           if (cmd === "scan_card_templates") return [];
           if (cmd === "read_markdown_file") return files[String(args.path)] ?? "";
           if (cmd === "write_markdown_file") {
-            files[String(args.path)] = String(args.content);
-            return null;
+            const path = String(args.path);
+            if (args.createOnly && path in files) throw new Error("Already exists");
+            if (args.expectedContent !== undefined && files[path] !== args.expectedContent && files[path] !== args.content) return false;
+            files[path] = String(args.content);
+            return true;
           }
           if (cmd === "load_sync_bases") return window.__SYNC_BASES__;
           if (cmd === "save_sync_bases") {
@@ -1625,4 +1628,77 @@ test("appearance settings synchronize the desktop preferences window with an uns
   await settings.close();
   await expect(page.locator("#zoom-indicator").getByTitle("打开缩放设置")).toBeVisible();
   await expect(editor).toHaveValue("Keep these unsaved edits");
+});
+
+test("property editing preserves list metadata and body after reopening", async ({ page }) => {
+  await openWorkspace(page);
+  const tree = page.locator("#workspace-sidebar");
+  await tree.getByRole("button", { name: /intro\.md/ }).click();
+  const expected = await checkNoteProperties(page, false);
+  await page.keyboard.press("Control+o");
+  await page.locator("#quick-results").getByRole("button", { name: /setup\.md/ }).click();
+  await expect(page.locator("#editor")).toHaveValue(/Setup/);
+  await tree.getByRole("button", { name: /intro\.md/ }).click();
+  await expect(page.locator("#editor")).toHaveValue(expected);
+});
+
+test("external Markdown changes survive save and local edits can be saved separately", async ({ page }) => {
+  await openWorkspace(page);
+  await page.locator("#workspace-sidebar").getByRole("button", { name: /intro\.md/ }).click();
+  await page.locator("#editor").fill("# Local C");
+  await page.evaluate(() => { window.__E2E_FS__["C:/workspace/intro.md"] = "# External D"; });
+  await page.keyboard.press("Control+s");
+  const dialog = page.getByRole("dialog", { name: "File changed on disk" });
+  await expect(dialog.getByLabel("Your edits")).toHaveValue("# Local C");
+  await expect(dialog.getByLabel("On disk")).toHaveValue("# External D");
+  await page.screenshot({ path: test.info().outputPath("disk-conflict.png") });
+  await dialog.getByRole("button", { name: "Save a copy and reload" }).click();
+  await expect(page.locator("#editor")).toHaveValue("# External D");
+  expect(await page.evaluate(() => window.__E2E_FS__)).toMatchObject({
+    "C:/workspace/intro.md": "# External D", "C:/workspace/intro (copy).md": "# Local C",
+  });
+});
+
+test("named Markdown flushes before quick open, autosaves idle edits and blocks a conflicted switch", async ({ page }) => {
+  await openWorkspace(page);
+  const note = page.locator("#workspace-sidebar").getByRole("button", { name: /intro\.md/ });
+  const editor = page.locator("#editor");
+  const switchToSetup = async () => {
+    await page.keyboard.press("Control+o");
+    await page.locator("#quick-results").getByRole("button", { name: /setup\.md/ }).click();
+  };
+  await note.click();
+  await editor.fill("FAST-319");
+  await switchToSetup();
+  await expect(editor).toHaveValue(/Setup/);
+  await note.click();
+  await expect(editor).toHaveValue("FAST-319");
+  await editor.fill("IDLE-472");
+  await expect.poll(() => page.evaluate(() => window.__E2E_FS__["C:/workspace/intro.md"])).toBe("IDLE-472");
+  await editor.fill("KEEP-821");
+  await page.evaluate(() => { window.__E2E_FS__["C:/workspace/intro.md"] = "external"; });
+  await switchToSetup();
+  await expect(page.getByRole("dialog", { name: "File changed on disk" }).getByLabel("Your edits")).toBeVisible();
+  await expect(editor).toHaveValue("KEEP-821");
+  expect(await page.evaluate(() => window.__E2E_FS__["C:/workspace/intro.md"])).toBe("external");
+});
+
+test("named Markdown recovers from a reload before idle and preserves a divergent revision", async ({ page }) => {
+  await openWorkspace(page);
+  const note = page.locator("#workspace-sidebar").getByRole("button", { name: /intro\.md/ });
+  await note.click();
+  const editor = page.locator("#editor");
+  await editor.fill("RESTART-603");
+  await page.reload();
+  if (await page.locator("#welcome-open-folder").isVisible()) await openWorkspace(page);
+  if (!(await editor.isVisible())) await note.click();
+  await expect(editor).toHaveValue("RESTART-603");
+  await page.evaluate(() => {
+    localStorage.setItem('jtype.note-recovery.v1:["desktop","C:/workspace/guides/setup.md"]', JSON.stringify({ base: "old revision", content: "stale draft" }));
+  });
+  await page.keyboard.press("Control+o");
+  await page.locator("#quick-results").getByRole("button", { name: /setup\.md/ }).click();
+  await expect(page.getByRole("dialog").getByRole("textbox")).toHaveValue("stale draft");
+  await expect(editor).toHaveValue(/Setup/);
+  await page.screenshot({ path: test.info().outputPath("desktop-recovery.png") });
 });

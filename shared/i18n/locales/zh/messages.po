@@ -123,6 +123,10 @@ msgstr "接受本地"
 msgid "Account and tools"
 msgstr "账户与工具"
 
+#: shared/components/DraftNotice.tsx
+msgid "Account changed. Saving paused. Copy your edits before reloading."
+msgstr "账号已切换，保存已暂停。请先复制编辑内容，再刷新页面。"
+
 #. placeholder {0}: column.name
 #. placeholder {0}: lane.name
 #: shared/components/board/StatusActionsMenu.tsx
@@ -218,6 +222,10 @@ msgstr "添加了评论"
 #: shared/components/board/BoardPeek.tsx
 msgid "Additional information"
 msgstr "附加信息"
+
+#: shared/components/NoteProperties.tsx
+msgid "Advanced"
+msgstr "高级"
 
 #: shared/components/board/BoardCalendar.tsx
 msgid "Agenda"
@@ -411,6 +419,10 @@ msgstr "更改了状态"
 msgid "Changes save automatically."
 msgstr "更改会自动保存。"
 
+#: shared/components/NoteProperties.tsx
+msgid "Check the YAML header in the Markdown source before editing properties."
+msgstr "请先在 Markdown 源码中检查 YAML 头部，再编辑属性。"
+
 #: shared/components/board/SwimlaneDeleteDialog.tsx
 #~ msgid "Choose another row, then update the cards first."
 #~ msgstr "选择另一个横向分组，然后先更新卡片。"
@@ -525,6 +537,10 @@ msgstr "已复制"
 #: shared/components/board/LaneDetailsPopover.tsx
 msgid "Copy"
 msgstr "复制"
+
+#: shared/components/DraftNotice.tsx
+msgid "Copy draft"
+msgstr "复制草稿"
 
 #: shared/components/board/LaneDetailsPopover.tsx
 msgid "Copy failed."
@@ -700,6 +716,10 @@ msgstr "描述"
 msgid "Diagram error"
 msgstr "图表错误"
 
+#: shared/components/DraftNotice.tsx
+msgid "Discard draft"
+msgstr "丢弃草稿"
+
 #: shared/components/board/BoardWorkScope.tsx
 msgid "Dismiss"
 msgstr "忽略"
@@ -785,6 +805,10 @@ msgstr "例如 JT"
 msgid "Edit comment"
 msgstr "编辑评论"
 
+#: shared/components/NoteProperties.tsx
+msgid "Edit this value in the Markdown source."
+msgstr "请在 Markdown 源码中编辑此值。"
+
 #: shared/components/board/BoardPeek.tsx
 msgid "edited"
 msgstr "已编辑"
@@ -800,6 +824,10 @@ msgstr "编辑器"
 #: shared/components/SettingsPanel.tsx
 msgid "Editor and preview. Keyboard changes last until you switch documents."
 msgstr "编辑与预览同步缩放。快捷键调整仅对当前文档生效。"
+
+#: shared/components/NoteProperties.tsx
+msgid "Edits are written back to YAML frontmatter."
+msgstr "编辑内容将写回 YAML 头部。"
 
 #: shared/components/board/BoardSurface.tsx
 msgid "Exit fullscreen"
@@ -1378,6 +1406,7 @@ msgid "Project timeline"
 msgstr "项目时间线"
 
 #: shared/components/board/BoardPeek.tsx
+#: shared/components/NoteProperties.tsx
 msgid "Properties"
 msgstr "属性"
 
@@ -1388,6 +1417,10 @@ msgstr "回应"
 #: shared/components/board/SwimlaneDeleteDialog.tsx
 msgid "Recommended"
 msgstr "推荐"
+
+#: shared/components/DraftNotice.tsx
+msgid "Recovery storage is full or unavailable. Save before leaving this note."
+msgstr "恢复空间不足或不可用。离开前请先保存。"
 
 #: shared/components/board/BoardSurface.tsx
 msgid "Refresh"
@@ -1898,6 +1931,11 @@ msgstr "正文字体"
 msgid "Text size"
 msgstr "正文字号"
 
+#: shared/components/DraftNotice.tsx
+msgid "The saved note has changed. Copy any text you need before dismissing "
+"this draft."
+msgstr ""
+
 #: shared/components/board/BoardSurface.tsx
 msgid "This board is read-only."
 msgstr "此看板为只读。"
@@ -1950,6 +1988,10 @@ msgstr "不安全"
 #: shared/components/board/BoardPeek.tsx
 msgid "Unsafe link blocked: {url}"
 msgstr "已拦截不安全链接：{url}"
+
+#: shared/components/DraftNotice.tsx
+msgid "Unsaved draft from another revision"
+msgstr "发现其他版本的未保存草稿"
 
 #: shared/components/board/BoardCalendar.tsx
 #: shared/components/board/BoardGantt.tsx

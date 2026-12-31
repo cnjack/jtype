@@ -144,8 +144,8 @@ msgid "Added to favorites."
 msgstr "Added to favorites."
 
 #: src/components/editor/EditorShell.tsx
-msgid "Advanced"
-msgstr "Advanced"
+#~ msgid "Advanced"
+#~ msgstr "Advanced"
 
 #: src/components/editor/FindBar.tsx
 msgid "All"
@@ -206,6 +206,12 @@ msgstr "Bold"
 #: src/components/editor/EditorShell.tsx
 msgid "Bold - Ctrl+B"
 msgstr "Bold - Ctrl+B"
+
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Both versions are intact. Save your edits to a new file to reload the "
+"disk version, or close to keep editing."
+msgstr "Both versions are intact. Save your edits to a new file to reload the "
+"disk version, or close to keep editing."
 
 #: src/components/modals/AccountDialog.tsx
 msgid "Bound"
@@ -429,6 +435,10 @@ msgstr "Could not prepare PDF export."
 msgid "Could not prepare PDF page."
 msgstr "Could not prepare PDF page."
 
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Could not save"
+msgstr "Could not save"
+
 #: src/components/modals/CreateFolderDialog.tsx
 #: src/components/modals/NewResourceDialog.tsx
 msgid "Create"
@@ -645,8 +655,8 @@ msgid "Edit properties in the board"
 msgstr "Edit properties in the board"
 
 #: src/components/editor/EditorShell.tsx
-msgid "Edits are written back to YAML frontmatter."
-msgstr "Edits are written back to YAML frontmatter."
+#~ msgid "Edits are written back to YAML frontmatter."
+#~ msgstr "Edits are written back to YAML frontmatter."
 
 #: src/components/sidebar/Sidebar.tsx
 msgid "Empty trash"
@@ -699,6 +709,11 @@ msgstr "Favorite"
 #: src/components/sidebar/Sidebar.tsx
 msgid "Favorites"
 msgstr "Favorites"
+
+#: src/components/modals/DiskConflictDialog.tsx
+#: src/hooks/useFileSystem.ts
+msgid "File changed on disk"
+msgstr "File changed on disk"
 
 #: src/components/BoardView.tsx
 #~ msgid "Filter"
@@ -839,6 +854,10 @@ msgstr "Italic - Ctrl+I"
 #: src/components/modals/NewResourceDialog.tsx
 msgid "Kanban board"
 msgstr "Kanban board"
+
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Keep editing"
+msgstr "Keep editing"
 
 #: src/components/layout/Header.tsx
 msgid "Language"
@@ -1079,6 +1098,10 @@ msgstr "Not installed"
 msgid "Numbered list"
 msgstr "Numbered list"
 
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "On disk"
+msgstr "On disk"
+
 #: src/components/editor/EditorShell.tsx
 msgid "Only web, email, and phone links can be opened from preview."
 msgstr "Only web, email, and phone links can be opened from preview."
@@ -1213,8 +1236,8 @@ msgid "Profile"
 msgstr "Profile"
 
 #: src/components/editor/EditorShell.tsx
-msgid "Properties"
-msgstr "Properties"
+#~ msgid "Properties"
+#~ msgstr "Properties"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Properties, outline, links, and publish."
@@ -1375,6 +1398,14 @@ msgstr "Retry"
 msgid "Save"
 msgstr "Save"
 
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Save a copy"
+msgstr "Save a copy"
+
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Save a copy and reload"
+msgstr "Save a copy and reload"
+
 #: src/components/BoardView.tsx
 #~ msgid "Save as template"
 #~ msgstr "Save as template"
@@ -1399,6 +1430,10 @@ msgstr "Saved {0}."
 #: src/hooks/useFileSystem.ts
 msgid "Saved {trimmed}."
 msgstr "Saved {trimmed}."
+
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Saved a separate copy."
+msgstr "Saved a separate copy."
 
 #: src/hooks/useFileSystem.ts
 msgid "Saving..."
@@ -1730,6 +1765,10 @@ msgstr "You have unsaved changes. Switching cloud workspace before saving may ca
 #: src/components/modals/AccountDialog.tsx
 #~ msgid "your account"
 #~ msgstr "your account"
+
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Your edits"
+msgstr "Your edits"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Your rendered document will appear here."

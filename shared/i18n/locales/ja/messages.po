@@ -123,6 +123,10 @@ msgstr "ローカルを採用"
 msgid "Account and tools"
 msgstr "アカウントとツール"
 
+#: shared/components/DraftNotice.tsx
+msgid "Account changed. Saving paused. Copy your edits before reloading."
+msgstr "アカウントが変更されました。再読み込みの前に編集内容をコピーしてください。"
+
 #. placeholder {0}: column.name
 #. placeholder {0}: lane.name
 #: shared/components/board/StatusActionsMenu.tsx
@@ -218,6 +222,10 @@ msgstr ""
 #: shared/components/board/BoardPeek.tsx
 msgid "Additional information"
 msgstr "追加情報"
+
+#: shared/components/NoteProperties.tsx
+msgid "Advanced"
+msgstr "詳細"
 
 #: shared/components/board/BoardCalendar.tsx
 msgid "Agenda"
@@ -411,6 +419,10 @@ msgstr ""
 msgid "Changes save automatically."
 msgstr "変更は自動的に保存されます。"
 
+#: shared/components/NoteProperties.tsx
+msgid "Check the YAML header in the Markdown source before editing properties."
+msgstr "Markdown ソースの YAML ヘッダーを確認してからプロパティを編集してください。"
+
 #: shared/components/board/SwimlaneDeleteDialog.tsx
 #~ msgid "Choose another row, then update the cards first."
 #~ msgstr ""
@@ -525,6 +537,10 @@ msgstr "コピーしました"
 #: shared/components/board/LaneDetailsPopover.tsx
 msgid "Copy"
 msgstr "コピー"
+
+#: shared/components/DraftNotice.tsx
+msgid "Copy draft"
+msgstr "下書きをコピー"
 
 #: shared/components/board/LaneDetailsPopover.tsx
 msgid "Copy failed."
@@ -700,6 +716,10 @@ msgstr "説明"
 msgid "Diagram error"
 msgstr "図のエラー"
 
+#: shared/components/DraftNotice.tsx
+msgid "Discard draft"
+msgstr "下書きを破棄"
+
 #: shared/components/board/BoardWorkScope.tsx
 msgid "Dismiss"
 msgstr ""
@@ -785,6 +805,10 @@ msgstr ""
 msgid "Edit comment"
 msgstr ""
 
+#: shared/components/NoteProperties.tsx
+msgid "Edit this value in the Markdown source."
+msgstr "この値は Markdown ソースで編集してください。"
+
 #: shared/components/board/BoardPeek.tsx
 msgid "edited"
 msgstr ""
@@ -800,6 +824,10 @@ msgstr "エディター"
 #: shared/components/SettingsPanel.tsx
 msgid "Editor and preview. Keyboard changes last until you switch documents."
 msgstr "編集とプレビューに適用します。ショートカットの変更は文書を切り替えるまで有効です。"
+
+#: shared/components/NoteProperties.tsx
+msgid "Edits are written back to YAML frontmatter."
+msgstr "変更は YAML フロントマターに書き込まれます。"
 
 #: shared/components/board/BoardSurface.tsx
 msgid "Exit fullscreen"
@@ -1378,6 +1406,7 @@ msgid "Project timeline"
 msgstr ""
 
 #: shared/components/board/BoardPeek.tsx
+#: shared/components/NoteProperties.tsx
 msgid "Properties"
 msgstr "プロパティ"
 
@@ -1388,6 +1417,10 @@ msgstr ""
 #: shared/components/board/SwimlaneDeleteDialog.tsx
 msgid "Recommended"
 msgstr "推奨"
+
+#: shared/components/DraftNotice.tsx
+msgid "Recovery storage is full or unavailable. Save before leaving this note."
+msgstr "復元データを保存できません。移動前に保存してください。"
 
 #: shared/components/board/BoardSurface.tsx
 msgid "Refresh"
@@ -1898,6 +1931,11 @@ msgstr "本文フォント"
 msgid "Text size"
 msgstr "本文サイズ"
 
+#: shared/components/DraftNotice.tsx
+msgid "The saved note has changed. Copy any text you need before dismissing "
+"this draft."
+msgstr ""
+
 #: shared/components/board/BoardSurface.tsx
 msgid "This board is read-only."
 msgstr ""
@@ -1950,6 +1988,10 @@ msgstr ""
 #: shared/components/board/BoardPeek.tsx
 msgid "Unsafe link blocked: {url}"
 msgstr ""
+
+#: shared/components/DraftNotice.tsx
+msgid "Unsaved draft from another revision"
+msgstr "別のバージョンの未保存の下書き"
 
 #: shared/components/board/BoardCalendar.tsx
 #: shared/components/board/BoardGantt.tsx

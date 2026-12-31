@@ -31,6 +31,7 @@ export interface AppState {
   originalContent: string;
   editorContent: string;
   isDirty: boolean;
+  diskConflict: { path: string; disk: string | null; error?: string } | null;
   // Draft mode: an in-memory untitled document with no disk path yet.
   // Created via Cmd/Ctrl+N; saved through a "save as" flow (NEW_DRAFT/COMMIT_DRAFT).
   isDraft: boolean;
@@ -91,7 +92,9 @@ export type AppAction =
   | { type: "OPEN_WORKSPACE"; workspace: WorkspaceSnapshot }
   | { type: "OPEN_FILE"; path: string; relativePath: string; content: string; kind: EntryKind }
   | { type: "SET_EDITOR_CONTENT"; content: string; sync?: boolean }
-  | { type: "SAVE_FILE" }
+  | { type: "SAVE_FILE"; path: string; content: string; base: string }
+  | { type: "DISK_CONFLICT"; conflict: AppState["diskConflict"] }
+  | { type: "RELOAD_AFTER_COPY"; path: string; copied: string; disk: string }
   | { type: "CLEAR_DOCUMENT" }
   // Draft lifecycle: NEW_DRAFT creates an in-memory untitled document (no disk
   // path, never written to appStorage). COMMIT_DRAFT promotes a draft to a real
@@ -99,6 +102,7 @@ export type AppAction =
   | { type: "NEW_DRAFT" }
   | { type: "COMMIT_DRAFT"; path: string; relativePath: string }
   | { type: "DISCARD_DRAFT" }
+  | { type: "MOVE_OPEN_DOCUMENT"; root: string; from: string; to: string }
   | { type: "UPDATE_WORKSPACE"; workspace: WorkspaceSnapshot }
   | { type: "SET_SYNC_SESSION"; token: string; username: string; siteUrl: string; profile: CloudProfile }
   | { type: "SET_CLOUD_PROFILE"; profile: CloudProfile }
@@ -156,6 +160,7 @@ const initialState: AppState = {
   originalContent: "",
   editorContent: "",
   isDirty: false,
+  diskConflict: null,
   isDraft: false,
   isLoading: false,
   workspace: null,
@@ -257,6 +262,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         currentPath: action.path,
         currentRelativePath: action.relativePath,
         currentKind: action.kind,
+        diskConflict: null,
         originalContent: action.content,
         editorContent: action.content,
         isDirty: false,
@@ -281,7 +287,15 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       };
     }
     case "SAVE_FILE":
-      return { ...state, originalContent: state.editorContent, isDirty: false };
+      if (state.currentPath !== action.path || state.originalContent !== action.base) return state;
+      return { ...state, originalContent: action.content, isDirty: state.editorContent !== action.content, diskConflict: null };
+    case "DISK_CONFLICT":
+      if (action.conflict && state.currentPath !== action.conflict.path) return state;
+      return { ...state, diskConflict: action.conflict };
+    case "RELOAD_AFTER_COPY":
+      if (action.path !== state.currentPath || action.copied !== state.editorContent) return state;
+      return { ...state, editorContent: action.disk, originalContent: action.disk, isDirty: false,
+        diskConflict: null, editorContentVersion: state.editorContentVersion + 1 };
     case "CLEAR_DOCUMENT":
       appStorage.set("lastFilePath", "");
       return {
@@ -360,6 +374,14 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         pendingAiProposal: null,
         mode: getMode({ workspace: state.workspace, currentPath: "", isDraft: false }),
       };
+    case "MOVE_OPEN_DOCUMENT": {
+      if (state.workspace?.rootPath !== action.root ||
+          (state.currentRelativePath !== action.from && !state.currentRelativePath.startsWith(action.from + "/"))) return state;
+      const currentRelativePath = action.to + state.currentRelativePath.slice(action.from.length);
+      const currentPath = action.root + "/" + currentRelativePath;
+      appStorage.set("lastFilePath", currentPath);
+      return { ...state, currentPath, currentRelativePath, diskConflict: null };
+    }
     case "UPDATE_WORKSPACE":
       return { ...state, workspace: action.workspace };
     case "SET_SYNC_SESSION": {

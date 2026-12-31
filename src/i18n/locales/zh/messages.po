@@ -141,8 +141,8 @@ msgid "Added to favorites."
 msgstr "已添加到收藏。"
 
 #: src/components/editor/EditorShell.tsx
-msgid "Advanced"
-msgstr "高级"
+#~ msgid "Advanced"
+#~ msgstr "高级"
 
 #: src/components/editor/FindBar.tsx
 msgid "All"
@@ -197,6 +197,11 @@ msgstr "粗体"
 #: src/components/editor/EditorShell.tsx
 msgid "Bold - Ctrl+B"
 msgstr "粗体 - Ctrl+B"
+
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Both versions are intact. Save your edits to a new file to reload the "
+"disk version, or close to keep editing."
+msgstr ""
 
 #: src/components/modals/AccountDialog.tsx
 msgid "Bound"
@@ -408,6 +413,10 @@ msgstr "无法准备 PDF 导出。"
 msgid "Could not prepare PDF page."
 msgstr "无法准备 PDF 页面。"
 
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Could not save"
+msgstr "未能保存"
+
 #: src/components/modals/CreateFolderDialog.tsx
 #: src/components/modals/NewResourceDialog.tsx
 msgid "Create"
@@ -615,8 +624,8 @@ msgid "Edit properties in the board"
 msgstr "在看板中编辑属性"
 
 #: src/components/editor/EditorShell.tsx
-msgid "Edits are written back to YAML frontmatter."
-msgstr "编辑内容将写回 YAML frontmatter。"
+#~ msgid "Edits are written back to YAML frontmatter."
+#~ msgstr "编辑内容将写回 YAML frontmatter。"
 
 #: src/components/sidebar/Sidebar.tsx
 msgid "Empty trash"
@@ -668,6 +677,11 @@ msgstr "收藏"
 #: src/components/sidebar/Sidebar.tsx
 msgid "Favorites"
 msgstr "收藏"
+
+#: src/components/modals/DiskConflictDialog.tsx
+#: src/hooks/useFileSystem.ts
+msgid "File changed on disk"
+msgstr "磁盘上的文件已更改"
 
 #~ msgid "Filter"
 #~ msgstr "筛选"
@@ -802,6 +816,10 @@ msgstr "斜体 - Ctrl+I"
 #: src/components/modals/NewResourceDialog.tsx
 msgid "Kanban board"
 msgstr "看板"
+
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Keep editing"
+msgstr "继续编辑"
 
 #: src/components/layout/Header.tsx
 msgid "Language"
@@ -1033,6 +1051,10 @@ msgstr "未安装"
 msgid "Numbered list"
 msgstr "有序列表"
 
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "On disk"
+msgstr "磁盘版本"
+
 #: src/components/editor/EditorShell.tsx
 msgid "Only web, email, and phone links can be opened from preview."
 msgstr "预览中只能打开网页、邮件和电话链接。"
@@ -1161,8 +1183,8 @@ msgid "Profile"
 msgstr "个人资料"
 
 #: src/components/editor/EditorShell.tsx
-msgid "Properties"
-msgstr "属性"
+#~ msgid "Properties"
+#~ msgstr "属性"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Properties, outline, links, and publish."
@@ -1321,6 +1343,14 @@ msgstr "重试"
 msgid "Save"
 msgstr "保存"
 
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Save a copy"
+msgstr "另存副本"
+
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Save a copy and reload"
+msgstr "另存副本并重新加载"
+
 #~ msgid "Save as template"
 #~ msgstr "存为模板"
 
@@ -1344,6 +1374,10 @@ msgstr "已保存 {0}。"
 #: src/hooks/useFileSystem.ts
 msgid "Saved {trimmed}."
 msgstr "已保存 {trimmed}。"
+
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Saved a separate copy."
+msgstr "已另存副本。"
 
 #: src/hooks/useFileSystem.ts
 msgid "Saving..."
@@ -1653,6 +1687,10 @@ msgstr "您有未保存的更改。在保存前切换云工作区可能导致冲
 #: src/components/modals/AccountDialog.tsx
 #~ msgid "your account"
 #~ msgstr "您的账户"
+
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Your edits"
+msgstr "你的编辑"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Your rendered document will appear here."

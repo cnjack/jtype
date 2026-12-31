@@ -5,9 +5,13 @@ import { adjustZoom, changeAppearance, useAppearance, useDocumentZoom } from '@s
 import { useEffect, useState, useRef, useCallback, useMemo, memo, lazy, Suspense } from 'react'
 import { Menu, MenuButton, MenuItems, MenuItem, Dialog, DialogPanel } from '@headlessui/react'
 import { Link, useLocation, useNavigate, useOutletContext, useParams, useSearchParams } from 'react-router-dom'
-import { api, getStoredUsername, setSessionId, type WorkspaceSummary, type DocumentListItem, type FolderListItem, type DomainResponse, type TrashItem, type MemberInfo, type InviteListItem, type InviteResponse, type PublishStatusResponse, type BlobManifestEntry } from '../api'
+import { api, getStoredToken, getStoredUsername, setSessionId, type WorkspaceSummary, type DocumentListItem, type FolderListItem, type DomainResponse, type TrashItem, type MemberInfo, type InviteListItem, type InviteResponse, type PublishStatusResponse, type BlobManifestEntry } from '../api'
 import { renderToContainer } from '@shared/lib/markdown'
-import { parseFrontmatter, writeFrontmatter } from '@shared/lib/frontmatter'
+import { DraftNotice } from '@shared/components/DraftNotice'
+import { useNoteDraft } from '@shared/hooks/useNoteDraft'
+import { draftKey } from '@shared/lib/noteDraft'
+import { NoteProperties } from '@shared/components/NoteProperties'
+import { inspectProperties } from '@shared/lib/noteProperties'
 import type { EditorMode } from '@shared/lib/types'
 import { isBoardPath, isBinaryDocumentPath, isDiagramTextPath, isMarkdownPath, resourceTypeForPath } from '@shared/lib/fileTypes'
 import { usePrompt, useConfirm } from '@shared/components/PromptDialogContext'
@@ -126,8 +130,8 @@ export function Workspace() {
     setMobileSidebarOpen(true)
   }
   const { openPreferences } = useOutletContext<{ openPreferences: () => void }>()
-  const [loadedContentHash, setLoadedContentHash] = useState<string | null>(null)
-  const [loadedContent, setLoadedContent] = useState<string | null>(null)
+  const [loadedContentHash, setLoadedContentHash] = useState('')
+  const [loadedContent, setLoadedContent] = useState('')
   const [newWorkspaceName, setNewWorkspaceName] = useState('')
   const [query, setQuery] = useState('')
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set<string>())
@@ -137,8 +141,22 @@ export function Workspace() {
   const [createDialogOpen, setCreateDialogOpen] = useState(false)
   const [createDialogBaseDir, setCreateDialogBaseDir] = useState('')
   const { status: wsStatus, sessionId: wsSessionId, subscribe: wsSubscribe } = useWorkspaceSocket(workspace?.id)
-  const { hasPending, pendingCount, reconciling, saveOffline, reconcile } = useOfflineSync(workspace?.id)
   const canEditContent = workspace?.role !== 'viewer'
+  const [{ user, token }] = useState(() => ({ user: getStoredUsername(), token: getStoredToken() }))
+  const sameSession = () => getStoredUsername() === user && getStoredToken() === token
+  const [expired, setExpired] = useState(false)
+  useEffect(() => {
+    const check = () => setExpired(!sameSession())
+    window.addEventListener('storage', check)
+    return () => window.removeEventListener('storage', check)
+  }, [user, token])
+  const { hasPending, pendingCount, reconciling, saveOffline, reconcile, pendingFor, acknowledge } =
+    useOfflineSync(canEditContent ? workspace?.id : undefined, user, token)
+  const current = { workspaceId, selectedDoc, docContent, dirty, user, canEditContent }
+  const active = useRef(current)
+  active.current = current
+  const opening = useRef(0)
+  const writing = useRef<Promise<boolean> | null>(null)
   const canManageWorkspace = workspace?.role === 'owner' || workspace?.role === 'admin'
 
   const showTooltip = useCallback((label: string, element: HTMLElement) => {
@@ -279,6 +297,8 @@ export function Workspace() {
                 setStaleWarning({ editedBy: event.editedBy || 'another user', wasDirty: true })
               } else {
                 api.getDocument(workspace.id, selectedDoc).then(doc => {
+                  if (!sameSession() || active.current.workspaceId !== workspace.id || active.current.selectedDoc !== selectedDoc ||
+                      active.current.dirty || active.current.docContent !== docContent || hasPending) return
                   setDocContent(doc.content)
                   setLoadedContentHash(doc.contentHash)
                   setLoadedContent(doc.content)
@@ -295,6 +315,7 @@ export function Workspace() {
             if (curDoc && event.relativePath === curDoc.relativePath) {
               setStatusMessage(t`This document was deleted by another user.`)
               setTimeout(() => setStatusMessage(''), 4000)
+              if (active.current.dirty) break
               setSelectedDoc(null)
               setDocContent('')
               setDirty(false)
@@ -318,30 +339,39 @@ export function Workspace() {
           break
       }
     })
-  }, [wsSubscribe, wsSessionId, workspace?.id, selectedDoc, documents, dirty])
+  }, [wsSubscribe, wsSessionId, workspace?.id, selectedDoc, documents, dirty, docContent, hasPending])
 
   useEffect(() => {
-    if (wsStatus === 'connected' && hasPending && workspace?.id) {
-      const token = localStorage.getItem('jtype.token')
-      if (token) {
-        reconcile(token).then(result => {
-          if (result.conflicts > 0) {
-            setStaleWarning({ editedBy: 'sync conflict', wasDirty: false })
-          }
-          if (result.pushed > 0) {
-            setStatusMessage(`${result.pushed} offline change${result.pushed > 1 ? 's' : ''} synced.`)
-            setTimeout(() => setStatusMessage(''), 3000)
-          }
-          if (result.conflicts > 0) {
-            setStatusMessage(`${result.conflicts} conflict${result.conflicts > 1 ? 's' : ''} need attention.`)
-            setTimeout(() => setStatusMessage(''), 5000)
-          }
-          api.listDocuments(workspace.id).then(setDocuments)
-          api.listFolders(workspace.id).then(setFolders)
-        })
-      }
+    if (!hasPending || !workspace?.id || expired) return
+    const retry = () => {
+      if (!sameSession() || writing.current || !navigator.onLine) return
+      void reconcile((sent, result) => {
+        const now = active.current
+        if (!sameSession() || now.workspaceId !== workspace.id || now.selectedDoc !== sent.documentId) return
+        const newer = now.dirty || now.docContent !== sent.content
+        if (newer && result.content !== sent.content) {
+          setStaleWarning({ editedBy: 'sync conflict', wasDirty: true })
+          return
+        }
+        if (!newer) setDocContent(result.content)
+        setLoadedContent(result.content)
+        setLoadedContentHash(result.contentHash)
+        setStaleWarning(null)
+      }).then(result => {
+        if (!result || !sameSession() || active.current.workspaceId !== workspace.id) return
+        if (result.conflicts.includes(active.current.selectedDoc ?? '')) {
+          setStaleWarning({ editedBy: 'sync conflict', wasDirty: true })
+        }
+        if (result.pushed) {
+          setStatusMessage(`${result.pushed} offline change(s) synced.`)
+          void api.listDocuments(workspace.id).then(setDocuments).catch(() => {})
+        }
+      }).catch(error => setStatusMessage(String(error)))
     }
-  }, [wsStatus, hasPending, workspace?.id, reconcile])
+    if (wsStatus === 'connected') retry()
+    window.addEventListener('online', retry)
+    return () => window.removeEventListener('online', retry)
+  }, [wsStatus, hasPending, workspace?.id, reconcile, expired])
 
   useEffect(() => {
     if (wsStatus === 'connected' || !workspace?.id) return
@@ -352,17 +382,30 @@ export function Workspace() {
     return () => clearInterval(timer)
   }, [wsStatus, workspace?.id])
 
+  async function flushNote() {
+    if (!dirty || !selectedDoc || !isMarkdownDoc) return true
+    const ok = await (writing.current ?? saveDocument())
+    return ok && active.current.docContent === docContent && active.current.selectedDoc === selectedDoc
+  }
+
   async function openDocument(docId: string) {
-    if (!workspaceId) return
+    const seq = ++opening.current
+    if (!workspaceId || !sameSession() || !(await flushNote())) return
+    const start = active.current
     const [doc, publish] = await Promise.all([
       api.getDocument(workspaceId, docId),
       api.getPublishStatus(workspaceId, docId).catch(() => null),
     ])
+    const pending = await pendingFor(docId)
+    if (!sameSession() || seq !== opening.current || active.current.workspaceId !== workspaceId || active.current.user !== user ||
+        active.current.docContent !== start.docContent || active.current.selectedDoc !== start.selectedDoc) return
+    const offline = pending?.content === doc.content ? null : pending
+    setStaleWarning(offline && offline.baseContentHash !== doc.contentHash ? { editedBy: 'sync conflict', wasDirty: true } : null)
     setSelectedBlob(null)
     setSelectedDoc(docId)
-    setDocContent(doc.content)
-    setLoadedContentHash(doc.contentHash)
-    setLoadedContent(doc.content)
+    setDocContent(offline?.content ?? doc.content)
+    setLoadedContentHash(offline?.baseContentHash ?? doc.contentHash)
+    setLoadedContent(offline?.baseContent ?? doc.content)
     setPublishState(publish)
     setDirty(false)
   }
@@ -373,13 +416,13 @@ export function Workspace() {
   const [searchParams, setSearchParams] = useSearchParams()
   useEffect(() => {
     const doc = searchParams.get('doc')
-    if (!doc || !workspaceId) return
+    if (!doc || !workspaceId || workspace?.id !== workspaceId) return
     void openDocument(doc).catch(() => {})
     const next = new URLSearchParams(searchParams)
     next.delete('doc')
     setSearchParams(next, { replace: true })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams, workspaceId])
+  }, [searchParams, workspaceId, workspace?.id])
 
   // Active (non-tombstoned) PDF blobs — the binary documents shown in the tree.
   const pdfBlobs = useMemo(
@@ -392,10 +435,13 @@ export function Workspace() {
     try { setBlobs(await api.listBlobs(workspaceId)) } catch { /* best-effort */ }
   }, [workspaceId])
 
-  const openBlob = useCallback((relativePath: string) => {
+  async function openBlob(relativePath: string) {
+    const seq = ++opening.current
+    if (!(await flushNote()) || seq !== opening.current) return
     setSelectedDoc(null)
     setSelectedBlob(relativePath)
-  }, [])
+    setDirty(false)
+  }
 
   // Import a binary document (PDF) into the path-keyed blob store so it syncs to
   // the desktop and shows as a first-class tree entry.
@@ -422,40 +468,76 @@ export function Workspace() {
   // `overrideContent` lets a canvas editor (Excalidraw) hand us the latest
   // serialized scene synchronously on Ctrl+S, bypassing its onChange debounce so
   // we never persist a stale snapshot.
-  async function saveDocument(overrideContent?: string) {
-    if (!workspaceId || !selectedDoc) return
+  function saveDocument(overrideContent?: string): Promise<boolean> {
+    if (writing.current) return writing.current
+    const task = writeDocument(overrideContent).finally(() => {
+      writing.current = null
+      setSaving(false)
+    })
+    writing.current = task
+    return task
+  }
+
+  async function writeDocument(overrideContent?: string): Promise<boolean> {
+    if (!sameSession()) { setExpired(true); return false }
+    if (!workspaceId || !selectedDoc || workspace?.id !== workspaceId || reconciling) return false
     if (!canEditContent) {
       setStatusMessage(t`Viewer access is read-only.`)
-      setTimeout(() => setStatusMessage(''), 3000)
-      return
+      return false
     }
     const doc = documents.find(d => d.id === selectedDoc)
-    if (!doc) return
+    if (!doc) return false
     const content = overrideContent ?? docContent
     if (overrideContent !== undefined) setDocContent(overrideContent)
+    const sameNote = () => active.current.workspaceId === workspaceId && active.current.selectedDoc === selectedDoc &&
+      sameSession() && active.current.user === user && active.current.canEditContent
     setSaving(true)
     try {
-      const parsedDoc = parseFrontmatter(content)
+      const title = inspectProperties(content)?.fields.title?.text
+      const previous = await pendingFor(selectedDoc)
+      if (!sameNote()) return false
+      let result
       try {
-        const result = await api.saveDocument(workspaceId, {
+        result = await api.saveDocument(workspaceId, {
+          documentId: selectedDoc,
           relativePath: doc.relativePath,
           content,
-          title: parsedDoc.data.title || undefined,
+          title: title || undefined,
           baseContentHash: loadedContentHash || undefined,
-          baseContent: loadedContent || undefined,
+          baseContent: loadedContentHash ? loadedContent : undefined,
         })
+      } catch (error) {
+        // Explicit HTTP rejections must remain visible and retryable.
+        if (!(error instanceof TypeError) || !sameNote()) throw error
+        await saveOffline(selectedDoc, doc.relativePath, content, loadedContentHash, loadedContent)
+        if (!sameNote()) return false
+        if (active.current.docContent === content) setDirty(false)
+        setStatusMessage(t`Saved offline. Will sync when reconnected.`)
+        return false
+      }
+      if (!sameNote()) return false
+      const stored = result.content ?? content
+      const unchanged = active.current.docContent === content
+      // When a remote merge finished mid-edit, keep the sent text as merge
+      // base for the next request so the new remote lines are not deleted.
+      if (unchanged || stored === content) {
         setLoadedContentHash(result.contentHash)
-        setLoadedContent(content)
+        setLoadedContent(stored)
+      }
+      if (unchanged) {
+        setDocContent(stored)
         setDirty(false)
-        setDocuments(await api.listDocuments(workspaceId))
-        return
-      } catch { /* fall through to offline */ }
-      await saveOffline(doc.relativePath, content, loadedContentHash || '', loadedContent || '')
-      setDirty(false)
-      setStatusMessage(t`Saved offline. Will sync when reconnected.`)
-      setTimeout(() => setStatusMessage(''), 3000)
-    } finally {
-      setSaving(false)
+        setStaleWarning(null)
+      }
+      setStatusMessage('')
+      if (previous) await acknowledge(previous)
+      void api.listDocuments(workspaceId).then(rows => {
+        if (active.current.workspaceId === workspaceId) setDocuments(rows)
+      }).catch(() => {})
+      return unchanged
+    } catch (error) {
+      if (sameNote()) setStatusMessage(String(error))
+      return false
     }
   }
 
@@ -629,7 +711,7 @@ export function Workspace() {
       return
     }
     const uniqueIds = Array.from(new Set(docIds))
-    if (selectedDoc && uniqueIds.includes(selectedDoc) && dirty) await saveDocument()
+    if (selectedDoc && uniqueIds.includes(selectedDoc) && dirty && !(await saveDocument())) return
     setSaving(true)
     try {
       let selectedResult: { isPublished: boolean; publishedAt: string; contentHash: string } | undefined
@@ -687,6 +769,7 @@ export function Workspace() {
       setTimeout(() => setStatusMessage(''), 3000)
       return
     }
+    if (selectedDoc === docId && !(await flushNote())) return
     await api.deleteDocument(workspaceId, docId)
     if (selectedDoc === docId) {
       setSelectedDoc(null)
@@ -826,6 +909,16 @@ export function Workspace() {
   const isDiagramFile = selectedDocument ? isDiagramTextPath(selectedDocument.relativePath) : false
   // Only Markdown documents are publishable (diagrams/boards are opaque content).
   const isMarkdownDoc = selectedDocument ? isMarkdownPath(selectedDocument.relativePath) : false
+  const recovery = useNoteDraft({
+    identity: user && workspaceId && workspace?.id === workspaceId && selectedDoc && isMarkdownDoc && canEditContent
+      ? draftKey('web', user, workspaceId, selectedDoc) : null,
+    base: loadedContent,
+    content: docContent,
+    dirty,
+    paused: Boolean(staleWarning || saving || reconciling || expired),
+    restore: content => { setDocContent(content); setDirty(true) },
+    save: saveDocument,
+  })
   const zoomTarget = activeSection !== 'documents' ? null : selectedBlob ? 'pdfZoom' : isMarkdownDoc ? 'markdownZoom' : null
   const zoom = useDocumentZoom(zoomTarget, [workspaceId, selectedBlob ?? selectedDoc].join('/'))
   const documentLocation = selectedDocument?.relativePath && selectedDocument.relativePath.includes('/') ? selectedDocument.relativePath.replace(/\/[^/]+$/, '') : ''
@@ -860,6 +953,7 @@ export function Workspace() {
 
   return (
     <div className="grid h-full min-h-0 grid-rows-[minmax(0,1fr)_auto] overflow-hidden bg-[#f5f8f6]">
+      <DraftNotice {...recovery} expired={expired} />
       {workspace && (
         <WorkspaceSettingsDialog
           open={settingsOpen}
@@ -1058,7 +1152,7 @@ export function Workspace() {
                         className="editor-tool h-8 w-8 px-0 hover:text-red-700"
                         aria-label={t`Move to trash`}
                         title={t`Move to trash`}
-                        onClick={() => { if (selectedDoc) { void deleteDocument(selectedDoc); setSelectedDoc(null) } }}
+                        onClick={() => { if (selectedDoc) { void deleteDocument(selectedDoc) } }}
                       >
                         <TrashIcon className="h-4 w-4" />
                       </button>
@@ -1131,13 +1225,17 @@ export function Workspace() {
                     <button onClick={async () => {
                       if (!workspaceId || !selectedDocument) return
                       const doc = await api.getDocument(workspaceId, selectedDocument.id)
+                      if (active.current.selectedDoc !== selectedDoc || active.current.docContent !== docContent) return
+                      const previous = await pendingFor(selectedDocument.id)
+                      if (previous) await acknowledge(previous)
+                      if (active.current.selectedDoc !== selectedDoc || active.current.docContent !== docContent) return
                       setDocContent(doc.content)
                       setLoadedContentHash(doc.contentHash)
                       setLoadedContent(doc.content)
                       setDirty(false)
                       setStaleWarning(null)
                     }} className="text-red-600 hover:underline"><Trans>Reload{staleWarning.wasDirty ? ' (discard)' : ''}</Trans></button>
-                    {staleWarning.wasDirty && canEditContent && <button onClick={() => { saveDocument(); setStaleWarning(null) }} className="text-blue-600 hover:underline"><Trans>Save mine</Trans></button>}
+                    {staleWarning.wasDirty && canEditContent && <button onClick={() => { void saveDocument() }} className="text-blue-600 hover:underline"><Trans>Save mine</Trans></button>}
                   </div>
                 </div>
               )}
@@ -1294,7 +1392,8 @@ export function Workspace() {
                         onUnpublish={unpublishSelectedDocument}
                       />
                     )}
-                    <WebPropertiesSection
+                    <NoteProperties readOnly={!canEditContent}
+                      onSave={() => { if (dirty && !saving) void saveDocument() }}
                       content={docContent}
                       onChange={(c) => { setDocContent(c); setDirty(true) }}
                     />
@@ -2512,36 +2611,6 @@ function EditorToolbarButton({ title, disabled = false, onClick, tooltipProps, c
     <button className="editor-tool" type="button" aria-label={title} aria-disabled={disabled} {...tooltipProps} onClick={() => { if (!disabled) onClick() }}>
       {children}
     </button>
-  )
-}
-
-function WebPropertiesSection({ content, onChange }: { content: string; onChange: (c: string) => void }) {
-  const parsed = parseFrontmatter(content)
-  const fields = ['title', 'description', 'tags', 'slug']
-
-  const updateField = (field: string, value: string) => {
-    const newContent = writeFrontmatter(content, { [field]: value.trim() })
-    onChange(newContent)
-  }
-
-  return (
-    <section className="document-info-section">
-      <p className="text-sm font-semibold text-stone-950"><Trans>Properties</Trans></p>
-      <p className="mt-1 text-xs text-stone-500"><Trans>Edits are written back to YAML frontmatter.</Trans></p>
-      <div className="mt-3 space-y-3">
-        {fields.map((field) => (
-          <label key={field} className="block">
-            <span className="field-label">{field}</span>
-            <input
-              className="field-input"
-              defaultValue={parsed.data[field] ?? ''}
-              aria-label={field}
-              onBlur={(e) => updateField(field, e.target.value)}
-            />
-          </label>
-        ))}
-      </div>
-    </section>
   )
 }
 

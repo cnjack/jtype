@@ -141,8 +141,8 @@ msgid "Added to favorites."
 msgstr "お気に入りに追加しました。"
 
 #: src/components/editor/EditorShell.tsx
-msgid "Advanced"
-msgstr "詳細"
+#~ msgid "Advanced"
+#~ msgstr "詳細"
 
 #: src/components/editor/FindBar.tsx
 msgid "All"
@@ -197,6 +197,11 @@ msgstr "太字"
 #: src/components/editor/EditorShell.tsx
 msgid "Bold - Ctrl+B"
 msgstr "太字 - Ctrl+B"
+
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Both versions are intact. Save your edits to a new file to reload the "
+"disk version, or close to keep editing."
+msgstr ""
 
 #: src/components/modals/AccountDialog.tsx
 msgid "Bound"
@@ -408,6 +413,10 @@ msgstr "PDF エクスポートの準備ができませんでした。"
 msgid "Could not prepare PDF page."
 msgstr "PDF ページの準備ができませんでした。"
 
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Could not save"
+msgstr "保存できません"
+
 #: src/components/modals/CreateFolderDialog.tsx
 #: src/components/modals/NewResourceDialog.tsx
 msgid "Create"
@@ -615,8 +624,8 @@ msgid "Edit properties in the board"
 msgstr "ボードでプロパティを編集"
 
 #: src/components/editor/EditorShell.tsx
-msgid "Edits are written back to YAML frontmatter."
-msgstr "編集内容は YAML フロントマターに書き戻されます。"
+#~ msgid "Edits are written back to YAML frontmatter."
+#~ msgstr "編集内容は YAML フロントマターに書き戻されます。"
 
 #: src/components/sidebar/Sidebar.tsx
 msgid "Empty trash"
@@ -668,6 +677,11 @@ msgstr "お気に入り"
 #: src/components/sidebar/Sidebar.tsx
 msgid "Favorites"
 msgstr "お気に入り"
+
+#: src/components/modals/DiskConflictDialog.tsx
+#: src/hooks/useFileSystem.ts
+msgid "File changed on disk"
+msgstr "ディスク上のファイルが変更されました"
 
 #~ msgid "Filter"
 #~ msgstr ""
@@ -802,6 +816,10 @@ msgstr "斜体 - Ctrl+I"
 #: src/components/modals/NewResourceDialog.tsx
 msgid "Kanban board"
 msgstr "カンバンボード"
+
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Keep editing"
+msgstr "編集を続ける"
 
 #: src/components/layout/Header.tsx
 msgid "Language"
@@ -1033,6 +1051,10 @@ msgstr "未インストール"
 msgid "Numbered list"
 msgstr ""
 
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "On disk"
+msgstr "ディスク上の内容"
+
 #: src/components/editor/EditorShell.tsx
 msgid "Only web, email, and phone links can be opened from preview."
 msgstr "プレビューからはウェブ、メール、電話リンクのみ開けます。"
@@ -1161,8 +1183,8 @@ msgid "Profile"
 msgstr "プロフィール"
 
 #: src/components/editor/EditorShell.tsx
-msgid "Properties"
-msgstr "プロパティ"
+#~ msgid "Properties"
+#~ msgstr "プロパティ"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Properties, outline, links, and publish."
@@ -1321,6 +1343,14 @@ msgstr ""
 msgid "Save"
 msgstr "保存"
 
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Save a copy"
+msgstr "コピーを保存"
+
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Save a copy and reload"
+msgstr "コピーを保存して再読み込み"
+
 #~ msgid "Save as template"
 #~ msgstr ""
 
@@ -1344,6 +1374,10 @@ msgstr ""
 #: src/hooks/useFileSystem.ts
 msgid "Saved {trimmed}."
 msgstr ""
+
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Saved a separate copy."
+msgstr "コピーを保存しました。"
 
 #: src/hooks/useFileSystem.ts
 msgid "Saving..."
@@ -1653,6 +1687,10 @@ msgstr "未保存の変更があります。保存する前にクラウドワー
 #: src/components/modals/AccountDialog.tsx
 #~ msgid "your account"
 #~ msgstr "あなたのアカウント"
+
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Your edits"
+msgstr "編集中の内容"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Your rendered document will appear here."

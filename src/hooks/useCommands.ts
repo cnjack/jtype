@@ -69,7 +69,7 @@ export function useCommands(fs: ReturnType<typeof import("./useFileSystem").useF
       // Works in every mode — including empty (welcome) and single-file —
       // because a draft has no disk path and no workspace dependency.
       isEnabled: () => !isCloudViewer,
-      run: () => dispatch({ type: "NEW_DRAFT" }),
+      run: async () => { if (await fs.flushNote()) dispatch({ type: "NEW_DRAFT" }); },
     },
     {
       id: "file.new",

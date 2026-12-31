@@ -11,6 +11,18 @@ Click the gear at the bottom of the file tree or press **⌘,** on Mac or **Ctrl
 
 Changes apply immediately, including in a read-only cloud workspace. Preferences stay in the current desktop app or browser profile. They do not change the file or sync to other devices. On upgrade, the old combined zoom resets once to 100%.
 
+## Autosave and recovery
+
+Named Markdown documents save after about 1.5 seconds of inactivity. Switching notes triggers an immediate save attempt. You can also press **⌘/Ctrl+S**. Untitled drafts still need a save location.
+
+- If a write fails, keep the window open and retry. When you reopen a note, JType checks for a local draft. If the saved version changed, copy any text you want to keep before discarding the draft.
+- On desktop, compare external changes with your edits. **Save a copy and reload** keeps your edits in a new file and the external version in the original. Save a copy for read-only or hard-linked files.
+- On the Web, edits to an open note can be queued in this browser and retried after reconnection. Reloading the workspace needs a connection. Keep site data until sync completes. Switching accounts pauses saving. Sync legacy offline changes before upgrading because older queued edits lack an account identifier.
+
+## Edit document properties
+
+In Document info, edit a simple field such as title. The inspector keeps the rest of the header and body intact. Edit lists, nested values, and multiline blocks directly in Markdown. With an invalid YAML header, correct the source before using these fields. Viewers can inspect properties without changing them.
+
 ## The slash menu
 
 Type `/` at the **start of a line** and a small insert menu opens at the caret. Keep typing to filter (`/tab` finds *Table*), navigate with ↑/↓, and press Enter to insert. Escape closes it.

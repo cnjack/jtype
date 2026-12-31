@@ -123,6 +123,10 @@ msgstr "Accept local"
 msgid "Account and tools"
 msgstr "Account and tools"
 
+#: shared/components/DraftNotice.tsx
+msgid "Account changed. Saving paused. Copy your edits before reloading."
+msgstr "Account changed. Saving paused. Copy your edits before reloading."
+
 #. placeholder {0}: column.name
 #. placeholder {0}: lane.name
 #: shared/components/board/StatusActionsMenu.tsx
@@ -219,6 +223,10 @@ msgstr "Added comment"
 #: shared/components/board/BoardPeek.tsx
 msgid "Additional information"
 msgstr "Additional information"
+
+#: shared/components/NoteProperties.tsx
+msgid "Advanced"
+msgstr "Advanced"
 
 #: shared/components/board/BoardCalendar.tsx
 msgid "Agenda"
@@ -412,6 +420,10 @@ msgstr "Changed status"
 msgid "Changes save automatically."
 msgstr "Changes save automatically."
 
+#: shared/components/NoteProperties.tsx
+msgid "Check the YAML header in the Markdown source before editing properties."
+msgstr "Check the YAML header in the Markdown source before editing properties."
+
 #: shared/components/board/SwimlaneDeleteDialog.tsx
 #~ msgid "Choose another row, then update the cards first."
 #~ msgstr "Choose another row, then update the cards first."
@@ -527,6 +539,10 @@ msgstr "Copied"
 #: shared/components/board/LaneDetailsPopover.tsx
 msgid "Copy"
 msgstr "Copy"
+
+#: shared/components/DraftNotice.tsx
+msgid "Copy draft"
+msgstr "Copy draft"
 
 #: shared/components/board/LaneDetailsPopover.tsx
 msgid "Copy failed."
@@ -702,6 +718,10 @@ msgstr "Description"
 msgid "Diagram error"
 msgstr "Diagram error"
 
+#: shared/components/DraftNotice.tsx
+msgid "Discard draft"
+msgstr "Discard draft"
+
 #: shared/components/board/BoardWorkScope.tsx
 msgid "Dismiss"
 msgstr "Dismiss"
@@ -787,6 +807,10 @@ msgstr "e.g. JT"
 msgid "Edit comment"
 msgstr "Edit comment"
 
+#: shared/components/NoteProperties.tsx
+msgid "Edit this value in the Markdown source."
+msgstr "Edit this value in the Markdown source."
+
 #: shared/components/board/BoardPeek.tsx
 msgid "edited"
 msgstr "edited"
@@ -802,6 +826,10 @@ msgstr "Editor"
 #: shared/components/SettingsPanel.tsx
 msgid "Editor and preview. Keyboard changes last until you switch documents."
 msgstr "Editor and preview. Keyboard changes last until you switch documents."
+
+#: shared/components/NoteProperties.tsx
+msgid "Edits are written back to YAML frontmatter."
+msgstr "Edits are written back to YAML frontmatter."
 
 #: shared/components/board/BoardSurface.tsx
 msgid "Exit fullscreen"
@@ -1392,6 +1420,7 @@ msgid "Project timeline"
 msgstr "Project timeline"
 
 #: shared/components/board/BoardPeek.tsx
+#: shared/components/NoteProperties.tsx
 msgid "Properties"
 msgstr "Properties"
 
@@ -1402,6 +1431,10 @@ msgstr "React"
 #: shared/components/board/SwimlaneDeleteDialog.tsx
 msgid "Recommended"
 msgstr "Recommended"
+
+#: shared/components/DraftNotice.tsx
+msgid "Recovery storage is full or unavailable. Save before leaving this note."
+msgstr "Recovery storage is full or unavailable. Save before leaving this note."
 
 #: shared/components/board/BoardSurface.tsx
 msgid "Refresh"
@@ -1914,6 +1947,12 @@ msgstr "Text font"
 msgid "Text size"
 msgstr "Text size"
 
+#: shared/components/DraftNotice.tsx
+msgid "The saved note has changed. Copy any text you need before dismissing "
+"this draft."
+msgstr "The saved note has changed. Copy any text you need before dismissing "
+"this draft."
+
 #: shared/components/board/BoardSurface.tsx
 msgid "This board is read-only."
 msgstr "This board is read-only."
@@ -1966,6 +2005,10 @@ msgstr "unsafe"
 #: shared/components/board/BoardPeek.tsx
 msgid "Unsafe link blocked: {url}"
 msgstr "Unsafe link blocked: {url}"
+
+#: shared/components/DraftNotice.tsx
+msgid "Unsaved draft from another revision"
+msgstr "Unsaved draft from another revision"
 
 #: shared/components/board/BoardCalendar.tsx
 #: shared/components/board/BoardGantt.tsx

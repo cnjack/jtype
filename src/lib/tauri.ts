@@ -25,8 +25,11 @@ export const tauri = {
   readFile(path: string) {
     return invoke<string>("read_markdown_file", { path });
   },
-  writeFile(path: string, content: string) {
-    return invoke("write_markdown_file", { path, content });
+  writeFile(path: string, content: string, expectedContent?: string) {
+    return invoke<boolean>("write_markdown_file", { path, content, expectedContent });
+  },
+  createCopy(path: string, content: string) {
+    return invoke<boolean>("write_markdown_file", { path, content, createOnly: true });
   },
   writeBinaryFile(path: string, content: number[]) {
     return invoke("write_binary_file", { path, content });
@@ -103,7 +106,7 @@ export const tauri = {
   listVaultBindings() {
     return invoke<VaultBinding[]>("list_vault_bindings");
   },
-  applyCloudDocuments(rootPath: string, documents: Array<{ relativePath: string; content: string }>, folders: SyncFolder[] = []) {
+  applyCloudDocuments(rootPath: string, documents: Array<{ relativePath: string; content: string; expectedContent?: string }>, folders: SyncFolder[] = []) {
     // `writtenPaths` = the documents actually written to disk (the apply gate
     // skips non-syncable types). Callers must advance sync-bases off this, not
     // off the requested set, or a skipped file gets a poisoned base.

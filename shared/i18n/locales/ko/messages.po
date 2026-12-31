@@ -123,6 +123,10 @@ msgstr "로컈 수낙"
 msgid "Account and tools"
 msgstr "계정 및 도구"
 
+#: shared/components/DraftNotice.tsx
+msgid "Account changed. Saving paused. Copy your edits before reloading."
+msgstr "계정이 바뀌어 저장이 중지되었습니다. 새로고침하기 전에 편집 내용을 복사하세요."
+
 #. placeholder {0}: column.name
 #. placeholder {0}: lane.name
 #: shared/components/board/StatusActionsMenu.tsx
@@ -218,6 +222,10 @@ msgstr ""
 #: shared/components/board/BoardPeek.tsx
 msgid "Additional information"
 msgstr "추가 정보"
+
+#: shared/components/NoteProperties.tsx
+msgid "Advanced"
+msgstr "고급"
 
 #: shared/components/board/BoardCalendar.tsx
 msgid "Agenda"
@@ -411,6 +419,10 @@ msgstr ""
 msgid "Changes save automatically."
 msgstr ""
 
+#: shared/components/NoteProperties.tsx
+msgid "Check the YAML header in the Markdown source before editing properties."
+msgstr "속성을 편집하기 전에 Markdown 소스에서 YAML 헤더를 확인하세요."
+
 #: shared/components/board/SwimlaneDeleteDialog.tsx
 #~ msgid "Choose another row, then update the cards first."
 #~ msgstr ""
@@ -525,6 +537,10 @@ msgstr ""
 #: shared/components/board/LaneDetailsPopover.tsx
 msgid "Copy"
 msgstr ""
+
+#: shared/components/DraftNotice.tsx
+msgid "Copy draft"
+msgstr "초안 복사"
 
 #: shared/components/board/LaneDetailsPopover.tsx
 msgid "Copy failed."
@@ -700,6 +716,10 @@ msgstr "설명"
 msgid "Diagram error"
 msgstr "다이어그램 오류"
 
+#: shared/components/DraftNotice.tsx
+msgid "Discard draft"
+msgstr "초안 버리기"
+
 #: shared/components/board/BoardWorkScope.tsx
 msgid "Dismiss"
 msgstr ""
@@ -785,6 +805,10 @@ msgstr ""
 msgid "Edit comment"
 msgstr ""
 
+#: shared/components/NoteProperties.tsx
+msgid "Edit this value in the Markdown source."
+msgstr "Markdown 소스에서 이 값을 편집하세요."
+
 #: shared/components/board/BoardPeek.tsx
 msgid "edited"
 msgstr ""
@@ -800,6 +824,10 @@ msgstr "편집기"
 #: shared/components/SettingsPanel.tsx
 msgid "Editor and preview. Keyboard changes last until you switch documents."
 msgstr "편집기와 미리보기에 적용합니다. 단축키 변경은 문서를 바꿀 때까지 유지됩니다."
+
+#: shared/components/NoteProperties.tsx
+msgid "Edits are written back to YAML frontmatter."
+msgstr "변경 사항은 YAML 머리말에 기록됩니다."
 
 #: shared/components/board/BoardSurface.tsx
 msgid "Exit fullscreen"
@@ -1378,6 +1406,7 @@ msgid "Project timeline"
 msgstr ""
 
 #: shared/components/board/BoardPeek.tsx
+#: shared/components/NoteProperties.tsx
 msgid "Properties"
 msgstr "속성"
 
@@ -1388,6 +1417,10 @@ msgstr ""
 #: shared/components/board/SwimlaneDeleteDialog.tsx
 msgid "Recommended"
 msgstr ""
+
+#: shared/components/DraftNotice.tsx
+msgid "Recovery storage is full or unavailable. Save before leaving this note."
+msgstr "복구 저장소를 사용할 수 없습니다. 이동하기 전에 저장하세요."
 
 #: shared/components/board/BoardSurface.tsx
 msgid "Refresh"
@@ -1898,6 +1931,11 @@ msgstr "본문 글꼴"
 msgid "Text size"
 msgstr "본문 크기"
 
+#: shared/components/DraftNotice.tsx
+msgid "The saved note has changed. Copy any text you need before dismissing "
+"this draft."
+msgstr ""
+
 #: shared/components/board/BoardSurface.tsx
 msgid "This board is read-only."
 msgstr ""
@@ -1950,6 +1988,10 @@ msgstr ""
 #: shared/components/board/BoardPeek.tsx
 msgid "Unsafe link blocked: {url}"
 msgstr ""
+
+#: shared/components/DraftNotice.tsx
+msgid "Unsaved draft from another revision"
+msgstr "다른 버전의 저장하지 않은 초안"
 
 #: shared/components/board/BoardCalendar.tsx
 #: shared/components/board/BoardGantt.tsx

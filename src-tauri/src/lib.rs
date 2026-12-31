@@ -1,4 +1,5 @@
 mod cli_install;
+mod note_write;
 #[cfg(desktop)]
 mod preferences;
 mod ws_client;
@@ -77,6 +78,7 @@ struct VaultBindingStore {
 #[serde(rename_all = "camelCase")]
 struct CloudSyncDocument {
     relative_path: String,
+    expected_content: Option<String>,
     content: String,
 }
 
@@ -171,8 +173,14 @@ fn read_markdown_file(path: String) -> Result<String, String> {
 }
 
 #[tauri::command]
-fn write_markdown_file(path: String, content: String) -> Result<(), String> {
-    workspace::write_markdown(&PathBuf::from(path), &content)
+fn write_markdown_file(
+    path: String,
+    content: String,
+    expected_content: Option<String>,
+    create_only: Option<bool>,
+) -> Result<bool, String> {
+    let create = create_only.unwrap_or(false);
+    note_write::save(std::path::Path::new(&path), &content, if create { None } else { expected_content.as_deref() }, create)
 }
 
 #[tauri::command]
@@ -479,7 +487,13 @@ fn apply_cloud_documents(
         if let Some(parent) = target.parent() {
             fs::create_dir_all(parent).map_err(|error| error.to_string())?;
         }
-        fs::write(target, document.content).map_err(|error| error.to_string())?;
+        if let Some(base) = document.expected_content.as_deref().filter(|_| workspace::is_markdown_path(&target)) {
+            if !target.exists() || !note_write::save(&target, &document.content, Some(base), false)? {
+                continue;
+            }
+        } else {
+            fs::write(target, document.content).map_err(|error| error.to_string())?;
+        }
         written_paths.push(document.relative_path);
     }
     let workspace = workspace::open_workspace(&root)?;
@@ -1022,11 +1036,48 @@ mod tests {
     use super::*;
     use tempfile::tempdir;
 
+    #[test]
+    fn guarded_save_preserves_external_edits_and_copies_do_not_clobber() {
+        let dir = tempdir().unwrap();
+        let file = dir.path().join("source.md");
+        let write = |contents: &str, base: Option<&str>, create| {
+            write_markdown_file(file.to_string_lossy().into_owned(), contents.into(),
+                base.map(str::to_owned), Some(create))
+        };
+        assert!(write("A", None, true).unwrap());
+        fs::write(&file, "A+D").unwrap();
+        assert!(!write("A+C", Some("A"), false).unwrap());
+        assert!(write("A+C", None, true).is_err());
+        assert_eq!(fs::read_to_string(&file).unwrap(), "A+D");
+        assert!(write("A+C+D", Some("A+D"), false).unwrap());
+        assert_eq!(fs::read_to_string(&file).unwrap(), "A+C+D");
+        fs::remove_file(&file).unwrap();
+        assert!(write("lost", Some("A+C+D"), false).is_err());
+        assert!(!file.exists());
+    }
+
     fn doc(path: &str, content: &str) -> CloudSyncDocument {
         CloudSyncDocument {
+            expected_content: None,
             relative_path: path.to_string(),
             content: content.to_string(),
         }
+    }
+
+    #[test]
+    fn a_late_merge_does_not_replace_a_newer_saved_note() {
+        let dir = tempdir().unwrap();
+        let path = dir.path().join("B.md");
+        fs::write(&path, "B2").unwrap();
+        let mut delayed = doc("B.md", "B1 + remote");
+        delayed.expected_content = Some("B1".into());
+        let result = apply_cloud_documents(
+            dir.path().to_string_lossy().into_owned(),
+            vec![delayed],
+            vec![],
+        ).unwrap();
+        assert!(result.written_paths.is_empty());
+        assert_eq!(fs::read_to_string(path).unwrap(), "B2");
     }
 
     #[test]
