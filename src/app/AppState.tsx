@@ -155,9 +155,9 @@ const initialState: AppState = {
   mode: "empty",
   activeActivity: "explorer",
   activeInspector: "preview",
-  editorMode: appStorage.get("ui.editorMode", "split"),
+  editorMode: "split",
   focusMode: false,
-  documentPanelOpen: appStorage.get("ui.documentPanelOpen", true),
+  documentPanelOpen: true,
   currentPath: "",
   currentRelativePath: "",
   currentKind: "",
@@ -169,10 +169,10 @@ const initialState: AppState = {
   isDraft: false,
   isLoading: false,
   workspace: null,
-  syncToken: appStorage.get("sync.token", ""),
-  syncUsername: appStorage.get("sync.username", ""),
-  syncSiteUrl: appStorage.get("sync.siteUrl", ""),
-  lastSyncSnapshot: appStorage.get("sync.snapshot", ""),
+  syncToken: "",
+  syncUsername: "",
+  syncSiteUrl: "",
+  lastSyncSnapshot: "",
   cloudProfile: null,
   vaultBindings: [],
   vaultSettings: {},
@@ -195,8 +195,8 @@ const initialState: AppState = {
   accountDialogSection: "workspace",
   serviceUrl: "http://localhost:13345",
   favoriteVersion: 0,
-  lastWorkspacePath: appStorage.get("lastWorkspacePath", ""),
-  lastFilePath: appStorage.get("lastFilePath", ""),
+  lastWorkspacePath: "",
+  lastFilePath: "",
   syncStatus: "idle",
   lastSyncAt: 0,
   wsConnected: false,
@@ -410,6 +410,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       appStorage.set("sync.siteUrl", action.siteUrl);
       return {
         ...state,
+        serviceUrl: action.profile.serverUrl || state.serviceUrl,
         syncToken: action.token,
         syncUsername: action.username,
         syncSiteUrl: action.siteUrl,
@@ -592,6 +593,22 @@ export function appReducer(state: AppState, action: AppAction): AppState {
     default:
       return state;
   }
+}
+
+// The settings webview imports the contexts but must never load the
+// main window's session, sync snapshot or recent paths.
+export function restoreAppState(defaults: AppState): AppState {
+  return {
+    ...defaults,
+    editorMode: appStorage.get("ui.editorMode", "split"),
+    documentPanelOpen: appStorage.get("ui.documentPanelOpen", true),
+    syncToken: appStorage.get("sync.token", ""),
+    syncUsername: appStorage.get("sync.username", ""),
+    syncSiteUrl: appStorage.get("sync.siteUrl", ""),
+    lastSyncSnapshot: appStorage.get("sync.snapshot", ""),
+    lastWorkspacePath: appStorage.get("lastWorkspacePath", ""),
+    lastFilePath: appStorage.get("lastFilePath", ""),
+  };
 }
 
 export { initialState };

@@ -38,6 +38,14 @@ const cloudEnabledSettings: VaultSettings = {
   syncDisabledPermanently: false,
 };
 
+// Settings, the vault prompt and the header control one device session in
+// this main webview, even though they have separate React hook instances.
+let deviceFlow: AbortController | undefined;
+function stopDevicePolling() {
+  deviceFlow?.abort();
+  deviceFlow = undefined;
+}
+
 export function useCloudSync() {
   const dispatch = useAppDispatch();
   const state = useAppState();
@@ -49,90 +57,88 @@ export function useCloudSync() {
     if (now.workspace?.rootPath !== binding.localVaultPath || now.syncToken !== state.syncToken ||
         bound?.workspaceId !== binding.workspaceId || now.vaultSettings[binding.localVaultPath]?.cloudSyncEnabled === false) throw new Error("Vault changed during sync");
   };
-  const pollTimerRef = useRef<number | null>(null);
 
   const getServiceUrl = useCallback(() => {
-    return (state.serviceUrl || state.cloudProfile?.serverUrl || "http://localhost:13345").trim().replace(/\/$/, "");
-  }, [state.serviceUrl, state.cloudProfile?.serverUrl]);
+    const server = state.syncToken && state.cloudProfile?.serverUrl;
+    return (server || state.serviceUrl || state.cloudProfile?.serverUrl || "http://localhost:13345").trim().replace(/\/$/, "");
+  }, [state.serviceUrl, state.cloudProfile?.serverUrl, state.syncToken]);
 
-  const stopDevicePolling = useCallback(() => {
-    if (pollTimerRef.current !== null) {
-      clearInterval(pollTimerRef.current);
-      pollTimerRef.current = null;
-    }
-  }, []);
-
-  const startBrowserOAuth = useCallback(async () => {
+  const startBrowserOAuth = useCallback(async (endpoint = getServiceUrl()): Promise<string | null | undefined> => {
+    if (latest.current.syncToken) return null;
+    stopDevicePolling();
+    const flow = new AbortController();
+    deviceFlow = flow;
+    const { signal } = flow;
+    const serverUrl = endpoint.trim().replace(/\/$/, "") || getServiceUrl();
+    const deviceId = state.cloudProfile?.deviceId;
+    dispatch({ type: "SET_SERVICE_URL", url: serverUrl });
+    dispatch({ type: "CLEAR_OAUTH" });
+    dispatch({ type: "SET_LOADING", isLoading: true });
     try {
-      dispatch({ type: "SET_LOADING", isLoading: true });
-      const response = await httpRequest(`${getServiceUrl()}/api/oauth/device/start`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ deviceId: state.cloudProfile?.deviceId ?? "desktop" }),
+      const response = await httpRequest(`${serverUrl}/api/oauth/device/start`, {
+        signal, method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ deviceId: deviceId ?? "desktop" }),
       });
       if (!response.ok) throw new Error(await response.text());
       const start = (await response.json()) as { deviceCode: string; userCode: string; verificationUrl: string };
+      if (signal.aborted) return null;
+      dispatch({ type: "SET_LOADING", isLoading: false });
+      if (latest.current.syncToken) return null;
       dispatch({ type: "SET_OAUTH", deviceCode: start.deviceCode, userCode: start.userCode, startedAt: Date.now() });
       dispatch({ type: "SET_STATUS", message: `Browser authorization opened. Use code ${start.userCode}.` });
       if (tauri.isAvailable) await openUrl(start.verificationUrl);
 
-      stopDevicePolling();
-      pollTimerRef.current = window.setInterval(async () => {
-        try {
-          const pollResponse = await httpRequest(`${getServiceUrl()}/api/oauth/device/poll`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ deviceCode: start.deviceCode }),
-          });
-          if (pollResponse.ok) {
-            const auth = (await pollResponse.json()) as AuthResponse;
-            stopDevicePolling();
-            const profile: CloudProfile = {
-              serverUrl: getServiceUrl(),
-              username: auth.username,
-              siteUrl: auth.siteUrl,
-              token: auth.token,
-              deviceId: state.cloudProfile?.deviceId ?? "",
-            };
-            dispatch({ type: "SET_SYNC_SESSION", token: auth.token, username: auth.username, siteUrl: auth.siteUrl, profile });
-            if (tauri.isAvailable) await tauri.saveCloudProfile(profile);
-            dispatch({ type: "SET_STATUS", message: `Connected as ${auth.username}.` });
-            stopDevicePolling();
-            try {
-              const wsResp = await httpRequest(`${getServiceUrl()}/api/v1/workspaces`, {
-                headers: { Authorization: `Bearer ${auth.token}` },
-              });
-              if (wsResp.ok) {
-                const wsResult = (await wsResp.json()) as { workspaces: CloudWorkspace[] };
-                dispatch({ type: "SET_CLOUD_WORKSPACES", workspaces: wsResult.workspaces });
-              }
-            } catch { /* non-critical */ }
-            return;
-          }
-          const errText = await pollResponse.text();
-          if (errText.includes("authorization pending")) return;
-          stopDevicePolling();
-          dispatch({ type: "CLEAR_OAUTH" });
-          dispatch({ type: "SET_STATUS", message: `Authorization failed: ${errText}` });
-        } catch (error) {
-          stopDevicePolling();
-          dispatch({ type: "CLEAR_OAUTH" });
-          dispatch({ type: "SET_STATUS", message: String(error) });
+      // Only one poll can be in flight. Recheck after awaits as a cancelled
+      // response may already be buffered when abort() runs.
+      while (!signal.aborted) {
+        await new Promise(resolve => window.setTimeout(resolve, 1000));
+        if (signal.aborted || latest.current.syncToken) return null;
+        const poll = await httpRequest(`${serverUrl}/api/oauth/device/poll`, {
+          signal, method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ deviceCode: start.deviceCode }),
+        });
+        if (!poll.ok) {
+          const reason = await poll.text();
+          if (reason.includes("authorization pending")) continue;
+          throw new Error(`Authorization failed: ${reason}`);
         }
-      }, 1000);
+        const auth = (await poll.json()) as AuthResponse;
+        if (signal.aborted || latest.current.syncToken) return null;
+        const profile: CloudProfile = {
+          serverUrl, username: auth.username, siteUrl: auth.siteUrl, token: auth.token, deviceId: deviceId ?? "",
+        };
+        dispatch({ type: "SET_SYNC_SESSION", token: auth.token, username: auth.username, siteUrl: auth.siteUrl, profile });
+        if (tauri.isAvailable) await tauri.saveCloudProfile(profile);
+        if (signal.aborted) return null;
+        dispatch({ type: "SET_STATUS", message: `Connected as ${auth.username}.` });
+        void httpRequest(`${serverUrl}/api/v1/workspaces`, {
+          signal, headers: { Authorization: `Bearer ${auth.token}` },
+        }).then(async response => {
+          if (!response.ok) return;
+          const result = (await response.json()) as { workspaces: CloudWorkspace[] };
+          if (!signal.aborted && deviceFlow === flow) {
+            dispatch({ type: "SET_CLOUD_WORKSPACES", workspaces: result.workspaces });
+          }
+        }).catch(() => { /* Workspace refresh is optional. */ });
+        return auth.token;
+      }
     } catch (error) {
-      dispatch({ type: "SET_STATUS", message: String(error) });
-    } finally {
-      dispatch({ type: "SET_LOADING", isLoading: false });
+      if (!signal.aborted) {
+        dispatch({ type: "CLEAR_OAUTH" });
+        dispatch({ type: "SET_LOADING", isLoading: false });
+        dispatch({ type: "SET_STATUS", message: String(error) });
+        return undefined;
+      }
     }
-  }, [dispatch, getServiceUrl, state.cloudProfile, stopDevicePolling]);
+    return null;
+  }, [dispatch, getServiceUrl, state.cloudProfile?.deviceId]);
 
-  // Cancel an in-progress browser authorization: stop polling and clear OAuth state.
   const cancelBrowserOAuth = useCallback(async () => {
     stopDevicePolling();
+    dispatch({ type: "SET_LOADING", isLoading: false });
     dispatch({ type: "CLEAR_OAUTH" });
     dispatch({ type: "SET_STATUS", message: "Browser authorization canceled." });
-  }, [dispatch, stopDevicePolling]);
+  }, [dispatch]);
 
   // Reopen the browser at the device authorization page using the current user code.
   // The code is unchanged; this just re-opens the same verification URL.
@@ -151,7 +157,7 @@ export function useCloudSync() {
       try { await tauri.saveCloudProfile({ serverUrl: state.serviceUrl, username: "", siteUrl: "", token: "", deviceId: state.cloudProfile?.deviceId ?? "" }); } catch { /* ignore */ }
     }
     dispatch({ type: "SET_STATUS", message: "Disconnected from cloud account." });
-  }, [dispatch, stopDevicePolling, state.serviceUrl, state.cloudProfile]);
+  }, [dispatch, state.serviceUrl, state.cloudProfile]);
 
   const refreshCloudWorkspaces = useCallback(async () => {
     try {
@@ -160,9 +166,9 @@ export function useCloudSync() {
       });
       if (!response.ok) throw new Error(await response.text());
       const result = (await response.json()) as { workspaces: CloudWorkspace[] };
+      if (latest.current.syncToken !== state.syncToken) return;
       dispatch({ type: "SET_CLOUD_WORKSPACES", workspaces: result.workspaces });
       const roleByWorkspaceId = new Map(result.workspaces.map((workspace) => [workspace.id, workspace.role]));
-      if (latest.current.syncToken !== state.syncToken) return;
       const bindings = latest.current.vaultBindings;
       const nextBindings = bindings.map((binding) => {
         const workspaceRole = roleByWorkspaceId.get(binding.workspaceId);
@@ -1053,6 +1059,25 @@ export function useCloudSync() {
     return documents.some((doc) => syncBases[doc.relativePath] == null || syncBases[doc.relativePath] !== doc.content);
   }, [state.workspace]);
 
+  // A separate window leaves the editor interactive during network and
+  // disk work. Check the originating vault before mutating its binding.
+  const stillCurrent = useCallback(() => {
+    const now = latest.current;
+    const root = state.workspace?.rootPath;
+    return !!root && now.workspace?.rootPath === root && now.syncToken === state.syncToken &&
+      now.serviceUrl === state.serviceUrl &&
+      currentVaultBinding(now.vaultBindings, root)?.workspaceId === currentVaultBinding(state.vaultBindings, root)?.workspaceId &&
+      now.vaultSettings[root]?.cloudSyncEnabled === state.vaultSettings[root]?.cloudSyncEnabled;
+  }, [state.workspace, state.serviceUrl, state.vaultBindings, state.vaultSettings, state.syncToken]);
+
+  // If navigation raced an already committed disk write, re-read the
+  // authoritative bindings without applying them to a different account.
+  const refreshCommittedBinding = useCallback(async () => {
+    if (!tauri.isAvailable || latest.current.syncToken !== state.syncToken) return;
+    const bindings = await tauri.listVaultBindings();
+    if (latest.current.syncToken === state.syncToken) dispatch({ type: "SET_VAULT_BINDINGS", bindings });
+  }, [dispatch, state.syncToken]);
+
   const bindCurrentVaultToWorkspace = useCallback(async (workspace: CloudWorkspace) => {
     if (!state.workspace) {
       dispatch({ type: "SET_STATUS", message: "Open a vault before binding a cloud workspace." });
@@ -1061,7 +1086,9 @@ export function useCloudSync() {
     const workspaceName = (workspace.name || workspace.slug || "Untitled workspace").replace(/^:/, "");
     const currentBinding = currentVaultBinding(state.vaultBindings, state.workspace.rootPath);
     const isSwitch = Boolean(currentBinding && currentBinding.workspaceId !== workspace.id);
-    if (isSwitch && await hasUnpushedLocalChanges()) {
+    const unpushed = isSwitch && await hasUnpushedLocalChanges();
+    if (!stillCurrent()) return;
+    if (unpushed) {
       dispatch({ type: "SET_STATUS", message: "Sync this vault before switching cloud workspaces." });
       throw new Error("UNPUSHED_CHANGES");
     }
@@ -1082,12 +1109,14 @@ export function useCloudSync() {
 
     if (tauri.isAvailable) {
       if (isSwitch) await tauri.clearSyncBases(state.workspace.rootPath);
+      if (!stillCurrent()) return;
       nextBindings = await tauri.bindCloudWorkspace(binding);
+      if (!stillCurrent()) return refreshCommittedBinding();
     }
     dispatch({ type: "SET_VAULT_BINDINGS", bindings: nextBindings });
     await saveCurrentVaultSettings(cloudEnabledSettings);
     dispatch({ type: "SET_STATUS", message: `Bound "${workspaceName}" to current vault.` });
-  }, [dispatch, hasUnpushedLocalChanges, saveCurrentVaultSettings, state.vaultBindings, state.workspace]);
+  }, [dispatch, stillCurrent, refreshCommittedBinding, hasUnpushedLocalChanges, saveCurrentVaultSettings, state.vaultBindings, state.workspace]);
 
   const disconnectWorkspace = useCallback(async () => {
     if (!state.workspace) return;
@@ -1105,6 +1134,7 @@ export function useCloudSync() {
     let persistenceWarning = "";
     if (tauri.isAvailable) {
       await tauri.stopCloudListener().catch(() => undefined);
+      if (!stillCurrent()) return;
       try {
         await tauri.unbindCloudWorkspace(binding.workspaceId, state.workspace.rootPath);
       } catch (error) {
@@ -1118,7 +1148,7 @@ export function useCloudSync() {
     }
     dispatch({ type: "DISCONNECT_WORKSPACE", workspaceId: binding.workspaceId, vaultPath: state.workspace.rootPath, settings });
     dispatch({ type: "SET_STATUS", message: `Disconnected cloud sync. Local files were kept.${persistenceWarning}` });
-  }, [dispatch, saveCurrentVaultSettings, state.vaultBindings, state.workspace]);
+  }, [dispatch, stillCurrent, saveCurrentVaultSettings, state.vaultBindings, state.workspace]);
 
   const autoCreateAndBindWorkspace = useCallback(async () => {
     if (!state.workspace) return;
@@ -1136,6 +1166,7 @@ export function useCloudSync() {
       });
       if (!response.ok) throw new Error(await response.text());
       const workspace = (await response.json()) as CloudWorkspace;
+      if (!stillCurrent()) return;
       const binding: VaultBinding = {
         workspaceId: workspace.id,
         workspaceName: workspace.name,
@@ -1150,17 +1181,22 @@ export function useCloudSync() {
             ...state.vaultBindings.filter((item) => item.localVaultPath !== state.workspace?.rootPath && item.workspaceId !== workspace.id),
             binding,
           ];
+      if (!stillCurrent()) return await refreshCommittedBinding();
       dispatch({ type: "SET_VAULT_BINDINGS", bindings: nextBindings });
       await saveCurrentVaultSettings(cloudEnabledSettings);
+      if (latest.current.workspace?.rootPath !== binding.localVaultPath || latest.current.syncToken !== state.syncToken) return;
       await refreshCloudWorkspaces();
+      if (latest.current.workspace?.rootPath !== binding.localVaultPath || latest.current.syncToken !== state.syncToken ||
+          currentVaultBinding(latest.current.vaultBindings, binding.localVaultPath)?.workspaceId !== binding.workspaceId) return;
       await syncWorkspaceToWeb({ silent: true, bindingOverride: binding, propagateError: true });
       dispatch({ type: "SET_STATUS", message: `Synced "${state.workspace.name}" to cloud workspace ${workspace.name}.` });
     } catch (error) {
       dispatch({ type: "SET_STATUS", message: String(error) });
+      return false;
     } finally {
       dispatch({ type: "SET_LOADING", isLoading: false });
     }
-  }, [dispatch, getServiceUrl, refreshCloudWorkspaces, saveCurrentVaultSettings, startBrowserOAuth, state.syncToken, state.vaultBindings, state.workspace, syncWorkspaceToWeb]);
+  }, [dispatch, stillCurrent, refreshCommittedBinding, getServiceUrl, refreshCloudWorkspaces, saveCurrentVaultSettings, startBrowserOAuth, state.syncToken, state.vaultBindings, state.workspace, syncWorkspaceToWeb]);
 
   const openOrBindCloudWorkspace = useCallback(async (workspaceId: string) => {
     const workspace = state.cloudWorkspaces.find((w) => w.id === workspaceId);

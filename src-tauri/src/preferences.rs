@@ -49,35 +49,77 @@ pub async fn open_settings_window(app: AppHandle, title: String) -> Result<(), S
         window.unminimize().map_err(|e| e.to_string())?;
         window.show().map_err(|e| e.to_string())?;
         window.set_focus().map_err(|e| e.to_string())?;
-        return window
-            .emit("show-appearance", ())
-            .map_err(|e| e.to_string());
+        return Ok(());
     }
-    WebviewWindowBuilder::new(&app, "preferences", WebviewUrl::App("index.html".into()))
-        .title(title)
-        .inner_size(1060., 820.)
-        .min_inner_size(580., 460.)
-        .center()
-        .build()
-        .map(|_| ())
-        .map_err(|e| e.to_string())
+    let window =
+        WebviewWindowBuilder::new(&app, "preferences", WebviewUrl::App("index.html".into()))
+            .title(title)
+            .inner_size(1060., 820.)
+            .min_inner_size(580., 460.)
+            .center()
+            .build()
+            .map_err(|e| e.to_string())?;
+    window.on_window_event(move |event| {
+        if matches!(event, WindowEvent::Destroyed) {
+            let _ = app.emit_to("main", "settings-closed", ());
+        }
+    });
+    Ok(())
 }
 
 #[tauri::command]
-pub async fn close_settings_window(app: AppHandle, section: Option<String>) -> Result<(), String> {
-    if let Some(id) = section {
-        if !matches!(id.as_str(), "account" | "workspace" | "cli") {
-            return Err("Invalid settings page".into());
-        }
-        if let Some(main) = app.get_webview_window("main") {
-            main.unminimize().map_err(|e| e.to_string())?;
-            main.set_focus().map_err(|e| e.to_string())?;
-            main.emit("settings-section", id)
-                .map_err(|e| e.to_string())?;
-        }
-    }
+pub async fn close_settings_window(app: AppHandle) -> Result<(), String> {
     if let Some(window) = app.get_webview_window("preferences") {
         window.close().map_err(|e| e.to_string())?;
     }
     Ok(())
+}
+
+// Keep this route narrower than general event emission. The main webview
+// owns the authenticated session and resolves IDs against its live state.
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[serde(tag = "kind", rename_all = "camelCase", deny_unknown_fields)]
+pub enum SettingsRequest {
+    Ready,
+    Endpoint { scope: String, url: String },
+    Login { scope: String, url: String },
+    Cancel { scope: String },
+    Reopen { scope: String },
+    Logout { scope: String },
+    Sync { scope: String },
+    Start { scope: String },
+    Disconnect { scope: String },
+    Bind { scope: String, id: String },
+}
+
+#[tauri::command]
+pub fn settings_account_request(
+    window: tauri::WebviewWindow,
+    request: SettingsRequest,
+) -> Result<(), String> {
+    if window.label() != "preferences" {
+        return Err("Only the settings window may send account requests".into());
+    }
+    window
+        .emit_to("main", "settings-account-request", request)
+        .map_err(|e| e.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::SettingsRequest;
+    use serde_json::{from_value, json};
+
+    #[test]
+    fn accepts_only_scoped_settings_actions() {
+        assert!(from_value::<SettingsRequest>(json!({"kind":"bind","scope":"a","id":"b"})).is_ok());
+        for invalid in [
+            json!({"kind":"logout"}),
+            json!({"kind":"bind","scope":"a"}),
+            json!({"kind":"sync","scope":"a","token":"ignored"}),
+            json!({"kind":"write_file","scope":"a"}),
+        ] {
+            assert!(from_value::<SettingsRequest>(invalid).is_err());
+        }
+    }
 }
