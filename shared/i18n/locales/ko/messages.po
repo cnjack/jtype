@@ -2098,3 +2098,32 @@ msgstr "확대"
 #: shared/components/ZoomControls.tsx
 msgid "Zoom out"
 msgstr "축소"
+
+#: ../../../shared/components/FontOrder.tsx
+msgid "Apply"
+msgstr "적용"
+
+#: ../../../shared/components/FontOrder.tsx
+msgid "Find or enter a font"
+msgstr "글꼴 검색 또는 입력"
+
+#: ../../../shared/components/FontOrder.tsx
+#: ../../../shared/components/SettingsPanel.tsx
+msgid "Font order"
+msgstr "글꼴 순서"
+
+#: ../../../shared/components/FontOrder.tsx
+msgid "Fonts are tried in order, then the preset. Missing fonts are skipped."
+msgstr "위에서부터 적용하고 없는 글꼴은 건너뛴 후 기본 설정을 사용합니다."
+
+#: ../../../shared/components/FontOrder.tsx
+msgid "No new font to add"
+msgstr "추가할 새 글꼴이 없습니다"
+
+#: ../../../shared/components/UndoTask.tsx
+msgid "Undo task change"
+msgstr "할 일 변경 실행 취소"
+
+#: ../../../shared/components/FontOrder.tsx
+msgid "Up to 10 fonts"
+msgstr "글꼴은 최대 10개까지 추가할 수 있습니다"

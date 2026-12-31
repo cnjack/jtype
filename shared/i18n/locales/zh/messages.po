@@ -2098,3 +2098,32 @@ msgstr "放大"
 #: shared/components/ZoomControls.tsx
 msgid "Zoom out"
 msgstr "缩小"
+
+#: ../../../shared/components/FontOrder.tsx
+msgid "Apply"
+msgstr "应用"
+
+#: ../../../shared/components/FontOrder.tsx
+msgid "Find or enter a font"
+msgstr "搜索或输入字体名"
+
+#: ../../../shared/components/FontOrder.tsx
+#: ../../../shared/components/SettingsPanel.tsx
+msgid "Font order"
+msgstr "字体顺序"
+
+#: ../../../shared/components/FontOrder.tsx
+msgid "Fonts are tried in order, then the preset. Missing fonts are skipped."
+msgstr "按顺序使用本机字体，缺失的会跳过，最后使用预设。"
+
+#: ../../../shared/components/FontOrder.tsx
+msgid "No new font to add"
+msgstr "名称已添加或不可用"
+
+#: ../../../shared/components/UndoTask.tsx
+msgid "Undo task change"
+msgstr "撤销任务修改"
+
+#: ../../../shared/components/FontOrder.tsx
+msgid "Up to 10 fonts"
+msgstr "最多添加 10 种字体"

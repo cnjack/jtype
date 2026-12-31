@@ -8,14 +8,17 @@ import {
 import { LOCALE_LABELS, SUPPORTED_LOCALES, type SupportedLocale } from "../i18n";
 import {
   bodyFaces, codeFaces, defaults, lineHeights, ranges, shortcutLabel, uiFaces, zoomDefaults, zoomFor,
-  type Appearance, type TemporaryZoom,
+  type Appearance, type TemporaryZoom, type FontDraft, type FontRole,
 } from "../lib/appearance";
+import { FontOrder } from "./FontOrder";
 import { formatAppVersion } from "../lib/version";
 
 export type PreferenceSection = "about" | "appearance" | "interface" | "editor" | "shortcuts";
 export type SettingsItem = { id: string; label: string; icon: ComponentType<{ className: string }> };
 export type Shortcut = { label: string; keys: string };
 interface SettingsProps {
+  fontDraft: FontDraft | null;
+  onFontDraft: (draft: FontDraft | null) => void;
   active: string;
   extras?: SettingsItem[];
   onSelect: (id: string) => void;
@@ -130,6 +133,19 @@ export function SettingsPanel(props: SettingsProps) {
     system: t`System default`, interface: t`Same as interface`, pingfang: "PingFang SC",
     serif: t`Serif`, mono: t`Monospace font`,
   };
+  const roles = { uiFont: t`Interface font`, bodyFont: t`Text font`, codeFont: t`Monospace font` };
+  const fontControl = (role: FontRole, preset: ReactNode) => {
+    const names = prefs.families[role];
+    const name = roles[role] + " · " + t`Font order`;
+    return <div className="flex max-w-full flex-wrap items-center justify-end gap-2">
+      {names.length > 0 && <span title={names.join(" → ")} className="max-w-28 truncate text-xs text-brand-dark">{names[0]}{names.length > 1 ? " +" + (names.length - 1) : ""}</span>}
+      {preset}
+      <button type="button" className="rounded-lg p-2 text-brand-dark hover:bg-brand-soft" title={name}
+        onClick={() => props.onFontDraft({ role, names, query: "" })}>
+        <AdjustmentsHorizontalIcon className="size-4" />
+      </button>
+    </div>;
+  };
   const numberRow = (field: keyof typeof ranges, name: string, hint: string): Row => ({
     name, keywords: field === "fontSize" ? "font size 字体大小" : "zoom 缩放",
     hint: temporary?.target === field ? t`Currently ${temporary.value}% for this document. The control sets the default.` : hint,
@@ -157,11 +173,11 @@ export function SettingsPanel(props: SettingsProps) {
     ] },
     { id: "appearance", title: t`Fonts`, rows: [
       { name: t`Interface font`, hint: t`Sidebars, menus and settings.`, control:
-        <Choice name={t`Interface font`} value={prefs.uiFont} options={uiFaces} labels={faces} onChange={uiFont => onChange({ uiFont })} /> },
+        fontControl("uiFont", <Choice name={t`Interface font`} value={prefs.uiFont} options={uiFaces} labels={faces} onChange={uiFont => onChange({ uiFont })} />) },
       { name: t`Text font`, hint: t`Markdown editing and reading.`, control:
-        <Choice name={t`Text font`} value={prefs.bodyFont} options={bodyFaces} labels={faces} onChange={bodyFont => onChange({ bodyFont })} /> },
+        fontControl("bodyFont", <Choice name={t`Text font`} value={prefs.bodyFont} options={bodyFaces} labels={faces} onChange={bodyFont => onChange({ bodyFont })} />) },
       { name: t`Monospace font`, hint: t`Code blocks, inline code and source text.`, control:
-        <Choice name={t`Monospace font`} value={prefs.codeFont} options={codeFaces} labels={{ system: t`System monospace` }} onChange={codeFont => onChange({ codeFont })} /> },
+        fontControl("codeFont", <Choice name={t`Monospace font`} value={prefs.codeFont} options={codeFaces} labels={{ system: t`System monospace` }} onChange={codeFont => onChange({ codeFont })} />) },
       numberRow("fontSize", t`Text size`, t`Shared by the editor and preview.`),
     ] },
     { id: "appearance", title: t`Zoom`, action:
@@ -195,6 +211,8 @@ export function SettingsPanel(props: SettingsProps) {
   const preview = matching.some(group => group.id === "appearance" || group.id === "editor");
   return (
     <div className="jtype-settings grid min-h-0 min-w-0 flex-1 grid-cols-1 grid-rows-[auto_minmax(0,1fr)] bg-white text-stone-900 md:grid-cols-[14rem_minmax(0,1fr)] md:grid-rows-1">
+      {props.fontDraft && <FontOrder draft={props.fontDraft} prefs={prefs} label={roles[props.fontDraft.role]}
+        onDraft={props.onFontDraft} onApply={onChange} />}
       <aside className="min-h-0 min-w-0 border-b border-stone-200 p-3 md:overflow-y-auto md:border-r md:border-b-0">
         <label className="flex items-center gap-2 rounded-full border border-stone-200 px-3 py-1.5 text-sm text-stone-500 focus-within:border-brand">
           <MagnifyingGlassIcon className="size-4 shrink-0" />

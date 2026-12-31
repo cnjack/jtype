@@ -1,3 +1,4 @@
+import { markdownBodyOffset } from "./frontmatter";
 import { parser } from "@lezer/markdown";
 import { isMarkdownPath } from "./fileTypes";
 
@@ -27,10 +28,8 @@ export function keepNoteExtension(from: string, to: string) {
 export function noteLinks(source: string): NoteLink[] {
   if (!source.includes("[") || !source.includes("]")) return [];
   const links: NoteLink[] = [];
-  const fence = /^\uFEFF?---[ \t]*\r?\n/.exec(source);
-  const end = fence && /^(?:---|\.\.\.)[ \t]*\r?$/m.exec(source.slice(fence[0].length));
-  if (fence && !end) return [];
-  const base = fence && end ? fence[0].length + end.index + end[0].length : 0;
+  const base = markdownBodyOffset(source);
+  if (base === null) return [];
   const markdown = source.slice(base);
   let next = 0;
   const wikiUntil = (limit: number) => {

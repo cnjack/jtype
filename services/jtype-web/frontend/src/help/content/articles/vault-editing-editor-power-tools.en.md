@@ -61,3 +61,15 @@ The preview (and split view) now renders more than plain HTML:
 - **Live HTML preview** — a ` ```html ` fence renders its content inside a fully sandboxed frame (no scripts run). Use the **Preview / HTML** tabs on the block to flip between the rendered result and the highlighted source.
 
 These also apply to exported PDFs where it makes sense: code keeps its highlighting, while interactive chrome (copy buttons, tabs) is left out.
+
+## Choose a font order
+
+Open **Settings → Appearance → Fonts**. Next to Interface, Text or Monospace, open **Font order**. Search and select a suggestion, or type a full local family name and press Enter. Suggestions may include fonts that are absent on this device.
+
+Add up to ten families and use the arrows to reorder them. Check the mixed-language sample and choose **Apply**. Missing fonts are skipped and the preset remains the final fallback. Escape discards changes. Reset and apply to clear just this list without changing zoom. Each device stores its own lists.
+
+## Check off tasks and continue lists
+
+In an editable Markdown note, type `- [ ] Book tickets`. Click its checkbox in split or preview mode to change that line to `- [x] Book tickets`. Duplicate labels are independent. **Undo task change** in the toolbar undoes the last toggle until you edit again or leave the note. Read-only notes, published pages and code samples remain noninteractive.
+
+Enter continues a list and starts new tasks unchecked. Enter on an empty item exits the list. Tab and Shift+Tab change indentation. Shift+Enter inserts a plain newline.

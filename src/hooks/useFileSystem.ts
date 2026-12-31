@@ -1,3 +1,4 @@
+import { flushSync } from "react-dom";
 import { useCallback, useRef } from "react";
 import { open, save } from "@tauri-apps/plugin-dialog";
 import { openPath } from "@tauri-apps/plugin-opener";
@@ -19,6 +20,12 @@ import { checkedRenameRequest, planCloudRename } from "@shared/lib/cloudRename";
 import { movedPaths, syncIdentities, withVaultSync } from "../lib/vaultMoves";
 import { appStorage } from "../lib/storage";
 import type { AICommandProposal } from "../lib/aiCommands";
+
+// Editor, autosave and navigation instantiate separate hooks in one window.
+// Wait for the preceding write to publish its actual disk revision before
+// deciding whether an undo back to the original text needs a second write.
+const pendingNoteWrites = new Map<string, Promise<unknown>>();
+export function hasPendingWrite(path: string) { return pendingNoteWrites.has(path); }
 
 export function useFileSystem(onAfterSave?: (content: string) => Promise<void> | void) {
   const dispatch = useAppDispatch();
@@ -70,10 +77,10 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
 
   const latest = useRef(state);
   latest.current = state;
-  const saveActive = useRef<() => Promise<unknown>>(async () => false);
+  const saveActive = useRef<(contentOverride?: string) => Promise<unknown>>(async () => false);
   const flushNote = useCallback(async () => {
     const before = latest.current;
-    if (before.isDraft || !before.currentPath || before.currentKind !== "markdown" || !before.isDirty) return true;
+    if (before.isDraft || !before.currentPath || before.currentKind !== "markdown" || (!before.isDirty && !hasPendingWrite(before.currentPath))) return true;
     if (before.diskConflict || !(await saveActive.current())) return false;
     return latest.current.currentPath === before.currentPath && latest.current.editorContent === before.editorContent;
   }, []);
@@ -277,7 +284,7 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
   // `contentOverride` lets a canvas editor (Excalidraw) hand us the latest
   // serialized scene synchronously on Ctrl+S, bypassing its onChange debounce so
   // we never persist a stale snapshot.
-  const saveCurrentFile = useCallback(async (contentOverride?: string) => {
+  const writeCurrentFile = useCallback(async (contentOverride?: string) => {
     // A draft has no disk path yet — route to the "save as" flow instead of
     // silently no-op'ing (which the old `if (!state.currentPath) return` did).
     if (state.isDraft) return saveDraftAs();
@@ -310,7 +317,7 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
       } else {
         await tauri.writeDiagramFile(state.currentPath, content);
       }
-      dispatch({ type: "SAVE_FILE", path: state.currentPath, content, base: state.originalContent });
+      flushSync(() => dispatch({ type: "SAVE_FILE", path: state.currentPath, content, base: state.originalContent }));
       dispatch({ type: "SET_STATUS", message: `Saved ${state.currentRelativePath || basename(state.currentPath)}.` });
       // Local success must not be undone by an offline cloud.
       void Promise.resolve(onAfterSaveRef.current?.(content)).catch(error => {
@@ -328,6 +335,26 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
       dispatch({ type: "SET_LOADING", isLoading: false });
     }
   }, [dispatch, isCloudViewer, state.originalContent, saveDraftAs, state.isDraft, state.currentPath, state.currentKind, state.editorContent, state.currentRelativePath]);
+
+  const saveCurrentFile = useCallback(async (override?: string): Promise<unknown> => {
+    const { currentPath: path, currentKind, isDraft, editorContent } = state;
+    if (!path || currentKind !== "markdown" || isDraft) return writeCurrentFile(override);
+    const existing = pendingNoteWrites.get(path);
+    if (existing) {
+      if (!(await existing)) return false;
+      const now = latest.current;
+      if (now.currentPath !== path || now.editorContent !== editorContent || now.diskConflict) return false;
+      if (!now.isDirty && (override === undefined || override === now.originalContent)) return true;
+      return saveActive.current(override);
+    }
+    const writing = writeCurrentFile(override);
+    pendingNoteWrites.set(path, writing);
+    try {
+      return await writing;
+    } finally {
+      if (pendingNoteWrites.get(path) === writing) pendingNoteWrites.delete(path);
+    }
+  }, [state.currentPath, state.currentKind, state.editorContent, state.isDraft, writeCurrentFile]);
 
   saveActive.current = saveCurrentFile;
 

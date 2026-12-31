@@ -19,6 +19,40 @@ export async function checkAppearance(page: Page, reopen: () => Promise<void>) {
   for (const name of ["Interface zoom", "Markdown zoom", "PDF zoom"]) {
     await expect(group(name).locator("output")).toHaveText("100%");
   }
+  const fontOrder = dialog.getByRole("button", { name: "Text font · Font order" });
+  const picker = page.getByRole("dialog", { name: "Text font", exact: true });
+  const fontSearch = picker.getByRole("searchbox");
+  await fontOrder.click();
+  await fontSearch.fill("JType Missing Face");
+  await fontSearch.press("Enter");
+  await fontSearch.fill("Geor");
+  await picker.getByRole("button", { name: "Georgia" }).click();
+  const rows = picker.getByRole("listitem");
+  await rows.last().getByTitle("Move up").click();
+  await expect(rows.first()).toContainText("Georgia");
+  await rows.first().getByTitle("Move down").click();
+  await picker.getByRole("button", { name: "Cancel" }).click();
+  await expect(editor).toHaveCSS("font-family", /^system-ui/);
+  await fontOrder.click();
+  await expect(rows).toHaveCount(0);
+  for (const name of ["JType Missing Face", "Georgia", "Verdana"]) {
+    await fontSearch.fill(name);
+    await fontSearch.press("Enter");
+  }
+  await rows.last().getByTitle("Remove").click();
+  await expect(rows).toHaveCount(2);
+  await page.screenshot({ path: test.info().outputPath("font-order.png") });
+  await picker.getByRole("button", { name: "Apply" }).click();
+  await expect(editor).toHaveCSS("font-family", /JType Missing Face.*Georgia.*system-ui/);
+  await page.reload();
+  await reopen();
+  await expect(preview).toHaveCSS("font-family", /JType Missing Face.*Georgia.*system-ui/);
+  await gear.click();
+  await fontOrder.click();
+  await expect(rows.first()).toContainText("JType Missing Face");
+  await picker.getByTitle("Reset").click();
+  await picker.getByRole("button", { name: "Apply" }).click();
+  await expect(editor).toHaveCSS("font-family", /^system-ui/);
   const uiFont = dialog.getByRole("combobox", { name: "Interface font" });
   const monoFont = dialog.getByRole("combobox", { name: "Monospace font" });
   await uiFont.selectOption("pingfang");

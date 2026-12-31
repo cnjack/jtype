@@ -1,3 +1,4 @@
+import { editTasks, toggled } from "./markdownTasks";
 import { checkNoteProperties } from "./noteProperties";
 import { checkAppearance, checkPdfZoom } from "./appearance";
 import { expect, test } from "@playwright/test";
@@ -1603,7 +1604,10 @@ test("appearance settings synchronize the desktop preferences window with an uns
       __TAURI_INTERNALS__: {
         metadata: { currentWindow: { label: "preferences" }, currentWebview: { label: "preferences" } },
         transformCallback: () => 1,
-        invoke: async () => 1,
+        invoke: async (cmd: string) => {
+          if (cmd === "close_settings_window") document.body.dataset.closed = "yes";
+          return 1;
+        },
       },
     });
   });
@@ -1611,6 +1615,17 @@ test("appearance settings synchronize the desktop preferences window with an uns
   await settings.goto("/");
   await expect(settings.getByText(/Currently 110%/)).toBeVisible();
   await expect(settings.getByRole("button", { name: "Profile" })).toHaveCount(0);
+  await settings.getByTitle("Text font · Font order").click();
+  const search = settings.getByRole("searchbox", { name: "Find or enter a font" });
+  await search.fill("Noto Sans");
+  await search.press("Enter");
+  await expect(settings.getByRole("listitem")).toHaveText("Noto Sans");
+  await search.fill("Noto Sans");
+  await search.press("Enter");
+  await expect(settings.getByRole("listitem")).toHaveCount(1);
+  await settings.keyboard.press("Escape");
+  await expect(search).toBeHidden();
+  await expect(settings.locator("body")).not.toHaveAttribute("data-closed", "yes");
   await settings.getByRole("button", { name: "Reset all to 100%" }).click();
   await expect(page.locator("#zoom-indicator")).toHaveText("100%");
   await settings.getByRole("button", { name: "Editor", exact: true }).click();
@@ -1849,4 +1864,41 @@ test("disconnecting while a move is in flight leaves the vault local and unchang
   expect(await page.evaluate(() => window.__VAULT_BINDINGS__)).toEqual([]);
   expect(await page.evaluate(() => window.__E2E_FS__["C:/workspace/intro.md"])).toContain("Hello from workspace");
   await expect(page.locator("body")).not.toHaveAttribute("data-pushed", "true");
+});
+
+test("desktop toggles only the chosen task and persists it on disk", async ({ page }) => {
+  await page.goto("/");
+  await openWorkspace(page);
+  await page.locator("#workspace-sidebar").getByRole("button", { name: /intro\.md/ }).click();
+  await editTasks(page);
+  await page.keyboard.press("Control+s");
+  await expect.poll(() => page.evaluate(() => window.__E2E_FS__["C:/workspace/intro.md"])).toBe(toggled);
+});
+
+test("undo task waits for a delayed save and survives a quick switch", async ({ page }) => {
+  await openWorkspace(page);
+  await page.evaluate(() => {
+    window.__E2E_FS__["C:/workspace/intro.md"] = "- [ ] first\r\n- [ ] second";
+    const internals = (window as any).__TAURI_INTERNALS__;
+    const invoke = internals.invoke;
+    internals.invoke = async (cmd: string, args: Record<string, unknown>) => {
+      if (cmd === "write_markdown_file" && !document.body.dataset.writing) {
+        document.body.dataset.writing = "true";
+        await new Promise<void>(resolve => window.addEventListener("finish-save", () => resolve(), { once: true }));
+      }
+      return invoke(cmd, args);
+    };
+  });
+  const note = page.locator("#workspace-sidebar").getByRole("button", { name: /intro\.md/ });
+  await note.click();
+  await page.locator("#preview input[type=checkbox]").last().click();
+  await expect(page.locator("body")).toHaveAttribute("data-writing", "true");
+  await page.getByTitle("Undo task change").click();
+  await page.keyboard.press("Control+o");
+  await page.locator("#quick-results").getByRole("button", { name: /setup\.md/ }).click();
+  await page.evaluate(() => window.dispatchEvent(new Event("finish-save")));
+  await expect(page.locator("#editor")).toHaveValue(/Setup/);
+  await note.click();
+  await expect(page.locator("#editor")).toHaveValue("- [ ] first\n- [ ] second");
+  expect(await page.evaluate(() => window.__E2E_FS__["C:/workspace/intro.md"])).toBe("- [ ] first\r\n- [ ] second");
 });

@@ -1,3 +1,4 @@
+import { editTasks, toggled, taskSample } from "./markdownTasks";
 import { checkNoteProperties } from "./noteProperties";
 import { checkAppearance, checkPdfZoom } from "./appearance";
 import { expect, test, type Page } from "@playwright/test";
@@ -1470,4 +1471,30 @@ test("Web receives a linked note rewrite without losing a dirty editor", async (
   notify();
   await expect(page.getByRole("button", { name: "Save mine" })).toBeVisible();
   await expect(editor).toHaveValue("my unsaved draft");
+});
+
+test("Web toggles only the chosen task and saves it under the existing ID", async ({ page }) => {
+  await mockApi(page);
+  await loginAs(page);
+  await page.goto("/workspaces/ws-1");
+  const note = page.getByRole("button", { name: "intro.md", exact: true });
+  await note.click();
+  await editTasks(page);
+  const submitted = page.waitForRequest(r => r.url().endsWith("/documents/save") && r.postDataJSON().content === toggled);
+  await page.locator("#editor").press("Control+s");
+  expect((await submitted).postDataJSON().documentId).toBe("doc-1");
+  await page.reload();
+  await note.click();
+  await expect(page.locator("#editor")).toHaveValue(toggled);
+});
+
+test("Web viewers cannot change preview tasks or raw HTML checkboxes", async ({ page }) => {
+  await mockApi(page, { workspaceRole: "viewer" });
+  await page.route("**/ws-1/documents/doc-1", route => route.fulfill({
+    json: { documentId: "doc-1", relativePath: "intro.md", content: taskSample, contentHash: "abc", updatedClock: 5 },
+  }));
+  await loginAs(page);
+  await page.goto("/workspaces/ws-1");
+  await page.getByRole("button", { name: "intro.md", exact: true }).click();
+  await expect(page.locator(".jtype-document .preview input[type=checkbox]:disabled")).toHaveCount(3);
 });

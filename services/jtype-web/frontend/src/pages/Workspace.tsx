@@ -21,6 +21,9 @@ import { usePrompt, useConfirm } from '@shared/components/PromptDialogContext'
 import { WebBoardView } from './WebBoardView'
 import { AppVersion, DiagramView } from '@shared/components'
 import { useWorkspaceSocket } from '../hooks/useWorkspaceSocket'
+import { applyListKey, editorSource } from "@shared/lib/markdownTasks";
+import { useTaskEditing } from "@shared/hooks/useTaskEditing";
+import { UndoTask } from "@shared/components/UndoTask";
 import { useOfflineSync } from '../hooks/useOfflineSync'
 import { ConflictResolver } from '../components/ConflictResolver'
 import { NewResourceDialog } from '../components/NewResourceDialog'
@@ -148,6 +151,13 @@ export function Workspace() {
   const [{ user, token }] = useState(() => ({ user: getStoredUsername(), token: getStoredToken() }))
   const sameSession = () => getStoredUsername() === user && getStoredToken() === token
   const [expired, setExpired] = useState(false)
+  const taskNote = workspace?.id === workspaceId && canEditContent && !expired && selectedDoc
+    ? JSON.stringify([workspaceId, selectedDoc]) : undefined
+  const tasks = useTaskEditing(taskNote, docContent, content => {
+    if (!sameSession()) return
+    setDocContent(content)
+    setDirty(true)
+  })
   useEffect(() => {
     const check = () => setExpired(!sameSession())
     window.addEventListener('storage', check)
@@ -283,7 +293,7 @@ export function Workspace() {
     const container = previewRef.current
     const content = docContent
     const timer = setTimeout(() => {
-      void renderToContainer(content, container).then(() => {
+      void renderToContainer(content, container, taskNote).then(() => {
         if (jump.current?.id === selectedDoc && jump.current) {
           revealHeading(container, jump.current.fragment)
           jump.current = null
@@ -291,7 +301,7 @@ export function Workspace() {
       })
     }, 120)
     return () => clearTimeout(timer)
-  }, [selectedDoc, docContent, editorMode])
+  }, [taskNote, selectedDoc, docContent, editorMode])
 
   const refreshWorkspace = useRef<((editedBy?: string) => void)>(() => {})
   refreshWorkspace.current = (editedBy) => {
@@ -890,10 +900,10 @@ export function Workspace() {
 
   const handleEditorInput = useCallback(() => {
     if (!canEditContent) return
-    const content = editorRef.current?.value ?? ''
+    const content = editorSource(docContent, editorRef.current?.value ?? '')
     setDocContent(content)
     setDirty(true)
-  }, [canEditContent])
+  }, [canEditContent, docContent])
 
   // Replace the first occurrence of `find` in the editor, syncing React state.
   const replaceInEditor = useCallback((find: string, replace: string) => {
@@ -1346,6 +1356,7 @@ export function Workspace() {
                 >
                   <Bars3Icon className="h-4 w-4" />
                 </button>
+                <UndoTask undo={tasks.undo} />
                 <EditorToolbarButton title={t`Bold (Ctrl+B)`} disabled={!canEditContent} tooltipProps={tooltipProps(t`Bold (Ctrl+B)`)} onClick={() => wrapSelection('**', '**', 'bold text')}>
                   <BoldIcon className="h-4 w-4" />
                 </EditorToolbarButton>
@@ -1417,7 +1428,7 @@ export function Workspace() {
                     id="editor"
                     value={docContent}
                     onChange={canEditContent ? handleEditorInput : undefined}
-                    onKeyDown={handleKeyDown}
+                    onKeyDown={e => { if (!applyListKey(e)) handleKeyDown(e) }}
                     onContextMenu={canEditContent ? handleContextMenu : undefined}
                     onPaste={canEditContent ? handlePaste : undefined}
                     onDrop={canEditContent ? handleImageDrop : undefined}
@@ -1444,6 +1455,8 @@ export function Workspace() {
                   )}
                   <article
                     ref={previewRef}
+                    onClickCapture={tasks.click}
+                    onKeyDown={tasks.keyDown}
                     onClick={event => {
                       const el = event.target as HTMLElement
                       const wiki = el.closest('[data-wikilink]')

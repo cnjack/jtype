@@ -93,7 +93,7 @@ export type AppAction =
   | { type: "TOGGLE_DOCUMENT_PANEL" }
   | { type: "OPEN_WORKSPACE"; workspace: WorkspaceSnapshot }
   | { type: "OPEN_FILE"; path: string; relativePath: string; content: string; kind: EntryKind }
-  | { type: "SET_EDITOR_CONTENT"; content: string; sync?: boolean }
+  | { type: "SET_EDITOR_CONTENT"; content: string; sync?: boolean; forceDirty?: boolean }
   | { type: "SAVE_FILE"; path: string; content: string; base: string }
   | { type: "DISK_CONFLICT"; conflict: AppState["diskConflict"] }
   | { type: "RELOAD_AFTER_COPY"; path: string; copied: string; disk: string }
@@ -280,7 +280,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       };
     }
     case "SET_EDITOR_CONTENT": {
-      const isDirty = action.content !== state.originalContent;
+      const isDirty = !!action.forceDirty || action.content !== state.originalContent;
       return {
         ...state,
         editorContent: action.content,

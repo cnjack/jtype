@@ -3,6 +3,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { ask } from "@tauri-apps/plugin-dialog";
 import { t } from "@lingui/core/macro";
 import { useAppState, useAppDispatch } from "../app/AppState";
+import { hasPendingWrite } from "./useFileSystem";
 import { tauri } from "../lib/tauri";
 
 /**
@@ -33,7 +34,7 @@ export function useDraftCloseGuard(flushNote: () => Promise<boolean>) {
       .onCloseRequested(async (event) => {
         if (cancelled) return;
         const current = latest.current;
-        if (current.isDirty && current.currentPath && current.currentKind === "markdown" && !current.isDraft) {
+        if ((current.isDirty || hasPendingWrite(current.currentPath)) && current.currentPath && current.currentKind === "markdown" && !current.isDraft) {
           event.preventDefault();
           if (await flushNote() && !cancelled) await win.destroy();
           return;
