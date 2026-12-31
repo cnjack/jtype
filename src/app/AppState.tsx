@@ -62,7 +62,7 @@ export interface AppState {
   createNoteTargetDir: string | null;
   conflictDialogOpen: boolean;
   accountDialogOpen: boolean;
-  accountDialogSection: "account" | "workspace";
+  accountDialogSection: "account" | "workspace" | "appearance" | "cli";
   serviceUrl: string;
   favoriteVersion: number;
   lastWorkspacePath: string;
@@ -75,8 +75,6 @@ export interface AppState {
   lastWsEventType: string | null;
   editorContentVersion: number;
   expandedFolders: Set<string>;
-  // Shared document zoom level (1 = 100%). Persisted so it survives restarts.
-  zoomLevel: number;
   // In-page find bar (Cmd+F). Open state lives in the reducer so it integrates
   // with the keyboard shortcut + Escape handling.
   findBarOpen: boolean;
@@ -119,7 +117,7 @@ export type AppAction =
   | { type: "SET_QUICK_SWITCHER"; open: boolean }
   | { type: "SET_CREATE_NOTE_DIALOG"; open: boolean; fromDraft?: boolean; targetDir?: string }
   | { type: "SET_CONFLICT_DIALOG"; open: boolean }
-  | { type: "SET_ACCOUNT_DIALOG"; open: boolean; section?: "account" | "workspace" }
+  | { type: "SET_ACCOUNT_DIALOG"; open: boolean; section?: AppState["accountDialogSection"] }
   | { type: "SET_SERVICE_URL"; url: string }
   | { type: "SET_SYNC_SNAPSHOT"; snapshot: string }
   | { type: "SELECT_TREE_NODE"; node: FileTreeNode }
@@ -134,7 +132,6 @@ export type AppAction =
   | { type: "CLOSE_WORKSPACE" }
   | { type: "TOGGLE_EXPAND_FOLDER"; folderPath: string }
   | { type: "SET_EXPANDED_FOLDERS"; folders: Set<string> }
-  | { type: "SET_ZOOM"; level: number }
   | { type: "SET_FINDBAR"; open: boolean };
 
 function getMode(state: Pick<AppState, "workspace" | "currentPath" | "isDraft">): AppMode {
@@ -198,7 +195,6 @@ const initialState: AppState = {
   lastWsEventType: null,
   editorContentVersion: 0,
   expandedFolders: new Set<string>(),
-  zoomLevel: appStorage.get("ui.zoomLevel", 1),
   findBarOpen: false,
 };
 
@@ -548,13 +544,6 @@ export function appReducer(state: AppState, action: AppAction): AppState {
     }
     case "SET_EXPANDED_FOLDERS":
       return { ...state, expandedFolders: action.folders };
-    case "SET_ZOOM": {
-      // Clamp to a sane range so documents stay readable and PDF re-renders
-      // (which scale canvas pixels) don't get pathologically expensive.
-      const clamped = Math.min(2.5, Math.max(0.5, Math.round(action.level * 100) / 100));
-      appStorage.set("ui.zoomLevel", clamped);
-      return { ...state, zoomLevel: clamped };
-    }
     case "SET_FINDBAR":
       return { ...state, findBarOpen: action.open };
     default:

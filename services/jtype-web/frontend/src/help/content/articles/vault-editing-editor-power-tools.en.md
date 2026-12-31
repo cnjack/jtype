@@ -1,5 +1,16 @@
 The JType editor is a plain-Markdown editor on purpose — what you type is what lands in the `.md` file. Around that core, a set of power tools removes the friction of everyday writing. This page covers the slash menu, find & replace, image pasting, the clickable outline, and what the preview can render.
 
+## Fonts and zoom
+
+Click the gear at the bottom of the file tree or press **⌘,** on Mac or **Ctrl+,** on Windows and Linux. You can also search for **Open settings** in the command palette (**⌘/Ctrl+Shift+P**). The desktop app opens a separate settings window. The web app opens the same controls in the current tab.
+
+- In **Appearance → Fonts**, choose the interface, text and monospace fonts. The editor and preview both start with 16 px text in the interface font. Code uses the monospace font.
+- In **Editor**, adjust the line height (default 1.75) or turn on **Use monospace in the editor**. The preview keeps the text font.
+- In **Appearance → Zoom**, set independent defaults for the interface, Markdown and PDF. Each starts at **100%**. Click **Reset all to 100%** to restore the three defaults and clear the current override without changing fonts.
+- With a document open, click the percentage in the status bar to see the current zoom and the saved default. **⌘/Ctrl +** and **⌘/Ctrl −** temporarily change this document's size. **⌘/Ctrl 0** returns it to 100%. Switching documents or reloading restores the saved default. If the percentage is hidden, turn on **Interface → Show current zoom**.
+
+Changes apply immediately, including in a read-only cloud workspace. Preferences stay in the current desktop app or browser profile. They do not change the file or sync to other devices. On upgrade, the old combined zoom resets once to 100%.
+
 ## The slash menu
 
 Type `/` at the **start of a line** and a small insert menu opens at the caret. Keep typing to filter (`/tab` finds *Table*), navigate with ↑/↓, and press Enter to insert. Escape closes it.

@@ -111,8 +111,8 @@ msgid "A vault is a local folder for notes, sync, and publishing. A single file 
 msgstr "볼트는 노트, 동기화, 게시를 위한 로컬 폴더입니다. 단일 파일은 JType을 집중형 Markdown 편집기로 엽니다."
 
 #: src/components/modals/AccountDialog.tsx
-msgid "Account"
-msgstr "계정"
+#~ msgid "Account"
+#~ msgstr "계정"
 
 #: src/components/modals/AccountDialog.tsx
 msgid "Account service URL"
@@ -278,7 +278,6 @@ msgstr ""
 msgid "Click to copy"
 msgstr ""
 
-#: src/components/modals/AccountDialog.tsx
 #: src/components/modals/ConflictDialog.tsx
 msgid "Close"
 msgstr "닫기"
@@ -312,7 +311,6 @@ msgid "Cloud sync reminder snoozed."
 msgstr "클라우드 동기화 알림이 스누즈되었습니다."
 
 #: src/components/layout/Header.tsx
-#: src/components/modals/AccountDialog.tsx
 msgid "Cloud workspace"
 msgstr "클라우드 워크스페이스"
 
@@ -349,7 +347,7 @@ msgstr "모두 접기"
 #~ msgid "comma, separated"
 #~ msgstr ""
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/DesktopSettings.tsx
 msgid "Command line"
 msgstr "명령줄"
 
@@ -358,8 +356,8 @@ msgid "Command line (jtype)"
 msgstr "명령줄 (jtype)"
 
 #: src/components/modals/CommandPalette.tsx
-msgid "Command palette"
-msgstr "명령 팔레트"
+#~ msgid "Command palette"
+#~ msgstr "명령 팔레트"
 
 #: src/components/modals/AccountDialog.tsx
 msgid "Connect desktop sync through the browser and choose the service "
@@ -371,8 +369,8 @@ msgid "Connect in browser"
 msgstr "브라우저에서 연결"
 
 #: src/components/modals/AccountDialog.tsx
-msgid "Connect in the browser. Desktop never asks for your password."
-msgstr "브라우저에서 연결합니다. 데스크탑은 비밀번호를 요청하지 않습니다."
+#~ msgid "Connect in the browser. Desktop never asks for your password."
+#~ msgstr "브라우저에서 연결합니다. 데스크탑은 비밀번호를 요청하지 않습니다."
 
 #: src/components/editor/EditorShell.tsx
 msgid "Connect this vault to a cloud workspace before publishing."
@@ -384,8 +382,8 @@ msgstr "연결하여 워크스페이스를 불러옵니다."
 
 #. placeholder {0}: state.syncUsername || t`your account`
 #: src/components/modals/AccountDialog.tsx
-msgid "Connected as {0}. Sync vaults with cloud workspaces."
-msgstr "{0}(으)로 연결됨. 볼트를 클라우드 워크스페이스와 동기화합니다."
+#~ msgid "Connected as {0}. Sync vaults with cloud workspaces."
+#~ msgstr "{0}(으)로 연결됨. 볼트를 클라우드 워크스페이스와 동기화합니다."
 
 #: src/components/modals/DeviceAuthWaiting.tsx
 msgid "Copied"
@@ -674,6 +672,7 @@ msgstr "즐겨찾기"
 #~ msgid "Filter"
 #~ msgstr ""
 
+#: src/components/DesktopSettings.tsx
 #: src/components/editor/FindBar.tsx
 msgid "Find"
 msgstr "찾기"
@@ -698,6 +697,7 @@ msgstr "폴더 이름"
 msgid "Format table"
 msgstr "표 서식"
 
+#: src/components/DesktopSettings.tsx
 #: src/components/modals/AccountDialog.tsx
 msgid "General"
 msgstr "일반"
@@ -960,8 +960,8 @@ msgstr "클라우드 워크스페이스가 아직 없습니다. 이 볼트를 �
 #~ msgstr ""
 
 #: src/components/modals/CommandPalette.tsx
-msgid "No commands found."
-msgstr "명령을 찾을 수 없습니다."
+#~ msgid "No commands found."
+#~ msgstr "명령을 찾을 수 없습니다."
 
 #: src/components/sidebar/Sidebar.tsx
 msgid "No deleted notes."
@@ -1070,6 +1070,10 @@ msgstr "볼트를 열어 파일을 빠르게 전환합니다."
 msgid "Open another vault"
 msgstr "다른 볼트 열기"
 
+#: src/components/DesktopSettings.tsx
+#~ msgid "Open command palette"
+#~ msgstr "명령 팔레트 열기"
+
 #: src/components/layout/Header.tsx
 msgid "Open file"
 msgstr "파일 열기"
@@ -1099,6 +1103,10 @@ msgstr "문서 열기 또는 만들기..."
 #: src/components/editor/EditorShell.tsx
 msgid "Open or drop a Markdown file to start editing."
 msgstr "Markdown 파일을 열거나 드롭하여 편집을 시작합니다."
+
+#: src/hooks/useCommands.ts
+msgid "Open settings"
+msgstr "설정 열기"
 
 #: src/components/modals/AccountDialog.tsx
 msgid "Open site: {displaySiteUrl}"
@@ -1146,6 +1154,7 @@ msgstr "이전 일치"
 #~ msgid "Priority"
 #~ msgstr ""
 
+#: src/components/DesktopSettings.tsx
 #: src/components/layout/Header.tsx
 #: src/components/modals/AccountDialog.tsx
 msgid "Profile"
@@ -1177,6 +1186,7 @@ msgid "Publishing uses a cloud snapshot; frontmatter status is treated as user "
 "metadata."
 msgstr "게시는 클라우드 스냅샷을 사용합니다. 프론트매터 상태는 사용자 메타데이터로 처리됩니다."
 
+#: src/components/DesktopSettings.tsx
 #: src/components/layout/Header.tsx
 #: src/components/layout/VaultHome.tsx
 msgid "Quick open"
@@ -1249,6 +1259,7 @@ msgstr "목록에서 「{name}」을(를) 제거했습니다."
 msgid "Removed from favorites."
 msgstr "즐겨찾기에서 제거되었습니다."
 
+#: src/components/DesktopSettings.tsx
 #: src/components/sidebar/Sidebar.tsx
 msgid "Rename"
 msgstr "이름 변경"
@@ -1282,8 +1293,8 @@ msgid "Republish"
 msgstr "다시 게시"
 
 #: src/components/editor/ZoomIndicator.tsx
-msgid "Reset zoom"
-msgstr "줌 재설정"
+#~ msgid "Reset zoom"
+#~ msgstr "줌 재설정"
 
 #: src/components/modals/AccountDialog.tsx
 msgid "Restart your terminal to pick up the updated PATH."
@@ -1305,6 +1316,7 @@ msgstr "복원이 대기 중입니다. 다음 푸시 시 동기화됩니다."
 msgid "Retry"
 msgstr ""
 
+#: src/components/DesktopSettings.tsx
 #: src/components/editor/EditorShell.tsx
 msgid "Save"
 msgstr "저장"
@@ -1341,12 +1353,12 @@ msgstr ""
 #~ msgstr ""
 
 #: src/components/modals/CommandPalette.tsx
-msgid "Search commands"
-msgstr "명령 검색"
+#~ msgid "Search commands"
+#~ msgstr "명령 검색"
 
 #: src/components/modals/CommandPalette.tsx
-msgid "Search commands..."
-msgstr "명령 검색..."
+#~ msgid "Search commands..."
+#~ msgstr "명령 검색..."
 
 #: src/components/sidebar/Sidebar.tsx
 msgid "Search files..."
@@ -1366,7 +1378,8 @@ msgstr "\"{sourceName}\"의 대상 선택"
 #~ msgid "Set WIP limit"
 #~ msgstr ""
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/DesktopSettings.tsx
+#: src/components/layout/Header.tsx
 #: src/components/sidebar/Sidebar.tsx
 msgid "Settings"
 msgstr "설정"
@@ -1498,8 +1511,8 @@ msgid "Toggle favorite"
 msgstr "즐겨찾기 전환"
 
 #: src/components/modals/AccountDialog.tsx
-msgid "Tools"
-msgstr "도구"
+#~ msgid "Tools"
+#~ msgstr "도구"
 
 #: src/components/modals/NewResourceDialog.tsx
 msgid "Track work in columns and cards"
@@ -1595,8 +1608,8 @@ msgstr "뷰어 접근은 읽기 전용입니다."
 
 #. placeholder {0}: state.oauthUserCode
 #: src/components/modals/AccountDialog.tsx
-msgid "Waiting for browser authorization (code {0})..."
-msgstr "브라우저 인증 대기 중 (코드 {0})..."
+#~ msgid "Waiting for browser authorization (code {0})..."
+#~ msgstr "브라우저 인증 대기 중 (코드 {0})..."
 
 #: src/components/modals/DeviceAuthWaiting.tsx
 msgid "Waiting for web confirmation"
@@ -1638,20 +1651,20 @@ msgstr "저장되지 않은 변경 사항이 있습니다. 저장하기 전에 �
 "계속하시겠습니까?"
 
 #: src/components/modals/AccountDialog.tsx
-msgid "your account"
-msgstr "내 계정"
+#~ msgid "your account"
+#~ msgstr "내 계정"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Your rendered document will appear here."
 msgstr "렌더링된 문서가 여기에 표시됩니다."
 
 #: src/components/editor/ZoomIndicator.tsx
-msgid "Zoom in"
-msgstr "확대"
+#~ msgid "Zoom in"
+#~ msgstr "확대"
 
 #: src/components/editor/ZoomIndicator.tsx
-msgid "Zoom out"
-msgstr "축소"
+#~ msgid "Zoom out"
+#~ msgstr "축소"
 
 #. placeholder {0}: item.name
 #: src/components/layout/WelcomeScreen.tsx

@@ -1,3 +1,4 @@
+import { initializeAppearance } from '@shared/hooks/useAppearance'
 import { StrictMode, Suspense, lazy } from 'react'
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -98,6 +99,7 @@ function renderApp() {
 }
 
 async function bootstrap() {
+  initializeAppearance()
   ensureLocaleActivated('en')
   setLocaleMessagesLoader(loadPlatformMessages)
 

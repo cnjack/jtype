@@ -103,6 +103,14 @@ msgstr ""
 msgid "⚠ {0} Conflict{1} to Resolve"
 msgstr "⚠ {0} 件の競合{1}を解決中"
 
+#: shared/components/SettingsPanel.tsx
+msgid "A short note in Markdown."
+msgstr "Markdown の短いノートです。"
+
+#: shared/components/SettingsPanel.tsx
+msgid "About"
+msgstr "概要"
+
 #: shared/components/ConflictResolver.tsx
 msgid "Accept cloud"
 msgstr "クラウドを採用"
@@ -110,6 +118,10 @@ msgstr "クラウドを採用"
 #: shared/components/ConflictResolver.tsx
 msgid "Accept local"
 msgstr "ローカルを採用"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Account and tools"
+msgstr "アカウントとツール"
 
 #. placeholder {0}: column.name
 #. placeholder {0}: lane.name
@@ -215,6 +227,10 @@ msgstr ""
 #: shared/components/board/BoardSurface.tsx
 msgid "All"
 msgstr ""
+
+#: shared/components/SettingsPanel.tsx
+msgid "Appearance"
+msgstr "外観"
 
 #: shared/components/board/BoardSurface.tsx
 msgid "Archive"
@@ -419,11 +435,16 @@ msgstr ""
 msgid "Clear selection"
 msgstr ""
 
+#: shared/components/SettingsPanel.tsx
+msgid "Click the percentage in the status bar to open zoom settings."
+msgstr "ステータスバーの倍率をクリックして設定を開きます。"
+
 #: shared/components/board/BoardPeek.tsx
 #: shared/components/board/CardCreateDialog.tsx
 #: shared/components/board/ProjectSettingsDialog.tsx
 #: shared/components/board/StatusManagerDialog.tsx
 #: shared/components/board/SwimlaneManagerDialog.tsx
+#: shared/components/SettingsPanel.tsx
 msgid "Close"
 msgstr "閉じる"
 
@@ -434,6 +455,10 @@ msgstr "クラウド（リモート）"
 #: shared/components/EditorToolbar.tsx
 msgid "Code"
 msgstr "コード"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Code blocks, inline code and source text."
+msgstr "コードブロック、インラインコード、ソースに使用します。"
 
 #: shared/components/board/BoardSurface.tsx
 msgid "Collapse column"
@@ -471,6 +496,10 @@ msgstr "色付き列"
 #: shared/components/board/BoardPeek.tsx
 msgid "comma, separated"
 msgstr "カンマ区切り"
+
+#: shared/components/PaletteModal.tsx
+msgid "Command palette"
+msgstr "コマンドパレット"
 
 #: shared/components/board/BoardPeek.tsx
 msgid "Comment"
@@ -585,6 +614,11 @@ msgstr ""
 msgid "Creating…"
 msgstr "作成中…"
 
+#. placeholder {0}: temporary.value
+#: shared/components/SettingsPanel.tsx
+msgid "Currently {0}% for this document. The control sets the default."
+msgstr "現在の文書は一時的に {0}% です。ここでは既定値を変更します。"
+
 #: shared/components/board/BoardSwimlanes.tsx
 #~ msgid "Custom"
 #~ msgstr "カスタム"
@@ -600,6 +634,10 @@ msgstr "カスタムフィールド"
 #: shared/components/board/SwimlaneManagerDialog.tsx
 msgid "Custom swimlanes"
 msgstr ""
+
+#: shared/components/SettingsPanel.tsx
+msgid "Decrease"
+msgstr "小さくする"
 
 #: shared/components/board/BoardSurface.tsx
 #: shared/components/board/StatusActionsMenu.tsx
@@ -755,6 +793,14 @@ msgstr ""
 msgid "Edited comment"
 msgstr ""
 
+#: shared/components/SettingsPanel.tsx
+msgid "Editor"
+msgstr "エディター"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Editor and preview. Keyboard changes last until you switch documents."
+msgstr "編集とプレビューに適用します。ショートカットの変更は文書を切り替えるまで有効です。"
+
 #: shared/components/board/BoardSurface.tsx
 msgid "Exit fullscreen"
 msgstr "全画面表示を終了"
@@ -784,6 +830,10 @@ msgid "flowchart TD\n"
 "  A[Start] --> B[End]"
 msgstr "flowchart TD\n"
 "  A[開始] --> B[終了]"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Fonts"
+msgstr "フォント"
 
 #: shared/components/board/BoardSurface.tsx
 msgid "Fullscreen"
@@ -822,9 +872,25 @@ msgstr ""
 msgid "Inbox zero"
 msgstr ""
 
+#: shared/components/SettingsPanel.tsx
+msgid "Increase"
+msgstr "大きくする"
+
 #: shared/components/EditorToolbar.tsx
 msgid "Inline Code"
 msgstr "インラインコード"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Interface"
+msgstr "インターフェース"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Interface font"
+msgstr "インターフェースのフォント"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Interface zoom"
+msgstr "インターフェースの倍率"
 
 #: shared/components/board/SwimlaneManagerDialog.tsx
 msgid "Issues"
@@ -887,6 +953,14 @@ msgstr ""
 msgid "Keep cards in Unassigned"
 msgstr "カードを未割り当てに残す"
 
+#: shared/components/SettingsPanel.tsx
+msgid "Keep the text font in reading view."
+msgstr "プレビューは本文フォントのままです。"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Keyboard shortcuts"
+msgstr "キーボードショートカット"
+
 #: shared/components/board/BoardFilterPopover.tsx
 #: shared/components/board/BoardPeek.tsx
 msgid "Labels"
@@ -909,9 +983,17 @@ msgstr ""
 #~ msgid "Lane ID"
 #~ msgstr "スイムレーン ID"
 
+#: shared/components/SettingsPanel.tsx
+msgid "Language"
+msgstr "言語"
+
 #: shared/components/board/ProjectSettingsDialog.tsx
 msgid "Lightweight planning metadata shared by every board view."
 msgstr ""
+
+#: shared/components/SettingsPanel.tsx
+msgid "Line height"
+msgstr "行の高さ"
 
 #: shared/components/EditorToolbar.tsx
 msgid "Link"
@@ -981,9 +1063,17 @@ msgstr "ステータスを管理"
 #~ msgid "Manage swimlanes"
 #~ msgstr "スイムレーンを管理"
 
+#: shared/components/SettingsPanel.tsx
+msgid "Markdown editing and reading."
+msgstr "Markdown の編集とプレビューに使用します。"
+
 #: shared/components/board/CardCreateDialog.tsx
 msgid "Markdown is supported"
 msgstr "Markdown に対応"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Markdown zoom"
+msgstr "Markdown の倍率"
 
 #. placeholder {0}: currentUser?.trim() ?? ""
 #: shared/components/board/BoardWorkScope.tsx
@@ -1013,6 +1103,10 @@ msgstr ""
 #: shared/components/board/BoardFilterPopover.tsx
 msgid "Missing swimlane"
 msgstr ""
+
+#: shared/components/SettingsPanel.tsx
+msgid "Monospace font"
+msgstr "等幅フォント"
 
 #: shared/components/board/BoardCalendar.tsx
 msgid "Month"
@@ -1106,6 +1200,10 @@ msgstr ""
 msgid "No color"
 msgstr "色なし"
 
+#: shared/components/PaletteModal.tsx
+msgid "No commands found."
+msgstr "コマンドが見つかりません。"
+
 #: shared/components/board/BoardPeek.tsx
 msgid "No comments yet"
 msgstr ""
@@ -1123,6 +1221,10 @@ msgstr "アイコンなし"
 msgid "No labels"
 msgstr "ラベルなし"
 
+#: shared/components/SettingsPanel.tsx
+msgid "No matching settings."
+msgstr "一致する設定はありません。"
+
 #: shared/components/board/BoardFilterPopover.tsx
 msgid "No priority"
 msgstr ""
@@ -1130,6 +1232,10 @@ msgstr ""
 #: shared/components/board/BoardGantt.tsx
 msgid "No scheduled cards yet"
 msgstr ""
+
+#: shared/components/SettingsPanel.tsx
+msgid "Note preview"
+msgstr "ノートのプレビュー"
 
 #: ../../../shared/components/board/BoardPeek.tsx
 #~ msgid "Notes"
@@ -1140,6 +1246,14 @@ msgstr ""
 msgid "OK"
 msgstr "OK"
 
+#: shared/components/SettingsPanel.tsx
+msgid "Only affects the PDF reader."
+msgstr "PDF ビューアーにのみ適用します。"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Open command palette"
+msgstr "コマンドパレットを開く"
+
 #: shared/components/board/BoardSurface.tsx
 msgid "Open in editor"
 msgstr "エディターで開く"
@@ -1148,14 +1262,26 @@ msgstr "エディターで開く"
 msgid "Open in full editor"
 msgstr "フルエディターで開く"
 
+#: shared/components/SettingsPanel.tsx
+msgid "Open settings"
+msgstr "設定を開く"
+
 #: shared/components/board/BoardPeek.tsx
 msgid "Open sub-card"
 msgstr ""
+
+#: shared/components/ZoomControls.tsx
+msgid "Open zoom settings"
+msgstr "ズーム設定を開く"
 
 #: shared/components/board/SwimlaneManagerDialog.tsx
 #~ msgid "Optional horizontal groups for this board. Names can change; cards stay "
 #~ "mapped by row ID."
 #~ msgstr ""
+
+#: shared/components/SettingsPanel.tsx
+msgid "Options"
+msgstr "オプション"
 
 #: shared/components/board/BoardGantt.tsx
 msgid "Outside timeline"
@@ -1182,9 +1308,17 @@ msgstr ""
 msgid "PDF document"
 msgstr "PDF ドキュメント"
 
+#: shared/components/SettingsPanel.tsx
+msgid "PDF zoom"
+msgstr "PDF の倍率"
+
 #: shared/components/PromptDialog.tsx
 msgid "Please enter a value."
 msgstr "値を入力してください。"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Preferences could not be saved on this device."
+msgstr "このデバイスに設定を保存できませんでした。"
 
 #: shared/components/board/CardCreateDialog.tsx
 msgid "Press ⌘/Ctrl + Enter to create"
@@ -1324,6 +1458,19 @@ msgstr ""
 msgid "Reply…"
 msgstr ""
 
+#: shared/components/SettingsPanel.tsx
+msgid "Reset"
+msgstr "既定値に戻す"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Reset all to 100%"
+msgstr "すべて 100% に戻す"
+
+#: shared/components/SettingsPanel.tsx
+#: shared/components/ZoomControls.tsx
+msgid "Reset zoom"
+msgstr "ズームをリセット"
+
 #: shared/components/board/BoardPeek.tsx
 msgid "Resolve thread"
 msgstr ""
@@ -1425,6 +1572,10 @@ msgstr ""
 #~ msgid "Rows: Status"
 #~ msgstr ""
 
+#: shared/components/SettingsPanel.tsx
+msgid "Same as interface"
+msgstr "インターフェースと同じ"
+
 #: shared/components/board/BoardPeek.tsx
 msgid "Save"
 msgstr ""
@@ -1455,6 +1606,26 @@ msgstr "保存中…"
 msgid "Search cards"
 msgstr "カードを検索"
 
+#: shared/components/PaletteModal.tsx
+msgid "Search commands"
+msgstr "コマンドを検索"
+
+#: shared/components/PaletteModal.tsx
+msgid "Search commands..."
+msgstr "コマンドを検索..."
+
+#: shared/components/SettingsPanel.tsx
+msgid "Search settings"
+msgstr "設定を検索"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Search shortcuts"
+msgstr "ショートカットを検索"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Serif"
+msgstr "明朝体"
+
 #: shared/components/board/BoardSurface.tsx
 #: shared/components/board/StatusActionsMenu.tsx
 msgid "Set as done column"
@@ -1481,6 +1652,15 @@ msgstr ""
 msgid "Set WIP limit"
 msgstr "WIP 制限を設定"
 
+#: shared/components/SettingsPanel.tsx
+#: shared/components/ZoomControls.tsx
+msgid "Settings"
+msgstr "設定"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Shared by the editor and preview."
+msgstr "編集とプレビューで共通です。"
+
 #: shared/components/board/SwimlaneManagerDialog.tsx
 msgid "Show affected cards"
 msgstr "影響を受けるカードを表示"
@@ -1493,9 +1673,29 @@ msgstr "影響を受けるカードを表示"
 #~ msgid "Show cards with missing swimlanes"
 #~ msgstr "スイムレーンが見つからないカードを表示"
 
+#: shared/components/SettingsPanel.tsx
+msgid "Show current zoom"
+msgstr "現在の倍率を表示"
+
 #: shared/components/board/BoardPeek.tsx
 msgid "Show resolved thread"
 msgstr ""
+
+#: shared/components/SettingsPanel.tsx
+msgid "Show sidebar"
+msgstr "サイドバーを表示"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Show the file tree next to your document."
+msgstr "文書の横にファイルツリーを表示します。"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Sidebars, menus and settings."
+msgstr "サイドバー、メニュー、設定に使用します。"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Sidebars, toolbars and settings only."
+msgstr "サイドバー、ツールバー、設定に適用します。"
 
 #: shared/components/board/BoardWorkScope.tsx
 msgid "Sign in to see personal work"
@@ -1659,6 +1859,14 @@ msgstr ""
 msgid "Swimlanes: Status"
 msgstr ""
 
+#: shared/components/SettingsPanel.tsx
+msgid "System default"
+msgstr "システム既定"
+
+#: shared/components/SettingsPanel.tsx
+msgid "System monospace"
+msgstr "システム等幅"
+
 #: shared/components/board/BoardSurface.tsx
 #: shared/components/EditorToolbar.tsx
 msgid "Table"
@@ -1681,6 +1889,14 @@ msgstr ""
 #: shared/components/board/BoardSurface.tsx
 msgid "Templates"
 msgstr "テンプレート"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Text font"
+msgstr "本文フォント"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Text size"
+msgstr "本文サイズ"
 
 #: shared/components/board/BoardSurface.tsx
 msgid "This board is read-only."
@@ -1769,6 +1985,10 @@ msgstr ""
 msgid "Uploading…"
 msgstr ""
 
+#: shared/components/SettingsPanel.tsx
+msgid "Use monospace in the editor"
+msgstr "編集に等幅フォントを使用"
+
 #: shared/components/ConflictResolver.tsx
 msgid "Use this"
 msgstr "これを使用"
@@ -1822,3 +2042,17 @@ msgstr "Mermaid 構文を書くと図が表示されます。"
 msgid "You're caught up. New mentions, reminders, due work and blockers appear "
 "here."
 msgstr ""
+
+#: shared/components/SettingsPanel.tsx
+msgid "Zoom"
+msgstr "ズーム"
+
+#: shared/components/SettingsPanel.tsx
+#: shared/components/ZoomControls.tsx
+msgid "Zoom in"
+msgstr "拡大"
+
+#: shared/components/SettingsPanel.tsx
+#: shared/components/ZoomControls.tsx
+msgid "Zoom out"
+msgstr "縮小"

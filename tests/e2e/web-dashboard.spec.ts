@@ -1,3 +1,4 @@
+import { checkAppearance, checkPdfZoom } from "./appearance";
 import { expect, test, type Page } from "@playwright/test";
 
 /**
@@ -1081,6 +1082,7 @@ test.describe("Settings", () => {
   test("shows profile information", async ({ page }) => {
     await page.getByRole("button", { name: "User menu" }).click();
     await page.getByRole("menuitem", { name: "Settings", exact: true }).click();
+    await page.getByRole("button", { name: "Profile", exact: true }).click();
     await expect(page.getByLabel("Username")).toHaveValue("testuser");
     await expect(page.getByLabel("Display name")).toHaveValue("Test User");
     await page.getByRole("button", { name: "Email", exact: true }).click();
@@ -1089,7 +1091,7 @@ test.describe("Settings", () => {
 
   test("updates profile", async ({ page }) => {
     await page.getByRole("button", { name: "User menu" }).click();
-    await page.getByRole("menuitem", { name: "Settings", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Profile", exact: true }).click();
     await page.getByLabel("Display name").fill("New Name");
     await page.getByRole("button", { name: "Save profile" }).click();
     await expect(page.getByText("Profile updated")).toBeVisible();
@@ -1097,14 +1099,14 @@ test.describe("Settings", () => {
 
   test("shows storage usage", async ({ page }) => {
     await page.getByRole("button", { name: "User menu" }).click();
-    await page.getByRole("menuitem", { name: "Settings", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Profile", exact: true }).click();
     await expect(page.getByText("50.0 MB")).toBeVisible();
     await expect(page.getByText("1.0 GB")).toBeVisible();
   });
 
   test("shows connected devices", async ({ page }) => {
     await page.getByRole("button", { name: "User menu" }).click();
-    await page.getByRole("menuitem", { name: "Settings", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Profile", exact: true }).click();
     await expect(page.getByText("dev-abc1")).toBeVisible();
     await expect(page.getByLabel("Settings").getByText("notes")).toBeVisible();
   });
@@ -1176,4 +1178,59 @@ test.describe("Sidebar navigation", () => {
     await page.getByRole("menuitem", { name: "Sign out" }).click();
     await expect(page).toHaveURL("/login");
   });
+});
+
+test("appearance settings persist for a read-only cloud workspace", async ({ page }) => {
+  await mockApi(page, { workspaceRole: "viewer" });
+  await loginAs(page);
+  await page.goto("/workspaces/ws-1");
+  const open = () => page.getByRole("button", { name: "intro.md", exact: true }).click();
+  await open();
+  await expect(page.locator("#editor")).toHaveAttribute("readonly", "");
+  await checkAppearance(page, open);
+});
+
+test("appearance settings isolate PDF defaults and temporary document zoom", async ({ page }) => {
+  const pdf = await page.pdf({ width: "400px", height: "400px" });
+  await mockApi(page);
+  await page.route("**/api/v1/workspaces/ws-1/blobs**", route => route.request().url().includes("sinceClock")
+    ? route.fulfill({ json: [{ relativePath: "sample.pdf", deletedClock: null }] })
+    : route.fulfill({ contentType: "application/pdf", body: pdf }));
+  await loginAs(page);
+  await page.goto("/workspaces/ws-1");
+  const openNote = () => page.getByRole("button", { name: "intro.md", exact: true }).click();
+  const openPdf = () => page.getByRole("button", { name: /sample\.pdf/ }).first().click();
+  await checkPdfZoom(page, openNote, openPdf);
+});
+
+test("appearance settings open via the command palette on the web", async ({ page }) => {
+  await mockApi(page);
+  await loginAs(page);
+  await expect(page.getByRole("button", { name: "User menu" })).toBeVisible();
+  await page.keyboard.press("Control+Shift+P");
+  await page.getByLabel("Search commands").fill("settings");
+  await page.locator("#command-results").getByRole("button", { name: /Open settings/ }).click();
+  await expect(page.getByRole("group", { name: "Interface zoom" }).locator("output")).toHaveText("100%");
+});
+
+test("appearance settings keep zoom and navigation reachable on narrow screens", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 740 });
+  await mockApi(page);
+  await loginAs(page);
+  await page.goto("/workspaces/ws-1");
+  await page.getByRole("button", { name: "User menu" }).click();
+  await page.getByRole("menuitem", { name: "Settings", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Settings" });
+  const zoom = dialog.getByRole("group", { name: "Interface zoom" });
+  await zoom.getByRole("button", { name: "Increase" }).click();
+  await expect(zoom.locator("output")).toHaveText("110%");
+  await expect(dialog.locator(".jtype-settings")).toHaveJSProperty("scrollWidth", 375);
+  await dialog.getByRole("button", { name: "Editor", exact: true }).click();
+  await dialog.getByRole("switch", { name: "Use monospace in the editor" }).click();
+  await dialog.getByRole("button", { name: "Close", exact: true }).click();
+  await page.getByRole("button", { name: "Files", exact: true }).click();
+  await page.getByRole("button", { name: "intro.md", exact: true }).click();
+  await expect(page.locator("#zoom-indicator")).toBeInViewport({ ratio: 1 });
+  await page.locator("#zoom-indicator").getByTitle("Open zoom settings").click();
+  await expect(zoom.locator("output")).toHaveText("110%");
 });

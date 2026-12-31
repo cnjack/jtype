@@ -111,8 +111,8 @@ msgid "A vault is a local folder for notes, sync, and publishing. A single file 
 msgstr "ボルトはノート、同期、公開のためのローカルフォルダーです。単一ファイルは JType を集中 Markdown エディターとして開きます。"
 
 #: src/components/modals/AccountDialog.tsx
-msgid "Account"
-msgstr "アカウント"
+#~ msgid "Account"
+#~ msgstr "アカウント"
 
 #: src/components/modals/AccountDialog.tsx
 msgid "Account service URL"
@@ -278,7 +278,6 @@ msgstr ""
 msgid "Click to copy"
 msgstr ""
 
-#: src/components/modals/AccountDialog.tsx
 #: src/components/modals/ConflictDialog.tsx
 msgid "Close"
 msgstr "閉じる"
@@ -312,7 +311,6 @@ msgid "Cloud sync reminder snoozed."
 msgstr "クラウド同期リマインダーをスヌーズしました。"
 
 #: src/components/layout/Header.tsx
-#: src/components/modals/AccountDialog.tsx
 msgid "Cloud workspace"
 msgstr "クラウドワークスペース"
 
@@ -349,7 +347,7 @@ msgstr "すべて折りたたむ"
 #~ msgid "comma, separated"
 #~ msgstr ""
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/DesktopSettings.tsx
 msgid "Command line"
 msgstr "コマンドライン"
 
@@ -358,8 +356,8 @@ msgid "Command line (jtype)"
 msgstr "コマンドライン (jtype)"
 
 #: src/components/modals/CommandPalette.tsx
-msgid "Command palette"
-msgstr "コマンドパレット"
+#~ msgid "Command palette"
+#~ msgstr "コマンドパレット"
 
 #: src/components/modals/AccountDialog.tsx
 msgid "Connect desktop sync through the browser and choose the service "
@@ -371,8 +369,8 @@ msgid "Connect in browser"
 msgstr "ブラウザで接続"
 
 #: src/components/modals/AccountDialog.tsx
-msgid "Connect in the browser. Desktop never asks for your password."
-msgstr "ブラウザで接続します。デスクトップがパスワードを求めることはありません。"
+#~ msgid "Connect in the browser. Desktop never asks for your password."
+#~ msgstr "ブラウザで接続します。デスクトップがパスワードを求めることはありません。"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Connect this vault to a cloud workspace before publishing."
@@ -384,8 +382,8 @@ msgstr "接続してワークスペースを読み込みます。"
 
 #. placeholder {0}: state.syncUsername || t`your account`
 #: src/components/modals/AccountDialog.tsx
-msgid "Connected as {0}. Sync vaults with cloud workspaces."
-msgstr "{0} として接続済み。ボルトをクラウドワークスペースと同期します。"
+#~ msgid "Connected as {0}. Sync vaults with cloud workspaces."
+#~ msgstr "{0} として接続済み。ボルトをクラウドワークスペースと同期します。"
 
 #: src/components/modals/DeviceAuthWaiting.tsx
 msgid "Copied"
@@ -674,6 +672,7 @@ msgstr "お気に入り"
 #~ msgid "Filter"
 #~ msgstr ""
 
+#: src/components/DesktopSettings.tsx
 #: src/components/editor/FindBar.tsx
 msgid "Find"
 msgstr "検索"
@@ -698,6 +697,7 @@ msgstr "フォルダー名"
 msgid "Format table"
 msgstr "表をフォーマット"
 
+#: src/components/DesktopSettings.tsx
 #: src/components/modals/AccountDialog.tsx
 msgid "General"
 msgstr "一般"
@@ -960,8 +960,8 @@ msgstr "クラウドワークスペースがまだありません。このボル
 #~ msgstr ""
 
 #: src/components/modals/CommandPalette.tsx
-msgid "No commands found."
-msgstr "コマンドが見つかりません。"
+#~ msgid "No commands found."
+#~ msgstr "コマンドが見つかりません。"
 
 #: src/components/sidebar/Sidebar.tsx
 msgid "No deleted notes."
@@ -1070,6 +1070,10 @@ msgstr "ボルトを開いてファイルをすばやく切り替えます。"
 msgid "Open another vault"
 msgstr "別のボルトを開く"
 
+#: src/components/DesktopSettings.tsx
+#~ msgid "Open command palette"
+#~ msgstr "コマンドパレットを開く"
+
 #: src/components/layout/Header.tsx
 msgid "Open file"
 msgstr "ファイルを開く"
@@ -1099,6 +1103,10 @@ msgstr "ドキュメントを開くまたは作成..."
 #: src/components/editor/EditorShell.tsx
 msgid "Open or drop a Markdown file to start editing."
 msgstr "Markdown ファイルを開くかドロップして編集を開始します。"
+
+#: src/hooks/useCommands.ts
+msgid "Open settings"
+msgstr "設定を開く"
 
 #: src/components/modals/AccountDialog.tsx
 msgid "Open site: {displaySiteUrl}"
@@ -1146,6 +1154,7 @@ msgstr "前の一致"
 #~ msgid "Priority"
 #~ msgstr ""
 
+#: src/components/DesktopSettings.tsx
 #: src/components/layout/Header.tsx
 #: src/components/modals/AccountDialog.tsx
 msgid "Profile"
@@ -1177,6 +1186,7 @@ msgid "Publishing uses a cloud snapshot; frontmatter status is treated as user "
 "metadata."
 msgstr "公開はクラウドスナップショットを使用します。フロントマターのステータスはユーザーメタデータとして扱われます。"
 
+#: src/components/DesktopSettings.tsx
 #: src/components/layout/Header.tsx
 #: src/components/layout/VaultHome.tsx
 msgid "Quick open"
@@ -1249,6 +1259,7 @@ msgstr "「{name}」をリストから削除しました。"
 msgid "Removed from favorites."
 msgstr "お気に入りから削除しました。"
 
+#: src/components/DesktopSettings.tsx
 #: src/components/sidebar/Sidebar.tsx
 msgid "Rename"
 msgstr "名前を変更"
@@ -1282,8 +1293,8 @@ msgid "Republish"
 msgstr "再公開"
 
 #: src/components/editor/ZoomIndicator.tsx
-msgid "Reset zoom"
-msgstr "ズームをリセット"
+#~ msgid "Reset zoom"
+#~ msgstr "ズームをリセット"
 
 #: src/components/modals/AccountDialog.tsx
 msgid "Restart your terminal to pick up the updated PATH."
@@ -1305,6 +1316,7 @@ msgstr "復元をキューに入れました。次のプッシュ時に同期さ
 msgid "Retry"
 msgstr ""
 
+#: src/components/DesktopSettings.tsx
 #: src/components/editor/EditorShell.tsx
 msgid "Save"
 msgstr "保存"
@@ -1341,12 +1353,12 @@ msgstr ""
 #~ msgstr ""
 
 #: src/components/modals/CommandPalette.tsx
-msgid "Search commands"
-msgstr "コマンドを検索"
+#~ msgid "Search commands"
+#~ msgstr "コマンドを検索"
 
 #: src/components/modals/CommandPalette.tsx
-msgid "Search commands..."
-msgstr "コマンドを検索..."
+#~ msgid "Search commands..."
+#~ msgstr "コマンドを検索..."
 
 #: src/components/sidebar/Sidebar.tsx
 msgid "Search files..."
@@ -1366,7 +1378,8 @@ msgstr "\"{sourceName}\" の移動先を選択"
 #~ msgid "Set WIP limit"
 #~ msgstr ""
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/DesktopSettings.tsx
+#: src/components/layout/Header.tsx
 #: src/components/sidebar/Sidebar.tsx
 msgid "Settings"
 msgstr "設定"
@@ -1498,8 +1511,8 @@ msgid "Toggle favorite"
 msgstr "お気に入りの切り替え"
 
 #: src/components/modals/AccountDialog.tsx
-msgid "Tools"
-msgstr "ツール"
+#~ msgid "Tools"
+#~ msgstr "ツール"
 
 #: src/components/modals/NewResourceDialog.tsx
 msgid "Track work in columns and cards"
@@ -1595,8 +1608,8 @@ msgstr "ビューアーアクセスは読み取り専用です。"
 
 #. placeholder {0}: state.oauthUserCode
 #: src/components/modals/AccountDialog.tsx
-msgid "Waiting for browser authorization (code {0})..."
-msgstr "ブラウザ認証を待機中（コード {0}）..."
+#~ msgid "Waiting for browser authorization (code {0})..."
+#~ msgstr "ブラウザ認証を待機中（コード {0}）..."
 
 #: src/components/modals/DeviceAuthWaiting.tsx
 msgid "Waiting for web confirmation"
@@ -1638,20 +1651,20 @@ msgstr "未保存の変更があります。保存する前にクラウドワー
 "続けますか？"
 
 #: src/components/modals/AccountDialog.tsx
-msgid "your account"
-msgstr "あなたのアカウント"
+#~ msgid "your account"
+#~ msgstr "あなたのアカウント"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Your rendered document will appear here."
 msgstr "レンダリングされたドキュメントがここに表示されます。"
 
 #: src/components/editor/ZoomIndicator.tsx
-msgid "Zoom in"
-msgstr "拡大"
+#~ msgid "Zoom in"
+#~ msgstr "拡大"
 
 #: src/components/editor/ZoomIndicator.tsx
-msgid "Zoom out"
-msgstr "縮小"
+#~ msgid "Zoom out"
+#~ msgstr "縮小"
 
 #. placeholder {0}: item.name
 #: src/components/layout/WelcomeScreen.tsx

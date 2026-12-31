@@ -1,3 +1,6 @@
+import { openPreferences } from "../DesktopSettings";
+import { shortcutLabel } from "@shared/lib/appearance";
+import { SidebarSettings } from "@shared/components/ZoomControls";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useAppDispatch, useAppState } from "../../app/AppState";
@@ -164,7 +167,7 @@ export function Sidebar() {
                 as="button"
                 type="button"
                 className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-zinc-700 transition hover:bg-[#e8f6f2]"
-                onClick={() => { dispatch({ type: "SET_ACCOUNT_DIALOG", open: true }); }}
+                onClick={() => void openPreferences(dispatch)}
               >
                 <Cog6ToothIcon className="h-4 w-4 shrink-0 text-zinc-500" />
                 <span className="font-semibold"><Trans>Settings</Trans></span>
@@ -205,6 +208,7 @@ export function Sidebar() {
       <div className="min-h-0 flex-1 overflow-auto">
         <ExplorerPanel />
       </div>
+      <SidebarSettings shortcut={shortcutLabel("Mod+,", navigator.platform)} onOpen={() => void openPreferences(dispatch)} />
     </aside>
   );
 }

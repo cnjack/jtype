@@ -112,8 +112,8 @@ msgstr "A vault is a local folder for notes, sync, and publishing. A single "
 "file opens JType as a focused Markdown editor."
 
 #: src/components/modals/AccountDialog.tsx
-msgid "Account"
-msgstr "Account"
+#~ msgid "Account"
+#~ msgstr "Account"
 
 #: src/components/modals/AccountDialog.tsx
 msgid "Account service URL"
@@ -293,7 +293,6 @@ msgstr "Click code to copy"
 msgid "Click to copy"
 msgstr "Click to copy"
 
-#: src/components/modals/AccountDialog.tsx
 #: src/components/modals/ConflictDialog.tsx
 msgid "Close"
 msgstr "Close"
@@ -327,7 +326,6 @@ msgid "Cloud sync reminder snoozed."
 msgstr "Cloud sync reminder snoozed."
 
 #: src/components/layout/Header.tsx
-#: src/components/modals/AccountDialog.tsx
 msgid "Cloud workspace"
 msgstr "Cloud workspace"
 
@@ -368,7 +366,7 @@ msgstr "Collapse all"
 #~ msgid "comma, separated"
 #~ msgstr "comma, separated"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/DesktopSettings.tsx
 msgid "Command line"
 msgstr "Command line"
 
@@ -377,8 +375,8 @@ msgid "Command line (jtype)"
 msgstr "Command line (jtype)"
 
 #: src/components/modals/CommandPalette.tsx
-msgid "Command palette"
-msgstr "Command palette"
+#~ msgid "Command palette"
+#~ msgstr "Command palette"
 
 #: src/components/modals/AccountDialog.tsx
 msgid "Connect desktop sync through the browser and choose the service "
@@ -391,8 +389,8 @@ msgid "Connect in browser"
 msgstr "Connect in browser"
 
 #: src/components/modals/AccountDialog.tsx
-msgid "Connect in the browser. Desktop never asks for your password."
-msgstr "Connect in the browser. Desktop never asks for your password."
+#~ msgid "Connect in the browser. Desktop never asks for your password."
+#~ msgstr "Connect in the browser. Desktop never asks for your password."
 
 #: src/components/editor/EditorShell.tsx
 msgid "Connect this vault to a cloud workspace before publishing."
@@ -404,8 +402,8 @@ msgstr "Connect to load workspaces."
 
 #. placeholder {0}: state.syncUsername || t`your account`
 #: src/components/modals/AccountDialog.tsx
-msgid "Connected as {0}. Sync vaults with cloud workspaces."
-msgstr "Connected as {0}. Sync vaults with cloud workspaces."
+#~ msgid "Connected as {0}. Sync vaults with cloud workspaces."
+#~ msgstr "Connected as {0}. Sync vaults with cloud workspaces."
 
 #: src/components/modals/DeviceAuthWaiting.tsx
 msgid "Copied"
@@ -706,6 +704,7 @@ msgstr "Favorites"
 #~ msgid "Filter"
 #~ msgstr "Filter"
 
+#: src/components/DesktopSettings.tsx
 #: src/components/editor/FindBar.tsx
 msgid "Find"
 msgstr "Find"
@@ -730,6 +729,7 @@ msgstr "Folder name"
 msgid "Format table"
 msgstr "Format table"
 
+#: src/components/DesktopSettings.tsx
 #: src/components/modals/AccountDialog.tsx
 msgid "General"
 msgstr "General"
@@ -1002,8 +1002,8 @@ msgstr "No cloud workspaces yet. Sync this vault to create one."
 #~ msgstr "No color"
 
 #: src/components/modals/CommandPalette.tsx
-msgid "No commands found."
-msgstr "No commands found."
+#~ msgid "No commands found."
+#~ msgstr "No commands found."
 
 #: src/components/sidebar/Sidebar.tsx
 msgid "No deleted notes."
@@ -1116,6 +1116,10 @@ msgstr "Open a vault to quick switch files."
 msgid "Open another vault"
 msgstr "Open another vault"
 
+#: src/components/DesktopSettings.tsx
+#~ msgid "Open command palette"
+#~ msgstr "Open command palette"
+
 #: src/components/layout/Header.tsx
 msgid "Open file"
 msgstr "Open file"
@@ -1147,6 +1151,10 @@ msgstr "Open or create Document..."
 #: src/components/editor/EditorShell.tsx
 msgid "Open or drop a Markdown file to start editing."
 msgstr "Open or drop a Markdown file to start editing."
+
+#: src/hooks/useCommands.ts
+msgid "Open settings"
+msgstr "Open settings"
 
 #: src/components/modals/AccountDialog.tsx
 msgid "Open site: {displaySiteUrl}"
@@ -1198,6 +1206,7 @@ msgstr "Previous match"
 #~ msgid "Priority"
 #~ msgstr "Priority"
 
+#: src/components/DesktopSettings.tsx
 #: src/components/layout/Header.tsx
 #: src/components/modals/AccountDialog.tsx
 msgid "Profile"
@@ -1230,6 +1239,7 @@ msgid "Publishing uses a cloud snapshot; frontmatter status is treated as user "
 msgstr "Publishing uses a cloud snapshot; frontmatter status is treated as user "
 "metadata."
 
+#: src/components/DesktopSettings.tsx
 #: src/components/layout/Header.tsx
 #: src/components/layout/VaultHome.tsx
 msgid "Quick open"
@@ -1303,6 +1313,7 @@ msgstr "Removed \"{name}\" from the list."
 msgid "Removed from favorites."
 msgstr "Removed from favorites."
 
+#: src/components/DesktopSettings.tsx
 #: src/components/sidebar/Sidebar.tsx
 msgid "Rename"
 msgstr "Rename"
@@ -1336,8 +1347,8 @@ msgid "Republish"
 msgstr "Republish"
 
 #: src/components/editor/ZoomIndicator.tsx
-msgid "Reset zoom"
-msgstr "Reset zoom"
+#~ msgid "Reset zoom"
+#~ msgstr "Reset zoom"
 
 #: src/components/modals/AccountDialog.tsx
 msgid "Restart your terminal to pick up the updated PATH."
@@ -1359,6 +1370,7 @@ msgstr "Restore queued. Will sync on next push."
 msgid "Retry"
 msgstr "Retry"
 
+#: src/components/DesktopSettings.tsx
 #: src/components/editor/EditorShell.tsx
 msgid "Save"
 msgstr "Save"
@@ -1397,12 +1409,12 @@ msgstr "Saving..."
 #~ msgstr "Search cards"
 
 #: src/components/modals/CommandPalette.tsx
-msgid "Search commands"
-msgstr "Search commands"
+#~ msgid "Search commands"
+#~ msgstr "Search commands"
 
 #: src/components/modals/CommandPalette.tsx
-msgid "Search commands..."
-msgstr "Search commands..."
+#~ msgid "Search commands..."
+#~ msgstr "Search commands..."
 
 #: src/components/sidebar/Sidebar.tsx
 msgid "Search files..."
@@ -1424,7 +1436,8 @@ msgstr "Select destination for \"{sourceName}\""
 #~ msgid "Set WIP limit"
 #~ msgstr "Set WIP limit"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/DesktopSettings.tsx
+#: src/components/layout/Header.tsx
 #: src/components/sidebar/Sidebar.tsx
 msgid "Settings"
 msgstr "Settings"
@@ -1569,8 +1582,8 @@ msgid "Toggle favorite"
 msgstr "Toggle favorite"
 
 #: src/components/modals/AccountDialog.tsx
-msgid "Tools"
-msgstr "Tools"
+#~ msgid "Tools"
+#~ msgstr "Tools"
 
 #: src/components/modals/NewResourceDialog.tsx
 msgid "Track work in columns and cards"
@@ -1669,8 +1682,8 @@ msgstr "Viewer access is read-only."
 
 #. placeholder {0}: state.oauthUserCode
 #: src/components/modals/AccountDialog.tsx
-msgid "Waiting for browser authorization (code {0})..."
-msgstr "Waiting for browser authorization (code {0})..."
+#~ msgid "Waiting for browser authorization (code {0})..."
+#~ msgstr "Waiting for browser authorization (code {0})..."
 
 #: src/components/modals/DeviceAuthWaiting.tsx
 msgid "Waiting for web confirmation"
@@ -1715,20 +1728,20 @@ msgstr "You have unsaved changes. Switching cloud workspace before saving may ca
 "Continue anyway?"
 
 #: src/components/modals/AccountDialog.tsx
-msgid "your account"
-msgstr "your account"
+#~ msgid "your account"
+#~ msgstr "your account"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Your rendered document will appear here."
 msgstr "Your rendered document will appear here."
 
 #: src/components/editor/ZoomIndicator.tsx
-msgid "Zoom in"
-msgstr "Zoom in"
+#~ msgid "Zoom in"
+#~ msgstr "Zoom in"
 
 #: src/components/editor/ZoomIndicator.tsx
-msgid "Zoom out"
-msgstr "Zoom out"
+#~ msgid "Zoom out"
+#~ msgstr "Zoom out"
 
 #. placeholder {0}: item.name
 #: src/components/layout/WelcomeScreen.tsx

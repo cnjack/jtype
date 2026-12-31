@@ -2,6 +2,7 @@
 @import "@shared/styles/tokens.css";
 @import "@shared/styles/components.css";
 @import "@shared/styles/preview.css";
+@import "@shared/styles/appearance.css";
 
 @layer base {
   html,
@@ -67,18 +68,6 @@
 
   .inspector-tab-active {
     @apply bg-stone-900 text-white hover:bg-stone-800 hover:text-white;
-  }
-
-  .modal-backdrop {
-    @apply fixed inset-0 z-50 flex items-start justify-center bg-stone-950/25 px-4 pt-24 backdrop-blur-sm;
-  }
-
-  .command-modal {
-    @apply w-full max-w-2xl overflow-hidden rounded-2xl border border-white/70 bg-[#fbfdfb] shadow-2xl shadow-stone-900/20;
-  }
-
-  .command-input {
-    @apply h-12 w-full border-b border-black/[0.06] bg-white/70 px-4 text-sm font-medium outline-none placeholder:text-brand-gray focus:border-brand/40;
   }
 
   .user-avatar {

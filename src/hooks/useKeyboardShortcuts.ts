@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useAppDispatch, useAppState } from "../app/AppState";
 
 const shortcuts: Array<{ ctrl?: boolean; shift?: boolean; key: string; action: string }> = [
+  { ctrl: true, key: ",", action: "view.settings" },
   { ctrl: true, shift: true, key: "p", action: "commandPalette" },
   { ctrl: true, key: "o", action: "quickSwitcher" },
   { ctrl: true, key: "n", action: "file.newDraft" },
@@ -21,6 +22,7 @@ export function useKeyboardShortcuts(onAction: (action: string) => void) {
 
   useEffect(() => {
     function handler(event: KeyboardEvent) {
+      if (event.defaultPrevented || event.isComposing || state.accountDialogOpen) return;
       const key = event.key.toLowerCase();
 
       if (event.key === "Escape") {
@@ -56,5 +58,5 @@ export function useKeyboardShortcuts(onAction: (action: string) => void) {
 
     document.addEventListener("keydown", handler);
     return () => document.removeEventListener("keydown", handler);
-  }, [dispatch, onAction, state.quickSwitcherOpen]);
+  }, [dispatch, onAction, state.quickSwitcherOpen, state.accountDialogOpen]);
 }

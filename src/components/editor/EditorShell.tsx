@@ -18,7 +18,6 @@ import type { EditorMode } from "@shared/lib/types";
 import type { BoardConfig, BoardCard } from "../../lib/types";
 import { FindBar } from "./FindBar";
 import { SlashMenu } from "./SlashMenu";
-import { ZoomIndicator } from "./ZoomIndicator";
 
 /** Build read-only HTML for an inline ```jtype-board``` embed in a document preview. */
 function renderBoardEmbedHtml(config: BoardConfig, cards: BoardCard[]): string {
@@ -221,7 +220,7 @@ async function renderPreviewPdfBytes(content: string): Promise<Uint8Array> {
   }
 }
 
-export function EditorShell() {
+export function EditorShell({ zoom }: { zoom: number }) {
   const state = useAppState();
   const dispatch = useAppDispatch();
   const fs = useFileSystem();
@@ -235,16 +234,13 @@ export function EditorShell() {
   const [publishState, setPublishState] = useState<PublishStatusResponse | null>(null);
   const { tooltip: floatingTooltip, tooltipProps } = useFloatingTooltip();
 
-  // In-page shortcuts: find (Cmd+F / Cmd+G) and zoom (Cmd+/- / Cmd+0). These
-  // live on EditorShell (not the global shortcut table) because find/zoom only
-  // make sense with a document open, and Cmd+F must suppress the browser's own
-  // find UI in the Tauri webview.
+  // Document zoom is shared with the web editor. Keep desktop find shortcuts here.
   useEffect(() => {
     // Only meaningful when there is a document or draft to act on.
     if (!state.currentPath && !state.isDraft) return;
     function onKey(e: KeyboardEvent) {
       const mod = e.ctrlKey || e.metaKey;
-      if (!mod) return;
+      if (!mod || e.defaultPrevented || document.querySelector('[role="dialog"]')) return;
       const key = e.key;
       // Find open / next / previous. Match on e.code as well: with Alt held,
       // macOS reports e.key as "ƒ" instead of "f" (Cmd+Alt+F opens replace).
@@ -263,26 +259,10 @@ export function EditorShell() {
         window.dispatchEvent(new CustomEvent("jtype:find-step", { detail: { direction: e.shiftKey ? -1 : 1 } }));
         return;
       }
-      // Zoom in / out / reset
-      if (key === "=" || key === "+") {
-        e.preventDefault();
-        dispatch({ type: "SET_ZOOM", level: state.zoomLevel + 0.1 });
-        return;
-      }
-      if (key === "-") {
-        e.preventDefault();
-        dispatch({ type: "SET_ZOOM", level: state.zoomLevel - 0.1 });
-        return;
-      }
-      if (key === "0") {
-        e.preventDefault();
-        dispatch({ type: "SET_ZOOM", level: 1 });
-        return;
-      }
     }
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [dispatch, state.currentPath, state.isDraft, state.zoomLevel]);
+  }, [dispatch, state.currentPath, state.isDraft]);
 
   useEffect(() => {
     if (editorRef.current) {
@@ -724,14 +704,9 @@ export function EditorShell() {
   return (
     <section
       className="relative flex min-h-0 flex-col bg-[#fbfdfb]"
-      // --jtype-zoom drives font-size scaling for the editor + preview. Both
-      // #editor and #preview read it via calc() so a single dispatch rescales
-      // the whole document surface (incl. PDF, which receives zoomLevel as a prop).
-      style={{ "--jtype-zoom": state.zoomLevel } as React.CSSProperties}
     >
       <FindBar />
       <SlashMenu enabled={canEditMarkdown && (state.editorMode === "write" || state.editorMode === "split")} />
-      <ZoomIndicator />
       <div className="relative z-30 flex min-h-[56px] min-w-0 items-center justify-between gap-3 bg-white/60 px-5 backdrop-blur-xl">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
@@ -949,7 +924,7 @@ export function EditorShell() {
             readOnly={isCloudViewer}
           />
         ) : isAssetView ? (
-          <ResourceViewer path={state.currentPath} relativePath={state.currentRelativePath} />
+          <ResourceViewer zoom={zoom} path={state.currentPath} relativePath={state.currentRelativePath} />
         ) : isDiagramView ? (
           <DiagramView
             path={state.currentPath}
@@ -959,12 +934,12 @@ export function EditorShell() {
             onSave={(next) => void fs.saveCurrentFile(next)}
           />
         ) : (
-        <div className={getGridClass(state.editorMode)} style={{ position: "relative" }}>
+        <div className={`jtype-document ${getGridClass(state.editorMode)}`} style={{ position: "relative", "--jtype-zoom": zoom / 100 } as React.CSSProperties}>
           <textarea
             id="editor"
             ref={editorRef}
-            className="h-full min-h-0 w-full resize-none bg-white/40 p-8 font-mono leading-7 text-stone-800 outline-none placeholder:text-[#9aa6a1]"
-            style={{ position: "relative", zIndex: 2, fontSize: "calc(13px * var(--jtype-zoom, 1))" }}
+            className="h-full min-h-0 w-full resize-none bg-white/40 p-8 text-stone-800 outline-none placeholder:text-[#9aa6a1]"
+            style={{ position: "relative", zIndex: 2 }}
             spellCheck={false}
             aria-label={t`Markdown editor`}
             placeholder={t`Open or drop a Markdown file to start editing.`}
@@ -978,7 +953,7 @@ export function EditorShell() {
             id="preview"
             ref={previewRef}
             className="preview empty min-h-0 overflow-y-auto overflow-x-hidden border-l border-black/[0.04] bg-[#f8fbf9] p-10"
-            style={{ position: "relative", zIndex: 1, fontSize: "calc(16px * var(--jtype-zoom, 1))" }}
+            style={{ position: "relative", zIndex: 1 }}
             onClick={handlePreviewClick}
           >
             <h2><Trans>Select a Markdown file</Trans></h2>

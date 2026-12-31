@@ -1,3 +1,6 @@
+import { openPreferences } from "../DesktopSettings";
+import { SettingsButton } from "@shared/components/ZoomControls";
+import { useAppearance } from "@shared/hooks/useAppearance";
 import { useState } from "react";
 import { useAppDispatch, useAppState } from "../../app/AppState";
 import { useFileSystem, useCloudSync } from "../../hooks";
@@ -7,6 +10,7 @@ import {
   FolderOpenIcon,
   UserCircleIcon,
   CloudIcon,
+  Cog6ToothIcon,
   ArrowRightOnRectangleIcon,
   ArrowLeftOnRectangleIcon,
   GlobeAltIcon,
@@ -21,6 +25,7 @@ import { LanguageSwitcherMenuPanel } from "@shared/components/LanguageSwitcher";
 
 export function Header() {
   const state = useAppState();
+  const { prefs } = useAppearance();
   const dispatch = useAppDispatch();
   const fs = useFileSystem();
   const sync = useCloudSync();
@@ -80,6 +85,7 @@ export function Header() {
         )}
       </div>
       <div className="flex flex-wrap items-center justify-end gap-2">
+        {(!state.workspace || !prefs.showSidebar || state.focusMode) && <SettingsButton onOpen={() => void openPreferences(dispatch)} />}
         {state.mode === "workspace" && (
           <>
             <button
@@ -132,6 +138,13 @@ export function Header() {
               anchor="bottom end"
               className="z-[100] w-48 rounded-lg border border-black/[0.06] bg-white p-1 shadow-lg shadow-stone-900/10 outline-none transition [--anchor-gap:8px] focus:outline-none data-[closed]:scale-95 data-[closed]:opacity-0"
             >
+              <MenuItem>
+                <button type="button" className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm text-stone-700 data-focus:bg-brand-soft data-focus:text-brand-dark"
+                  onClick={() => void openPreferences(dispatch)}>
+                  <Cog6ToothIcon className="size-4" />
+                  <Trans>Settings</Trans>
+                </button>
+              </MenuItem>
               <MenuItem>
                 {({ focus }) => (
                   <button

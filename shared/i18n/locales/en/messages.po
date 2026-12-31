@@ -103,6 +103,14 @@ msgstr "+ Add sub-card"
 msgid "⚠ {0} Conflict{1} to Resolve"
 msgstr "⚠ {0} Conflict{1} to Resolve"
 
+#: shared/components/SettingsPanel.tsx
+msgid "A short note in Markdown."
+msgstr "A short note in Markdown."
+
+#: shared/components/SettingsPanel.tsx
+msgid "About"
+msgstr "About"
+
 #: shared/components/ConflictResolver.tsx
 msgid "Accept cloud"
 msgstr "Accept cloud"
@@ -110,6 +118,10 @@ msgstr "Accept cloud"
 #: shared/components/ConflictResolver.tsx
 msgid "Accept local"
 msgstr "Accept local"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Account and tools"
+msgstr "Account and tools"
 
 #. placeholder {0}: column.name
 #. placeholder {0}: lane.name
@@ -216,6 +228,10 @@ msgstr "Agenda"
 #: shared/components/board/BoardSurface.tsx
 msgid "All"
 msgstr "All"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Appearance"
+msgstr "Appearance"
 
 #: shared/components/board/BoardSurface.tsx
 msgid "Archive"
@@ -420,11 +436,16 @@ msgstr "Clear due date"
 msgid "Clear selection"
 msgstr "Clear selection"
 
+#: shared/components/SettingsPanel.tsx
+msgid "Click the percentage in the status bar to open zoom settings."
+msgstr "Click the percentage in the status bar to open zoom settings."
+
 #: shared/components/board/BoardPeek.tsx
 #: shared/components/board/CardCreateDialog.tsx
 #: shared/components/board/ProjectSettingsDialog.tsx
 #: shared/components/board/StatusManagerDialog.tsx
 #: shared/components/board/SwimlaneManagerDialog.tsx
+#: shared/components/SettingsPanel.tsx
 msgid "Close"
 msgstr "Close"
 
@@ -435,6 +456,10 @@ msgstr "Cloud (remote)"
 #: shared/components/EditorToolbar.tsx
 msgid "Code"
 msgstr "Code"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Code blocks, inline code and source text."
+msgstr "Code blocks, inline code and source text."
 
 #: shared/components/board/BoardSurface.tsx
 msgid "Collapse column"
@@ -472,6 +497,10 @@ msgstr "Color columns"
 #: shared/components/board/BoardPeek.tsx
 msgid "comma, separated"
 msgstr "comma, separated"
+
+#: shared/components/PaletteModal.tsx
+msgid "Command palette"
+msgstr "Command palette"
 
 #: shared/components/board/BoardPeek.tsx
 msgid "Comment"
@@ -587,6 +616,11 @@ msgstr "Created card"
 msgid "Creating…"
 msgstr "Creating…"
 
+#. placeholder {0}: temporary.value
+#: shared/components/SettingsPanel.tsx
+msgid "Currently {0}% for this document. The control sets the default."
+msgstr "Currently {0}% for this document. The control sets the default."
+
 #: shared/components/board/BoardSwimlanes.tsx
 #~ msgid "Custom"
 #~ msgstr "Custom"
@@ -602,6 +636,10 @@ msgstr "Custom fields"
 #: shared/components/board/SwimlaneManagerDialog.tsx
 msgid "Custom swimlanes"
 msgstr "Custom swimlanes"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Decrease"
+msgstr "Decrease"
 
 #: shared/components/board/BoardSurface.tsx
 #: shared/components/board/StatusActionsMenu.tsx
@@ -757,6 +795,14 @@ msgstr "edited"
 msgid "Edited comment"
 msgstr "Edited comment"
 
+#: shared/components/SettingsPanel.tsx
+msgid "Editor"
+msgstr "Editor"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Editor and preview. Keyboard changes last until you switch documents."
+msgstr "Editor and preview. Keyboard changes last until you switch documents."
+
 #: shared/components/board/BoardSurface.tsx
 msgid "Exit fullscreen"
 msgstr "Exit fullscreen"
@@ -786,6 +832,10 @@ msgid "flowchart TD\n"
 "  A[Start] --> B[End]"
 msgstr "flowchart TD\n"
 "  A[Start] --> B[End]"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Fonts"
+msgstr "Fonts"
 
 #: shared/components/board/BoardSurface.tsx
 msgid "Fullscreen"
@@ -825,9 +875,25 @@ msgstr "Inbox"
 msgid "Inbox zero"
 msgstr "Inbox zero"
 
+#: shared/components/SettingsPanel.tsx
+msgid "Increase"
+msgstr "Increase"
+
 #: shared/components/EditorToolbar.tsx
 msgid "Inline Code"
 msgstr "Inline Code"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Interface"
+msgstr "Interface"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Interface font"
+msgstr "Interface font"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Interface zoom"
+msgstr "Interface zoom"
 
 #: shared/components/board/SwimlaneManagerDialog.tsx
 msgid "Issues"
@@ -899,6 +965,14 @@ msgstr "JType will reuse the existing swimlane IDs and continue unfinished card 
 msgid "Keep cards in Unassigned"
 msgstr "Keep cards in Unassigned"
 
+#: shared/components/SettingsPanel.tsx
+msgid "Keep the text font in reading view."
+msgstr "Keep the text font in reading view."
+
+#: shared/components/SettingsPanel.tsx
+msgid "Keyboard shortcuts"
+msgstr "Keyboard shortcuts"
+
 #: shared/components/board/BoardFilterPopover.tsx
 #: shared/components/board/BoardPeek.tsx
 msgid "Labels"
@@ -921,9 +995,17 @@ msgstr "Labels: {0}"
 #~ msgid "Lane ID"
 #~ msgstr "Lane ID"
 
+#: shared/components/SettingsPanel.tsx
+msgid "Language"
+msgstr "Language"
+
 #: shared/components/board/ProjectSettingsDialog.tsx
 msgid "Lightweight planning metadata shared by every board view."
 msgstr "Lightweight planning metadata shared by every board view."
+
+#: shared/components/SettingsPanel.tsx
+msgid "Line height"
+msgstr "Line height"
 
 #: shared/components/EditorToolbar.tsx
 msgid "Link"
@@ -993,9 +1075,17 @@ msgstr "Manage statuses"
 #~ msgid "Manage swimlanes"
 #~ msgstr "Manage swimlanes"
 
+#: shared/components/SettingsPanel.tsx
+msgid "Markdown editing and reading."
+msgstr "Markdown editing and reading."
+
 #: shared/components/board/CardCreateDialog.tsx
 msgid "Markdown is supported"
 msgstr "Markdown is supported"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Markdown zoom"
+msgstr "Markdown zoom"
 
 #. placeholder {0}: currentUser?.trim() ?? ""
 #: shared/components/board/BoardWorkScope.tsx
@@ -1025,6 +1115,10 @@ msgstr "milestone"
 #: shared/components/board/BoardFilterPopover.tsx
 msgid "Missing swimlane"
 msgstr "Missing swimlane"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Monospace font"
+msgstr "Monospace font"
 
 #: shared/components/board/BoardCalendar.tsx
 msgid "Month"
@@ -1119,6 +1213,10 @@ msgstr "No cards in this status"
 msgid "No color"
 msgstr "No color"
 
+#: shared/components/PaletteModal.tsx
+msgid "No commands found."
+msgstr "No commands found."
+
 #: shared/components/board/BoardPeek.tsx
 msgid "No comments yet"
 msgstr "No comments yet"
@@ -1136,6 +1234,10 @@ msgstr "No icon"
 msgid "No labels"
 msgstr "No labels"
 
+#: shared/components/SettingsPanel.tsx
+msgid "No matching settings."
+msgstr "No matching settings."
+
 #: shared/components/board/BoardFilterPopover.tsx
 msgid "No priority"
 msgstr "No priority"
@@ -1143,6 +1245,10 @@ msgstr "No priority"
 #: shared/components/board/BoardGantt.tsx
 msgid "No scheduled cards yet"
 msgstr "No scheduled cards yet"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Note preview"
+msgstr "Note preview"
 
 #: ../../../shared/components/board/BoardPeek.tsx
 #~ msgid "Notes"
@@ -1153,6 +1259,14 @@ msgstr "No scheduled cards yet"
 msgid "OK"
 msgstr "OK"
 
+#: shared/components/SettingsPanel.tsx
+msgid "Only affects the PDF reader."
+msgstr "Only affects the PDF reader."
+
+#: shared/components/SettingsPanel.tsx
+msgid "Open command palette"
+msgstr "Open command palette"
+
 #: shared/components/board/BoardSurface.tsx
 msgid "Open in editor"
 msgstr "Open in editor"
@@ -1161,15 +1275,27 @@ msgstr "Open in editor"
 msgid "Open in full editor"
 msgstr "Open in full editor"
 
+#: shared/components/SettingsPanel.tsx
+msgid "Open settings"
+msgstr "Open settings"
+
 #: shared/components/board/BoardPeek.tsx
 msgid "Open sub-card"
 msgstr "Open sub-card"
+
+#: shared/components/ZoomControls.tsx
+msgid "Open zoom settings"
+msgstr "Open zoom settings"
 
 #: shared/components/board/SwimlaneManagerDialog.tsx
 #~ msgid "Optional horizontal groups for this board. Names can change; cards stay "
 #~ "mapped by row ID."
 #~ msgstr "Optional horizontal groups for this board. Names can change; cards stay "
 #~ "mapped by row ID."
+
+#: shared/components/SettingsPanel.tsx
+msgid "Options"
+msgstr "Options"
 
 #: shared/components/board/BoardGantt.tsx
 msgid "Outside timeline"
@@ -1196,9 +1322,17 @@ msgstr "Paste a URL or path"
 msgid "PDF document"
 msgstr "PDF document"
 
+#: shared/components/SettingsPanel.tsx
+msgid "PDF zoom"
+msgstr "PDF zoom"
+
 #: shared/components/PromptDialog.tsx
 msgid "Please enter a value."
 msgstr "Please enter a value."
+
+#: shared/components/SettingsPanel.tsx
+msgid "Preferences could not be saved on this device."
+msgstr "Preferences could not be saved on this device."
 
 #: shared/components/board/CardCreateDialog.tsx
 msgid "Press ⌘/Ctrl + Enter to create"
@@ -1338,6 +1472,19 @@ msgstr "Reply"
 msgid "Reply…"
 msgstr "Reply…"
 
+#: shared/components/SettingsPanel.tsx
+msgid "Reset"
+msgstr "Reset"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Reset all to 100%"
+msgstr "Reset all to 100%"
+
+#: shared/components/SettingsPanel.tsx
+#: shared/components/ZoomControls.tsx
+msgid "Reset zoom"
+msgstr "Reset zoom"
+
 #: shared/components/board/BoardPeek.tsx
 msgid "Resolve thread"
 msgstr "Resolve thread"
@@ -1439,6 +1586,10 @@ msgstr "Retry"
 #~ msgid "Rows: Status"
 #~ msgstr "Rows: Status"
 
+#: shared/components/SettingsPanel.tsx
+msgid "Same as interface"
+msgstr "Same as interface"
+
 #: shared/components/board/BoardPeek.tsx
 msgid "Save"
 msgstr "Save"
@@ -1469,6 +1620,26 @@ msgstr "Saving…"
 msgid "Search cards"
 msgstr "Search cards"
 
+#: shared/components/PaletteModal.tsx
+msgid "Search commands"
+msgstr "Search commands"
+
+#: shared/components/PaletteModal.tsx
+msgid "Search commands..."
+msgstr "Search commands..."
+
+#: shared/components/SettingsPanel.tsx
+msgid "Search settings"
+msgstr "Search settings"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Search shortcuts"
+msgstr "Search shortcuts"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Serif"
+msgstr "Serif"
+
 #: shared/components/board/BoardSurface.tsx
 #: shared/components/board/StatusActionsMenu.tsx
 msgid "Set as done column"
@@ -1495,6 +1666,15 @@ msgstr "Set status"
 msgid "Set WIP limit"
 msgstr "Set WIP limit"
 
+#: shared/components/SettingsPanel.tsx
+#: shared/components/ZoomControls.tsx
+msgid "Settings"
+msgstr "Settings"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Shared by the editor and preview."
+msgstr "Shared by the editor and preview."
+
 #: shared/components/board/SwimlaneManagerDialog.tsx
 msgid "Show affected cards"
 msgstr "Show affected cards"
@@ -1507,9 +1687,29 @@ msgstr "Show affected cards"
 #~ msgid "Show cards with missing swimlanes"
 #~ msgstr "Show cards with missing swimlanes"
 
+#: shared/components/SettingsPanel.tsx
+msgid "Show current zoom"
+msgstr "Show current zoom"
+
 #: shared/components/board/BoardPeek.tsx
 msgid "Show resolved thread"
 msgstr "Show resolved thread"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Show sidebar"
+msgstr "Show sidebar"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Show the file tree next to your document."
+msgstr "Show the file tree next to your document."
+
+#: shared/components/SettingsPanel.tsx
+msgid "Sidebars, menus and settings."
+msgstr "Sidebars, menus and settings."
+
+#: shared/components/SettingsPanel.tsx
+msgid "Sidebars, toolbars and settings only."
+msgstr "Sidebars, toolbars and settings only."
 
 #: shared/components/board/BoardWorkScope.tsx
 msgid "Sign in to see personal work"
@@ -1675,6 +1875,14 @@ msgstr "Swimlanes: Priority"
 msgid "Swimlanes: Status"
 msgstr "Swimlanes: Status"
 
+#: shared/components/SettingsPanel.tsx
+msgid "System default"
+msgstr "System default"
+
+#: shared/components/SettingsPanel.tsx
+msgid "System monospace"
+msgstr "System monospace"
+
 #: shared/components/board/BoardSurface.tsx
 #: shared/components/EditorToolbar.tsx
 msgid "Table"
@@ -1697,6 +1905,14 @@ msgstr "Target date must be on or after the start date."
 #: shared/components/board/BoardSurface.tsx
 msgid "Templates"
 msgstr "Templates"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Text font"
+msgstr "Text font"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Text size"
+msgstr "Text size"
 
 #: shared/components/board/BoardSurface.tsx
 msgid "This board is read-only."
@@ -1785,6 +2001,10 @@ msgstr "Upload"
 msgid "Uploading…"
 msgstr "Uploading…"
 
+#: shared/components/SettingsPanel.tsx
+msgid "Use monospace in the editor"
+msgstr "Use monospace in the editor"
+
 #: shared/components/ConflictResolver.tsx
 msgid "Use this"
 msgstr "Use this"
@@ -1840,3 +2060,17 @@ msgid "You're caught up. New mentions, reminders, due work and blockers appear "
 "here."
 msgstr "You're caught up. New mentions, reminders, due work and blockers appear "
 "here."
+
+#: shared/components/SettingsPanel.tsx
+msgid "Zoom"
+msgstr "Zoom"
+
+#: shared/components/SettingsPanel.tsx
+#: shared/components/ZoomControls.tsx
+msgid "Zoom in"
+msgstr "Zoom in"
+
+#: shared/components/SettingsPanel.tsx
+#: shared/components/ZoomControls.tsx
+msgid "Zoom out"
+msgstr "Zoom out"

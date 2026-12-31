@@ -1,0 +1,32 @@
+/* Application surfaces only. The embeddable board keeps its host's scale. */
+:root {
+  --jtype-body: var(--font-sans);
+  --jtype-editor: var(--jtype-body);
+  --jtype-size: 16px;
+  --jtype-leading: 1.75;
+  --jtype-ui-scale: 1;
+  font-size: calc(100% * var(--jtype-ui-scale));
+  font-family: var(--font-sans);
+}
+
+.jtype-document #editor,
+.jtype-document .preview,
+.jtype-type-sample {
+  font: 400 calc(var(--jtype-size) * var(--jtype-zoom, 1)) / var(--jtype-leading) var(--jtype-body);
+}
+.jtype-document #editor {
+  font-family: var(--jtype-editor);
+}
+.jtype-document .preview :is(pre, code),
+.jtype-type-sample code {
+  font-family: var(--font-mono);
+}
+.jtype-document .preview h1 { font-size: 2em; }
+.jtype-document .preview h2 { font-size: 1.5em; }
+.jtype-document .preview h3 { font-size: 1.2em; }
+
+.jtype-settings :is(button, select):focus-visible,
+#zoom-indicator button:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 1px;
+}

@@ -47,7 +47,7 @@ export function DownloadPromo() {
   }
 
   return (
-    <div className="fixed bottom-5 right-5 z-[60] w-[360px] max-w-[92vw] rounded-2xl border border-black/[0.08] bg-white p-4 shadow-2xl shadow-stone-900/20">
+    <div className="fixed bottom-14 right-5 z-[60] w-[360px] max-w-[92vw] rounded-2xl border border-black/[0.08] bg-white p-4 shadow-2xl shadow-stone-900/20">
       <button
         type="button"
         onClick={() => setClosed(true)}

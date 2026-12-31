@@ -4,12 +4,14 @@ import { Trans } from "@lingui/react/macro";
 import { useAppDispatch, useAppState } from "../../app/AppState";
 import { useFileSystem } from "../../hooks";
 import { fuzzyMatch } from "@shared/lib/utils";
-import { PaletteModal } from "./PaletteModal";
+import { PaletteModal } from "@shared/components/PaletteModal";
+import { usePaletteQuery } from "@shared/hooks/usePaletteQuery";
 
 export function QuickSwitcher() {
   const state = useAppState();
   const dispatch = useAppDispatch();
   const fs = useFileSystem();
+  const palette = usePaletteQuery(state.quickSwitcherOpen);
 
   const allNodes = useMemo(() => {
     if (!state.workspace?.entries) return [];
@@ -18,7 +20,7 @@ export function QuickSwitcher() {
 
   return (
     <PaletteModal
-      open={state.quickSwitcherOpen}
+      {...palette}
       onClose={() => dispatch({ type: "SET_QUICK_SWITCHER", open: false })}
       ariaLabel={t`Quick switcher`}
       inputPlaceholder={t`Open or create Document...`}

@@ -1,3 +1,5 @@
+import { initializeAppearance } from "@shared/hooks/useAppearance";
+import { DesktopSettingsWindow, isPreferencesWindow, watchDesktopLanguage } from "./components/DesktopSettings";
 import { createRoot } from "react-dom/client";
 import { I18nProvider } from "@lingui/react";
 import { App } from "./app/App";
@@ -20,15 +22,19 @@ async function loadPlatformMessages(locale: SupportedLocale): Promise<Record<str
   return platformMessages;
 }
 
+const preferences = isPreferencesWindow();
+
 function renderApp() {
   createRoot(document.getElementById("root")!).render(
     <I18nProvider i18n={i18n}>
-      <App />
+      {preferences ? <DesktopSettingsWindow /> : <App />}
     </I18nProvider>
   );
 }
 
 async function bootstrap() {
+  initializeAppearance();
+  watchDesktopLanguage();
   ensureLocaleActivated("en");
   setLocaleMessagesLoader(loadPlatformMessages);
 
@@ -50,6 +56,6 @@ void bootstrap().catch((error) => {
 });
 
 
-window.setTimeout(() => {
+if (!preferences) window.setTimeout(() => {
   void tauri.appReady().catch(() => undefined);
 }, 0);
