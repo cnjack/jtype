@@ -361,3 +361,28 @@ export type AppCommand = {
   disabledReason?: () => string | undefined;
   run: () => Promise<void> | void;
 };
+
+// Explicit display model for the desktop preferences webview. Never send
+// AppState, a CloudProfile, device credentials, or file contents over IPC.
+export type SettingsAccountView = {
+  scope: string;
+  connected: boolean;
+  serviceUrl: string;
+  siteUrl: string;
+  userCode: string;
+  startedAt: number | null;
+  loading: boolean;
+  dirty: boolean;
+  pendingSync: boolean;
+  failed: boolean;
+  vault: { name: string; local: boolean; binding: Pick<VaultBinding, "workspaceId" | "workspaceName" | "workspaceRole"> | null } | null;
+  workspaces: CloudWorkspace[];
+};
+
+export type SettingsAccountAction =
+  | { kind: "endpoint"; url: string }
+  | { kind: "bind"; id: string }
+  | { kind: "login"; url: string }
+  | { kind: "logout" | "sync" | "start" | "cancel" | "reopen" | "disconnect" };
+
+export type SettingsRequest = { kind: "ready" } | (SettingsAccountAction & { scope: string });

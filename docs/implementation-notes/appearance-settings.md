@@ -25,7 +25,7 @@
 
 Both apps use `jtype.appearance.v1` in local storage. The reader removes the retired `jtype.ui.zoomLevel` key and validates the new fields independently. A document override stays in memory, so using the keyboard to enlarge a PDF cannot make another note open at 250%. Changing an unrelated setting retains the override. Resetting the relevant zoom or all three zooms clears it.
 
-The desktop preferences webview renders only the settings panel. A storage event updates fonts, language and saved defaults. A BroadcastChannel carries the active temporary zoom, reset requests and single-file mode. Profile, cloud workspace and command-line actions hand off to the main window so they can use its existing session. The Web panel keeps Profile and Email in the signed-in layout. On both hosts the avatar menu has separate Settings and Profile entries.
+The desktop preferences webview renders only the settings panel. A storage event updates fonts, language and saved defaults. A BroadcastChannel carries the active temporary zoom, reset requests and single-file mode. Profile, cloud workspace and command-line pages stay in the same native window. Account actions use the existing main-window session. See [the desktop settings revision](one-settings-window.md). The Web panel keeps Profile and Email in the signed-in layout. On both hosts the avatar menu has separate Settings and Profile entries.
 
 ## Verification
 

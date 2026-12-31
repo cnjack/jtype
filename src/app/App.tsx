@@ -5,7 +5,7 @@ import { useAppearance, useDocumentZoom, adjustZoom, changeAppearance } from "@s
 import { ZoomControls } from "@shared/components/ZoomControls";
 import { openPreferences, useDesktopPreferences } from "../components/DesktopSettings";
 import React, { useReducer, useCallback, useEffect, useRef, useState, createContext, useContext } from "react";
-import { appReducer, initialState, AppStateContext, AppDispatchContext } from "./AppState";
+import { appReducer, initialState, restoreAppState, AppStateContext, AppDispatchContext } from "./AppState";
 import { useFileSystem, useCloudSync, useKeyboardShortcuts, useCommands, useDraftCloseGuard } from "../hooks";
 import { usePeriodicSync } from "../hooks/usePeriodicSync";
 import { useCloudEvents } from "../hooks/useCloudEvents";
@@ -50,7 +50,7 @@ export function useCommandsList() {
 }
 
 export function App() {
-  const [state, dispatch] = useReducer(appReducer, initialState);
+  const [state, dispatch] = useReducer(appReducer, initialState, restoreAppState);
 
   return (
     <AppStateContext.Provider value={state}>

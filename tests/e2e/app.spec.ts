@@ -1,3 +1,4 @@
+import { assertIsolated, enableSettingsWindow, openSettingsWindow } from "./desktopSettings";
 import { checkReading, sampleNote } from "./reading";
 import { editTasks, toggled } from "./markdownTasks";
 import { checkNoteProperties } from "./noteProperties";
@@ -1632,6 +1633,228 @@ test("appearance settings isolate PDF and Markdown zoom in a local vault", async
     () => tree.getByRole("button", { name: /intro\.md/ }).click(),
     () => tree.getByRole("button", { name: /sample\.pdf/ }).click());
 });
+
+test("one desktop settings window keeps all sections, login and sync in place", async ({ page }) => {
+  await enableSettingsWindow(page);
+  await openWorkspace(page);
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  const settings = await openSettingsWindow(page);
+  const origin = await settings.evaluate(() => performance.timeOrigin);
+  const section = (name: string) => settings.getByRole("navigation").getByRole("button", { name, exact: true });
+  await expect(settings.getByRole("heading", { name: "Fonts" })).toBeVisible();
+  await section("Profile").click();
+  await expect(settings.getByLabel("Account service URL")).toBeEditable();
+  await section("General").click();
+  await expect(settings.getByText("Current vault")).toBeVisible();
+  await section("Command line").click();
+  await expect(settings.getByText("Installed — test-cli")).toBeVisible();
+  await settings.getByTitle("Uninstall jtype CLI").click();
+  await section("Appearance").click();
+  await section("Command line").click();
+  await expect(settings.getByRole("switch")).toBeDisabled();
+  await settings.evaluate(() => window.dispatchEvent(new Event("finish-cli")));
+  await expect(settings.getByTitle("Install jtype CLI")).toBeEnabled();
+  await expect(settings.locator("body")).toHaveAttribute("data-uninstall", "1");
+  await section("Keyboard shortcuts").click();
+  await expect(settings.getByRole("heading", { name: "Keyboard shortcuts" })).toBeVisible();
+  await section("Appearance").click();
+  await expect(settings.getByRole("heading", { name: "Fonts" })).toBeVisible();
+  await assertIsolated(page, settings);
+
+  await page.locator("#sync-panel-button").click();
+  await page.getByRole("menuitem", { name: "Sign in" }).click();
+  await settings.getByRole("button", { name: "Connect in browser" }).click();
+  await expect(page.locator("#operation-log")).toContainText("Connected as jack");
+  await expect(settings.getByLabel("Account service URL")).not.toBeEditable();
+  await settings.locator("#account-sync").click();
+  await expect(page.locator("#operation-log")).toContainText("Synced");
+  expect(await page.evaluate(() => window.__SYNC_REQUESTS__.length)).toBeGreaterThan(0);
+  await page.getByTitle(/^Cloud workspace:/).click();
+  await settings.getByTitle("Disconnect cloud sync").click();
+  const confirm = settings.getByRole("dialog", { name: "Disconnect workspace" });
+  await expect(confirm.getByRole("button", { name: "OK" })).toBeVisible();
+  await settings.keyboard.press("Escape");
+  await expect(confirm).toHaveCount(0);
+  await assertIsolated(page, settings);
+  expect(await page.evaluate(() => window.__VAULT_BINDINGS__)).toHaveLength(1);
+
+  await settings.getByTitle("Disconnect cloud sync").click();
+  await expect(confirm.getByRole("button", { name: "OK" })).toBeVisible();
+  await openProfileSettings(page);
+  await expect(confirm).toHaveCount(0);
+  await expect(settings.locator("#account-site-link")).toHaveAttribute("href", "http://localhost:8080/u/jack/workspace");
+  await page.keyboard.press("Control+,");
+  await expect(section("Appearance")).toHaveAttribute("aria-current", "page");
+  expect(await settings.evaluate(() => performance.timeOrigin)).toBe(origin);
+  await assertIsolated(page, settings);
+  await settings.keyboard.press("Escape");
+  await expect(settings.locator("body")).toHaveAttribute("data-closed", "yes");
+  await settings.close();
+});
+
+test("desktop profile opens directly on first launch and restores appearance on reopen", async ({ page }) => {
+  await enableSettingsWindow(page);
+  await openWorkspace(page);
+  await openProfileSettings(page);
+  const settings = await openSettingsWindow(page);
+  await expect(settings.getByLabel("Account service URL")).toBeVisible();
+  await settings.getByRole("searchbox", { name: "Search settings" }).fill("general");
+  await settings.getByRole("button", { name: "General", exact: true }).last().click();
+  await expect(settings.getByText("Current vault")).toBeVisible();
+  await assertIsolated(page, settings);
+  await settings.keyboard.press("Escape");
+  await expect(settings.locator("body")).toHaveAttribute("data-closed", "yes");
+  await settings.close();
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  const reopened = await openSettingsWindow(page, 2);
+  await expect(reopened.getByRole("heading", { name: "Fonts" })).toBeVisible();
+  await reopened.getByRole("button", { name: "Profile", exact: true }).click();
+  await expect(reopened.getByLabel("Account service URL")).toBeVisible();
+  await assertIsolated(page, reopened);
+  await reopened.close();
+});
+
+
+test("a failed sync authorization cannot start syncing after an independent login", async ({ page }) => {
+  await enableSettingsWindow(page);
+  await openWorkspace(page);
+  await page.evaluate(() => {
+    const original = window.fetch;
+    let fail = true;
+    window.fetch = async (input, init) => {
+      const url = String(input);
+      if (url.endsWith("/api/oauth/device/start")) {
+        if (fail) {
+          fail = false;
+          return new Response("test unavailable", { status: 503 });
+        }
+        document.body.dataset.endpoint = url;
+        await new Promise(resolve => window.addEventListener("continue-login", resolve, { once: true }));
+      }
+      if (url.endsWith("/api/v1/workspaces") && init?.method === "POST") document.body.dataset.created = "yes";
+      return original(input, init);
+    };
+  });
+  await page.getByTitle("Local vault mode", { exact: true }).click();
+  const settings = await openSettingsWindow(page);
+  await settings.getByTitle("Start cloud sync").click();
+  await expect(page.locator("#operation-log")).toContainText("test unavailable");
+  await expect(settings.getByRole("alert")).toHaveText("Cloud request failed");
+  await expect(settings.getByText(/Sync will continue after sign-in/)).toHaveCount(0);
+  await settings.getByRole("button", { name: "Profile", exact: true }).click();
+  const endpoint = settings.getByLabel("Account service URL");
+  await endpoint.fill("http://localhost:13346");
+  await settings.getByRole("button", { name: "Connect in browser" }).click();
+  await expect(page.locator("body")).toHaveAttribute("data-endpoint", "http://localhost:13346/api/oauth/device/start");
+  await expect(endpoint).not.toBeEditable();
+  await page.evaluate(() => window.dispatchEvent(new Event("continue-login")));
+  await expect(page.locator("#operation-log")).toContainText("Connected as jack");
+  await expect(endpoint).toHaveValue("http://localhost:13346");
+  await expect(settings.locator("#account-sync")).toHaveText("Start sync");
+  await expect(page.locator("body")).not.toHaveAttribute("data-created", "yes");
+  expect(await page.evaluate(() => window.__VAULT_BINDINGS__)).toHaveLength(0);
+  await assertIsolated(page, settings);
+  await settings.close();
+});
+
+test("cancelling a pending device poll ignores late responses and supports an explicit retry", async ({ page }) => {
+  await enableSettingsWindow(page);
+  await openWorkspace(page);
+  await page.evaluate(() => {
+    const original = window.fetch;
+    let delayed = true;
+    window.fetch = async (input, init) => {
+      if (delayed && String(input).endsWith("/api/oauth/device/poll")) {
+        delayed = false;
+        document.body.dataset.poll = "waiting";
+        await new Promise(resolve => window.addEventListener("complete-poll", resolve, { once: true }));
+        document.body.dataset.poll = "finished";
+      }
+      return original(input, init);
+    };
+  });
+  await openProfileSettings(page);
+  const settings = await openSettingsWindow(page);
+  await settings.getByRole("button", { name: "Connect in browser" }).click();
+  await expect(page.locator("body")).toHaveAttribute("data-poll", "waiting");
+  await settings.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.locator("#operation-log")).toContainText("authorization canceled");
+  await page.evaluate(() => window.dispatchEvent(new Event("complete-poll")));
+  await expect(page.locator("body")).toHaveAttribute("data-poll", "finished");
+  await expect(settings.getByLabel("Account service URL")).toBeEditable();
+  await settings.getByRole("button", { name: "General", exact: true }).click();
+  await settings.getByTitle("Start cloud sync").click();
+  await expect(page.locator("#operation-log")).toContainText("Synced");
+  expect(await page.evaluate(() => window.__VAULT_BINDINGS__)).toHaveLength(1);
+  await expect(settings.getByTitle("Disconnect cloud sync")).toBeEnabled();
+  await assertIsolated(page, settings);
+  await settings.close();
+});
+
+
+test("desktop settings accept just one workspace binding while the disk write is pending", async ({ page }) => {
+  await enableSettingsWindow(page);
+  await openWorkspace(page);
+  await page.evaluate(() => {
+    const original = window.fetch;
+    window.fetch = async (input, init) => {
+      if (String(input).endsWith("/api/v1/workspaces") && !init?.method) {
+        return Response.json({ workspaces: ["Alpha", "Beta"].map(name => ({ id: name, name, role: "owner" })) });
+      }
+      return original(input, init);
+    };
+    const api = (window as unknown as {
+      __TAURI_INTERNALS__: { invoke: (cmd: string, args: Record<string, unknown>) => Promise<unknown> };
+    }).__TAURI_INTERNALS__;
+    const invoke = api.invoke;
+    api.invoke = async (cmd, args) => {
+      if (cmd === "bind_cloud_workspace") {
+        document.body.dataset.writes = String(Number(document.body.dataset.writes || 0) + 1);
+        await new Promise(resolve => window.addEventListener("finish-write", resolve, { once: true }));
+      }
+      return invoke(cmd, args);
+    };
+  });
+  await openProfileSettings(page);
+  const settings = await openSettingsWindow(page);
+  await settings.getByRole("button", { name: "Connect in browser" }).click();
+  await expect(page.locator("#operation-log")).toContainText("Connected as jack");
+  await settings.getByRole("button", { name: "General", exact: true }).click();
+  const rows = settings.locator("#account-workspace-list button");
+  await expect(rows).toHaveCount(2);
+  await rows.evaluateAll(buttons => buttons.forEach(button => (button as HTMLButtonElement).click()));
+  await expect(rows.last()).toBeDisabled();
+  await expect(page.locator("body")).toHaveAttribute("data-writes", "1");
+  await page.evaluate(() => window.dispatchEvent(new Event("finish-write")));
+  await expect(rows.first()).toContainText("Bound");
+  expect(await page.evaluate(() => window.__VAULT_BINDINGS__)).toMatchObject([{ workspaceId: "Alpha" }]);
+  await settings.keyboard.press("Escape");
+  await expect(settings.locator("body")).toHaveAttribute("data-closed", "yes");
+  await settings.close();
+  await page.getByTitle(/^Cloud workspace: Alpha/).click();
+  const reopened = await openSettingsWindow(page, 2);
+  await expect(reopened.getByText(/Bound to Alpha/)).toBeVisible();
+  await assertIsolated(page, reopened);
+  await reopened.close();
+});
+
+test("desktop settings show a saved viewer binding but cannot sync it while signed out", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__VAULT_BINDINGS__ = [{
+      workspaceId: "read", workspaceName: "Read", workspaceSlug: "read",
+      workspaceRole: "viewer", localVaultPath: "C:/workspace", lastPulledClock: 0,
+    }];
+  });
+  await enableSettingsWindow(page);
+  await openWorkspace(page);
+  await page.getByTitle(/^Cloud workspace: Read/).click();
+  const settings = await openSettingsWindow(page);
+  await expect(settings.getByText("Viewer access is read-only.")).toBeVisible();
+  await expect(settings.getByTitle("Sync now")).toBeDisabled();
+  await assertIsolated(page, settings);
+  await settings.close();
+});
+
 
 test("appearance settings synchronize the desktop preferences window with an unsaved file", async ({ page, context }) => {
   await openFile(page);

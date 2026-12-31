@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
+import { useStartVaultSync } from "../../hooks/useStartVaultSync";
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
 import { CloudArrowUpIcon } from "@heroicons/react/24/outline";
 import { t } from "@lingui/core/macro";
@@ -15,7 +16,7 @@ export function SyncPromptDialog({ open }: SyncPromptDialogProps) {
   const state = useAppState();
   const dispatch = useAppDispatch();
   const sync = useCloudSync();
-  const [pendingStart, setPendingStart] = useState(false);
+  const { pending: pendingStart, start: startSync } = useStartVaultSync(sync);
   const vaultName = state.workspace?.name ?? "this vault";
   const vaultPath = state.workspace?.rootPath ?? "";
 
@@ -25,24 +26,9 @@ export function SyncPromptDialog({ open }: SyncPromptDialogProps) {
     syncDisabledPermanently: false,
   }), []);
 
-  useEffect(() => {
-    if (!pendingStart || !state.syncToken || !state.workspace) return;
-    setPendingStart(false);
-    void sync.autoCreateAndBindWorkspace();
-  }, [pendingStart, state.syncToken, state.workspace, sync]);
-
   const saveSettings = async (settings: VaultSettings, message: string) => {
     await sync.saveCurrentVaultSettings(settings);
     dispatch({ type: "SET_STATUS", message });
-  };
-
-  const startSync = async () => {
-    if (!state.syncToken) {
-      setPendingStart(true);
-      await sync.startBrowserOAuth();
-      return;
-    }
-    await sync.autoCreateAndBindWorkspace();
   };
 
   return (
@@ -84,7 +70,7 @@ export function SyncPromptDialog({ open }: SyncPromptDialogProps) {
             >
               <Trans>Local only</Trans>
             </button>
-            <button className="toolbar-button toolbar-button-primary justify-center" type="button" disabled={state.isLoading} onClick={startSync}>
+            <button className="toolbar-button toolbar-button-primary justify-center" type="button" disabled={state.isLoading || pendingStart || !!state.oauthUserCode} onClick={startSync}>
               <Trans>Start sync</Trans>
             </button>
           </div>

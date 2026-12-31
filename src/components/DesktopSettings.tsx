@@ -1,3 +1,6 @@
+import { PromptDialogProvider } from "@shared/components/PromptDialogContext";
+import { useRemoteSettingsAccount } from "../hooks/useSettingsAccount";
+import { SettingsTools } from "./SettingsTools";
 import { desktopKeys, shortcutRows } from "@shared/lib/commandCatalog";
 import { useEffect, useRef, useState } from "react";
 import { useLingui } from "@lingui/react";
@@ -11,7 +14,7 @@ import { useSettingsPanel } from "@shared/hooks/useSettingsPanel";
 import { applySessionAppearance, changeAppearance, setTemporaryZoom, useAppearance } from "@shared/hooks/useAppearance";
 import { type Appearance, type TemporaryZoom } from "@shared/lib/appearance";
 import { activateLocale, getDefaultLocale } from "@shared/i18n";
-import { useAppDispatch, useAppState, type AppAction } from "../app/AppState";
+import { useAppDispatch, useAppState, type AppAction, type AppState } from "../app/AppState";
 import { isTauriRuntime } from "../lib/utils";
 
 export function isPreferencesWindow() {
@@ -20,16 +23,24 @@ export function isPreferencesWindow() {
   catch { return false; }
 }
 
-export async function openPreferences(dispatch: (action: AppAction) => void) {
+let destination: AppState["accountDialogSection"] = "appearance";
+let opening: Promise<void> | undefined;
+
+export async function openPreferences(
+  dispatch: (action: AppAction) => void,
+  section: AppState["accountDialogSection"] = "appearance",
+) {
+  destination = section;
   if (isTauriRuntime() && mainBridge) {
-    try {
-      await invoke("open_settings_window", { title: t`Settings` + " – JType" });
-      return;
-    } catch {
-      // Mobile, browser-based development and window creation failures use the same panel.
-    }
+    // The native menu and keydown may both fire for the same shortcut.
+    if (opening) return opening;
+    opening = invoke<void>("open_settings_window", { title: t`Settings` + " – JType" })
+      .then(() => mainBridge?.postMessage({ type: "navigate", section: destination }))
+      .catch(() => dispatch({ type: "SET_ACCOUNT_DIALOG", open: true, section: destination }))
+      .finally(() => { opening = undefined; });
+    return opening;
   }
-  dispatch({ type: "SET_ACCOUNT_DIALOG", open: true, section: "appearance" });
+  dispatch({ type: "SET_ACCOUNT_DIALOG", open: true, section });
 }
 
 export function desktopSections(singleFile: boolean) {
@@ -46,7 +57,7 @@ export function desktopShortcuts() {
   return shortcutRows(desktopKeys);
 }
 
-// Only display preferences cross this channel. No paths, text or credentials.
+// Only display preferences and section IDs cross this channel. No paths, text or credentials.
 const channelName = "jtype-preferences";
 function connect() {
   try { return new BroadcastChannel(channelName); }
@@ -54,6 +65,7 @@ function connect() {
 }
 let mainBridge: BroadcastChannel | null = null;
 type WindowMessage = { type: "ready" } | { type: "current"; temporary: TemporaryZoom; single: boolean; session?: Appearance }
+  | { type: "navigate"; section: AppState["accountDialogSection"] }
   | { type: "session"; prefs: Appearance; storageError: boolean }
   | { type: "reset"; markdown: boolean; pdf: boolean };
 
@@ -69,16 +81,13 @@ export function useDesktopPreferences() {
   useEffect(() => {
     if (!isTauriRuntime()) return;
     const menu = listen("open-preferences", () => { void openPreferences(dispatch); });
-    const section = listen<string>("settings-section", ({ payload }) => {
-      if (payload !== "cli" && (current.current.type !== "current" || current.current.single)) return;
-      if (payload === "cli" || payload === "account" || payload === "workspace") {
-        dispatch({ type: "SET_ACCOUNT_DIALOG", open: true, section: payload });
-      }
-    });
     const bridge = connect();
     mainBridge = bridge;
     if (bridge) bridge.onmessage = ({ data }: MessageEvent<WindowMessage>) => {
-      if (data.type === "ready") bridge.postMessage(current.current);
+      if (data.type === "ready") {
+        bridge.postMessage(current.current);
+        bridge.postMessage({ type: "navigate", section: destination });
+      }
       if (data.type === "session") applySessionAppearance(data.prefs, data.storageError);
       if (data.type !== "reset" || current.current.type !== "current") return;
       const target = current.current.temporary?.target;
@@ -86,7 +95,6 @@ export function useDesktopPreferences() {
     };
     return () => {
       void menu.then(unlisten => unlisten());
-      void section.then(unlisten => unlisten());
       bridge?.close();
       mainBridge = null;
     };
@@ -102,6 +110,7 @@ export function watchDesktopLanguage() {
 export function DesktopSettingsWindow() {
   const [active, setActive] = useState("appearance");
   const [singleFile, setSingleFile] = useState(true);
+  const account = useRemoteSettingsAccount();
   const panel = useSettingsPanel(true, active);
   const bridge = useRef<BroadcastChannel | null>(null);
   const { i18n } = useLingui();
@@ -111,35 +120,32 @@ export function DesktopSettingsWindow() {
     bridge.current = channel;
     if (channel) {
       channel.onmessage = ({ data }: MessageEvent<WindowMessage>) => {
+        if (data.type === "navigate") {
+          setActive(data.section);
+          panel.onQuery("");
+          panel.onFontDraft(null);
+          panel.onKeyQuery("");
+        }
         if (data.type === "current") {
           if (data.session) applySessionAppearance(data.session);
           setSingleFile(data.single);
+          if (data.single) setActive(id => id === "account" || id === "workspace" ? "appearance" : id);
           setTemporaryZoom(data.temporary);
         }
       };
       channel.postMessage({ type: "ready" });
     }
-    const section = listen("show-appearance", () => {
-      setActive("appearance");
-      panel.onQuery("");
-    });
     const escape = (event: KeyboardEvent) => {
       if (event.key === "Escape" && !event.defaultPrevented && !event.isComposing &&
-          !document.querySelector('[data-font-order]')) void invoke("close_settings_window");
+          !document.querySelector('[role="dialog"]')) void invoke("close_settings_window");
     };
     window.addEventListener("keydown", escape);
     return () => {
-      void section.then(unlisten => unlisten());
       window.removeEventListener("keydown", escape);
       channel?.close();
     };
-  }, [panel.onQuery]);
+  }, [panel.onQuery, panel.onFontDraft, panel.onKeyQuery]);
 
-  function select(section: string) {
-    if (["account", "workspace", "cli"].includes(section)) {
-      void invoke("close_settings_window", { section });
-    } else setActive(section);
-  }
   function change(patch: Partial<Appearance>) {
     const session = changeAppearance(patch);
     // Reverting after a failed write may leave localStorage byte-identical,
@@ -153,8 +159,12 @@ export function DesktopSettingsWindow() {
   }
   return (
     <div className="flex h-screen flex-col" lang={i18n.locale}>
-      <SettingsPanel {...panel} active={active} onSelect={select} onChange={change}
-        extras={desktopSections(singleFile)} shortcuts={desktopShortcuts()} />
+      <SettingsPanel {...panel} active={active} onSelect={setActive} onChange={change}
+        extras={desktopSections(singleFile)} shortcuts={desktopShortcuts()}>
+        <PromptDialogProvider key={active === "workspace" ? account.view?.scope : active}>
+          <SettingsTools activeSection={active} {...account} />
+        </PromptDialogProvider>
+      </SettingsPanel>
     </div>
   );
 }

@@ -94,7 +94,7 @@ export function Header() {
               className="toolbar-button aspect-square px-0"
               type="button"
               title={cloudSyncEnabled ? t`Cloud workspace: ${currentBinding?.workspaceName ?? ""}` : t`Local vault mode`}
-              onClick={() => dispatch({ type: "SET_ACCOUNT_DIALOG", open: true, section: "workspace" })}
+              onClick={() => void openPreferences(dispatch, "workspace")}
             >
               {cloudSyncEnabled ? <CloudIcon className="h-4 w-4" /> : <FolderOpenIcon className="h-4 w-4" />}
             </button>
@@ -151,7 +151,7 @@ export function Header() {
                 {({ focus }) => (
                   <button
                     className={`flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm text-stone-700 transition ${focus ? "bg-[#e8f6f2] text-[#006f6b]" : ""}`}
-                    onClick={() => dispatch({ type: "SET_ACCOUNT_DIALOG", open: true, section: "account" })}
+                    onClick={() => void openPreferences(dispatch, "account")}
                   >
                     <UserCircleIcon className="h-4 w-4" />
                     <Trans>Profile</Trans>
@@ -162,7 +162,7 @@ export function Header() {
                 {({ focus }) => (
                   <button
                     className={`flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm text-stone-700 transition ${focus ? "bg-[#e8f6f2] text-[#006f6b]" : ""}`}
-                    onClick={() => dispatch({ type: "SET_ACCOUNT_DIALOG", open: true, section: "workspace" })}
+                    onClick={() => void openPreferences(dispatch, "workspace")}
                   >
                     <CloudIcon className="h-4 w-4" />
                     <Trans>Cloud workspace</Trans>
@@ -197,7 +197,7 @@ export function Header() {
                       if (state.syncToken) {
                         sync.disconnectAccount();
                       } else {
-                        dispatch({ type: "SET_ACCOUNT_DIALOG", open: true, section: "account" });
+                        void openPreferences(dispatch, "account");
                       }
                     }}
                   >

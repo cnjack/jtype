@@ -966,6 +966,8 @@ pub fn run() {
             preferences::open_settings_window,
             #[cfg(desktop)]
             preferences::close_settings_window,
+            #[cfg(desktop)]
+            preferences::settings_account_request,
             initial_open_paths,
             default_vault_path,
             open_default_vault,
