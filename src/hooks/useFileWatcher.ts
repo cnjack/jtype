@@ -88,7 +88,9 @@ export function useFileWatcher(onExternalChange?: (changedPaths: string[]) => vo
             try {
               const content = await t.readFile(currentPath);
               // Only re-open if content actually changed to avoid unnecessary refresh/scroll reset
-              if (content !== latestStateRef.current.editorContent) {
+              const latest = latestStateRef.current;
+              if (mounted && currentPath === latest.currentPath && !latest.isDirty &&
+                  currentRootPath === latest.rootPath && content !== latest.editorContent) {
                 dispatch({ type: "OPEN_FILE", path: currentPath, relativePath: currentRelativePath, content, kind: "markdown" });
               }
             } catch {

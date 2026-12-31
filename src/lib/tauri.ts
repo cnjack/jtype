@@ -25,8 +25,11 @@ export const tauri = {
   readFile(path: string) {
     return invoke<string>("read_markdown_file", { path });
   },
-  writeFile(path: string, content: string) {
-    return invoke("write_markdown_file", { path, content });
+  writeFile(path: string, content: string, expectedContent?: string) {
+    return invoke<boolean>("write_markdown_file", { path, content, expectedContent });
+  },
+  createCopy(path: string, content: string) {
+    return invoke<boolean>("write_markdown_file", { path, content, createOnly: true });
   },
   writeBinaryFile(path: string, content: number[]) {
     return invoke("write_binary_file", { path, content });

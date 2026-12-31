@@ -198,6 +198,11 @@ msgstr "粗体"
 msgid "Bold - Ctrl+B"
 msgstr "粗体 - Ctrl+B"
 
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Both versions are intact. Save your edits to a new file to reload the "
+"disk version, or close to keep editing."
+msgstr ""
+
 #: src/components/modals/AccountDialog.tsx
 msgid "Bound"
 msgstr "已绑定"
@@ -669,6 +674,11 @@ msgstr "收藏"
 msgid "Favorites"
 msgstr "收藏"
 
+#: src/components/modals/DiskConflictDialog.tsx
+#: src/hooks/useFileSystem.ts
+msgid "File changed on disk"
+msgstr "磁盘上的文件已更改"
+
 #~ msgid "Filter"
 #~ msgstr "筛选"
 
@@ -802,6 +812,10 @@ msgstr "斜体 - Ctrl+I"
 #: src/components/modals/NewResourceDialog.tsx
 msgid "Kanban board"
 msgstr "看板"
+
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Keep editing"
+msgstr "继续编辑"
 
 #: src/components/layout/Header.tsx
 msgid "Language"
@@ -1032,6 +1046,10 @@ msgstr "未安装"
 #: src/components/editor/SlashMenu.tsx
 msgid "Numbered list"
 msgstr "有序列表"
+
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "On disk"
+msgstr "磁盘版本"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Only web, email, and phone links can be opened from preview."
@@ -1321,6 +1339,10 @@ msgstr "重试"
 msgid "Save"
 msgstr "保存"
 
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Save a copy and reload"
+msgstr "另存副本并重新加载"
+
 #~ msgid "Save as template"
 #~ msgstr "存为模板"
 
@@ -1344,6 +1366,10 @@ msgstr "已保存 {0}。"
 #: src/hooks/useFileSystem.ts
 msgid "Saved {trimmed}."
 msgstr "已保存 {trimmed}。"
+
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Saved a separate copy."
+msgstr "已另存副本。"
 
 #: src/hooks/useFileSystem.ts
 msgid "Saving..."
@@ -1653,6 +1679,10 @@ msgstr "您有未保存的更改。在保存前切换云工作区可能导致冲
 #: src/components/modals/AccountDialog.tsx
 #~ msgid "your account"
 #~ msgstr "您的账户"
+
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Your edits"
+msgstr "你的编辑"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Your rendered document will appear here."

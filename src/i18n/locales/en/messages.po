@@ -207,6 +207,12 @@ msgstr "Bold"
 msgid "Bold - Ctrl+B"
 msgstr "Bold - Ctrl+B"
 
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Both versions are intact. Save your edits to a new file to reload the "
+"disk version, or close to keep editing."
+msgstr "Both versions are intact. Save your edits to a new file to reload the "
+"disk version, or close to keep editing."
+
 #: src/components/modals/AccountDialog.tsx
 msgid "Bound"
 msgstr "Bound"
@@ -700,6 +706,11 @@ msgstr "Favorite"
 msgid "Favorites"
 msgstr "Favorites"
 
+#: src/components/modals/DiskConflictDialog.tsx
+#: src/hooks/useFileSystem.ts
+msgid "File changed on disk"
+msgstr "File changed on disk"
+
 #: src/components/BoardView.tsx
 #~ msgid "Filter"
 #~ msgstr "Filter"
@@ -839,6 +850,10 @@ msgstr "Italic - Ctrl+I"
 #: src/components/modals/NewResourceDialog.tsx
 msgid "Kanban board"
 msgstr "Kanban board"
+
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Keep editing"
+msgstr "Keep editing"
 
 #: src/components/layout/Header.tsx
 msgid "Language"
@@ -1078,6 +1093,10 @@ msgstr "Not installed"
 #: src/components/editor/SlashMenu.tsx
 msgid "Numbered list"
 msgstr "Numbered list"
+
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "On disk"
+msgstr "On disk"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Only web, email, and phone links can be opened from preview."
@@ -1375,6 +1394,10 @@ msgstr "Retry"
 msgid "Save"
 msgstr "Save"
 
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Save a copy and reload"
+msgstr "Save a copy and reload"
+
 #: src/components/BoardView.tsx
 #~ msgid "Save as template"
 #~ msgstr "Save as template"
@@ -1399,6 +1422,10 @@ msgstr "Saved {0}."
 #: src/hooks/useFileSystem.ts
 msgid "Saved {trimmed}."
 msgstr "Saved {trimmed}."
+
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Saved a separate copy."
+msgstr "Saved a separate copy."
 
 #: src/hooks/useFileSystem.ts
 msgid "Saving..."
@@ -1730,6 +1757,10 @@ msgstr "You have unsaved changes. Switching cloud workspace before saving may ca
 #: src/components/modals/AccountDialog.tsx
 #~ msgid "your account"
 #~ msgstr "your account"
+
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Your edits"
+msgstr "Your edits"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Your rendered document will appear here."

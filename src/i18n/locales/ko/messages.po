@@ -198,6 +198,11 @@ msgstr "굵게"
 msgid "Bold - Ctrl+B"
 msgstr "굵게 - Ctrl+B"
 
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Both versions are intact. Save your edits to a new file to reload the "
+"disk version, or close to keep editing."
+msgstr ""
+
 #: src/components/modals/AccountDialog.tsx
 msgid "Bound"
 msgstr "바인딩됨"
@@ -669,6 +674,11 @@ msgstr "즐겨찾기"
 msgid "Favorites"
 msgstr "즐겨찾기"
 
+#: src/components/modals/DiskConflictDialog.tsx
+#: src/hooks/useFileSystem.ts
+msgid "File changed on disk"
+msgstr "디스크 파일이 변경되었습니다"
+
 #~ msgid "Filter"
 #~ msgstr ""
 
@@ -802,6 +812,10 @@ msgstr "기울임꼴 - Ctrl+I"
 #: src/components/modals/NewResourceDialog.tsx
 msgid "Kanban board"
 msgstr "칸반 보드"
+
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Keep editing"
+msgstr "계속 편집"
 
 #: src/components/layout/Header.tsx
 msgid "Language"
@@ -1032,6 +1046,10 @@ msgstr "설치되지 않음"
 #: src/components/editor/SlashMenu.tsx
 msgid "Numbered list"
 msgstr ""
+
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "On disk"
+msgstr "디스크 버전"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Only web, email, and phone links can be opened from preview."
@@ -1321,6 +1339,10 @@ msgstr ""
 msgid "Save"
 msgstr "저장"
 
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Save a copy and reload"
+msgstr "복사본 저장 후 새로고침"
+
 #~ msgid "Save as template"
 #~ msgstr ""
 
@@ -1344,6 +1366,10 @@ msgstr ""
 #: src/hooks/useFileSystem.ts
 msgid "Saved {trimmed}."
 msgstr ""
+
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Saved a separate copy."
+msgstr "복사본을 저장했습니다."
 
 #: src/hooks/useFileSystem.ts
 msgid "Saving..."
@@ -1653,6 +1679,10 @@ msgstr "저장되지 않은 변경 사항이 있습니다. 저장하기 전에 �
 #: src/components/modals/AccountDialog.tsx
 #~ msgid "your account"
 #~ msgstr "내 계정"
+
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Your edits"
+msgstr "편집 내용"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Your rendered document will appear here."

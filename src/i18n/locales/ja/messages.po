@@ -198,6 +198,11 @@ msgstr "太字"
 msgid "Bold - Ctrl+B"
 msgstr "太字 - Ctrl+B"
 
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Both versions are intact. Save your edits to a new file to reload the "
+"disk version, or close to keep editing."
+msgstr ""
+
 #: src/components/modals/AccountDialog.tsx
 msgid "Bound"
 msgstr "バインド済み"
@@ -669,6 +674,11 @@ msgstr "お気に入り"
 msgid "Favorites"
 msgstr "お気に入り"
 
+#: src/components/modals/DiskConflictDialog.tsx
+#: src/hooks/useFileSystem.ts
+msgid "File changed on disk"
+msgstr "ディスク上のファイルが変更されました"
+
 #~ msgid "Filter"
 #~ msgstr ""
 
@@ -802,6 +812,10 @@ msgstr "斜体 - Ctrl+I"
 #: src/components/modals/NewResourceDialog.tsx
 msgid "Kanban board"
 msgstr "カンバンボード"
+
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Keep editing"
+msgstr "編集を続ける"
 
 #: src/components/layout/Header.tsx
 msgid "Language"
@@ -1032,6 +1046,10 @@ msgstr "未インストール"
 #: src/components/editor/SlashMenu.tsx
 msgid "Numbered list"
 msgstr ""
+
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "On disk"
+msgstr "ディスク上の内容"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Only web, email, and phone links can be opened from preview."
@@ -1321,6 +1339,10 @@ msgstr ""
 msgid "Save"
 msgstr "保存"
 
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Save a copy and reload"
+msgstr "コピーを保存して再読み込み"
+
 #~ msgid "Save as template"
 #~ msgstr ""
 
@@ -1344,6 +1366,10 @@ msgstr ""
 #: src/hooks/useFileSystem.ts
 msgid "Saved {trimmed}."
 msgstr ""
+
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Saved a separate copy."
+msgstr "コピーを保存しました。"
 
 #: src/hooks/useFileSystem.ts
 msgid "Saving..."
@@ -1653,6 +1679,10 @@ msgstr "未保存の変更があります。保存する前にクラウドワー
 #: src/components/modals/AccountDialog.tsx
 #~ msgid "your account"
 #~ msgstr "あなたのアカウント"
+
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Your edits"
+msgstr "編集中の内容"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Your rendered document will appear here."

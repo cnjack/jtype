@@ -19,6 +19,7 @@ import { CommandPalette } from "../components/modals/CommandPalette";
 import { QuickSwitcher } from "../components/modals/QuickSwitcher";
 import { NewResourceDialog } from "../components/modals/NewResourceDialog";
 import { AccountDialog } from "../components/modals/AccountDialog";
+import { DiskConflictDialog } from "../components/modals/DiskConflictDialog";
 import { ConflictDialog } from "../components/modals/ConflictDialog";
 import { ExclamationTriangleIcon, SignalSlashIcon } from "@heroicons/react/24/outline";
 import { PromptDialogProvider } from "@shared/components/PromptDialogContext";
@@ -507,6 +508,7 @@ function AppContent() {
         <NewResourceDialog />
         <AccountDialog />
         <ConflictDialog />
+        <DiskConflictDialog key={state.currentPath} />
         <UpdateBanner />
       </div>
     </CommandsContext.Provider>

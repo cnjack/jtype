@@ -200,7 +200,6 @@ test.beforeEach(async ({ page }) => {
             const options = args.options as { defaultPath?: string };
             const name = (options.defaultPath ?? "Untitled.md").replace(/\\/g, "/");
             const path = name.includes("/") ? `C:${name.startsWith("/") ? "" : "/"}${name}` : `C:/workspace/${name}`;
-            files[path] = "";
             return path;
           }
           if (cmd === "read_binary_file" && args.path === "C:/workspace/sample.pdf") return window.__E2E_PDF__;
@@ -247,8 +246,11 @@ test.beforeEach(async ({ page }) => {
           if (cmd === "scan_card_templates") return [];
           if (cmd === "read_markdown_file") return files[String(args.path)] ?? "";
           if (cmd === "write_markdown_file") {
-            files[String(args.path)] = String(args.content);
-            return null;
+            const path = String(args.path);
+            if (args.createOnly && path in files) throw new Error("Already exists");
+            if (args.expectedContent !== undefined && files[path] !== args.expectedContent && files[path] !== args.content) return false;
+            files[path] = String(args.content);
+            return true;
           }
           if (cmd === "load_sync_bases") return window.__SYNC_BASES__;
           if (cmd === "save_sync_bases") {
@@ -1638,4 +1640,21 @@ test("property editing preserves list metadata and body after reopening", async 
   await expect(page.locator("#editor")).toHaveValue(/Setup/);
   await tree.getByRole("button", { name: /intro\.md/ }).click();
   await expect(page.locator("#editor")).toHaveValue(expected);
+});
+
+test("external Markdown changes survive save and local edits can be saved separately", async ({ page }) => {
+  await openWorkspace(page);
+  await page.locator("#workspace-sidebar").getByRole("button", { name: /intro\.md/ }).click();
+  await page.locator("#editor").fill("# Local C");
+  await page.evaluate(() => { window.__E2E_FS__["C:/workspace/intro.md"] = "# External D"; });
+  await page.keyboard.press("Control+s");
+  const dialog = page.getByRole("dialog", { name: "File changed on disk" });
+  await expect(dialog.getByLabel("Your edits")).toHaveValue("# Local C");
+  await expect(dialog.getByLabel("On disk")).toHaveValue("# External D");
+  await page.screenshot({ path: test.info().outputPath("disk-conflict.png") });
+  await dialog.getByRole("button", { name: "Save a copy and reload" }).click();
+  await expect(page.locator("#editor")).toHaveValue("# External D");
+  expect(await page.evaluate(() => window.__E2E_FS__)).toMatchObject({
+    "C:/workspace/intro.md": "# External D", "C:/workspace/intro (copy).md": "# Local C",
+  });
 });

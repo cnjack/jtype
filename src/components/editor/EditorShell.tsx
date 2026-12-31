@@ -575,7 +575,7 @@ export function EditorShell({ zoom }: { zoom: number }) {
       dispatch({ type: "SET_LOADING", isLoading: true });
       const relativePath = state.currentRelativePath;
       const content = state.editorContent;
-      if (state.isDirty) await fs.saveCurrentFile();
+      if (state.isDirty && !(await fs.saveCurrentFile())) return;
       await pushSingleDocument(relativePath, content);
       const documentId = await findCloudDocumentId();
       if (!documentId) throw new Error(t`Sync this document before publishing.`);
@@ -813,8 +813,8 @@ export function EditorShell({ zoom }: { zoom: number }) {
                   if (!canSaveCurrent || !state.isDirty) return;
                   const relPath = state.currentRelativePath;
                   const content = state.editorContent;
-                  fs.saveCurrentFile().then(() => {
-                    if (relPath && state.mode === "workspace") {
+                  fs.saveCurrentFile().then(saved => {
+                    if (saved && relPath && state.mode === "workspace") {
                       pushSingleDocument(relPath, content);
                     }
                   });

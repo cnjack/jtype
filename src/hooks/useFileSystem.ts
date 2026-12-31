@@ -273,19 +273,27 @@ export function useFileSystem(onAfterSave?: () => Promise<void> | void) {
         dispatch({ type: "SET_EDITOR_CONTENT", content });
       }
       if (isMarkdownDoc) {
-        await tauri.writeFile(state.currentPath, content);
+        const written = await tauri.writeFile(state.currentPath, content, state.originalContent);
+        if (written === false) {
+          const disk = await tauri.readFile(state.currentPath);
+          dispatch({ type: "DISK_CONFLICT", conflict: { path: state.currentPath, disk } });
+          dispatch({ type: "SET_STATUS", message: t`File changed on disk` });
+          return false;
+        }
       } else {
         await tauri.writeDiagramFile(state.currentPath, content);
       }
-      dispatch({ type: "SAVE_FILE" });
+      dispatch({ type: "SAVE_FILE", path: state.currentPath, content, base: state.originalContent });
       dispatch({ type: "SET_STATUS", message: `Saved ${state.currentRelativePath || basename(state.currentPath)}.` });
       await onAfterSaveRef.current?.();
+      return true;
     } catch (error) {
       dispatch({ type: "SET_STATUS", message: String(error) });
+      return false;
     } finally {
       dispatch({ type: "SET_LOADING", isLoading: false });
     }
-  }, [dispatch, isCloudViewer, saveDraftAs, state.isDraft, state.currentPath, state.currentKind, state.editorContent, state.currentRelativePath]);
+  }, [dispatch, isCloudViewer, state.originalContent, saveDraftAs, state.isDraft, state.currentPath, state.currentKind, state.editorContent, state.currentRelativePath]);
 
   const exportCurrentMarkdown = useCallback(async () => {
     if (!state.currentPath || state.currentKind !== "markdown") return;
