@@ -692,6 +692,10 @@ msgstr "Create new document"
 msgid "Created"
 msgstr "Created"
 
+#: ../../../shared/components/NoteProperties.tsx
+msgid "Created at"
+msgstr "Created at"
+
 #: ../../../shared/components/board/BoardPeek.tsx
 msgid "Created card"
 msgstr "Created card"
@@ -779,6 +783,7 @@ msgstr "Depth"
 
 #: ../../../shared/components/board/BoardPeek.tsx
 #: ../../../shared/components/board/CardCreateDialog.tsx
+#: ../../../shared/components/NoteProperties.tsx
 msgid "Description"
 msgstr "Description"
 
@@ -2219,6 +2224,7 @@ msgstr "Table view"
 #: ../../../shared/components/board/BoardPeek.tsx
 #: ../../../shared/components/board/BoardTable.tsx
 #: ../../../shared/components/board/CardCreateDialog.tsx
+#: ../../../shared/components/NoteProperties.tsx
 #: ../../../shared/components/VaultSearch.tsx
 msgid "Tags"
 msgstr "Tags"
@@ -2289,6 +2295,7 @@ msgstr "This note changed. Refresh and select a result again."
 
 #: ../../../shared/components/board/BoardPeek.tsx
 #: ../../../shared/components/board/BoardTable.tsx
+#: ../../../shared/components/NoteProperties.tsx
 msgid "Title"
 msgstr "Title"
 
@@ -2396,6 +2403,10 @@ msgstr "Up to 10 fonts"
 msgid "Updated"
 msgstr "Updated"
 
+#: ../../../shared/components/NoteProperties.tsx
+msgid "Updated at"
+msgstr "Updated at"
+
 #: ../../../shared/components/board/BoardPeek.tsx
 msgid "Updated card"
 msgstr "Updated card"
@@ -2415,6 +2426,10 @@ msgstr "Uploading…"
 #: ../../../shared/i18n/labels.ts
 msgid "Urgent"
 msgstr "Urgent"
+
+#: ../../../shared/components/NoteProperties.tsx
+msgid "URL slug"
+msgstr "URL slug"
 
 #: ../../../shared/i18n/labels.ts
 msgid "Use 1–160 characters for the workspace name."

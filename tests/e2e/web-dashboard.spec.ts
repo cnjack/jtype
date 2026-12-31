@@ -1,6 +1,6 @@
 import { checkReading, sampleNote } from "./reading";
 import { editTasks, toggled, taskSample } from "./markdownTasks";
-import { checkNoteProperties } from "./noteProperties";
+import { checkLocalizedPropertyLabels, checkNoteProperties } from "./noteProperties";
 import { checkAppearance, checkPdfZoom } from "./appearance";
 import { expect, test, type Page } from "@playwright/test";
 
@@ -1200,7 +1200,7 @@ test("appearance settings persist for a read-only cloud workspace", async ({ pag
   await open();
   await expect(page.locator("#editor")).toHaveAttribute("readonly", "");
   await page.getByRole("button", { name: "Document info", exact: true }).click();
-  await expect(page.locator("#properties-panel").getByLabel("title", { exact: true })).toBeDisabled();
+  await expect(page.locator("#properties-panel").getByLabel("Title", { exact: true })).toBeDisabled();
   await page.getByRole("button", { name: "Document info", exact: true }).click();
   await checkAppearance(page, open);
 });
@@ -2234,3 +2234,34 @@ test("the site preview sends the selected language and a localized sample", asyn
   expect(request.postDataJSON().content).toContain("# 城市漫步");
   await expect(page.frameLocator("iframe").getByText("示例页面")).toBeVisible();
 });
+
+for (const [locale, info] of [["zh", "文档信息"], ["ja", "ドキュメント情報"], ["ko", "문서 정보"]]) {
+  test(`document property labels use ${locale} without changing YAML or access rights`, async ({ page }) => {
+    await page.setViewportSize({ width: 1480, height: 1120 });
+    const readOnly = locale !== "zh";
+    await mockApi(page, { workspaceRole: readOnly ? "viewer" : "owner" });
+    await page.addInitScript(locale => {
+      localStorage.setItem("jtype.token", "tok_test");
+      localStorage.setItem("jtype.username", "testuser");
+      localStorage.setItem("jtype-locale", locale);
+      localStorage.setItem("jtype.promo.desktop.dismissed", "1");
+    }, locale);
+    await page.goto("/workspaces/ws-1");
+    const open = () => page.getByRole("button", { name: "intro.md", exact: true }).click();
+    await open();
+    await page.getByRole("button", { name: info, exact: true }).click();
+    await checkLocalizedPropertyLabels(page, locale, readOnly);
+    if (readOnly) return;
+    const saved = page.waitForRequest(r => r.url().endsWith("/documents/save") && r.method() === "POST");
+    await page.locator("#properties-panel").getByLabel("标题", { exact: true }).fill("城市笔记");
+    await page.keyboard.press("Control+s");
+    const { content } = (await saved).postDataJSON();
+    expect(content).toContain("title: 城市笔记");
+    expect(content).not.toContain("标题:");
+    expect(content).toContain("Hello from cloud");
+    await expect(page.getByRole("button", { name: "无未保存的更改" })).toBeVisible();
+    await page.reload();
+    await open();
+    await expect(page.locator("#editor")).toHaveValue(content);
+  });
+}
