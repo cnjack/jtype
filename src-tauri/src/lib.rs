@@ -1,5 +1,6 @@
 mod cli_install;
 mod note_write;
+mod note_rename;
 #[cfg(desktop)]
 mod preferences;
 mod ws_client;
@@ -323,9 +324,10 @@ fn rename_workspace_entry(
     root_path: String,
     from_relative_path: String,
     to_relative_path: String,
+    edits: Option<Vec<note_rename::ReferenceEdit>>,
 ) -> Result<WorkspaceSnapshot, String> {
     let root = PathBuf::from(root_path);
-    workspace::rename_entry(&root, &from_relative_path, &to_relative_path)?;
+    note_rename::rename(&root, &from_relative_path, &to_relative_path, &edits.unwrap_or_default())?;
     workspace::open_workspace(&root)
 }
 

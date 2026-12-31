@@ -1,6 +1,7 @@
 import { createContext, useContext, type Dispatch } from "react";
 import type {
   Activity,
+  NoteRename,
   InspectorTab,
   EditorMode,
   EntryKind,
@@ -31,6 +32,7 @@ export interface AppState {
   originalContent: string;
   editorContent: string;
   isDirty: boolean;
+  lastRename: NoteRename | null;
   diskConflict: { path: string; disk: string | null; error?: string } | null;
   // Draft mode: an in-memory untitled document with no disk path yet.
   // Created via Cmd/Ctrl+N; saved through a "save as" flow (NEW_DRAFT/COMMIT_DRAFT).
@@ -102,6 +104,7 @@ export type AppAction =
   | { type: "NEW_DRAFT" }
   | { type: "COMMIT_DRAFT"; path: string; relativePath: string }
   | { type: "DISCARD_DRAFT" }
+  | { type: "RENAME_COMPLETED"; plan: NoteRename; undo: boolean }
   | { type: "MOVE_OPEN_DOCUMENT"; root: string; from: string; to: string }
   | { type: "UPDATE_WORKSPACE"; workspace: WorkspaceSnapshot }
   | { type: "SET_SYNC_SESSION"; token: string; username: string; siteUrl: string; profile: CloudProfile }
@@ -160,6 +163,7 @@ const initialState: AppState = {
   originalContent: "",
   editorContent: "",
   isDirty: false,
+  lastRename: null,
   diskConflict: null,
   isDraft: false,
   isLoading: false,
@@ -374,6 +378,21 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         pendingAiProposal: null,
         mode: getMode({ workspace: state.workspace, currentPath: "", isDraft: false }),
       };
+    case "RENAME_COMPLETED": {
+      const { plan } = action;
+      if (state.workspace?.rootPath !== plan.root) return state;
+      const moved = state.currentRelativePath === plan.from;
+      const currentRelativePath = moved ? plan.to : state.currentRelativePath;
+      const currentPath = moved ? plan.root + "/" + plan.to : state.currentPath;
+      if (moved) appStorage.set("lastFilePath", currentPath);
+      const edit = plan.edits.find(e => e.relativePath === state.currentRelativePath);
+      const refresh = edit && !state.isDirty && state.editorContent === edit.before;
+      return { ...state, currentPath, currentRelativePath,
+        lastRename: action.undo || !plan.edits.length ? null : plan, favoriteVersion: state.favoriteVersion + 1,
+        ...(refresh ? { editorContent: edit.after, originalContent: edit.after,
+          editorContentVersion: state.editorContentVersion + 1 } : {}),
+      };
+    }
     case "MOVE_OPEN_DOCUMENT": {
       if (state.workspace?.rootPath !== action.root ||
           (state.currentRelativePath !== action.from && !state.currentRelativePath.startsWith(action.from + "/"))) return state;
@@ -541,6 +560,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       return {
         ...state,
         workspace: null,
+        lastRename: null,
         currentPath: "",
         currentRelativePath: "",
         currentKind: "",

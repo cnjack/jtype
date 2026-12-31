@@ -12,6 +12,7 @@
     "@excalidraw/excalidraw": "^0.18.1",
     "@headlessui/react": "^2.2.10",
     "@heroicons/react": "^2.2.0",
+    "@lezer/markdown": "^1.8.3",
     "@lingui/core": "^6.0.1",
     "@lingui/react": "^6.0.1",
     "@maxgraph/core": "^0.23.0",

@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { ArrowUturnLeftIcon } from "@heroicons/react/24/outline";
 import { useLingui } from "@lingui/react";
 import { useAppearance, useDocumentZoom, adjustZoom } from "@shared/hooks/useAppearance";
 import { ZoomControls } from "@shared/components/ZoomControls";
@@ -494,6 +496,11 @@ function AppContent() {
           <div id="operation-log" className="flex items-center justify-between bg-transparent px-5 pb-1.5 pt-1 text-xs text-[#6b7773]">
             <span className="min-w-0 truncate">{state.statusMessage}</span>
             <span className="flex shrink-0 items-center gap-3">
+              {state.lastRename && state.lastRename.root === state.workspace?.rootPath && !fs.isCloudViewer && (
+                <button type="button" className="subtle-button" title={t`Undo rename`} aria-label={t`Undo rename`} onClick={() => void fs.undoRename()}>
+                  <ArrowUturnLeftIcon className="size-4" />
+                </button>
+              )}
               {target && (prefs.showZoom || temporary) && (
                 <ZoomControls target={target} value={zoom} onAdjust={delta => adjustZoom(target, delta)}
                   onOpen={() => void openPreferences(dispatch)} />

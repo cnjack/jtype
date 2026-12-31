@@ -97,6 +97,10 @@ msgstr "可编辑、可预览的 Markdown 文档"
 msgid "A new version is available"
 msgstr "有新版本可用"
 
+#: src/hooks/useFileSystem.ts
+msgid "A note already exists at this path."
+msgstr "该位置已有同名笔记。"
+
 #: src/components/modals/NewResourceDialog.tsx
 msgid "A text document you write and preview"
 msgstr "可编辑、可预览的文本文档"
@@ -839,6 +843,10 @@ msgstr "第 {0} 行"
 msgid "Link - Ctrl+K"
 msgstr "链接 - Ctrl+K"
 
+#: src/hooks/useFileSystem.ts
+msgid "Links: {count} · Files: {files}"
+msgstr "{files} 个文件中的 {count} 条链接"
+
 #: src/components/editor/ResourceViewer.tsx
 msgid "Loading preview"
 msgstr "正在加载预览"
@@ -901,6 +909,10 @@ msgstr "Mermaid 图表"
 #: src/components/modals/MoveFolderDialog.tsx
 msgid "Move"
 msgstr "移动"
+
+#: src/hooks/useFileSystem.ts
+msgid "Move or rename path"
+msgstr "移动或重命名路径"
 
 #: src/components/modals/MoveFolderDialog.tsx
 msgid "Move to Folder"
@@ -1286,6 +1298,10 @@ msgstr "已从收藏中移除。"
 msgid "Rename"
 msgstr "重命名"
 
+#: src/hooks/useFileSystem.ts
+msgid "Rename and update links"
+msgstr "重命名并更新链接"
+
 #: src/components/BoardView.tsx
 msgid "Rename column"
 msgstr "重命名列"
@@ -1297,6 +1313,10 @@ msgstr "重命名文件夹为："
 #: src/components/sidebar/Sidebar.tsx
 msgid "Rename to:"
 msgstr "重命名为："
+
+#: src/hooks/useFileSystem.ts
+msgid "Renamed"
+msgstr "已重命名"
 
 #: src/components/modals/DeviceAuthWaiting.tsx
 msgid "Reopen browser"
@@ -1337,6 +1357,10 @@ msgstr "恢复已排队。下次推送时同步。"
 #: src/components/layout/UpdateBanner.tsx
 msgid "Retry"
 msgstr "重试"
+
+#: src/hooks/useFileSystem.ts
+msgid "Review linked notes"
+msgstr "确认受影响的笔记"
 
 #: src/components/DesktopSettings.tsx
 #: src/components/editor/EditorShell.tsx
@@ -1562,6 +1586,11 @@ msgstr "回收站"
 #: src/components/modals/CommandPalette.tsx
 msgid "Unavailable"
 msgstr "不可用"
+
+#: src/app/App.tsx
+#: src/hooks/useCommands.ts
+msgid "Undo rename"
+msgstr "撤回重命名"
 
 #: src/components/modals/AccountDialog.tsx
 msgid "Uninstall jtype CLI"

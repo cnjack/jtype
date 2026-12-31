@@ -1,6 +1,7 @@
 import DOMPurify from "dompurify";
 import katex from "katex";
 import "katex/dist/katex.min.css";
+import { noteLinks } from "./noteLinks";
 import { marked } from "marked";
 import morphdom from "morphdom";
 import { parseFrontmatter } from "./frontmatter";
@@ -136,12 +137,15 @@ async function renderPlantumlPreview(container: HTMLElement, version: number) {
  * a vault note on click (see EditorShell's preview click handler).
  */
 function renderWikilinks(markdown: string): string {
-  return markdown.replace(/\[\[([^\]|\n]+?)(?:\|([^\]\n]+?))?\]\]/g, (_match, target: string, label?: string) => {
-    const targetText = target.trim();
-    const labelText = (label ?? target).trim();
-    const safeTarget = targetText.replace(/"/g, "&quot;");
-    return `<span class="wikilink" role="link" tabindex="0" data-wikilink="${safeTarget}">${escapeHtmlSimple(labelText)}</span>`;
-  });
+  let result = markdown;
+  for (const link of noteLinks(markdown).reverse()) {
+    if (!link.wiki) continue;
+    const target = escapeHtmlSimple(link.target).replace(/"/g, "&quot;");
+    const label = escapeHtmlSimple((link.label ?? link.target).trim());
+    const span = `<span class="wikilink" role="link" tabindex="0" data-wikilink="${target}">${label}</span>`;
+    result = result.slice(0, link.start) + span + result.slice(link.end);
+  }
+  return result;
 }
 
 /**

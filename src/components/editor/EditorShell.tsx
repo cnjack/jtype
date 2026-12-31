@@ -5,6 +5,7 @@ import { Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/react";
 import { save } from "@tauri-apps/plugin-dialog";
 import { useAppDispatch, useAppState } from "../../app/AppState";
 import { useFileSystem } from "../../hooks";
+import { linkParts, matchNotePaths, revealHeading } from "@shared/lib/noteLinks";
 import { renderMarkdownToHtml, renderToContainer } from "@shared/lib/markdown";
 import { NoteProperties } from "@shared/components/NoteProperties";
 import { parseFrontmatter } from "@shared/lib/frontmatter";
@@ -230,6 +231,7 @@ export function EditorShell({ zoom }: { zoom: number }) {
   const { pushSingleDocument } = useEagerSync();
   const editorRef = useRef<HTMLTextAreaElement>(null);
   const previewRef = useRef<HTMLElement>(null);
+  const jump = useRef<{ path: string; fragment: string } | null>(null);
   const previewTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null);
   const [publishState, setPublishState] = useState<PublishStatusResponse | null>(null);
@@ -426,14 +428,18 @@ export function EditorShell({ zoom }: { zoom: number }) {
     const container = previewRef.current;
     const content = state.editorContent;
     previewTimerRef.current = setTimeout(() => {
-      void renderToContainer(content, container).then(() =>
-        Promise.all([populateBoardEmbeds(container), resolveLocalImages(container)]),
-      );
+      void renderToContainer(content, container).then(async () => {
+        await Promise.all([populateBoardEmbeds(container), resolveLocalImages(container)]);
+        if (jump.current?.path === state.currentRelativePath) {
+          revealHeading(container, jump.current.fragment);
+          jump.current = null;
+        }
+      });
     }, 120);
     return () => {
       if (previewTimerRef.current) clearTimeout(previewTimerRef.current);
     };
-  }, [state.editorContent, state.currentKind, state.editorMode, populateBoardEmbeds, resolveLocalImages]);
+  }, [state.currentRelativePath, state.editorContent, state.currentKind, state.editorMode, populateBoardEmbeds, resolveLocalImages]);
 
   const isFavorite = (() => {
     if (!state.currentPath) return false;
@@ -474,23 +480,26 @@ export function EditorShell({ zoom }: { zoom: number }) {
 
   const handlePreviewClick = useCallback((event: React.MouseEvent<HTMLElement>) => {
     const wikilink = (event.target as HTMLElement).closest("[data-wikilink]") as HTMLElement | null;
-    if (wikilink) {
+    const anchor = (event.target as HTMLElement).closest("a[href]") as HTMLAnchorElement | null;
+    const href = wikilink?.getAttribute("data-wikilink") ?? anchor?.getAttribute("href") ?? "";
+    if (!href) return;
+    if (wikilink || (state.workspace && !/^(?:[a-z][\w+.-]*:|\/\/)/i.test(href))) {
       event.preventDefault();
-      const target = wikilink.getAttribute("data-wikilink") ?? "";
-      const norm = target.replace(/\.(md|markdown|mdown|mkd)$/i, "").toLowerCase();
-      const node = markdownNodes(state.workspace?.entries).find((n) => {
-        const base = n.name.replace(/\.(md|markdown|mdown|mkd)$/i, "").toLowerCase();
-        const rel = n.relativePath.replace(/\.(md|markdown|mdown|mkd)$/i, "").toLowerCase();
-        return base === norm || rel === norm;
-      });
-      if (node) void fs.openMarkdownFile(node.path, node.relativePath);
-      else dispatch({ type: "SET_STATUS", message: t`No note named "${target}".` });
+      const nodes = markdownNodes(state.workspace?.entries);
+      const matches = matchNotePaths(href, state.currentRelativePath, nodes.map(n => n.relativePath), !!wikilink);
+      const node = matches.length === 1 && nodes.find(n => n.relativePath === matches[0]);
+      const { fragment } = linkParts(href);
+      if (node && node.path === state.currentPath) revealHeading(event.currentTarget, fragment);
+      else if (node) {
+        jump.current = fragment ? { path: node.relativePath, fragment } : null;
+        void fs.openMarkdownFile(node.path, node.relativePath);
+      } else {
+        const target = href;
+        dispatch({ type: "SET_STATUS", message: matches.length ? matches.join(" · ") : t`No note named "${target}".` });
+      }
       return;
     }
-    const anchor = (event.target as HTMLElement).closest("a[href]") as HTMLAnchorElement | null;
-    if (!anchor) return;
-    const href = anchor.getAttribute("href") ?? "";
-    if (!href || href.startsWith("#")) return;
+    if (href.startsWith("#")) return;
 
     let url: URL;
     try {
@@ -516,7 +525,7 @@ export function EditorShell({ zoom }: { zoom: number }) {
       .catch(() => {
         window.open(url.href, "_blank", "noopener,noreferrer");
       });
-  }, [dispatch, fs, state.workspace?.entries]);
+  }, [dispatch, fs, state.workspace, state.currentPath, state.currentRelativePath]);
 
   const cloudPublishRequest = useCallback(async <T,>(path: string, init: RequestInit = {}) => {
     if (!currentVaultBinding || !state.syncToken || !state.cloudProfile?.token) return null;

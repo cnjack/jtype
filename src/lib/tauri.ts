@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { isTauriRuntime } from "./utils";
 import type {
   WorkspaceSnapshot,
+  NoteRename,
   PublishResult,
   AiIndexResult,
   ValidationResult,
@@ -79,8 +80,8 @@ export const tauri = {
   saveAssetSyncState(rootPath: string, state: AssetSyncState) {
     return invoke<void>("save_asset_sync_state", { rootPath, state });
   },
-  renameEntry(rootPath: string, fromRelativePath: string, toRelativePath: string) {
-    return invoke<WorkspaceSnapshot>("rename_workspace_entry", { rootPath, fromRelativePath, toRelativePath });
+  renameEntry(rootPath: string, fromRelativePath: string, toRelativePath: string, edits?: NoteRename["edits"]) {
+    return invoke<WorkspaceSnapshot>("rename_workspace_entry", { rootPath, fromRelativePath, toRelativePath, edits });
   },
   deleteEntry(rootPath: string, relativePath: string) {
     return invoke<WorkspaceSnapshot>("delete_workspace_entry", { rootPath, relativePath });

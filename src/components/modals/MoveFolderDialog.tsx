@@ -42,7 +42,7 @@ export function MoveFolderDialog({
       if (sourceKind === "folder") {
         await fs.moveFolder(sourcePath, destPath);
       } else {
-        await fs.renameEntry(sourcePath, destPath, false);
+        await fs.renameEntry(sourcePath, destPath);
       }
       onClose();
     } catch (error) {
