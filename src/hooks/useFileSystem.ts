@@ -15,7 +15,7 @@ import { markdownNodes, extractMarkdownLinks } from "../lib/utils";
 import { appStorage } from "../lib/storage";
 import type { AICommandProposal } from "../lib/aiCommands";
 
-export function useFileSystem(onAfterSave?: () => Promise<void> | void) {
+export function useFileSystem(onAfterSave?: (content: string) => Promise<void> | void) {
   const dispatch = useAppDispatch();
   const state = useAppState();
   const prompt = usePrompt();
@@ -63,7 +63,18 @@ export function useFileSystem(onAfterSave?: () => Promise<void> | void) {
     } catch { /* non-critical */ }
   }, [getCloudContext, state.wsSessionId]);
 
+  const latest = useRef(state);
+  latest.current = state;
+  const saveActive = useRef<() => Promise<unknown>>(async () => false);
+  const flushNote = useCallback(async () => {
+    const before = latest.current;
+    if (before.isDraft || !before.currentPath || before.currentKind !== "markdown" || !before.isDirty) return true;
+    if (before.diskConflict || !(await saveActive.current())) return false;
+    return latest.current.currentPath === before.currentPath && latest.current.editorContent === before.editorContent;
+  }, []);
+
   const openMarkdownFile = useCallback(async (path: string, relativePath = "") => {
+    if (!(await flushNote())) return;
     if (!isMarkdownPath(path)) return;
     // Opening another file discards the current draft. Confirm first when the
     // draft has real content, mirroring the close/discard guards elsewhere.
@@ -77,7 +88,9 @@ export function useFileSystem(onAfterSave?: () => Promise<void> | void) {
     try {
       dispatch({ type: "SET_LOADING", isLoading: true });
       dispatch({ type: "SET_STATUS", message: "Opening..." });
+      const start = latest.current;
       const content = await tauri.readFile(path);
+      if (start.currentPath !== latest.current.currentPath || start.editorContent !== latest.current.editorContent) return;
       const derivedRelativePath = relativePath || (state.workspace ? relativePathFromWorkspace(path, state.workspace.rootPath) : "");
       if (!relativePath && state.workspace && !derivedRelativePath) {
         // File is outside the current vault — switch to single-file mode
@@ -94,10 +107,13 @@ export function useFileSystem(onAfterSave?: () => Promise<void> | void) {
   }, [dispatch, confirm, state.workspace, state.isDraft, state.editorContent]);
 
   const openDiagramFile = useCallback(async (path: string, relativePath = "") => {
+    if (!(await flushNote())) return;
     try {
       dispatch({ type: "SET_LOADING", isLoading: true });
       dispatch({ type: "SET_STATUS", message: "Opening..." });
+      const start = latest.current;
       const content = await tauri.readDiagramFile(path);
+      if (start.currentPath !== latest.current.currentPath || start.editorContent !== latest.current.editorContent) return;
       const derivedRelativePath = relativePath || (state.workspace ? relativePathFromWorkspace(path, state.workspace.rootPath) : "");
       if (!relativePath && state.workspace && !derivedRelativePath) {
         // File is outside the current vault — switch to single-file mode
@@ -142,10 +158,13 @@ export function useFileSystem(onAfterSave?: () => Promise<void> | void) {
   }, [dispatch]);
 
   const openWorkspace = useCallback(async (path: string) => {
+    if (!(await flushNote())) return;
     try {
       dispatch({ type: "SET_LOADING", isLoading: true });
       dispatch({ type: "SET_STATUS", message: "Opening..." });
+      const start = latest.current;
       const workspace = await tauri.openWorkspace(path);
+      if (start.currentPath !== latest.current.currentPath || start.editorContent !== latest.current.editorContent) return;
       dispatch({ type: "OPEN_WORKSPACE", workspace });
       dispatch({ type: "SET_STATUS", message: workspace.metadataCreated ? "Vault opened and .jtype metadata created." : "Vault opened." });
       addRecent({ kind: "workspace", name: workspace.name, path: workspace.rootPath });
@@ -157,10 +176,13 @@ export function useFileSystem(onAfterSave?: () => Promise<void> | void) {
   }, [dispatch]);
 
   const openDefaultVault = useCallback(async () => {
+    if (!(await flushNote())) return;
     if (!tauri.isAvailable) return;
     try {
       dispatch({ type: "SET_LOADING", isLoading: true });
+      const start = latest.current;
       const workspace = await tauri.openDefaultVault();
+      if (start.currentPath !== latest.current.currentPath || start.editorContent !== latest.current.editorContent) return;
       dispatch({ type: "OPEN_WORKSPACE", workspace });
       dispatch({ type: "SET_STATUS", message: workspace.metadataCreated ? "Default vault created." : "Default vault opened." });
       addRecent({ kind: "workspace", name: workspace.name, path: workspace.rootPath });
@@ -205,7 +227,7 @@ export function useFileSystem(onAfterSave?: () => Promise<void> | void) {
           console.log("[commitDraft] /documents/save failed for:", trimmed, e);
         }
       }
-      await onAfterSaveRef.current?.();
+      await onAfterSaveRef.current?.(content);
     } catch (error) {
       dispatch({ type: "SET_STATUS", message: String(error) });
     } finally {
@@ -239,7 +261,7 @@ export function useFileSystem(onAfterSave?: () => Promise<void> | void) {
       dispatch({ type: "COMMIT_DRAFT", path: selected, relativePath: "" });
       addRecent({ kind: "file", name: basename(selected), path: selected });
       dispatch({ type: "SET_STATUS", message: t`Saved ${basename(selected)}.` });
-      await onAfterSaveRef.current?.();
+      await onAfterSaveRef.current?.(state.editorContent);
     } catch (error) {
       dispatch({ type: "SET_STATUS", message: String(error) });
     } finally {
@@ -285,15 +307,24 @@ export function useFileSystem(onAfterSave?: () => Promise<void> | void) {
       }
       dispatch({ type: "SAVE_FILE", path: state.currentPath, content, base: state.originalContent });
       dispatch({ type: "SET_STATUS", message: `Saved ${state.currentRelativePath || basename(state.currentPath)}.` });
-      await onAfterSaveRef.current?.();
+      // Local success must not be undone by an offline cloud.
+      void Promise.resolve(onAfterSaveRef.current?.(content)).catch(error => {
+        dispatch({ type: "SET_STATUS", message: String(error) });
+      });
       return true;
     } catch (error) {
+      if (isMarkdownDoc) {
+        const disk = await tauri.readFile(state.currentPath).catch(() => null);
+        dispatch({ type: "DISK_CONFLICT", conflict: { path: state.currentPath, disk, error: String(error) } });
+      }
       dispatch({ type: "SET_STATUS", message: String(error) });
       return false;
     } finally {
       dispatch({ type: "SET_LOADING", isLoading: false });
     }
   }, [dispatch, isCloudViewer, state.originalContent, saveDraftAs, state.isDraft, state.currentPath, state.currentKind, state.editorContent, state.currentRelativePath]);
+
+  saveActive.current = saveCurrentFile;
 
   const exportCurrentMarkdown = useCallback(async () => {
     if (!state.currentPath || state.currentKind !== "markdown") return;
@@ -395,6 +426,7 @@ export function useFileSystem(onAfterSave?: () => Promise<void> | void) {
    * The board's cards are ordinary `.md` notes with `board: <id>` frontmatter.
    */
   const createBoard = useCallback(async (name: string, baseDir = "") => {
+    if (!(await flushNote())) return;
     if (!state.workspace) return;
     if (isCloudViewer) {
       dispatch({ type: "SET_STATUS", message: "Viewer access is read-only." });
@@ -444,6 +476,7 @@ export function useFileSystem(onAfterSave?: () => Promise<void> | void) {
    * it in the read-only resource viewer. Local-only for now (no cloud upload).
    */
   const importAsset = useCallback(async (targetFolder = "") => {
+    if (!(await flushNote())) return;
     if (!tauri.isAvailable || !state.workspace) return;
     if (isCloudViewer) {
       dispatch({ type: "SET_STATUS", message: "Viewer access is read-only." });
@@ -499,6 +532,7 @@ export function useFileSystem(onAfterSave?: () => Promise<void> | void) {
   }, [dispatch, isCloudViewer, state.workspace, openDiagramFile]);
 
   const renameEntry = useCallback(async (fromRelativePath: string, toRelativePath: string, updateLinks: boolean) => {
+    if (!(await flushNote())) return;
     if (!state.workspace) return;
     if (isCloudViewer) {
       dispatch({ type: "SET_STATUS", message: "Viewer access is read-only." });
@@ -510,7 +544,9 @@ export function useFileSystem(onAfterSave?: () => Promise<void> | void) {
       const workspace = await tauri.renameEntry(state.workspace.rootPath, fromRelativePath, toRelativePath);
       dispatch({ type: "UPDATE_WORKSPACE", workspace });
       if (updateLinks) await updateLinksAfterRename(impacted, fromRelativePath, toRelativePath);
-      if (isMarkdownPath(toRelativePath)) {
+      if (fromRelativePath !== latest.current.currentRelativePath) {
+        dispatch({ type: "SET_STATUS", message: `Renamed entry to ${toRelativePath}.` });
+      } else if (isMarkdownPath(toRelativePath)) {
         await openMarkdownFile(`${workspace.rootPath}/${toRelativePath}`, toRelativePath);
       } else if (isDiagramTextPath(toRelativePath)) {
         // Re-point the editor at the renamed diagram so saves don't target the old path.
@@ -545,6 +581,7 @@ export function useFileSystem(onAfterSave?: () => Promise<void> | void) {
   }, [dispatch, state.workspace, state.currentRelativePath, renameEntry, prompt]);
 
   const deleteEntry = useCallback(async (relativePath: string) => {
+    if (!(await flushNote())) return;
     if (!state.workspace || !relativePath) return;
     if (isCloudViewer) {
       dispatch({ type: "SET_STATUS", message: "Viewer access is read-only." });
@@ -810,7 +847,7 @@ export function useFileSystem(onAfterSave?: () => Promise<void> | void) {
     const impacts: Array<{ relativePath: string; path: string; line: number; content: string }> = [];
     for (const node of markdownNodes(state.workspace.entries)) {
       try {
-        const content = node.path === state.currentPath ? state.editorContent : await tauri.readFile(node.path);
+        const content = await tauri.readFile(node.path);
         const links = extractMarkdownLinks(content);
         for (const link of links) {
           if (normalizePath(link.target) === normalizePath(targetRelativePath) || basename(link.target) === targetName) {
@@ -840,7 +877,7 @@ export function useFileSystem(onAfterSave?: () => Promise<void> | void) {
         .split(`[[${fromRelativePath}]]`).join(`[[${toRelativePath}]]`)
         .split(`[[${fromName}]]`).join(`[[${toName}]]`);
       if (after !== before) {
-        await tauri.writeFile(impact.path, after);
+        if (await tauri.writeFile(impact.path, after, before) === false) throw new Error(`File changed on disk: ${impact.relativePath}`);
       }
     }
   }, []);
@@ -851,6 +888,7 @@ export function useFileSystem(onAfterSave?: () => Promise<void> | void) {
    * the folder holding the open file, else the vault root.
    */
   const importDroppedPaths = useCallback(async (sourcePaths: string[]) => {
+    if (!(await flushNote())) return;
     if (!state.workspace || sourcePaths.length === 0) return;
     if (isCloudViewer) {
       dispatch({ type: "SET_STATUS", message: "Viewer access is read-only." });
@@ -948,6 +986,7 @@ export function useFileSystem(onAfterSave?: () => Promise<void> | void) {
   }, [dispatch, isCloudViewer, state.workspace, getCloudContext, cloudRest]);
 
   const renameFolder = useCallback(async (fromRelativePath: string, toRelativePath: string) => {
+    if (!(await flushNote())) return;
     if (!state.workspace) return;
     if (isCloudViewer) {
       dispatch({ type: "SET_STATUS", message: "Viewer access is read-only." });
@@ -956,6 +995,7 @@ export function useFileSystem(onAfterSave?: () => Promise<void> | void) {
     try {
       dispatch({ type: "SET_LOADING", isLoading: true });
       const [workspace] = await tauri.renameFolder(state.workspace.rootPath, fromRelativePath, toRelativePath);
+      dispatch({ type: "MOVE_OPEN_DOCUMENT", root: workspace.rootPath, from: fromRelativePath, to: toRelativePath });
       dispatch({ type: "UPDATE_WORKSPACE", workspace });
       dispatch({ type: "SET_STATUS", message: `Renamed folder to ${toRelativePath}.` });
       window.dispatchEvent(new CustomEvent("jtype:vault-folder-changed"));
@@ -967,6 +1007,7 @@ export function useFileSystem(onAfterSave?: () => Promise<void> | void) {
   }, [dispatch, isCloudViewer, state.workspace]);
 
   const moveFolder = useCallback(async (fromRelativePath: string, toRelativePath: string) => {
+    if (!(await flushNote())) return;
     if (!state.workspace) return;
     if (isCloudViewer) {
       dispatch({ type: "SET_STATUS", message: "Viewer access is read-only." });
@@ -975,6 +1016,7 @@ export function useFileSystem(onAfterSave?: () => Promise<void> | void) {
     try {
       dispatch({ type: "SET_LOADING", isLoading: true });
       const [workspace] = await tauri.moveFolder(state.workspace.rootPath, fromRelativePath, toRelativePath);
+      dispatch({ type: "MOVE_OPEN_DOCUMENT", root: workspace.rootPath, from: fromRelativePath, to: toRelativePath });
       dispatch({ type: "UPDATE_WORKSPACE", workspace });
       dispatch({ type: "SET_STATUS", message: `Moved folder to ${toRelativePath}.` });
       window.dispatchEvent(new CustomEvent("jtype:vault-folder-changed"));
@@ -986,6 +1028,7 @@ export function useFileSystem(onAfterSave?: () => Promise<void> | void) {
   }, [dispatch, isCloudViewer, state.workspace]);
 
   const deleteFolder = useCallback(async (folderRelativePath: string, softDelete = true, skipConfirm = false) => {
+    if (!(await flushNote())) return;
     if (!state.workspace) return;
     if (isCloudViewer) {
       dispatch({ type: "SET_STATUS", message: "Viewer access is read-only." });
@@ -1058,6 +1101,8 @@ export function useFileSystem(onAfterSave?: () => Promise<void> | void) {
   const removeVaultFromList = removeRecentItem;
 
   return {
+    isCloudViewer,
+    flushNote,
     openMarkdownFile,
     openDiagramFile,
     chooseMarkdownFile,

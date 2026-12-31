@@ -1254,3 +1254,111 @@ test("property editing preserves list metadata and body after reload", async ({ 
   await note.click();
   await expect(page.locator("#editor")).toHaveValue(expected);
 });
+
+test("named Markdown saves before switching and restores unsent text after refresh", async ({ page }) => {
+  await mockApi(page);
+  await loginAs(page);
+  await page.goto("/workspaces/ws-1");
+  const note = page.getByRole("button", { name: "intro.md", exact: true });
+  const editor = page.locator("#editor");
+  await note.click();
+  await editor.fill("FAST-319");
+  const sent = page.waitForRequest(r => r.url().endsWith("/documents/save") && r.method() === "POST");
+  await page.getByRole("button", { name: /infra-web\.board/ }).click();
+  expect((await sent).postDataJSON()).toMatchObject({ relativePath: "intro.md", content: "FAST-319" });
+  await expect(editor).toHaveCount(0);
+  await note.click();
+  await expect(editor).toHaveValue("FAST-319");
+  await editor.fill("RECOVER-118");
+  await page.reload();
+  await note.click();
+  await expect(editor).toHaveValue("RECOVER-118");
+  await expect.poll(() => page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith("jtype.note-recovery")))).toEqual([]);
+  await page.reload();
+  await note.click();
+  await expect(editor).toHaveValue("RECOVER-118");
+});
+
+test("a rejected save keeps the original editor and retry never clears newer typing", async ({ page }) => {
+  await mockApi(page);
+  await loginAs(page);
+  await page.goto("/workspaces/ws-1");
+  await page.getByRole("button", { name: "intro.md", exact: true }).click();
+  const editor = page.locator("#editor");
+  await editor.fill("DENIED-314");
+  await page.route("**/documents/save", r => r.fulfill({ status: 403, json: { error: "Rejected-314" } }));
+  await page.getByRole("button", { name: /infra-web\.board/ }).click();
+  await expect(page.getByText(/Rejected-314/)).toBeVisible();
+  await expect(editor).toHaveValue("DENIED-314");
+  await page.screenshot({ path: test.info().outputPath("web-save-failure.png") });
+  await page.unroute("**/documents/save");
+  let finish!: () => void;
+  const gate = new Promise<void>(resolve => { finish = resolve; });
+  await page.route("**/documents/save", async route => { await gate; await route.fallback(); });
+  const first = page.waitForRequest(r => r.url().endsWith("/documents/save") && r.method() === "POST");
+  await page.keyboard.press("Control+s");
+  await first;
+  await editor.fill("NEWER-725");
+  const next = page.waitForRequest(r => r.url().endsWith("/documents/save") && r.postDataJSON()?.content === "NEWER-725");
+  finish();
+  await next;
+  await expect(editor).toHaveValue("NEWER-725");
+});
+
+test("the offline queue restores a disconnected edit on reopen", async ({ page }) => {
+  await mockApi(page);
+  await loginAs(page);
+  await page.goto("/workspaces/ws-1");
+  const note = page.getByRole("button", { name: "intro.md", exact: true });
+  await note.click();
+  await page.route("**/documents/save", route => route.abort("internetdisconnected"));
+  const editor = page.locator("#editor");
+  await editor.fill("OFFLINE-852");
+  await expect(page.getByText(/Saved offline/)).toBeVisible();
+  await page.reload();
+  await note.click();
+  await expect(editor).toHaveValue("OFFLINE-852");
+});
+
+test("reconnect treats __DELETED__ as text and advances only the confirmed document base", async ({ page }) => {
+  await mockApi(page);
+  await loginAs(page);
+  await page.goto("/workspaces/ws-1");
+  const note = page.getByRole("button", { name: "intro.md", exact: true });
+  await note.click();
+  const editor = page.locator("#editor");
+  await page.route("**/documents/save", route => route.abort("internetdisconnected"));
+  await editor.fill("__DELETED__");
+  await expect(page.getByText(/Saved offline/)).toBeVisible();
+  await page.unroute("**/documents/save");
+  const replay = page.waitForRequest(r => r.url().endsWith("/documents/save"));
+  await page.evaluate(() => window.dispatchEvent(new Event("online")));
+  expect((await replay).postDataJSON()).toMatchObject({ documentId: "doc-1", content: "__DELETED__" });
+  await expect(page.getByText(/offline change.*synced/)).toBeVisible();
+  const edit = page.waitForRequest(r => r.url().endsWith("/documents/save"));
+  await editor.fill("Next");
+  await page.keyboard.press("Control+s");
+  expect((await edit).postDataJSON()).toMatchObject({ baseContentHash: "new123", baseContent: "__DELETED__" });
+});
+
+test("switching accounts in a second tab never submits the first user's note", async ({ page }) => {
+  await mockApi(page);
+  await loginAs(page);
+  await page.goto("/workspaces/ws-1");
+  await page.getByRole("button", { name: "intro.md", exact: true }).click();
+  await page.locator("#editor").fill("A-only");
+  let sent = false;
+  page.on("request", r => { if (r.url().endsWith("/documents/save")) sent = true; });
+  await page.evaluate(() => {
+    localStorage.setItem("jtype.username", "second");
+    localStorage.setItem("jtype.token", "changed");
+    window.dispatchEvent(new StorageEvent("storage", { key: "jtype.username" }));
+  });
+  await expect(page.getByRole("alert").filter({ hasText: "Account changed" })).toBeVisible();
+  await page.keyboard.press("Control+s");
+  await page.getByRole("button", { name: /infra-web\.board/ }).click();
+  await expect(page.locator("#editor")).toHaveValue("A-only");
+  expect(sent).toBe(false);
+  expect(await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith("jtype.note-recovery"))))
+    .toEqual(['jtype.note-recovery.v1:["web","testuser","ws-1","doc-1"]']);
+});

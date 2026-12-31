@@ -413,6 +413,10 @@ msgstr "PDF エクスポートの準備ができませんでした。"
 msgid "Could not prepare PDF page."
 msgstr "PDF ページの準備ができませんでした。"
 
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Could not save"
+msgstr "保存できません"
+
 #: src/components/modals/CreateFolderDialog.tsx
 #: src/components/modals/NewResourceDialog.tsx
 msgid "Create"
@@ -1338,6 +1342,10 @@ msgstr ""
 #: src/components/editor/EditorShell.tsx
 msgid "Save"
 msgstr "保存"
+
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Save a copy"
+msgstr "コピーを保存"
 
 #: src/components/modals/DiskConflictDialog.tsx
 msgid "Save a copy and reload"

@@ -123,6 +123,10 @@ msgstr "接受本地"
 msgid "Account and tools"
 msgstr "账户与工具"
 
+#: shared/components/DraftNotice.tsx
+msgid "Account changed. Saving paused. Copy your edits before reloading."
+msgstr "账号已切换，保存已暂停。请先复制编辑内容，再刷新页面。"
+
 #. placeholder {0}: column.name
 #. placeholder {0}: lane.name
 #: shared/components/board/StatusActionsMenu.tsx
@@ -534,6 +538,10 @@ msgstr "已复制"
 msgid "Copy"
 msgstr "复制"
 
+#: shared/components/DraftNotice.tsx
+msgid "Copy draft"
+msgstr "复制草稿"
+
 #: shared/components/board/LaneDetailsPopover.tsx
 msgid "Copy failed."
 msgstr "复制失败。"
@@ -707,6 +715,10 @@ msgstr "描述"
 #: shared/components/viewers/MermaidView.tsx
 msgid "Diagram error"
 msgstr "图表错误"
+
+#: shared/components/DraftNotice.tsx
+msgid "Discard draft"
+msgstr "丢弃草稿"
 
 #: shared/components/board/BoardWorkScope.tsx
 msgid "Dismiss"
@@ -1406,6 +1418,10 @@ msgstr "回应"
 msgid "Recommended"
 msgstr "推荐"
 
+#: shared/components/DraftNotice.tsx
+msgid "Recovery storage is full or unavailable. Save before leaving this note."
+msgstr "恢复空间不足或不可用。离开前请先保存。"
+
 #: shared/components/board/BoardSurface.tsx
 msgid "Refresh"
 msgstr "刷新"
@@ -1915,6 +1931,11 @@ msgstr "正文字体"
 msgid "Text size"
 msgstr "正文字号"
 
+#: shared/components/DraftNotice.tsx
+msgid "The saved note has changed. Copy any text you need before dismissing "
+"this draft."
+msgstr ""
+
 #: shared/components/board/BoardSurface.tsx
 msgid "This board is read-only."
 msgstr "此看板为只读。"
@@ -1967,6 +1988,10 @@ msgstr "不安全"
 #: shared/components/board/BoardPeek.tsx
 msgid "Unsafe link blocked: {url}"
 msgstr "已拦截不安全链接：{url}"
+
+#: shared/components/DraftNotice.tsx
+msgid "Unsaved draft from another revision"
+msgstr "发现其他版本的未保存草稿"
 
 #: shared/components/board/BoardCalendar.tsx
 #: shared/components/board/BoardGantt.tsx

@@ -40,7 +40,9 @@ export function Header() {
   // In single-file mode there's no sidebar, so closing the document is the only
   // way back to the welcome screen. Guard against losing unsaved edits.
   const handleBackToHome = async () => {
-    if (state.isDirty) {
+    if (state.currentKind === "markdown" && !state.isDraft) {
+      if (!(await fs.flushNote())) return;
+    } else if (state.isDirty) {
       const ok = await confirm(t`Discard unsaved changes and return to home?`, {
         title: t`Unsaved changes`,
         destructive: true,

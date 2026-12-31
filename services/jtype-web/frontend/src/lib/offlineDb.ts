@@ -15,6 +15,7 @@ export interface CachedDocument {
 }
 
 export interface PendingSave {
+  documentId?: string
   id?: number
   workspaceId: string
   relativePath: string
@@ -71,19 +72,9 @@ function idbPut(storeName: string, value: unknown): Promise<void> {
   return openDB().then(db => new Promise<void>((resolve, reject) => {
     const tx = db.transaction(storeName, 'readwrite')
     const store = tx.objectStore(storeName)
-    const req = store.put(value)
-    req.onsuccess = () => resolve()
-    req.onerror = () => reject(req.error)
-  }))
-}
-
-function idbDelete(storeName: string, key: IDBValidKey): Promise<void> {
-  return openDB().then(db => new Promise<void>((resolve, reject) => {
-    const tx = db.transaction(storeName, 'readwrite')
-    const store = tx.objectStore(storeName)
-    const req = store.delete(key)
-    req.onsuccess = () => resolve()
-    req.onerror = () => reject(req.error)
+    store.put(value)
+    tx.oncomplete = () => resolve()
+    tx.onabort = () => reject(tx.error)
   }))
 }
 
@@ -125,63 +116,21 @@ export async function findPendingSave(workspaceId: string, relativePath: string)
   })
 }
 
-export async function saveDocumentOffline(
-  workspaceId: string,
-  relativePath: string,
-  content: string,
-  baseContentHash: string,
-  baseContent: string,
-): Promise<void> {
-  const hash = await sha256Hex(content)
-  const now = Date.now()
-  const cached: CachedDocument = {
-    workspaceId,
-    relativePath,
-    content,
-    contentHash: hash,
-    title: '',
-    cloudClock: 0,
-    locallyModified: true,
-    baseContentHash,
-    baseContent,
-    cachedAt: now,
-  }
-  await idbPut('documents_cache', cached)
-  const existing = await findPendingSave(workspaceId, relativePath)
-  if (existing && existing.id) {
-    existing.content = content
-    existing.baseContentHash = baseContentHash
-    existing.baseContent = baseContent
-    existing.savedAt = now
-    await idbPut('pending_saves', existing)
-  } else {
-    await idbPut('pending_saves', { workspaceId, relativePath, content, baseContentHash, baseContent, savedAt: now })
-  }
-}
-
-export async function deleteDocumentOffline(
-  workspaceId: string,
-  relativePath: string,
-): Promise<void> {
-  await idbDelete('documents_cache', [workspaceId, relativePath] as any)
-  const now = Date.now()
-  const existing = await findPendingSave(workspaceId, relativePath)
-  if (existing && existing.id) {
-    existing.content = '__DELETED__'
-    existing.baseContentHash = ''
-    existing.baseContent = ''
-    existing.savedAt = now
-    await idbPut('pending_saves', existing)
-  } else {
-    await idbPut('pending_saves', {
-      workspaceId,
-      relativePath,
-      content: '__DELETED__',
-      baseContentHash: '',
-      baseContent: '',
-      savedAt: now,
-    })
-  }
+/** Update an outstanding edit atomically, even when multiple saves overlap.
+ * A path may have been reused for a completely different document. */
+export async function queueNote(note: PendingSave): Promise<void> {
+  const db = await openDB()
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('pending_saves', 'readwrite')
+    const store = tx.objectStore('pending_saves')
+    const request = store.index('by_workspace_path').getAll(IDBKeyRange.bound([note.workspaceId, ''], [note.workspaceId, '\uffff']))
+    request.onsuccess = () => {
+      const prior = (request.result as PendingSave[]).find(row => row.documentId === note.documentId)
+      store.put(prior ? { ...note, id: prior.id } : note)
+    }
+    tx.oncomplete = () => resolve()
+    tx.onabort = () => reject(tx.error)
+  })
 }
 
 export async function getPendingSaves(workspaceId: string): Promise<PendingSave[]> {
@@ -196,8 +145,20 @@ export async function getPendingSaves(workspaceId: string): Promise<PendingSave[
   })
 }
 
-export async function clearPendingSave(id: number): Promise<void> {
-  await idbDelete('pending_saves', id)
+export async function clearPendingSave(sent: PendingSave): Promise<void> {
+  const db = await openDB()
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('pending_saves', 'readwrite')
+    const store = tx.objectStore('pending_saves')
+    const request = store.get(sent.id!)
+    request.onsuccess = () => {
+      const current: PendingSave | undefined = request.result
+      if (current && current.workspaceId === sent.workspaceId && current.savedAt === sent.savedAt &&
+          current.content === sent.content) store.delete(sent.id!)
+    }
+    tx.oncomplete = () => resolve()
+    tx.onabort = () => reject(tx.error)
+  })
 }
 
 export async function getSyncState(workspaceId: string): Promise<SyncState | undefined> {

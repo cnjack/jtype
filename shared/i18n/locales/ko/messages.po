@@ -123,6 +123,10 @@ msgstr "로컈 수낙"
 msgid "Account and tools"
 msgstr "계정 및 도구"
 
+#: shared/components/DraftNotice.tsx
+msgid "Account changed. Saving paused. Copy your edits before reloading."
+msgstr "계정이 바뀌어 저장이 중지되었습니다. 새로고침하기 전에 편집 내용을 복사하세요."
+
 #. placeholder {0}: column.name
 #. placeholder {0}: lane.name
 #: shared/components/board/StatusActionsMenu.tsx
@@ -534,6 +538,10 @@ msgstr ""
 msgid "Copy"
 msgstr ""
 
+#: shared/components/DraftNotice.tsx
+msgid "Copy draft"
+msgstr "초안 복사"
+
 #: shared/components/board/LaneDetailsPopover.tsx
 msgid "Copy failed."
 msgstr "복사하지 못했습니다."
@@ -707,6 +715,10 @@ msgstr "설명"
 #: shared/components/viewers/MermaidView.tsx
 msgid "Diagram error"
 msgstr "다이어그램 오류"
+
+#: shared/components/DraftNotice.tsx
+msgid "Discard draft"
+msgstr "초안 버리기"
 
 #: shared/components/board/BoardWorkScope.tsx
 msgid "Dismiss"
@@ -1406,6 +1418,10 @@ msgstr ""
 msgid "Recommended"
 msgstr ""
 
+#: shared/components/DraftNotice.tsx
+msgid "Recovery storage is full or unavailable. Save before leaving this note."
+msgstr "복구 저장소를 사용할 수 없습니다. 이동하기 전에 저장하세요."
+
 #: shared/components/board/BoardSurface.tsx
 msgid "Refresh"
 msgstr "새로고침"
@@ -1915,6 +1931,11 @@ msgstr "본문 글꼴"
 msgid "Text size"
 msgstr "본문 크기"
 
+#: shared/components/DraftNotice.tsx
+msgid "The saved note has changed. Copy any text you need before dismissing "
+"this draft."
+msgstr ""
+
 #: shared/components/board/BoardSurface.tsx
 msgid "This board is read-only."
 msgstr ""
@@ -1967,6 +1988,10 @@ msgstr ""
 #: shared/components/board/BoardPeek.tsx
 msgid "Unsafe link blocked: {url}"
 msgstr ""
+
+#: shared/components/DraftNotice.tsx
+msgid "Unsaved draft from another revision"
+msgstr "다른 버전의 저장하지 않은 초안"
 
 #: shared/components/board/BoardCalendar.tsx
 #: shared/components/board/BoardGantt.tsx

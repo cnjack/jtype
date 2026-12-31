@@ -413,6 +413,10 @@ msgstr "PDF 내보내기를 준비할 수 없습니다."
 msgid "Could not prepare PDF page."
 msgstr "PDF 페이지를 준비할 수 없습니다."
 
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Could not save"
+msgstr "저장할 수 없습니다"
+
 #: src/components/modals/CreateFolderDialog.tsx
 #: src/components/modals/NewResourceDialog.tsx
 msgid "Create"
@@ -1338,6 +1342,10 @@ msgstr ""
 #: src/components/editor/EditorShell.tsx
 msgid "Save"
 msgstr "저장"
+
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Save a copy"
+msgstr "복사본 저장"
 
 #: src/components/modals/DiskConflictDialog.tsx
 msgid "Save a copy and reload"

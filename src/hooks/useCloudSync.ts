@@ -37,6 +37,14 @@ const cloudEnabledSettings: VaultSettings = {
 export function useCloudSync() {
   const dispatch = useAppDispatch();
   const state = useAppState();
+  const latest = useRef(state);
+  latest.current = state;
+  const requireVault = (binding: VaultBinding) => {
+    const now = latest.current;
+    const bound = currentVaultBinding(now.vaultBindings, binding.localVaultPath);
+    if (now.workspace?.rootPath !== binding.localVaultPath || now.syncToken !== state.syncToken ||
+        (bound && bound.workspaceId !== binding.workspaceId)) throw new Error("Vault changed during sync");
+  };
   const pollTimerRef = useRef<number | null>(null);
 
   const getServiceUrl = useCallback(() => {
@@ -445,6 +453,7 @@ export function useCloudSync() {
         // Only apply documents that were merged by the server (not unchanged echoes)
         // to avoid unnecessary disk writes and file watcher churn.
         const mergedPushDocs = pushData.documents.filter((d) => d.mergeStatus !== "unchanged");
+        requireVault(binding);
         const appliedDocs = await applyCloudDocumentsRef.current(mergedPushDocs, pushData.folders ?? [], options.skipRelativePath);
         if (tauri.isAvailable && deletedPaths.length > 0) {
           try {
@@ -461,7 +470,7 @@ export function useCloudSync() {
         const basesToSave = pushData.documents.filter((d) =>
           d.mergeStatus === "unchanged" ||
           appliedPaths.has(d.relativePath) ||
-          d.relativePath === options.skipRelativePath
+          (d.relativePath === options.skipRelativePath && d.mergeStatus !== "merged")
         );
         if (tauri.isAvailable && basesToSave.length > 0) {
           try {
@@ -640,6 +649,7 @@ export function useCloudSync() {
     // inside applyCloudDocuments). Advancing the sync-base for a file we did NOT
     // write would poison the 3-way merge and silently drop the remote edit on
     // the user's next save.
+    requireVault(binding);
     const appliedDocs = await applyCloudDocumentsRef.current(pullDocsToApply, pullData.folders ?? [], skipRelativePath);
     if (tauri.isAvailable && appliedDocs.length > 0) {
       try {
@@ -840,12 +850,17 @@ export function useCloudSync() {
         contentHash: await sha256Hex(d.content),
       }))
     );
+    const stillCurrent = () => latest.current.workspace?.rootPath === state.workspace?.rootPath &&
+      latest.current.syncToken === state.syncToken;
+    if (!stillCurrent() || (latest.current.isDirty &&
+        filtered.some(d => d.relativePath === latest.current.currentRelativePath))) return [];
     markCloudWriteBatch(hashEntries);
     const { workspace, writtenPaths } = await tauri.applyCloudDocuments(
       state.workspace.rootPath,
       filtered.map((d) => ({ relativePath: d.relativePath, content: d.content })),
       folders.map((f) => ({ relativePath: f.relativePath }))
     );
+    if (!stillCurrent()) return [];
     dispatch({ type: "UPDATE_WORKSPACE", workspace });
     // Only the docs the Rust side actually wrote to disk. Returning `filtered`
     // here would let the caller record a sync-base for a file the apply gate
@@ -865,11 +880,12 @@ export function useCloudSync() {
     const currentDoc = !state.isDirty && state.currentRelativePath
       ? applied.find((d) => d.relativePath === state.currentRelativePath)
       : undefined;
-    if (currentDoc && currentDoc.content !== state.editorContent) {
+    if (currentDoc && currentDoc.content !== state.editorContent && !latest.current.isDirty &&
+        latest.current.currentPath === state.currentPath && latest.current.editorContent === state.editorContent) {
       dispatch({ type: "OPEN_FILE", path: state.currentPath, relativePath: state.currentRelativePath, content: currentDoc.content, kind: state.currentKind as EntryKind });
     }
     return applied;
-  }, [dispatch, state.workspace, state.isDirty, state.currentRelativePath, state.currentPath, state.currentKind, state.editorContent]);
+  }, [dispatch, state.workspace, state.syncToken, state.isDirty, state.currentRelativePath, state.currentPath, state.currentKind, state.editorContent]);
 
   // Keep ref in sync so pullCloudWorkspace always uses the latest version.
   applyCloudDocumentsRef.current = applyCloudDocuments;
@@ -895,6 +911,7 @@ export function useCloudSync() {
       if (!response.ok) throw new Error(await response.text());
       const document = (await response.json()) as CloudDocument;
       dispatch({ type: "REMOVE_CONFLICT", conflictId });
+      requireVault(binding);
       await applyCloudDocumentsRef.current([document]);
       // Update sync base so subsequent syncs don't re-conflict.
       if (tauri.isAvailable && state.workspace) {

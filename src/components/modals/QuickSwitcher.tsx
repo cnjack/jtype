@@ -67,10 +67,10 @@ export function QuickSwitcher() {
             key={node.path}
             type="button"
             className="command-row"
-            onClick={() => {
+            onClick={async () => {
               dispatch({ type: "SET_QUICK_SWITCHER", open: false });
               if (node.kind === "board") {
-                dispatch({ type: "SELECT_TREE_NODE", node });
+                if (await fs.flushNote()) dispatch({ type: "SELECT_TREE_NODE", node });
               } else {
                 fs.openMarkdownFile(node.path, node.relativePath);
               }

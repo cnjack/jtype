@@ -19,6 +19,9 @@ import { CommandPalette } from "../components/modals/CommandPalette";
 import { QuickSwitcher } from "../components/modals/QuickSwitcher";
 import { NewResourceDialog } from "../components/modals/NewResourceDialog";
 import { AccountDialog } from "../components/modals/AccountDialog";
+import { useNoteDraft } from "@shared/hooks/useNoteDraft";
+import { DraftNotice } from "@shared/components/DraftNotice";
+import { draftKey } from "@shared/lib/noteDraft";
 import { DiskConflictDialog } from "../components/modals/DiskConflictDialog";
 import { ConflictDialog } from "../components/modals/ConflictDialog";
 import { ExclamationTriangleIcon, SignalSlashIcon } from "@heroicons/react/24/outline";
@@ -85,20 +88,39 @@ function AppContent() {
   useLingui();
   const { state, dispatch } = useApp();
   const sync = useCloudSync();
-  const autoSync = useCallback(async () => {
+  const active = useRef(state);
+  active.current = state;
+  const autoSync = useCallback(async (base: string) => {
     const vaultSettings = state.workspace ? state.vaultSettings[state.workspace.rootPath] : undefined;
     const binding = state.vaultBindings.find((b) => b.localVaultPath === state.workspace?.rootPath);
     if (state.workspace && state.syncToken && binding && vaultSettings?.cloudSyncEnabled !== false) {
       const merged = await sync.syncWorkspaceToWeb({ silent: true, skipRelativePath: state.currentRelativePath || undefined });
-      if (merged && merged.mergeStatus === "merged" && merged.relativePath === state.currentRelativePath && !state.isDirty) {
+      const unchanged = () => active.current.currentPath === state.currentPath && !active.current.isDirty &&
+        active.current.originalContent === base && active.current.editorContent === base &&
+        active.current.workspace?.rootPath === state.workspace?.rootPath && active.current.syncToken === state.syncToken;
+      if (merged && merged.mergeStatus === "merged" && merged.relativePath === state.currentRelativePath && unchanged()) {
         const { tauri } = await import("../lib/tauri");
-        await tauri.writeFile(state.currentPath, merged.content);
+        if (!unchanged()) return;
+        if (await tauri.writeFile(state.currentPath, merged.content, base) === false) return;
+        if (!unchanged()) return;
+        await tauri.saveSyncBases(state.workspace.rootPath, [{ relativePath: merged.relativePath, content: merged.content }]);
+        if (!unchanged()) return;
         dispatch({ type: "OPEN_FILE", path: state.currentPath, relativePath: state.currentRelativePath, content: merged.content, kind: state.currentKind as import("../lib/types").EntryKind });
         dispatch({ type: "SET_STATUS", message: `Saved & merged with cloud changes.` });
       }
     }
   }, [state.workspace, state.syncToken, state.vaultBindings, state.vaultSettings, state.currentRelativePath, state.currentPath, state.currentKind, state.isDirty, sync, dispatch]);
   const fs = useFileSystem(autoSync);
+  const recovery = useNoteDraft({
+    identity: state.currentPath && state.currentKind === "markdown" && !state.isDraft && !fs.isCloudViewer
+      ? draftKey("desktop", state.currentPath) : null,
+    base: state.originalContent,
+    content: state.editorContent,
+    dirty: state.isDirty,
+    paused: Boolean(state.diskConflict),
+    restore: content => dispatch({ type: "SET_EDITOR_CONTENT", content, sync: true }),
+    save: fs.saveCurrentFile,
+  });
   const openMarkdownFileRef = useRef(fs.openMarkdownFile);
   openMarkdownFileRef.current = fs.openMarkdownFile;
   const { commands, findCommand } = useCommands(fs, sync);
@@ -155,7 +177,7 @@ function AppContent() {
   }, [findCommand, fs, dispatch]);
 
   useKeyboardShortcuts(handleAction);
-  useDraftCloseGuard();
+  useDraftCloseGuard(fs.flushNote);
   useDesktopPreferences();
   const { prefs, temporary } = useAppearance();
   const target = state.currentKind === "markdown" ? "markdownZoom"
@@ -508,6 +530,7 @@ function AppContent() {
         <NewResourceDialog />
         <AccountDialog />
         <ConflictDialog />
+        <DraftNotice {...recovery} />
         <DiskConflictDialog key={state.currentPath} />
         <UpdateBanner />
       </div>

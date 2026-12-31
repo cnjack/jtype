@@ -435,6 +435,10 @@ msgstr "Could not prepare PDF export."
 msgid "Could not prepare PDF page."
 msgstr "Could not prepare PDF page."
 
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Could not save"
+msgstr "Could not save"
+
 #: src/components/modals/CreateFolderDialog.tsx
 #: src/components/modals/NewResourceDialog.tsx
 msgid "Create"
@@ -1393,6 +1397,10 @@ msgstr "Retry"
 #: src/components/editor/EditorShell.tsx
 msgid "Save"
 msgstr "Save"
+
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Save a copy"
+msgstr "Save a copy"
 
 #: src/components/modals/DiskConflictDialog.tsx
 msgid "Save a copy and reload"

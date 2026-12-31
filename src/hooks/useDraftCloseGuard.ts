@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { ask } from "@tauri-apps/plugin-dialog";
 import { t } from "@lingui/core/macro";
@@ -14,9 +14,12 @@ import { tauri } from "../lib/tauri";
  * `ask()` dialog — the React `useConfirm` provider can't survive the close
  * event, so we rely on the OS dialog instead.
  */
-export function useDraftCloseGuard() {
+export function useDraftCloseGuard(flushNote: () => Promise<boolean>) {
   const state = useAppState();
   const dispatch = useAppDispatch();
+
+  const latest = useRef(state);
+  latest.current = state;
 
   useEffect(() => {
     if (!tauri.isAvailable) return;
@@ -28,7 +31,14 @@ export function useDraftCloseGuard() {
     // if we can't hook the close event, we fall back to normal behaviour.
     const unlistenPromise: Promise<() => void> = win
       .onCloseRequested(async (event) => {
-        const hasUnsavedDraft = state.isDraft && state.editorContent.trim() !== "";
+        if (cancelled) return;
+        const current = latest.current;
+        if (current.isDirty && current.currentPath && current.currentKind === "markdown" && !current.isDraft) {
+          event.preventDefault();
+          if (await flushNote() && !cancelled) await win.destroy();
+          return;
+        }
+        const hasUnsavedDraft = current.isDraft && current.editorContent.trim() !== "";
         if (!hasUnsavedDraft) return; // let the window close normally
 
         event.preventDefault();
@@ -53,5 +63,5 @@ export function useDraftCloseGuard() {
       cancelled = true;
       void unlistenPromise.then((unlisten) => unlisten());
     };
-  }, [state.isDraft, state.editorContent, dispatch]);
+  }, [flushNote, dispatch]);
 }

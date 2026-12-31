@@ -199,7 +199,7 @@ test.beforeEach(async ({ page }) => {
             // "Save as" used by the draft flow when no workspace is open.
             const options = args.options as { defaultPath?: string };
             const name = (options.defaultPath ?? "Untitled.md").replace(/\\/g, "/");
-            const path = name.includes("/") ? `C:${name.startsWith("/") ? "" : "/"}${name}` : `C:/workspace/${name}`;
+            const path = /^[a-z]:/i.test(name) ? name : name.includes("/") ? `C:${name.startsWith("/") ? "" : "/"}${name}` : `C:/workspace/${name}`;
             return path;
           }
           if (cmd === "read_binary_file" && args.path === "C:/workspace/sample.pdf") return window.__E2E_PDF__;
@@ -1657,4 +1657,48 @@ test("external Markdown changes survive save and local edits can be saved separa
   expect(await page.evaluate(() => window.__E2E_FS__)).toMatchObject({
     "C:/workspace/intro.md": "# External D", "C:/workspace/intro (copy).md": "# Local C",
   });
+});
+
+test("named Markdown flushes before quick open, autosaves idle edits and blocks a conflicted switch", async ({ page }) => {
+  await openWorkspace(page);
+  const note = page.locator("#workspace-sidebar").getByRole("button", { name: /intro\.md/ });
+  const editor = page.locator("#editor");
+  const switchToSetup = async () => {
+    await page.keyboard.press("Control+o");
+    await page.locator("#quick-results").getByRole("button", { name: /setup\.md/ }).click();
+  };
+  await note.click();
+  await editor.fill("FAST-319");
+  await switchToSetup();
+  await expect(editor).toHaveValue(/Setup/);
+  await note.click();
+  await expect(editor).toHaveValue("FAST-319");
+  await editor.fill("IDLE-472");
+  await expect.poll(() => page.evaluate(() => window.__E2E_FS__["C:/workspace/intro.md"])).toBe("IDLE-472");
+  await editor.fill("KEEP-821");
+  await page.evaluate(() => { window.__E2E_FS__["C:/workspace/intro.md"] = "external"; });
+  await switchToSetup();
+  await expect(page.getByRole("dialog", { name: "File changed on disk" }).getByLabel("Your edits")).toBeVisible();
+  await expect(editor).toHaveValue("KEEP-821");
+  expect(await page.evaluate(() => window.__E2E_FS__["C:/workspace/intro.md"])).toBe("external");
+});
+
+test("named Markdown recovers from a reload before idle and preserves a divergent revision", async ({ page }) => {
+  await openWorkspace(page);
+  const note = page.locator("#workspace-sidebar").getByRole("button", { name: /intro\.md/ });
+  await note.click();
+  const editor = page.locator("#editor");
+  await editor.fill("RESTART-603");
+  await page.reload();
+  if (await page.locator("#welcome-open-folder").isVisible()) await openWorkspace(page);
+  if (!(await editor.isVisible())) await note.click();
+  await expect(editor).toHaveValue("RESTART-603");
+  await page.evaluate(() => {
+    localStorage.setItem('jtype.note-recovery.v1:["desktop","C:/workspace/guides/setup.md"]', JSON.stringify({ base: "old revision", content: "stale draft" }));
+  });
+  await page.keyboard.press("Control+o");
+  await page.locator("#quick-results").getByRole("button", { name: /setup\.md/ }).click();
+  await expect(page.getByRole("dialog").getByRole("textbox")).toHaveValue("stale draft");
+  await expect(editor).toHaveValue(/Setup/);
+  await page.screenshot({ path: test.info().outputPath("desktop-recovery.png") });
 });

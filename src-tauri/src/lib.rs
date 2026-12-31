@@ -1,4 +1,5 @@
 mod cli_install;
+mod note_write;
 #[cfg(desktop)]
 mod preferences;
 mod ws_client;
@@ -177,43 +178,8 @@ fn write_markdown_file(
     expected_content: Option<String>,
     create_only: Option<bool>,
 ) -> Result<bool, String> {
-    use std::io::Write;
-    let path = PathBuf::from(path);
-    if !workspace::is_markdown_path(&path) {
-        return Err("Expected a Markdown path".into());
-    }
     let create = create_only.unwrap_or(false);
-    if !create && expected_content.is_none() {
-        return workspace::write_markdown(&path, &content).map(|_| true);
-    }
-
-    // Prepare a sibling file first. Recheck the opened revision immediately
-    // before replacement, and never truncate the destination on a failed write.
-    let dest = if create { path } else { fs::canonicalize(&path).map_err(|e| e.to_string())? };
-    let parent = dest.parent().ok_or("Missing parent directory")?;
-    let mut tmp = tempfile::NamedTempFile::new_in(parent).map_err(|e| e.to_string())?;
-    if !create {
-        let perms = fs::metadata(&dest).map_err(|e| e.to_string())?.permissions();
-        if perms.readonly() {
-            return Err("Read-only file".into());
-        }
-        tmp.as_file().set_permissions(perms).map_err(|e| e.to_string())?;
-    }
-    tmp.write_all(content.as_bytes()).map_err(|e| e.to_string())?;
-    tmp.as_file().sync_all().map_err(|e| e.to_string())?;
-    if create {
-        tmp.persist_noclobber(dest).map_err(|e| e.error.to_string())?;
-    } else {
-        let disk = fs::read_to_string(&dest).map_err(|e| e.to_string())?;
-        if disk == content {
-            return Ok(true);
-        }
-        if Some(disk) != expected_content {
-            return Ok(false);
-        }
-        tmp.persist(dest).map_err(|e| e.error.to_string())?;
-    }
-    Ok(true)
+    note_write::save(std::path::Path::new(&path), &content, if create { None } else { expected_content.as_deref() }, create)
 }
 
 #[tauri::command]

@@ -123,6 +123,10 @@ msgstr "ローカルを採用"
 msgid "Account and tools"
 msgstr "アカウントとツール"
 
+#: shared/components/DraftNotice.tsx
+msgid "Account changed. Saving paused. Copy your edits before reloading."
+msgstr "アカウントが変更されました。再読み込みの前に編集内容をコピーしてください。"
+
 #. placeholder {0}: column.name
 #. placeholder {0}: lane.name
 #: shared/components/board/StatusActionsMenu.tsx
@@ -534,6 +538,10 @@ msgstr "コピーしました"
 msgid "Copy"
 msgstr "コピー"
 
+#: shared/components/DraftNotice.tsx
+msgid "Copy draft"
+msgstr "下書きをコピー"
+
 #: shared/components/board/LaneDetailsPopover.tsx
 msgid "Copy failed."
 msgstr "コピーに失敗しました。"
@@ -707,6 +715,10 @@ msgstr "説明"
 #: shared/components/viewers/MermaidView.tsx
 msgid "Diagram error"
 msgstr "図のエラー"
+
+#: shared/components/DraftNotice.tsx
+msgid "Discard draft"
+msgstr "下書きを破棄"
 
 #: shared/components/board/BoardWorkScope.tsx
 msgid "Dismiss"
@@ -1406,6 +1418,10 @@ msgstr ""
 msgid "Recommended"
 msgstr "推奨"
 
+#: shared/components/DraftNotice.tsx
+msgid "Recovery storage is full or unavailable. Save before leaving this note."
+msgstr "復元データを保存できません。移動前に保存してください。"
+
 #: shared/components/board/BoardSurface.tsx
 msgid "Refresh"
 msgstr "更新"
@@ -1915,6 +1931,11 @@ msgstr "本文フォント"
 msgid "Text size"
 msgstr "本文サイズ"
 
+#: shared/components/DraftNotice.tsx
+msgid "The saved note has changed. Copy any text you need before dismissing "
+"this draft."
+msgstr ""
+
 #: shared/components/board/BoardSurface.tsx
 msgid "This board is read-only."
 msgstr ""
@@ -1967,6 +1988,10 @@ msgstr ""
 #: shared/components/board/BoardPeek.tsx
 msgid "Unsafe link blocked: {url}"
 msgstr ""
+
+#: shared/components/DraftNotice.tsx
+msgid "Unsaved draft from another revision"
+msgstr "別のバージョンの未保存の下書き"
 
 #: shared/components/board/BoardCalendar.tsx
 #: shared/components/board/BoardGantt.tsx

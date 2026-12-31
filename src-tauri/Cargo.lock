@@ -2131,6 +2131,7 @@ dependencies = [
  "dirs 5.0.1",
  "futures",
  "jtype-core",
+ "libc",
  "notify",
  "pulldown-cmark",
  "reqwest 0.12.28",
@@ -2146,6 +2147,7 @@ dependencies = [
  "tempfile",
  "tokio",
  "tokio-tungstenite",
+ "windows-sys 0.61.2",
  "winreg 0.52.0",
 ]
 

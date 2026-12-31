@@ -123,6 +123,10 @@ msgstr "Accept local"
 msgid "Account and tools"
 msgstr "Account and tools"
 
+#: shared/components/DraftNotice.tsx
+msgid "Account changed. Saving paused. Copy your edits before reloading."
+msgstr "Account changed. Saving paused. Copy your edits before reloading."
+
 #. placeholder {0}: column.name
 #. placeholder {0}: lane.name
 #: shared/components/board/StatusActionsMenu.tsx
@@ -536,6 +540,10 @@ msgstr "Copied"
 msgid "Copy"
 msgstr "Copy"
 
+#: shared/components/DraftNotice.tsx
+msgid "Copy draft"
+msgstr "Copy draft"
+
 #: shared/components/board/LaneDetailsPopover.tsx
 msgid "Copy failed."
 msgstr "Copy failed."
@@ -709,6 +717,10 @@ msgstr "Description"
 #: shared/components/viewers/MermaidView.tsx
 msgid "Diagram error"
 msgstr "Diagram error"
+
+#: shared/components/DraftNotice.tsx
+msgid "Discard draft"
+msgstr "Discard draft"
 
 #: shared/components/board/BoardWorkScope.tsx
 msgid "Dismiss"
@@ -1420,6 +1432,10 @@ msgstr "React"
 msgid "Recommended"
 msgstr "Recommended"
 
+#: shared/components/DraftNotice.tsx
+msgid "Recovery storage is full or unavailable. Save before leaving this note."
+msgstr "Recovery storage is full or unavailable. Save before leaving this note."
+
 #: shared/components/board/BoardSurface.tsx
 msgid "Refresh"
 msgstr "Refresh"
@@ -1931,6 +1947,12 @@ msgstr "Text font"
 msgid "Text size"
 msgstr "Text size"
 
+#: shared/components/DraftNotice.tsx
+msgid "The saved note has changed. Copy any text you need before dismissing "
+"this draft."
+msgstr "The saved note has changed. Copy any text you need before dismissing "
+"this draft."
+
 #: shared/components/board/BoardSurface.tsx
 msgid "This board is read-only."
 msgstr "This board is read-only."
@@ -1983,6 +2005,10 @@ msgstr "unsafe"
 #: shared/components/board/BoardPeek.tsx
 msgid "Unsafe link blocked: {url}"
 msgstr "Unsafe link blocked: {url}"
+
+#: shared/components/DraftNotice.tsx
+msgid "Unsaved draft from another revision"
+msgstr "Unsaved draft from another revision"
 
 #: shared/components/board/BoardCalendar.tsx
 #: shared/components/board/BoardGantt.tsx

@@ -413,6 +413,10 @@ msgstr "无法准备 PDF 导出。"
 msgid "Could not prepare PDF page."
 msgstr "无法准备 PDF 页面。"
 
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Could not save"
+msgstr "未能保存"
+
 #: src/components/modals/CreateFolderDialog.tsx
 #: src/components/modals/NewResourceDialog.tsx
 msgid "Create"
@@ -1338,6 +1342,10 @@ msgstr "重试"
 #: src/components/editor/EditorShell.tsx
 msgid "Save"
 msgstr "保存"
+
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Save a copy"
+msgstr "另存副本"
 
 #: src/components/modals/DiskConflictDialog.tsx
 msgid "Save a copy and reload"
