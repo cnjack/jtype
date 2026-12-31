@@ -58,7 +58,7 @@ function connect() {
 }
 let mainBridge: BroadcastChannel | null = null;
 type WindowMessage = { type: "ready" } | { type: "current"; temporary: TemporaryZoom; single: boolean; session?: Appearance }
-  | { type: "session"; prefs: Appearance }
+  | { type: "session"; prefs: Appearance; storageError: boolean }
   | { type: "reset"; markdown: boolean; pdf: boolean };
 
 export function useDesktopPreferences() {
@@ -83,7 +83,7 @@ export function useDesktopPreferences() {
     mainBridge = bridge;
     if (bridge) bridge.onmessage = ({ data }: MessageEvent<WindowMessage>) => {
       if (data.type === "ready") bridge.postMessage(current.current);
-      if (data.type === "session") applySessionAppearance(data.prefs);
+      if (data.type === "session") applySessionAppearance(data.prefs, data.storageError);
       if (data.type !== "reset" || current.current.type !== "current") return;
       const target = current.current.temporary?.target;
       if ((target === "markdownZoom" && data.markdown) || (target === "pdfZoom" && data.pdf)) setTemporaryZoom(null);
@@ -145,7 +145,11 @@ export function DesktopSettingsWindow() {
   }
   function change(patch: Partial<Appearance>) {
     const session = changeAppearance(patch);
-    if (session) bridge.current?.postMessage({ type: "session", prefs: session });
+    // Reverting after a failed write may leave localStorage byte-identical,
+    // in which case the main window will not receive a storage event.
+    if (session || panel.storageError) bridge.current?.postMessage({
+      type: "session", prefs: session ?? { ...panel.prefs, ...patch }, storageError: Boolean(session),
+    });
     if ("markdownZoom" in patch || "pdfZoom" in patch) {
       bridge.current?.postMessage({ type: "reset", markdown: "markdownZoom" in patch, pdf: "pdfZoom" in patch });
     }

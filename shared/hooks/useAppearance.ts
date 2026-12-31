@@ -54,8 +54,8 @@ export function changeAppearance(patch: Partial<Appearance>) {
 }
 
 /** A preferences window with unavailable storage still shares the current session. */
-export function applySessionAppearance(prefs: Appearance) {
-  update({ ...state, prefs: normalizeAppearance(prefs), storageError: true });
+export function applySessionAppearance(prefs: Appearance, storageError = true) {
+  update({ ...state, prefs: normalizeAppearance(prefs), storageError });
 }
 
 export function setTemporaryZoom(temporary: TemporaryZoom) {

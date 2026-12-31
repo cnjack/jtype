@@ -1610,11 +1610,18 @@ test("appearance settings synchronize the desktop preferences window with an uns
   await expect(settings.getByRole("switch", { name: "编辑时使用等宽字体" })).toBeChecked();
   await settings.screenshot({ path: test.info().outputPath("desktop-editor.png") });
   await settings.evaluate(() => {
-    Storage.prototype.setItem = () => { throw new DOMException("Storage full", "QuotaExceededError"); };
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = () => {
+      Storage.prototype.setItem = original;
+      throw new DOMException("Storage full", "QuotaExceededError");
+    };
   });
   await settings.getByRole("switch", { name: "编辑时使用等宽字体" }).click();
   await expect(settings.getByRole("alert")).toBeVisible();
   await expect(editor).not.toHaveCSS("font-family", /ui-monospace/);
+  await settings.getByRole("switch", { name: "编辑时使用等宽字体" }).click();
+  await expect(settings.getByRole("alert")).toHaveCount(0);
+  await expect(editor).toHaveCSS("font-family", /ui-monospace/);
   await settings.close();
   await expect(page.locator("#zoom-indicator").getByTitle("打开缩放设置")).toBeVisible();
   await expect(editor).toHaveValue("Keep these unsaved edits");
