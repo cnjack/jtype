@@ -608,3 +608,43 @@ async fn every_builtin_theme_previews() {
         assert!(html.contains(":root{"), "theme {theme} missing css vars");
     }
 }
+
+#[tokio::test]
+async fn site_chrome_follows_language_without_translating_notes() {
+    use axum::{body::Body, http::Request};
+    use tower::ServiceExt;
+    let (app, _pool) = common::setup().await;
+    let username = common::uid();
+    let (token, _) = common::register_user(app.clone(), &username).await;
+    let ws_id = common::create_workspace(app.clone(), &token, &common::wname()).await;
+
+    let request = Request::builder()
+        .uri(format!("/u/{username}"))
+        .header("accept-language", "zh-CN")
+        .body(Body::empty())
+        .unwrap();
+    let response = app.clone().oneshot(request).await.unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+    assert!(response.headers().get_all("vary").iter().any(|v| v == "Accept-Language"));
+    let bytes = axum::body::to_bytes(response.into_body(), 1024 * 1024).await.unwrap();
+    let html = std::str::from_utf8(&bytes).unwrap();
+    assert!(html.contains("还没有已发布的工作区。"));
+
+    for (lang, label) in [("ja", "1 ページ"), ("ko", "페이지 1개"), ("en", "1 page")] {
+        let request = Request::builder()
+            .method("POST")
+            .uri(format!("/api/v1/workspaces/{ws_id}/preview"))
+            .header("authorization", format!("Bearer {token}"))
+            .header("content-type", "application/json")
+            .header("accept-language", lang)
+            .body(Body::from(json!({"content": "# Unchanged 原文", "theme": "default"}).to_string()))
+            .unwrap();
+        let response = app.clone().oneshot(request).await.unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+        let bytes = axum::body::to_bytes(response.into_body(), 1024 * 1024).await.unwrap();
+        let html = std::str::from_utf8(&bytes).unwrap();
+        assert!(html.contains(&format!("lang=\"{lang}\"")));
+        assert!(html.contains(label));
+        assert!(html.contains("Unchanged 原文"));
+    }
+}

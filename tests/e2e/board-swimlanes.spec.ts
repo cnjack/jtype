@@ -261,8 +261,8 @@ test("quick create captures card details and opens the full detail dialog", asyn
   await createDialog.getByRole("textbox", { name: "Description" }).fill("A focused Markdown description.");
   await createDialog.getByRole("button", { name: "To do" }).click();
   await page.getByRole("option", { name: "Doing" }).click();
-  await createDialog.getByRole("button", { name: "none" }).click();
-  await page.getByRole("option", { name: "high" }).click();
+  await createDialog.getByRole("button", { name: "No priority" }).click();
+  await page.getByRole("option", { name: "High" }).click();
   await createDialog.getByRole("button", { name: "Unassigned" }).click();
   await page.getByRole("option", { name: "Maya" }).click();
   await createDialog.getByRole("button", { name: "Add labels" }).click();
@@ -619,7 +619,7 @@ test("lightweight filters OR values within a section and AND across sections", a
   await openHarness(page);
 
   await page.getByRole("button", { name: "Filters" }).click();
-  await page.getByRole("checkbox", { name: "high" }).click();
+  await page.getByRole("checkbox", { name: "High" }).click();
   await page.getByRole("checkbox", { name: "medium" }).click();
   await page.getByRole("checkbox", { name: "My cards" }).click();
 

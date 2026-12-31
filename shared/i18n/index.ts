@@ -54,14 +54,19 @@ export function getDefaultLocale(): SupportedLocale {
   return "en";
 }
 
+// A slower import must not undo a subsequent language choice.
+let activation = 0;
+
 export async function activateLocale(
   locale: SupportedLocale,
   extraMessages?: LocaleMessages
 ): Promise<void> {
+  const request = ++activation;
   const mod = await import(`./locales/${locale}/messages.mjs`);
   const sharedMessages = mod.messages ?? mod.default?.messages ?? mod.default ?? {};
   const resolvedExtraMessages =
     extraMessages ?? (localeMessagesLoader ? await localeMessagesLoader(locale) : {});
+  if (request !== activation) return;
   const merged = resolvedExtraMessages
     ? { ...sharedMessages, ...resolvedExtraMessages }
     : sharedMessages;

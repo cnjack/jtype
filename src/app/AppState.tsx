@@ -1,3 +1,4 @@
+import type { MessageDescriptor } from "@lingui/core";
 import { createContext, useContext, type Dispatch } from "react";
 import type {
   Activity,
@@ -53,7 +54,8 @@ export interface AppState {
   activeConflicts: SyncConflict[];
   contextNode: FileTreeNode | null;
   pendingAiProposal: AICommandProposal | null;
-  statusMessage: string;
+  opening: { id: symbol; valid: () => boolean } | null;
+  statusMessage: string | MessageDescriptor | MessageDescriptor[];
   contextMenu: { x: number; y: number; items: Array<{ label: string; action: () => void; disabled?: boolean }> } | null;
   commandPaletteOpen: boolean;
   quickSwitcherOpen: boolean;
@@ -86,7 +88,9 @@ export interface AppState {
 
 export type AppAction =
   | { type: "SET_LOADING"; isLoading: boolean }
-  | { type: "SET_STATUS"; message: string }
+  | { type: "BEGIN_OPEN"; id: symbol; valid: () => boolean }
+  | { type: "END_OPEN"; id: symbol }
+  | { type: "SET_STATUS"; message: AppState["statusMessage"] }
   | { type: "SET_ACTIVITY"; activity: Activity }
   | { type: "SET_INSPECTOR"; tab: InspectorTab }
   | { type: "SET_EDITOR_MODE"; mode: EditorMode }
@@ -183,7 +187,8 @@ const initialState: AppState = {
   activeConflicts: [],
   contextNode: null,
   pendingAiProposal: null,
-  statusMessage: "Local-first mode. Files remain on disk.",
+  opening: null,
+  statusMessage: "",
   contextMenu: null,
   commandPaletteOpen: false,
   quickSwitcherOpen: false,
@@ -210,6 +215,27 @@ const initialState: AppState = {
 };
 
 export function appReducer(state: AppState, action: AppAction): AppState {
+  // Navigation also happens outside the file reader (boards, assets and drafts).
+  // Retire the outstanding read immediately, even if its IPC reply never arrives.
+  switch (action.type) {
+    case "BEGIN_OPEN":
+      return { ...state, opening: { id: action.id, valid: action.valid } };
+    case "END_OPEN":
+      return state.opening?.id === action.id ? { ...state, opening: null } : state;
+    case "SET_EDITOR_CONTENT":
+      if (state.opening && action.content !== state.editorContent) state = { ...state, opening: null };
+      break;
+    case "OPEN_WORKSPACE":
+    case "CLOSE_WORKSPACE":
+    case "SELECT_TREE_NODE":
+    case "OPEN_FILE":
+    case "CLEAR_DOCUMENT":
+    case "NEW_DRAFT":
+    case "COMMIT_DRAFT":
+    case "DISCARD_DRAFT":
+      state = { ...state, opening: null, statusMessage: "" };
+      break;
+  }
   switch (action.type) {
     case "SET_LOADING":
       return { ...state, isLoading: action.isLoading };
@@ -403,6 +429,8 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       return { ...state, currentPath, currentRelativePath, diskConflict: null };
     }
     case "UPDATE_WORKSPACE":
+      // A watcher or sync from the previous vault may have been awaiting IPC.
+      if (state.workspace?.rootPath !== action.workspace.rootPath) return state;
       return { ...state, workspace: action.workspace };
     case "SET_SYNC_SESSION": {
       appStorage.set("sync.token", action.token);
@@ -612,6 +640,9 @@ export function restoreAppState(defaults: AppState): AppState {
 }
 
 export { initialState };
+
+// In-flight work can outlive the sidebar row that initiated it.
+export const LatestStateContext = createContext<{ current: AppState }>({ current: initialState });
 
 const AppStateContext = createContext<AppState>(initialState);
 const AppDispatchContext = createContext<Dispatch<AppAction>>(() => {});

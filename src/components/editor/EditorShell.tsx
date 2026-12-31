@@ -1,4 +1,4 @@
-import { t } from "@lingui/core/macro";
+import { msg, t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useRef, useEffect, useCallback, useState } from "react";
 import { Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/react";
@@ -13,6 +13,7 @@ import { linkParts, matchNotePaths, revealHeading } from "@shared/lib/noteLinks"
 import { applyListKey, editorSource } from "@shared/lib/markdownTasks";
 import { useTaskEditing } from "@shared/hooks/useTaskEditing";
 import { UndoTask } from "@shared/components/UndoTask";
+import { useLingui } from "@lingui/react";
 import { renderMarkdownToHtml, renderToContainer } from "@shared/lib/markdown";
 import { NoteProperties } from "@shared/components/NoteProperties";
 import { parseFrontmatter } from "@shared/lib/frontmatter";
@@ -230,6 +231,7 @@ async function renderPreviewPdfBytes(content: string): Promise<Uint8Array> {
 }
 
 export function EditorShell({ reader, pdfZoom, zoom, links, pdfPage, tools }: { reader: import("@shared/hooks/useReading").Reading; pdfZoom: number; tools: import("@shared/hooks/useWritingTools").WritingTools; zoom: number; links: Relations; pdfPage: number }) {
+  const { i18n } = useLingui();
   const state = useAppState();
   const dispatch = useAppDispatch();
   const fs = useFileSystem();
@@ -299,7 +301,7 @@ export function EditorShell({ reader, pdfZoom, zoom, links, pdfPage, tools }: { 
           const cards = await tauri.scanBoardCards(root, config.id);
           el.innerHTML = renderBoardEmbedHtml(config, cards);
         } catch {
-          el.textContent = `Board not found: ${ref}`;
+          el.textContent = t`Board not found: ${ref}`;
         }
       }
     },
@@ -426,9 +428,9 @@ export function EditorShell({ reader, pdfZoom, zoom, links, pdfPage, tools }: { 
           await tauri.writeBinaryFile(`${root}/${relAssetPath}`, bytes);
           // The markdown link is document-relative; the file sits next to the doc.
           insertAtCursor(`![${name}](assets/${name})`);
-          dispatch({ type: "SET_STATUS", message: t`Image saved to ${relAssetPath}.` });
+          dispatch({ type: "SET_STATUS", message: msg`Image saved to ${relAssetPath}.` });
         } catch (error) {
-          dispatch({ type: "SET_STATUS", message: String(error) });
+          dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(error)}` });
         }
       })();
     }
@@ -455,7 +457,7 @@ export function EditorShell({ reader, pdfZoom, zoom, links, pdfPage, tools }: { 
     return () => {
       if (previewTimerRef.current) clearTimeout(previewTimerRef.current);
     };
-  }, [taskNote, state.currentRelativePath, state.editorContent, state.currentKind, state.editorMode, populateBoardEmbeds, resolveLocalImages]);
+  }, [i18n.locale, taskNote, state.currentRelativePath, state.editorContent, state.currentKind, state.editorMode, populateBoardEmbeds, resolveLocalImages]);
 
   const isFavorite = (() => {
     if (!state.currentPath) return false;
@@ -473,7 +475,7 @@ export function EditorShell({ reader, pdfZoom, zoom, links, pdfPage, tools }: { 
       : [state.currentPath, ...favorites];
     window.localStorage.setItem(key, JSON.stringify(next));
     dispatch({ type: "TOGGLE_FAVORITE" });
-    dispatch({ type: "SET_STATUS", message: next.includes(state.currentPath) ? t`Added to favorites.` : t`Removed from favorites.` });
+    dispatch({ type: "SET_STATUS", message: next.includes(state.currentPath) ? msg`Added to favorites.` : msg`Removed from favorites.` });
   }, [state.currentPath, state.workspace, state.editorContent, dispatch]);
 
   const runCommand = useCallback((id: string) => {
@@ -519,7 +521,7 @@ export function EditorShell({ reader, pdfZoom, zoom, links, pdfPage, tools }: { 
         });
       } else {
         const target = href;
-        dispatch({ type: "SET_STATUS", message: matches.length ? matches.join(" · ") : t`No note named "${target}".` });
+        dispatch({ type: "SET_STATUS", message: matches.length ? matches.join(" · ") : msg`No note named "${target}".` });
       }
       return;
     }
@@ -534,7 +536,7 @@ export function EditorShell({ reader, pdfZoom, zoom, links, pdfPage, tools }: { 
 
     if (!["http:", "https:", "mailto:", "tel:"].includes(url.protocol)) {
       event.preventDefault();
-      dispatch({ type: "SET_STATUS", message: t`Only web, email, and phone links can be opened from preview.` });
+      dispatch({ type: "SET_STATUS", message: msg`Only web, email, and phone links can be opened from preview.` });
       return;
     }
 
@@ -601,7 +603,7 @@ export function EditorShell({ reader, pdfZoom, zoom, links, pdfPage, tools }: { 
 
   const publishCurrentDocument = useCallback(async () => {
     if (!canPublishToCloud || !state.currentRelativePath) {
-      dispatch({ type: "SET_STATUS", message: t`Connect this vault to a cloud workspace before publishing.` });
+      dispatch({ type: "SET_STATUS", message: msg`Connect this vault to a cloud workspace before publishing.` });
       return;
     }
     try {
@@ -622,9 +624,9 @@ export function EditorShell({ reader, pdfZoom, zoom, links, pdfPage, tools }: { 
         publishedHash: result.contentHash,
         hasUnpublishedChanges: false,
       } : null));
-      dispatch({ type: "SET_STATUS", message: t`Document published.` });
+      dispatch({ type: "SET_STATUS", message: msg`Document published.` });
     } catch (error) {
-      dispatch({ type: "SET_STATUS", message: String(error) });
+      dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(error)}` });
     } finally {
       dispatch({ type: "SET_LOADING", isLoading: false });
     }
@@ -640,9 +642,9 @@ export function EditorShell({ reader, pdfZoom, zoom, links, pdfPage, tools }: { 
       if (!documentId) throw new Error(t`Cloud document not found.`);
       await cloudPublishRequest(`/documents/${documentId}/publish`, { method: "DELETE" });
       await refreshPublishState();
-      dispatch({ type: "SET_STATUS", message: t`Document unpublished.` });
+      dispatch({ type: "SET_STATUS", message: msg`Document unpublished.` });
     } catch (error) {
-      dispatch({ type: "SET_STATUS", message: String(error) });
+      dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(error)}` });
     } finally {
       dispatch({ type: "SET_LOADING", isLoading: false });
     }
@@ -662,14 +664,14 @@ export function EditorShell({ reader, pdfZoom, zoom, links, pdfPage, tools }: { 
         const outputPath = selected.toLowerCase().endsWith(".pdf") ? selected : `${selected}.pdf`;
 
         dispatch({ type: "SET_LOADING", isLoading: true });
-        dispatch({ type: "SET_STATUS", message: t`Exporting PDF...` });
+        dispatch({ type: "SET_STATUS", message: msg`Exporting PDF...` });
         const pdfBytes = await renderPreviewPdfBytes(state.editorContent);
         await tauri.writeBinaryFile(outputPath, Array.from(pdfBytes));
-        dispatch({ type: "SET_STATUS", message: t`Exported PDF to ${outputPath}.` });
+        dispatch({ type: "SET_STATUS", message: msg`Exported PDF to ${outputPath}.` });
         return;
       }
 
-      dispatch({ type: "SET_STATUS", message: t`Preparing PDF export...` });
+      dispatch({ type: "SET_STATUS", message: msg`Preparing PDF export...` });
       const html = await renderMarkdownToHtml(state.editorContent);
       const printHtml = `<!doctype html>
 <html>
@@ -706,7 +708,7 @@ export function EditorShell({ reader, pdfZoom, zoom, links, pdfPage, tools }: { 
 
       const printFrame = document.createElement("iframe");
       printFrame.id = "jtype-pdf-export-frame";
-      printFrame.title = "PDF export";
+      printFrame.title = t`PDF export`;
       printFrame.style.position = "fixed";
       printFrame.style.right = "0";
       printFrame.style.bottom = "0";
@@ -725,9 +727,9 @@ export function EditorShell({ reader, pdfZoom, zoom, links, pdfPage, tools }: { 
       printDocument.open();
       printDocument.write(printHtml);
       printDocument.close();
-      dispatch({ type: "SET_STATUS", message: t`Use the print dialog to save as PDF.` });
+      dispatch({ type: "SET_STATUS", message: msg`Use the print dialog to save as PDF.` });
     } catch (error) {
-      dispatch({ type: "SET_STATUS", message: String(error) });
+      dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(error)}` });
     } finally {
       dispatch({ type: "SET_LOADING", isLoading: false });
     }
@@ -1189,7 +1191,7 @@ function PublishSection({
         </span>
       </div>
       {publishState?.publishedAt && (
-        <p className="mt-2 text-xs text-stone-500"><Trans>Published {new Date(publishState.publishedAt).toLocaleString()}</Trans></p>
+        <p className="mt-2 text-xs text-stone-500"><Trans>Published {new Date(publishState.publishedAt).toLocaleString(document.documentElement.lang || undefined)}</Trans></p>
       )}
       {hasUnpublishedChanges && (
         <p className="mt-2 text-xs text-amber-700"><Trans>The public snapshot is behind the current document.</Trans></p>

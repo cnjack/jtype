@@ -1,3 +1,4 @@
+import { priorityLabel } from "@shared/i18n/labels";
 import { Trans } from "@lingui/react/macro";
 import { UserIcon, CalendarDaysIcon, CheckCircleIcon, TagIcon } from "@heroicons/react/24/outline";
 import { isIsoDate, PRIORITY_STYLE, type BoardViewCard } from "../../lib/board";
@@ -89,7 +90,7 @@ export function BoardTable({
                 <td className={td}>
                   {card.priority && card.priority !== "none" ? (
                     <span className={`rounded px-1.5 py-0.5 text-[11px] font-medium ${PRIORITY_STYLE[card.priority] ?? "bg-stone-100 text-stone-500"}`}>
-                      {card.priority}
+                      {priorityLabel(card.priority)}
                     </span>
                   ) : (
                     dash

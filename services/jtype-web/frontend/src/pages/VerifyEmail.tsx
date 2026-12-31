@@ -1,3 +1,4 @@
+import { displayError } from "@shared/i18n/labels";
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { t } from '@lingui/core/macro'
@@ -30,7 +31,7 @@ export function VerifyEmail() {
       .catch((err) => {
         if (!cancelled) {
           setState('error')
-          setMessage(err instanceof Error ? err.message : t`Verification failed`)
+          setMessage(displayError(err, t`Verification failed`))
         }
       })
     return () => { cancelled = true }

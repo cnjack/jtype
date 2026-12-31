@@ -14,10 +14,44 @@ msgstr ""
 "Plural-Forms: \n"
 "X-Generator: @lingui/cli\n"
 
+#: src/hooks/useCommands.ts
+msgid ""
+"\n"
+"- [ ] Task\n"
+""
+msgstr ""
+"\n"
+"- [ ] タスク\n"
+""
+
+#. placeholder {0}: result.orphans
+#: src/hooks/useCommands.ts
+msgid " · {0} non-syncable server entries ignored (delete on web)"
+msgstr " · 同期できないサーバー上の {0} 件を無視しました（Web で削除してください）"
+
 #. placeholder {0}: String(error)
 #: src/hooks/useFileSystem.ts
 msgid " (cloud unbind failed: {0})"
 msgstr "（クラウド連携解除に失敗しました: {0}）"
+
+#. placeholder {0}: validation.warnings.length
+#: src/hooks/useFileSystem.ts
+msgid " {0} warning(s)."
+msgstr " 警告が {0} 件あります。"
+
+#: src/hooks/useCloudSync.ts
+msgid " {deleteCount} moved to cloud trash."
+msgstr " {deleteCount} 件をクラウドのゴミ箱に移動しました。"
+
+#. placeholder {0}: String(error)
+#: src/hooks/useCloudSync.ts
+msgid " Local binding persistence failed: {0}"
+msgstr " ローカルの紐付けを保存できませんでした（{0}）"
+
+#. placeholder {0}: String(error)
+#: src/hooks/useCloudSync.ts
+msgid " Local sync settings persistence failed: {0}"
+msgstr " ローカルの同期設定を保存できませんでした（{0}）"
 
 #. placeholder {0}: documents.length
 #: src/components/layout/VaultHome.tsx
@@ -48,7 +82,7 @@ msgstr "{0} のコピー"
 
 #. placeholder {0}: ws.documentCount ?? 0
 #. placeholder {1}: formatBytes(ws.storageBudgetBytes)
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "{0} documents - {1} budget"
 msgstr "{0} ドキュメント - {1} の予算"
 
@@ -59,6 +93,22 @@ msgstr "{docCount} 件のドキュメント"
 #: src/components/editor/ResourceViewer.tsx
 msgid "{label} files can not be previewed in JType yet."
 msgstr "{label} ファイルはまだ JType でプレビューできません。"
+
+#: src/hooks/useCloudEvents.ts
+msgid "{relativePath} was deleted remotely."
+msgstr "{relativePath} がリモートで削除されました。"
+
+#: src/hooks/useCloudEvents.ts
+msgid "{relativePath} was moved to trash remotely."
+msgstr "{relativePath} がリモートのゴミ箱に移動されました。"
+
+#: src/hooks/useCloudEvents.ts
+msgid "{relativePath} was restored remotely. Syncing..."
+msgstr "{relativePath} がリモートで復元されました。同期中…"
+
+#: src/hooks/useCloudEvents.ts
+msgid "{relativePath} was trashed remotely. Syncing..."
+msgstr "{relativePath} がリモートのゴミ箱に移動されました。同期中…"
 
 #: src/components/modals/MoveFolderDialog.tsx
 msgid "/ (root)"
@@ -79,7 +129,11 @@ msgstr "📄 ドキュメント {0} 件{1}"
 #: src/components/modals/DeviceAuthWaiting.tsx
 msgid "A browser opened to the authorization page. Enter the code below to "
 "finish signing in."
-msgstr ""
+msgstr "ブラウザーで認証ページを開きました。以下のコードを入力してログインしてください。"
+
+#: src/hooks/useCloudSync.ts
+msgid "A different cloud document now uses this path: "
+msgstr "別のクラウド文書がこのパスを使用しています "
 
 #: src/components/modals/NewResourceDialog.tsx
 msgid "A hand-drawn style whiteboard canvas"
@@ -95,7 +149,7 @@ msgstr "書いてプレビューできる Markdown ドキュメント"
 
 #: src/components/layout/UpdateBanner.tsx
 msgid "A new version is available"
-msgstr ""
+msgstr "新しいバージョンがあります"
 
 #: src/hooks/useFileSystem.ts
 msgid "A note already exists at this path."
@@ -114,19 +168,9 @@ msgid "A vault is a local folder for notes, sync, and publishing. A single file 
 "opens JType as a focused Markdown editor."
 msgstr "ボルトはノート、同期、公開のためのローカルフォルダーです。単一ファイルは JType を集中 Markdown エディターとして開きます。"
 
-#: src/components/modals/AccountDialog.tsx
-#~ msgid "Account"
-#~ msgstr "アカウント"
-
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Account service URL"
 msgstr "アカウントサービス URL"
-
-#~ msgid "Add column"
-#~ msgstr ""
-
-#~ msgid "Add details..."
-#~ msgstr ""
 
 #: src/components/editor/EditorShell.tsx
 msgid "Add table column right"
@@ -141,21 +185,26 @@ msgid "Add to favorites"
 msgstr "お気に入りに追加"
 
 #: src/components/editor/EditorShell.tsx
+#: src/hooks/useCommands.ts
 msgid "Added to favorites."
 msgstr "お気に入りに追加しました。"
 
-#: src/components/editor/EditorShell.tsx
-#~ msgid "Advanced"
-#~ msgstr "詳細"
+#. placeholder {0}: result.documents
+#. placeholder {1}: result.chunks
+#. placeholder {2}: result.links
+#: src/hooks/useFileSystem.ts
+msgid "AI index: {0} docs, {1} chunks, {2} links."
+msgstr "AI インデックスは文書 {0} 件、チャンク {1} 件、リンク {2} 件です。"
 
 #: src/components/editor/FindBar.tsx
 msgid "All"
-msgstr ""
+msgstr "すべて"
 
-#~ msgid "Assignee"
-#~ msgstr ""
+#: src/hooks/useCloudSync.ts
+msgid "Authorization failed: {reason}"
+msgstr "認証に失敗しました（{reason}）"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Available in the desktop app."
 msgstr "デスクトップアプリで利用できます。"
 
@@ -172,27 +221,33 @@ msgid "Back up this local vault to a cloud workspace, keep devices in sync, and 
 "open the same notes from the web."
 msgstr "このローカルボルトをクラウドワークスペースにバックアップし、デバイスを同期させ、ウェブから同じノートを開きます。"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Bind the current local vault to one cloud workspace."
 msgstr "現在のローカルボルトを 1 つのクラウドワークスペースにバインドします。"
 
-#~ msgid "Blank card"
-#~ msgstr ""
-
-#~ msgid "Board"
-#~ msgstr ""
+#: src/hooks/useCommands.ts
+msgid "Bind this vault to a cloud workspace before syncing"
+msgstr "同期する前に保管庫をクラウドワークスペースに紐付けてください"
 
 #: src/components/editor/SlashMenu.tsx
 msgid "Board embed"
-msgstr ""
+msgstr "ボードの埋め込み"
 
 #: src/components/modals/NewResourceDialog.tsx
 msgid "Board name"
 msgstr "ボード名"
 
+#: src/components/editor/EditorShell.tsx
+msgid "Board not found: {ref}"
+msgstr "ボードが見つかりません（{ref}）"
+
 #: src/components/BoardView.tsx
 msgid "Board statuses changed while the confirmation was open. Try again."
-msgstr ""
+msgstr "確認中にボードのステータスが変わりました。もう一度お試しください。"
+
+#: src/components/BoardView.tsx
+msgid "Board view is available in the desktop app."
+msgstr "ボードはデスクトップアプリで表示できます。"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Bold"
@@ -202,25 +257,41 @@ msgstr "太字"
 msgid "Bold - Ctrl+B"
 msgstr "太字 - Ctrl+B"
 
+#: src/hooks/useCommands.ts
+msgid "bold text"
+msgstr "太字のテキスト"
+
 #: src/components/modals/DiskConflictDialog.tsx
 msgid "Both versions are intact. Save your edits to a new file to reload the "
 "disk version, or close to keep editing."
-msgstr ""
+msgstr "両方の版が残っています。変更を別ファイルに保存してディスクの内容を読み込むか、閉じて編集を続けてください。"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Bound"
 msgstr "バインド済み"
 
+#: src/hooks/useCloudSync.ts
+msgid "Bound \"{workspaceName}\" to current vault."
+msgstr "現在の保管庫に「{workspaceName}」を紐付けました。"
+
 #. placeholder {0}: activeVaultBinding.workspaceName
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Bound to {0}. Sync will push and pull this vault."
 msgstr "{0} にバインドされています。同期でこのボルトのプッシュ/プルが行われます。"
+
+#: src/components/layout/Breadcrumb.tsx
+msgid "Breadcrumb"
+msgstr "パンくずリスト"
 
 #: src/components/modals/NewResourceDialog.tsx
 msgid "Bring in an image or PDF from your computer"
 msgstr "コンピューターから画像や PDF を取り込む"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/hooks/useCloudSync.ts
+msgid "Browser authorization canceled."
+msgstr "ブラウザー認証をキャンセルしました。"
+
+#: src/components/SettingsTools.tsx
 msgid "Browser authorization is open. Sync will continue after sign-in "
 "completes."
 msgstr "ブラウザ認証が開かれています。サインイン完了後に同期が続きます。"
@@ -230,13 +301,26 @@ msgid "Browser authorization is open. This sync will continue after sign-in "
 "completes."
 msgstr "ブラウザ認証が開かれています。サインイン完了後にこの同期が続きます。"
 
+#. placeholder {0}: start.userCode
+#: src/hooks/useCloudSync.ts
+msgid "Browser authorization opened. Use code {0}."
+msgstr "ブラウザーで認証ページを開きました。コード {0} を入力してください。"
+
 #: src/components/modals/DeviceAuthWaiting.tsx
 msgid "Browser opened"
-msgstr ""
+msgstr "ブラウザーを開きました"
+
+#: src/app/App.tsx
+msgid "Browser preview mode. Run `npm run tauri dev` for desktop file access."
+msgstr "ブラウザープレビューです。ローカルファイルへは `npm run tauri dev` でアクセスできます。"
 
 #: src/components/editor/SlashMenu.tsx
 msgid "Bullet list"
-msgstr ""
+msgstr "箇条書き"
+
+#: src/hooks/useFileSystem.ts
+msgid "Can not import {fileName}: unsupported file type."
+msgstr "{fileName} は未対応の形式のためインポートできません。"
 
 #: src/components/modals/CreateFolderDialog.tsx
 #: src/components/modals/DeleteFolderDialog.tsx
@@ -254,14 +338,13 @@ msgstr "フォルダーをそれ自身の中に移動することはできませ
 msgid "Card"
 msgstr "カード"
 
-#~ msgid "Card title — Enter to add, Esc to cancel"
-#~ msgstr ""
+#: src/components/BoardView.tsx
+msgid "card not found"
+msgstr "カードが見つかりません"
 
-#~ msgid "Card title (Enter to add, Esc to cancel)"
-#~ msgstr ""
-
-#~ msgid "cards"
-#~ msgstr ""
+#: src/components/BoardView.tsx
+msgid "card not synced to cloud yet"
+msgstr "カードはまだクラウドに同期されていません"
 
 #: src/components/sidebar/Sidebar.tsx
 msgid "Choose a local folder"
@@ -276,16 +359,13 @@ msgstr "ノートを選択するか、新規作成してください。このボ
 msgid "Choose what you want to create."
 msgstr "作成するものを選んでください。"
 
-#~ msgid "Clear filter"
-#~ msgstr ""
-
 #: src/components/modals/DeviceAuthWaiting.tsx
 msgid "Click code to copy"
-msgstr ""
+msgstr "コードをクリックしてコピー"
 
 #: src/components/modals/DeviceAuthWaiting.tsx
 msgid "Click to copy"
-msgstr ""
+msgstr "クリックしてコピー"
 
 #: src/components/modals/ConflictDialog.tsx
 msgid "Close"
@@ -311,7 +391,21 @@ msgstr "ボルトを閉じる"
 msgid "Cloud document not found."
 msgstr "クラウドドキュメントが見つかりません。"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/BoardView.tsx
+msgid "cloud not connected"
+msgstr "クラウドに接続していません"
+
+#. placeholder {0}: String(error)
+#: src/hooks/useCloudSync.ts
+msgid "Cloud profile unavailable: {0}"
+msgstr "クラウドプロフィールを取得できません（{0}）"
+
+#: src/components/SettingsTools.tsx
+#: src/hooks/useFileSystem.ts
+msgid "Cloud request failed"
+msgstr "クラウドへのリクエストが失敗しました"
+
+#: src/components/SettingsTools.tsx
 msgid "Cloud sync"
 msgstr "クラウド同期"
 
@@ -319,87 +413,99 @@ msgstr "クラウド同期"
 msgid "Cloud sync reminder snoozed."
 msgstr "クラウド同期リマインダーをスヌーズしました。"
 
+#. placeholder {0}: result.inSync
+#. placeholder {1}: result.repaired
+#. placeholder {2}: result.localEdits
+#: src/hooks/useCommands.ts
+msgid "Cloud sync verified — {0} in sync, {1} repaired, {2} local changes kept."
+msgstr "クラウド同期の確認完了。一致 {0} 件、修復 {1} 件、保持したローカル変更 {2} 件。"
+
+#. placeholder {0}: String(error)
+#: src/app/App.tsx
+msgid "Cloud update failed: {0}"
+msgstr "クラウドの更新に失敗しました（{0}）"
+
 #: src/components/layout/Header.tsx
 msgid "Cloud workspace"
 msgstr "クラウドワークスペース"
+
+#: src/app/App.tsx
+msgid "Cloud workspace connection is offline"
+msgstr "クラウドワークスペースはオフラインです"
+
+#. placeholder {0}: push.status
+#: src/hooks/useCloudSync.ts
+msgid "Cloud workspace sync failed ({0})."
+msgstr "クラウドワークスペースの同期に失敗しました（{0}）。"
+
+#: src/app/App.tsx
+#: src/hooks/useCloudSync.ts
+msgid "Cloud workspace was deleted. Local files were kept and this vault is now "
+"local-only."
+msgstr "クラウドワークスペースが削除されました。ローカルファイルを保持し、この保管庫をローカル専用にしました。"
 
 #. placeholder {0}: currentBinding?.workspaceName ?? ""
 #: src/components/layout/Header.tsx
 msgid "Cloud workspace: {0}"
 msgstr "クラウドワークスペース：{0}"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Cloud workspaces"
 msgstr "クラウドワークスペース"
 
 #: src/components/editor/SlashMenu.tsx
 msgid "Code block"
-msgstr ""
+msgstr "コードブロック"
 
 #: src/components/modals/DeviceAuthWaiting.tsx
 msgid "Codes expire after 10 minutes. Generate a new one to continue."
-msgstr ""
+msgstr "コードの有効期限は 10 分です。新しいコードを生成して続行してください。"
 
 #: src/components/sidebar/Sidebar.tsx
 msgid "Collapse all"
 msgstr "すべて折りたたむ"
 
-#~ msgid "Collapse column"
-#~ msgstr ""
-
-#~ msgid "Color"
-#~ msgstr ""
-
-#~ msgid "Color columns"
-#~ msgstr ""
-
-#~ msgid "comma, separated"
-#~ msgstr ""
-
 #: src/components/DesktopSettings.tsx
 msgid "Command line"
 msgstr "コマンドライン"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Command line (jtype)"
 msgstr "コマンドライン (jtype)"
 
-#: src/components/modals/CommandPalette.tsx
-#~ msgid "Command palette"
-#~ msgstr "コマンドパレット"
+#: src/components/SettingsTools.tsx
+msgid "Command line setup failed"
+msgstr "コマンドライン設定に失敗しました"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Connect desktop sync through the browser and choose the service "
 "endpoint."
 msgstr "ブラウザを通じてデスクトップ同期を接続し、サービスエンドポイントを選択します。"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Connect in browser"
 msgstr "ブラウザで接続"
-
-#: src/components/modals/AccountDialog.tsx
-#~ msgid "Connect in the browser. Desktop never asks for your password."
-#~ msgstr "ブラウザで接続します。デスクトップがパスワードを求めることはありません。"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Connect this vault to a cloud workspace before publishing."
 msgstr "公開する前にこのボルトをクラウドワークスペースに接続してください。"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Connect to load workspaces."
 msgstr "接続してワークスペースを読み込みます。"
 
-#. placeholder {0}: state.syncUsername || t`your account`
-#: src/components/modals/AccountDialog.tsx
-#~ msgid "Connected as {0}. Sync vaults with cloud workspaces."
-#~ msgstr "{0} として接続済み。ボルトをクラウドワークスペースと同期します。"
+#: src/app/App.tsx
+msgid "Connected"
+msgstr "接続済み"
+
+#. placeholder {0}: auth.username
+#: src/hooks/useCloudSync.ts
+msgid "Connected as {0}."
+msgstr "{0} として接続しました。"
 
 #: src/components/modals/DeviceAuthWaiting.tsx
 msgid "Copied"
-msgstr ""
-
-#~ msgid "Copy link"
-#~ msgstr ""
+msgstr "コピーしました"
 
 #: src/components/sidebar/Sidebar.tsx
 msgid "Copy path"
@@ -408,6 +514,11 @@ msgstr "パスをコピー"
 #: src/components/editor/ResourceViewer.tsx
 msgid "Could not open this file."
 msgstr "このファイルを開けませんでした。"
+
+#. placeholder {0}: String(error)
+#: src/hooks/useFileSystem.ts
+msgid "Could not open: {0}"
+msgstr "開けませんでした（{0}）"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Could not prepare PDF export."
@@ -421,14 +532,14 @@ msgstr "PDF ページの準備ができませんでした。"
 msgid "Could not save"
 msgstr "保存できません"
 
+#: src/hooks/useCommands.ts
+msgid "Could not verify cloud sync."
+msgstr "クラウド同期を確認できませんでした。"
+
 #: src/components/modals/CreateFolderDialog.tsx
 #: src/components/modals/NewResourceDialog.tsx
 msgid "Create"
 msgstr "作成"
-
-#: src/components/modals/QuickSwitcher.tsx
-msgid "Create \"{query}.md\""
-msgstr "\"{query}.md\" を作成"
 
 #: src/components/layout/WelcomeScreen.tsx
 msgid "Create a vault or edit one Markdown file."
@@ -442,18 +553,38 @@ msgstr "最初の Markdown ノートを作成するか、このボルトにフ�
 msgid "Create your first Markdown note."
 msgstr "最初の Markdown ノートを作成します。"
 
+#: src/hooks/useFileSystem.ts
+msgid "Created board {trimmed}."
+msgstr "ボード {trimmed} を作成しました。"
+
 #. placeholder {0}: name.trim()
 #: src/components/sidebar/Sidebar.tsx
 msgid "Created folder {0}."
 msgstr "フォルダー {0} を作成しました。"
 
+#: src/hooks/useFileSystem.ts
+msgid "Created folder {folderRelativePath}."
+msgstr "フォルダー {folderRelativePath} を作成しました。"
+
 #: src/components/modals/NewResourceDialog.tsx
 msgid "Creates in"
 msgstr "作成先"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/hooks/useCloudSync.ts
+msgid "Creating cloud workspace..."
+msgstr "クラウドワークスペースを作成しています…"
+
+#: src/components/SettingsTools.tsx
 msgid "Current vault"
 msgstr "現在のボルト"
+
+#: src/hooks/useFileSystem.ts
+msgid "Default vault created."
+msgstr "既定の保管庫を作成しました。"
+
+#: src/hooks/useFileSystem.ts
+msgid "Default vault opened."
+msgstr "既定の保管庫を開きました。"
 
 #: src/components/layout/WelcomeScreen.tsx
 msgid "Default vault path: <0>{defaultVaultPath}</0>"
@@ -466,21 +597,12 @@ msgstr "削除"
 #. placeholder {0}: cardsToDelete.length
 #: src/components/BoardView.tsx
 msgid "Delete {0} cards? They move to the trash."
-msgstr ""
-
-#~ msgid "Delete card"
-#~ msgstr ""
+msgstr "カード {0} 枚を削除してゴミ箱に移動しますか？"
 
 #. placeholder {0}: card.title
 #: src/components/BoardView.tsx
 msgid "Delete card \"{0}\"? It moves to the trash."
 msgstr "カード \"{0}\" を削除しますか？ゴミ箱に移動します。"
-
-#~ msgid "Delete column \"{0}\"?"
-#~ msgstr ""
-
-#~ msgid "Delete column \"{0}\"? Its {1} card(s) move to \"{2}\"."
-#~ msgstr ""
 
 #: src/components/BoardView.tsx
 msgid "Delete column \"{colName}\"?"
@@ -493,12 +615,17 @@ msgid "Delete column \"{colName}\"? Its {0} card(s) move to \"{1}\"."
 msgstr "列 \"{colName}\" を削除しますか？{0} 枚のカードは \"{1}\" に移動します。"
 
 #: src/components/sidebar/Sidebar.tsx
+#: src/hooks/useFileSystem.ts
 msgid "Delete folder"
 msgstr "フォルダーを削除"
 
 #: src/components/modals/DeleteFolderDialog.tsx
 msgid "Delete Folder"
 msgstr "フォルダーを削除"
+
+#: src/hooks/useFileSystem.ts
+msgid "Delete folder \"{folderRelativePath}\" and move all documents to trash?"
+msgstr "フォルダー「{folderRelativePath}」を削除し、すべての文書をゴミ箱に移動しますか？"
 
 #: src/components/modals/DeleteFolderDialog.tsx
 msgid "Delete folder and contents (move to trash)"
@@ -512,6 +639,11 @@ msgstr "フォルダーのみ削除（ドキュメントは親に保持）"
 msgid "Deleted"
 msgstr "削除済み"
 
+#. placeholder {0}: impacted.length
+#: src/hooks/useFileSystem.ts
+msgid "Deleted folder {folderRelativePath}. {0} document(s) moved to trash."
+msgstr "フォルダー {folderRelativePath} を削除し、文書 {0} 件をゴミ箱に移動しました。"
+
 #: src/components/modals/MoveFolderDialog.tsx
 msgid "Destination: <0>{destPath}</0>"
 msgstr "移動先：<0>{destPath}</0>"
@@ -519,6 +651,11 @@ msgstr "移動先：<0>{destPath}</0>"
 #: src/components/modals/NewResourceDialog.tsx
 msgid "Diagram name"
 msgstr "図の名前"
+
+#: src/hooks/useCloudSync.ts
+msgid "Different local and cloud files share this name. Rename the local file "
+"before syncing."
+msgstr "ローカルとクラウドに内容が異なる同名のファイルがあります。同期する前にローカルの名前を変更してください。"
 
 #: src/components/layout/Header.tsx
 #: src/hooks/useFileSystem.ts
@@ -537,12 +674,12 @@ msgstr "この無題ドキュメントを破棄しますか？"
 msgid "Discard unsaved changes and return to home?"
 msgstr "保存していない変更を破棄してホームに戻りますか？"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Disconnect"
 msgstr "切断"
 
-#. placeholder {0}: currentVaultBinding.workspaceName
-#: src/components/modals/AccountDialog.tsx
+#. placeholder {0}: activeVaultBinding.workspaceName
+#: src/components/SettingsTools.tsx
 msgid "Disconnect \"{0}\" from this vault?\n"
 "\n"
 "Local files will stay on disk. Cloud data and workspace membership are not "
@@ -551,21 +688,29 @@ msgstr "\"{0}\" をこのボルトから切断しますか？\n"
 "\n"
 "ローカルファイルはディスクに残ります。クラウドデータとワークスペースのメンバーシップは変更されません。"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Disconnect cloud sync"
 msgstr "クラウド同期を切断"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Disconnect workspace"
 msgstr "ワークスペースを切断"
 
+#: src/hooks/useCloudSync.ts
+msgid "Disconnected cloud sync. Local files were kept."
+msgstr "クラウド同期を切断しました。ローカルファイルは保持されています。"
+
+#: src/hooks/useCloudSync.ts
+msgid "Disconnected from cloud account."
+msgstr "クラウドアカウントを切断しました。"
+
 #: src/components/layout/UpdateBanner.tsx
 msgid "Dismiss"
-msgstr ""
+msgstr "閉じる"
 
 #: src/components/editor/SlashMenu.tsx
 msgid "Divider"
-msgstr ""
+msgstr "区切り線"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Document info"
@@ -591,23 +736,26 @@ msgstr "ドキュメントの公開を取り消しました。"
 msgid "Documents"
 msgstr "ドキュメント"
 
-#: src/components/modals/DeviceAuthWaiting.tsx
-msgid "Done"
-msgstr ""
+#: src/hooks/useFileSystem.ts
+msgid "Doing"
+msgstr "進行中"
 
-#~ msgid "Done column"
-#~ msgstr ""
+#: src/components/modals/DeviceAuthWaiting.tsx
+#: src/hooks/useFileSystem.ts
+msgid "Done"
+msgstr "完了"
 
 #: src/components/layout/UpdateBanner.tsx
 msgid "Downloading update…"
-msgstr ""
+msgstr "更新をダウンロードしています…"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Downloads"
 msgstr "ダウンロード"
 
-#~ msgid "Drag to resize"
-#~ msgstr ""
+#: src/hooks/useFileSystem.ts
+msgid "Draft changed during save. Check the new file."
+msgstr "保存中に下書きが変わりました。新しいファイルを確認してください。"
 
 #: src/components/modals/NewResourceDialog.tsx
 msgid "Drawing name"
@@ -617,35 +765,31 @@ msgstr "描画の名前"
 msgid "Drop a folder here to open it as a vault."
 msgstr "フォルダーをここにドロップしてボルトとして開きます。"
 
-#~ msgid "Due"
-#~ msgstr ""
-
-#~ msgid "Duplicate"
-#~ msgstr ""
-
 #: src/components/editor/CardPropertyStrip.tsx
 msgid "Edit properties in the board"
 msgstr "ボードでプロパティを編集"
 
-#: src/components/editor/EditorShell.tsx
-#~ msgid "Edits are written back to YAML frontmatter."
-#~ msgstr "編集内容は YAML フロントマターに書き戻されます。"
-
 #: src/components/sidebar/Sidebar.tsx
+#: src/hooks/useFileSystem.ts
 msgid "Empty trash"
 msgstr "ゴミ箱を空にする"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/hooks/useFileSystem.ts
+msgid "Empty trash permanently?"
+msgstr "ゴミ箱を空にして完全に削除しますか？"
+
+#: src/components/SettingsTools.tsx
 msgid "Enable cloud sync"
 msgstr "クラウド同期を有効化"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
+#: src/hooks/useCommands.ts
 msgid "Enable cloud sync for this vault first"
 msgstr "最初にこのボルトのクラウド同期を有効にしてください"
 
 #: src/components/modals/DeviceAuthWaiting.tsx
 msgid "Enter this code on the web"
-msgstr ""
+msgstr "Web でこのコードを入力"
 
 #: src/components/modals/NewResourceDialog.tsx
 msgid "Excalidraw drawing"
@@ -655,20 +799,37 @@ msgstr "Excalidraw の描画"
 msgid "Expand all"
 msgstr "すべて展開"
 
-#~ msgid "Expand column"
-#~ msgstr ""
-
 #: src/components/modals/DeviceAuthWaiting.tsx
 msgid "Expired"
-msgstr ""
+msgstr "期限切れ"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Export"
 msgstr "エクスポート"
 
+#. placeholder {0}: validation.errors[0]
+#: src/hooks/useFileSystem.ts
+msgid "Export blocked: {0}"
+msgstr "エクスポートできません（{0}）"
+
+#. placeholder {0}: result.pages.length
+#. placeholder {1}: result.outputDir
+#: src/hooks/useFileSystem.ts
+msgid "Exported {0} page(s) to {1}."
+msgstr "{0} ページを {1} にエクスポートしました。"
+
+#: src/hooks/useFileSystem.ts
+msgid "Exported Markdown to {selected}."
+msgstr "Markdown を {selected} にエクスポートしました。"
+
 #: src/components/editor/EditorShell.tsx
 msgid "Exported PDF to {outputPath}."
 msgstr "PDF を {outputPath} にエクスポートしました。"
+
+#. placeholder {0}: result.outputDir
+#: src/hooks/useFileSystem.ts
+msgid "Exported to {0}. Could not auto-open preview."
+msgstr "{0} にエクスポートしました。プレビューを自動で開けませんでした。"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Exporting PDF..."
@@ -687,10 +848,14 @@ msgstr "お気に入り"
 msgid "File changed on disk"
 msgstr "ディスク上のファイルが変更されました"
 
-#~ msgid "Filter"
-#~ msgstr ""
+#: src/hooks/useFileSystem.ts
+msgid "Files"
+msgstr "ファイル"
 
-#: src/components/DesktopSettings.tsx
+#: src/components/modals/NewResourceDialog.tsx
+msgid "Filter existing notes without changing them"
+msgstr "既存のノートを変更せずに絞り込む"
+
 #: src/components/editor/FindBar.tsx
 msgid "Find"
 msgstr "検索"
@@ -698,10 +863,6 @@ msgstr "検索"
 #: src/components/editor/FindBar.tsx
 msgid "Find in document"
 msgstr "ドキュメント内を検索"
-
-#: src/components/editor/EditorShell.tsx
-msgid "Focus mode"
-msgstr "フォーカスモード"
 
 #: src/components/modals/DeleteFolderDialog.tsx
 msgid "Folder <0>\"{folderName}\"</0>"
@@ -716,30 +877,21 @@ msgid "Format table"
 msgstr "表をフォーマット"
 
 #: src/components/DesktopSettings.tsx
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "General"
 msgstr "一般"
 
-#~ msgid "Group: Assignee"
-#~ msgstr ""
-
-#~ msgid "Group: Priority"
-#~ msgstr ""
-
-#~ msgid "Group: Status"
-#~ msgstr ""
-
 #: src/components/editor/SlashMenu.tsx
 msgid "Heading 1"
-msgstr ""
+msgstr "見出し 1"
 
 #: src/components/editor/SlashMenu.tsx
 msgid "Heading 2"
-msgstr ""
+msgstr "見出し 2"
 
 #: src/components/editor/SlashMenu.tsx
 msgid "Heading 3"
-msgstr ""
+msgstr "見出し 3"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Hide"
@@ -747,22 +899,37 @@ msgstr "非表示"
 
 #: src/components/editor/FindBar.tsx
 msgid "Hide replace"
-msgstr ""
-
-#~ msgid "Icon"
-#~ msgstr ""
+msgstr "置換を隠す"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Image saved to {relAssetPath}."
-msgstr ""
+msgstr "画像を {relAssetPath} に保存しました。"
 
 #: src/components/modals/NewResourceDialog.tsx
 msgid "Import file"
 msgstr "ファイルをインポート"
 
+#. placeholder {0}: imported.length
+#: src/hooks/useFileSystem.ts
+msgid "Imported {0} items."
+msgstr "{0} 件をインポートしました。"
+
+#. placeholder {0}: imported[0]
+#: src/hooks/useFileSystem.ts
+msgid "Imported {0}."
+msgstr "{0} をインポートしました。"
+
+#: src/hooks/useFileSystem.ts
+msgid "Imported {relativePath}."
+msgstr "{relativePath} をインポートしました。"
+
 #: src/components/modals/CreateFolderDialog.tsx
 msgid "in {parentPath}/"
 msgstr "{parentPath}/ 内"
+
+#: src/hooks/useCloudSync.ts
+msgid "Incomplete cloud rename. Sync again."
+msgstr "クラウドでの名前変更が完了していません。再度同期してください。"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Inline code"
@@ -770,7 +937,7 @@ msgstr "インラインコード"
 
 #: src/components/editor/SlashMenu.tsx
 msgid "Insert block"
-msgstr ""
+msgstr "ブロックを挿入"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Insert formula"
@@ -796,26 +963,34 @@ msgstr "表を挿入または編集 - Ctrl+Shift+T"
 msgid "Insert or format table"
 msgstr "表を挿入またはフォーマット"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Install jtype CLI"
 msgstr "jtype CLI をインストール"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Install jtype to your PATH"
 msgstr "jtype を PATH にインストール"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Install the jtype CLI to manage notes and kanban from your terminal and "
 "connect AI agents over MCP."
 msgstr "jtype CLI をインストールすると、ターミナルからノートとカンバンを管理し、MCP 経由で AI エージェントを接続できます。"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Installed"
 msgstr "インストール済み"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Italic - Ctrl+I"
 msgstr "斜体 - Ctrl+I"
+
+#: src/hooks/useCommands.ts
+msgid "italic text"
+msgstr "斜体のテキスト"
+
+#: src/hooks/useFileSystem.ts
+msgid "Item permanently deleted."
+msgstr "項目を完全に削除しました。"
 
 #: src/components/modals/NewResourceDialog.tsx
 msgid "Kanban board"
@@ -843,6 +1018,10 @@ msgstr "{0} 行目"
 msgid "Link - Ctrl+K"
 msgstr "リンク - Ctrl+K"
 
+#: src/hooks/useCommands.ts
+msgid "link text"
+msgstr "リンクテキスト"
+
 #: src/hooks/useFileSystem.ts
 msgid "Links: {count} · Files: {files}"
 msgstr "{files} ファイル内のリンク {count} 件"
@@ -851,14 +1030,19 @@ msgstr "{files} ファイル内のリンク {count} 件"
 msgid "Loading preview"
 msgstr "プレビューを読み込み中"
 
-#~ msgid "Loading…"
-#~ msgstr ""
-
 #: src/components/editor/ResourceViewer.tsx
 msgid "Local"
 msgstr "ローカル"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/hooks/useCloudSync.ts
+msgid "Local changes conflict with a cloud rename: "
+msgstr "ローカルの変更がクラウドでの名前変更と競合しています "
+
+#: src/hooks/useCloudSync.ts
+msgid "Local file occupies the renamed path: "
+msgstr "変更後のパスはローカルファイルが使用しています "
+
+#: src/components/SettingsTools.tsx
 msgid "Local mode"
 msgstr "ローカルモード"
 
@@ -870,9 +1054,17 @@ msgstr "ローカルのみ"
 msgid "Local vault mode"
 msgstr "ローカルボルトモード"
 
+#: src/app/App.tsx
+msgid "Local-first mode. Files remain on disk."
+msgstr "ローカル優先モードです。ファイルはディスクに保持されます。"
+
 #: src/components/layout/Header.tsx
 msgid "Log out"
 msgstr "ログアウト"
+
+#: src/hooks/useCloudSync.ts
+msgid "Login or register before syncing."
+msgstr "同期する前にログインまたは登録してください。"
 
 #: src/components/editor/EditorShell.tsx
 #: src/components/layout/VaultHome.tsx
@@ -895,11 +1087,11 @@ msgstr "Markdown ファイル"
 
 #: src/components/editor/FindBar.tsx
 msgid "Match case"
-msgstr ""
+msgstr "大文字と小文字を区別"
 
 #: src/components/editor/SlashMenu.tsx
 msgid "Math block"
-msgstr ""
+msgstr "数式ブロック"
 
 #: src/components/editor/SlashMenu.tsx
 #: src/components/modals/NewResourceDialog.tsx
@@ -911,6 +1103,10 @@ msgid "Move"
 msgstr "移動"
 
 #: src/hooks/useFileSystem.ts
+msgid "Move {relativePath} to trash?"
+msgstr "{relativePath} をゴミ箱に移動しますか？"
+
+#: src/hooks/useFileSystem.ts
 msgid "Move or rename path"
 msgstr "パスを移動または変更"
 
@@ -920,6 +1116,7 @@ msgstr "フォルダーに移動"
 
 #: src/components/editor/EditorShell.tsx
 #: src/components/sidebar/Sidebar.tsx
+#: src/hooks/useFileSystem.ts
 msgid "Move to trash"
 msgstr "ゴミ箱に移動"
 
@@ -927,15 +1124,21 @@ msgstr "ゴミ箱に移動"
 msgid "Move to..."
 msgstr "移動先..."
 
+#: src/hooks/useFileSystem.ts
+msgid "Moved folder to {toRelativePath}."
+msgstr "フォルダーを {toRelativePath} に移動しました。"
+
+#: src/hooks/useFileSystem.ts
+msgid "Moved to trash."
+msgstr "ゴミ箱に移動しました。"
+
 #: src/components/modals/NewResourceDialog.tsx
 msgid "New board"
 msgstr "新規ボード"
 
-#~ msgid "New card"
-#~ msgstr ""
-
-#~ msgid "New column name"
-#~ msgstr ""
+#: src/hooks/useCommands.ts
+msgid "New column"
+msgstr "新しい列"
 
 #: src/components/modals/NewResourceDialog.tsx
 #: src/components/sidebar/Sidebar.tsx
@@ -946,10 +1149,6 @@ msgstr "新規ドキュメント"
 #: src/components/sidebar/Sidebar.tsx
 msgid "New Document"
 msgstr "新規ドキュメント"
-
-#: src/components/sidebar/Sidebar.tsx
-#~ msgid "New document name (e.g. note.md):"
-#~ msgstr "新規ドキュメント名（例：note.md）："
 
 #: src/components/modals/NewResourceDialog.tsx
 msgid "New Excalidraw drawing"
@@ -979,19 +1178,13 @@ msgstr "新規リソース"
 msgid "Next match"
 msgstr "次の一致"
 
-#~ msgid "No cards"
-#~ msgstr ""
+#: src/hooks/useCloudSync.ts
+msgid "No cloud workspace bound. Open Account to connect a workspace first."
+msgstr "クラウドワークスペースが未設定です。アカウント設定から接続してください。"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "No cloud workspaces yet. Sync this vault to create one."
 msgstr "クラウドワークスペースがまだありません。このボルトを同期して作成します。"
-
-#~ msgid "No color"
-#~ msgstr ""
-
-#: src/components/modals/CommandPalette.tsx
-#~ msgid "No commands found."
-#~ msgstr "コマンドが見つかりません。"
 
 #: src/components/sidebar/Sidebar.tsx
 msgid "No deleted notes."
@@ -1001,6 +1194,14 @@ msgstr "削除されたノートはありません。"
 msgid "No documents yet."
 msgstr "ドキュメントがまだありません。"
 
+#: src/hooks/useCommands.ts
+msgid "No entry selected"
+msgstr "項目が選択されていません"
+
+#: src/hooks/useCommands.ts
+msgid "No file open"
+msgstr "ファイルが開かれていません"
+
 #: src/components/editor/EditorShell.tsx
 msgid "No file selected"
 msgstr "ファイルが選択されていません"
@@ -1008,9 +1209,6 @@ msgstr "ファイルが選択されていません"
 #: src/components/editor/EditorShell.tsx
 msgid "No headings found."
 msgstr "見出しが見つかりません。"
-
-#~ msgid "No icon"
-#~ msgstr ""
 
 #: src/components/sidebar/Sidebar.tsx
 msgid "No matches."
@@ -1037,6 +1235,7 @@ msgid "No results"
 msgstr "結果なし"
 
 #: src/components/editor/EditorShell.tsx
+#: src/hooks/useCommands.ts
 msgid "No unsaved changes"
 msgstr "未保存の変更はありません"
 
@@ -1044,24 +1243,22 @@ msgstr "未保存の変更はありません"
 msgid "No vault"
 msgstr "ボルトなし"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Not bound to a cloud workspace yet. Binding starts bidirectional sync "
 "for this vault."
 msgstr "まだクラウドワークスペースにバインドされていません。バインドするとこのボルトの双方向同期が始まります。"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Not installed"
 msgstr "未インストール"
 
-#~ msgid "Note name..."
-#~ msgstr "ノート名..."
-
-#~ msgid "Notes"
-#~ msgstr ""
-
 #: src/components/editor/SlashMenu.tsx
 msgid "Numbered list"
-msgstr ""
+msgstr "番号付きリスト"
+
+#: src/app/App.tsx
+msgid "Offline"
+msgstr "オフライン"
 
 #: src/components/modals/DiskConflictDialog.tsx
 msgid "On disk"
@@ -1071,10 +1268,13 @@ msgstr "ディスク上の内容"
 msgid "Only web, email, and phone links can be opened from preview."
 msgstr "プレビューからはウェブ、メール、電話リンクのみ開けます。"
 
-#: src/components/modals/QuickSwitcher.tsx
 #: src/components/sidebar/Sidebar.tsx
 msgid "Open"
 msgstr "開く"
+
+#: src/hooks/useCommands.ts
+msgid "Open a Markdown file"
+msgstr "Markdown ファイルを開いてください"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Open a Markdown file to edit frontmatter properties."
@@ -1092,31 +1292,29 @@ msgstr "Markdown ファイルを開いてアウトラインを表示します。
 msgid "Open a note and it will appear here."
 msgstr "ノートを開くとここに表示されます。"
 
+#: src/hooks/useCloudSync.ts
+msgid "Open a vault before binding a cloud workspace."
+msgstr "クラウドワークスペースを紐付ける前に保管庫を開いてください。"
+
+#: src/hooks/useCloudSync.ts
+msgid "Open a vault before syncing."
+msgstr "同期する前に保管庫を開いてください。"
+
+#: src/hooks/useCommands.ts
+msgid "Open a vault first"
+msgstr "先に保管庫を開いてください"
+
 #: src/components/sidebar/Sidebar.tsx
 msgid "Open a vault or Markdown file."
 msgstr "ボルトまたは Markdown ファイルを開きます。"
-
-#: src/components/modals/QuickSwitcher.tsx
-msgid "Open a vault to quick switch files."
-msgstr "ボルトを開いてファイルをすばやく切り替えます。"
 
 #: src/components/sidebar/Sidebar.tsx
 msgid "Open another vault"
 msgstr "別のボルトを開く"
 
-#: src/components/DesktopSettings.tsx
-#~ msgid "Open command palette"
-#~ msgstr "コマンドパレットを開く"
-
 #: src/components/layout/Header.tsx
 msgid "Open file"
 msgstr "ファイルを開く"
-
-#~ msgid "Open in editor"
-#~ msgstr ""
-
-#~ msgid "Open in full editor"
-#~ msgstr ""
 
 #: src/components/editor/ResourceViewer.tsx
 msgid "Open in system app"
@@ -1126,29 +1324,38 @@ msgstr "システムアプリで開く"
 msgid "Open Markdown file"
 msgstr "Markdown ファイルを開く"
 
-#: src/components/modals/QuickSwitcher.tsx
-msgid "Open or create Document"
-msgstr "ドキュメントを開くまたは作成"
-
-#: src/components/modals/QuickSwitcher.tsx
-msgid "Open or create Document..."
-msgstr "ドキュメントを開くまたは作成..."
-
 #: src/components/editor/EditorShell.tsx
 msgid "Open or drop a Markdown file to start editing."
 msgstr "Markdown ファイルを開くかドロップして編集を開始します。"
 
-#: src/hooks/useCommands.ts
-msgid "Open settings"
-msgstr "設定を開く"
-
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Open site: {displaySiteUrl}"
 msgstr "サイトを開く：{displaySiteUrl}"
 
 #: src/components/layout/WelcomeScreen.tsx
 msgid "Open vault"
 msgstr "ボルトを開く"
+
+#. placeholder {0}: state.currentRelativePath || basename(state.currentPath)
+#: src/app/App.tsx
+msgid "Opened {0}."
+msgstr "{0} を開きました。"
+
+#: src/app/App.tsx
+msgid "Opening..."
+msgstr "開いています…"
+
+#. placeholder {0}: String(e)
+#. placeholder {0}: String(error)
+#: src/app/App.tsx
+#: src/components/editor/EditorShell.tsx
+#: src/components/modals/MoveFolderDialog.tsx
+#: src/components/sidebar/Sidebar.tsx
+#: src/hooks/useCloudSync.ts
+#: src/hooks/useFileSystem.ts
+#: src/hooks/useSettingsAccount.ts
+msgid "Operation failed: {0}"
+msgstr "操作に失敗しました（{0}）"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Outgoing links"
@@ -1162,6 +1369,10 @@ msgstr "パスをクリップボードにコピーしました。"
 msgid "PDF"
 msgstr "PDF"
 
+#: src/components/editor/EditorShell.tsx
+msgid "PDF export"
+msgstr "PDF エクスポート"
+
 #: src/components/sidebar/Sidebar.tsx
 msgid "Permanent delete queued. Will sync on next push."
 msgstr "永久削除をキューに入れました。次のプッシュ時に同期されます。"
@@ -1174,9 +1385,6 @@ msgstr "完全に削除"
 msgid "Preparing PDF export..."
 msgstr "PDF エクスポートを準備中..."
 
-#~ msgid "Preview"
-#~ msgstr ""
-
 #: src/components/editor/ResourceViewer.tsx
 msgid "Preview is available in the desktop app."
 msgstr "プレビューはデスクトップアプリで利用できます。"
@@ -1185,22 +1393,19 @@ msgstr "プレビューはデスクトップアプリで利用できます。"
 msgid "Previous match"
 msgstr "前の一致"
 
-#~ msgid "Priority"
-#~ msgstr ""
-
 #: src/components/DesktopSettings.tsx
 #: src/components/layout/Header.tsx
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Profile"
 msgstr "プロフィール"
 
 #: src/components/editor/EditorShell.tsx
-#~ msgid "Properties"
-#~ msgstr "プロパティ"
-
-#: src/components/editor/EditorShell.tsx
 msgid "Properties, outline, links, and publish."
 msgstr "プロパティ、アウトライン、リンク、公開。"
+
+#: src/hooks/useFileSystem.ts
+msgid "Propose title frontmatter"
+msgstr "メタデータへのタイトル追加を提案"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Public URL"
@@ -1210,7 +1415,15 @@ msgstr "公開 URL"
 msgid "Publish"
 msgstr "公開"
 
-#. placeholder {0}: new Date(publishState.publishedAt).toLocaleString()
+#: src/hooks/useFileSystem.ts
+msgid "Publish checks found {issueCount} issue(s)."
+msgstr "公開前の確認で {issueCount} 件の問題が見つかりました。"
+
+#: src/hooks/useFileSystem.ts
+msgid "Publish checks passed."
+msgstr "公開前の確認に合格しました。"
+
+#. placeholder {0}: new Date(publishState.publishedAt).toLocaleString(document.documentElement.lang || undefined)
 #: src/components/editor/EditorShell.tsx
 msgid "Published {0}"
 msgstr "{0} に公開"
@@ -1220,19 +1433,19 @@ msgid "Publishing uses a cloud snapshot; frontmatter status is treated as user "
 "metadata."
 msgstr "公開はクラウドスナップショットを使用します。フロントマターのステータスはユーザーメタデータとして扱われます。"
 
-#: src/components/DesktopSettings.tsx
+#. placeholder {0}: binding.workspaceName
+#: src/hooks/useCloudSync.ts
+msgid "Pulled cloud workspace {0}. Viewer access is read-only."
+msgstr "クラウドワークスペース {0} を取得しました。閲覧者は読み取り専用です。"
+
 #: src/components/layout/Header.tsx
 #: src/components/layout/VaultHome.tsx
 msgid "Quick open"
 msgstr "クイックオープン"
 
-#: src/components/modals/QuickSwitcher.tsx
-msgid "Quick switcher"
-msgstr "クイックスイッチャー"
-
 #: src/components/editor/SlashMenu.tsx
 msgid "Quote"
-msgstr ""
+msgstr "引用"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Read-only"
@@ -1245,11 +1458,11 @@ msgstr "最近"
 
 #: src/components/BoardView.tsx
 msgid "Refresh"
-msgstr ""
+msgstr "更新"
 
 #: src/components/modals/DeviceAuthWaiting.tsx
 msgid "remaining"
-msgstr ""
+msgstr "残り"
 
 #. placeholder {0}: item.name
 #. placeholder {0}: vault.name
@@ -1282,18 +1495,18 @@ msgstr "ボルトを削除"
 
 #: src/hooks/useFileSystem.ts
 msgid "Removed \"{name}\" from the list and unbound cloud sync (local files "
-"kept).{warning}"
-msgstr "「{name}」をリストから削除し、クラウド同期を解除しました（ローカルファイルは保持されます）。{warning}"
+"kept)."
+msgstr "「{name}」をリストから削除し、クラウド同期の紐付けを解除しました。ローカルファイルは保持されています。"
 
 #: src/hooks/useFileSystem.ts
 msgid "Removed \"{name}\" from the list."
 msgstr "「{name}」をリストから削除しました。"
 
 #: src/components/editor/EditorShell.tsx
+#: src/hooks/useCommands.ts
 msgid "Removed from favorites."
 msgstr "お気に入りから削除しました。"
 
-#: src/components/DesktopSettings.tsx
 #: src/components/sidebar/Sidebar.tsx
 msgid "Rename"
 msgstr "名前を変更"
@@ -1315,36 +1528,45 @@ msgid "Rename to:"
 msgstr "次の名前に変更："
 
 #: src/hooks/useFileSystem.ts
-msgid "Renamed"
-msgstr "名前を変更しました"
+msgid "Renamed {from} → {to}"
+msgstr "名前を変更しました {from} → {to}"
+
+#: src/hooks/useFileSystem.ts
+msgid "Renamed folder to {toRelativePath}."
+msgstr "フォルダー名を {toRelativePath} に変更しました。"
 
 #: src/components/modals/DeviceAuthWaiting.tsx
 msgid "Reopen browser"
-msgstr ""
+msgstr "ブラウザーを再度開く"
 
 #: src/components/editor/FindBar.tsx
 msgid "Replace"
-msgstr ""
+msgstr "置換"
 
 #: src/components/editor/FindBar.tsx
 msgid "Replace with"
-msgstr ""
+msgstr "置換後の文字列"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Republish"
 msgstr "再公開"
 
-#: src/components/editor/ZoomIndicator.tsx
-#~ msgid "Reset zoom"
-#~ msgstr "ズームをリセット"
+#: src/app/App.tsx
+msgid "Resize sidebar"
+msgstr "サイドバーの幅を変更"
 
-#: src/components/modals/AccountDialog.tsx
+#. placeholder {0}: document.relativePath
+#: src/hooks/useCloudSync.ts
+msgid "Resolved conflict in {0}."
+msgstr "{0} の競合を解消しました。"
+
+#: src/components/SettingsTools.tsx
 msgid "Restart your terminal to pick up the updated PATH."
 msgstr "更新された PATH を反映するにはターミナルを再起動してください。"
 
 #: src/components/layout/UpdateBanner.tsx
 msgid "Restarting to finish update…"
-msgstr ""
+msgstr "更新を完了するため再起動しています…"
 
 #: src/components/sidebar/Sidebar.tsx
 msgid "Restore"
@@ -1354,15 +1576,18 @@ msgstr "復元"
 msgid "Restore queued. Will sync on next push."
 msgstr "復元をキューに入れました。次のプッシュ時に同期されます。"
 
+#: src/hooks/useFileSystem.ts
+msgid "Restored from trash."
+msgstr "ゴミ箱から復元しました。"
+
 #: src/components/layout/UpdateBanner.tsx
 msgid "Retry"
-msgstr ""
+msgstr "再試行"
 
 #: src/hooks/useFileSystem.ts
 msgid "Review linked notes"
 msgstr "参照元を確認"
 
-#: src/components/DesktopSettings.tsx
 #: src/components/editor/EditorShell.tsx
 msgid "Save"
 msgstr "保存"
@@ -1374,9 +1599,6 @@ msgstr "コピーを保存"
 #: src/components/modals/DiskConflictDialog.tsx
 msgid "Save a copy and reload"
 msgstr "コピーを保存して再読み込み"
-
-#~ msgid "Save as template"
-#~ msgstr ""
 
 #: src/components/editor/EditorShell.tsx
 msgid "Save as…"
@@ -1391,32 +1613,26 @@ msgid "Save your untitled document into the vault"
 msgstr "無題ドキュメントを金庫に保存"
 
 #. placeholder {0}: basename(selected)
+#. placeholder {0}: state.currentRelativePath || basename(state.currentPath)
 #: src/hooks/useFileSystem.ts
 msgid "Saved {0}."
-msgstr ""
+msgstr "{0} を保存しました。"
 
 #: src/hooks/useFileSystem.ts
 msgid "Saved {trimmed}."
-msgstr ""
+msgstr "{trimmed} を保存しました。"
+
+#: src/app/App.tsx
+msgid "Saved & merged with cloud changes."
+msgstr "保存してクラウドの変更を統合しました。"
 
 #: src/components/modals/DiskConflictDialog.tsx
-msgid "Saved a separate copy."
-msgstr "コピーを保存しました。"
+msgid "Saved a separate copy. {path}"
+msgstr "別のコピーを {path} に保存しました。"
 
 #: src/hooks/useFileSystem.ts
 msgid "Saving..."
-msgstr ""
-
-#~ msgid "Search cards"
-#~ msgstr ""
-
-#: src/components/modals/CommandPalette.tsx
-#~ msgid "Search commands"
-#~ msgstr "コマンドを検索"
-
-#: src/components/modals/CommandPalette.tsx
-#~ msgid "Search commands..."
-#~ msgstr "コマンドを検索..."
+msgstr "保存中..."
 
 #: src/components/sidebar/Sidebar.tsx
 msgid "Search files..."
@@ -1430,12 +1646,7 @@ msgstr "Markdown ファイルを選択"
 msgid "Select destination for \"{sourceName}\""
 msgstr "\"{sourceName}\" の移動先を選択"
 
-#~ msgid "Set as done column"
-#~ msgstr ""
-
-#~ msgid "Set WIP limit"
-#~ msgstr ""
-
+#: src/app/App.tsx
 #: src/components/DesktopSettings.tsx
 #: src/components/layout/Header.tsx
 #: src/components/sidebar/Sidebar.tsx
@@ -1448,39 +1659,24 @@ msgstr "エクスプローラーで表示"
 
 #: src/components/editor/FindBar.tsx
 msgid "Show replace"
-msgstr ""
+msgstr "置換を表示"
 
 #: src/components/layout/Header.tsx
 msgid "Sign in"
 msgstr "サインイン"
 
-#~ msgid "Sort: Due"
-#~ msgstr ""
-
-#~ msgid "Sort: Manual"
-#~ msgstr ""
-
-#~ msgid "Sort: Priority"
-#~ msgstr ""
-
-#~ msgid "Sort: Title"
-#~ msgstr ""
-
 #: src/components/modals/DeviceAuthWaiting.tsx
 msgid "Start again"
-msgstr ""
+msgstr "最初からやり直す"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Start cloud sync"
 msgstr "クラウド同期を開始"
 
-#: src/components/modals/AccountDialog.tsx
 #: src/components/modals/SyncPromptDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Start sync"
 msgstr "同期を開始"
-
-#~ msgid "Status"
-#~ msgstr ""
 
 #: src/components/modals/SyncPromptDialog.tsx
 msgid "Sync \"{vaultName}\" to cloud?"
@@ -1495,17 +1691,37 @@ msgstr "変更を同期してから、ノートの名前を変更してくださ
 msgid "Sync Conflicts ({0})"
 msgstr "同期の競合（{0}）"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Sync current vault"
 msgstr "現在のボルトを同期"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Sync now"
 msgstr "今すぐ同期"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Sync this document before publishing."
 msgstr "公開する前にこのドキュメントを同期してください。"
+
+#: src/hooks/useCloudSync.ts
+msgid "Sync this vault before switching cloud workspaces."
+msgstr "クラウドワークスペースを切り替える前にこの保管庫を同期してください。"
+
+#. placeholder {0}: state.workspace.name
+#. placeholder {1}: workspace.name
+#: src/hooks/useCloudSync.ts
+msgid "Synced \"{0}\" to cloud workspace {1}."
+msgstr "「{0}」をクラウドワークスペース {1} に同期しました。"
+
+#. placeholder {0}: pushData.accepted
+#. placeholder {1}: binding.workspaceName
+#: src/hooks/useCloudSync.ts
+msgid "Synced {0} change(s) with cloud workspace {1}."
+msgstr "クラウドワークスペース {1} と {0} 件の変更を同期しました。"
+
+#: src/hooks/useCloudSync.ts
+msgid "Syncing vault..."
+msgstr "保管庫を同期しています…"
 
 #. placeholder {0}: activeCloudBinding.workspaceName
 #: src/components/sidebar/Sidebar.tsx
@@ -1514,10 +1730,7 @@ msgstr "{0} と同期中。"
 
 #: src/components/editor/SlashMenu.tsx
 msgid "Table"
-msgstr ""
-
-#~ msgid "Tags"
-#~ msgstr ""
+msgstr "表"
 
 #: src/components/editor/EditorShell.tsx
 #: src/components/editor/SlashMenu.tsx
@@ -1528,53 +1741,55 @@ msgstr "タスクリスト"
 msgid "Template name"
 msgstr "テンプレート名"
 
-#~ msgid "Templates"
-#~ msgstr ""
-
 #: src/components/BoardView.tsx
 msgid "The latest board snapshot could not be loaded. Editing is disabled until "
 "refresh succeeds."
-msgstr ""
+msgstr "最新のボードを読み込めませんでした。更新が成功するまで編集できません。"
 
 #: src/components/editor/EditorShell.tsx
 msgid "The public snapshot is behind the current document."
 msgstr "公開スナップショットが現在のドキュメントより古くなっています。"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Then run `jtype login` to sign in."
 msgstr "その後 `jtype login` を実行してサインインします。"
 
 #: src/components/BoardView.tsx
 msgid "This board is read-only."
-msgstr ""
+msgstr "このボードは読み取り専用です。"
 
 #: src/components/modals/DeleteFolderDialog.tsx
 msgid "This folder is empty."
 msgstr "このフォルダーは空です。"
 
-#: src/components/editor/ResourceViewer.tsx
-#~ msgid "This PDF can not be previewed inline."
-#~ msgstr ""
+#: src/components/modals/SyncPromptDialog.tsx
+msgid "this vault"
+msgstr "この保管庫"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/hooks/useCloudSync.ts
+msgid "This vault is in local mode. Enable cloud sync from Settings to sync."
+msgstr "この保管庫はローカルモードです。設定からクラウド同期を有効にしてください。"
+
+#: src/components/SettingsTools.tsx
 msgid "This vault is local-only. You can keep working without cloud sync or "
 "enable it below."
 msgstr "このボルトはローカル専用です。クラウド同期なしで作業を続けるか、下で有効にできます。"
+
+#: src/hooks/useCloudSync.ts
+msgid "This vault is now in local mode."
+msgstr "この保管庫をローカルモードにしました。"
 
 #: src/components/modals/SyncPromptDialog.tsx
 msgid "This vault is now local-only."
 msgstr "このボルトはローカル専用になりました。"
 
-#~ msgid "Title"
-#~ msgstr ""
+#: src/hooks/useFileSystem.ts
+msgid "To do"
+msgstr "未着手"
 
 #: src/components/sidebar/Sidebar.tsx
 msgid "Toggle favorite"
 msgstr "お気に入りの切り替え"
-
-#: src/components/modals/AccountDialog.tsx
-#~ msgid "Tools"
-#~ msgstr "ツール"
 
 #: src/components/modals/NewResourceDialog.tsx
 msgid "Track work in columns and cards"
@@ -1584,19 +1799,19 @@ msgstr "列とカードで作業を管理"
 msgid "Trash"
 msgstr "ゴミ箱"
 
-#~ msgid "Unassigned"
-#~ msgstr ""
+#: src/hooks/useFileSystem.ts
+msgid "Trash emptied."
+msgstr "ゴミ箱を空にしました。"
 
 #: src/components/modals/CommandPalette.tsx
 msgid "Unavailable"
 msgstr "利用不可"
 
 #: src/app/App.tsx
-#: src/hooks/useCommands.ts
 msgid "Undo rename"
 msgstr "名前の変更を元に戻す"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Uninstall jtype CLI"
 msgstr "jtype CLI をアンインストール"
 
@@ -1610,7 +1825,7 @@ msgstr "未保存"
 
 #: src/components/editor/EditorShell.tsx
 #: src/components/layout/Header.tsx
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Unsaved changes"
 msgstr "未保存の変更"
 
@@ -1618,40 +1833,59 @@ msgstr "未保存の変更"
 msgid "Unsaved draft"
 msgstr "未保存の下書き"
 
-#~ msgid "Unset done column"
-#~ msgstr ""
-
 #: src/components/editor/EditorShell.tsx
 #: src/components/layout/Header.tsx
 msgid "Untitled"
 msgstr "無題"
 
-#~ msgid "Untitled card"
-#~ msgstr ""
-
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
+#: src/hooks/useCloudSync.ts
 msgid "Untitled workspace"
 msgstr "無題のワークスペース"
 
 #: src/components/layout/UpdateBanner.tsx
 msgid "Update & restart"
-msgstr ""
+msgstr "更新して再起動"
 
 #: src/components/layout/UpdateBanner.tsx
 msgid "Update to {newVersion}"
-msgstr ""
+msgstr "{newVersion} に更新"
 
 #: src/components/layout/WelcomeScreen.tsx
 msgid "Use default vault"
 msgstr "デフォルトボルトを使用"
 
+#. placeholder {0}: state.currentRelativePath || basename(state.currentPath)
+#: src/hooks/useFileSystem.ts
+msgid "Use the document heading or filename to stage title metadata for {0}."
+msgstr "見出しまたはファイル名から {0} のタイトル情報を提案します。"
+
 #: src/components/editor/EditorShell.tsx
 msgid "Use the print dialog to save as PDF."
 msgstr "印刷ダイアログを使用して PDF として保存します。"
 
+#: src/components/layout/VaultHome.tsx
 #: src/components/layout/WelcomeScreen.tsx
 msgid "Vault"
 msgstr "ボルト"
+
+#. placeholder {0}: String(error)
+#: src/hooks/useCloudSync.ts
+msgid "Vault bindings unavailable: {0}"
+msgstr "保管庫の紐付けを取得できません（{0}）"
+
+#: src/hooks/useCloudSync.ts
+msgid "Vault changed during sync"
+msgstr "同期中に保管庫が切り替わりました"
+
+#: src/hooks/useFileSystem.ts
+msgid "Vault opened and .jtype metadata created."
+msgstr "保管庫を開き、.jtype メタデータを作成しました。"
+
+#: src/app/App.tsx
+#: src/hooks/useFileSystem.ts
+msgid "Vault opened."
+msgstr "保管庫を開きました。"
 
 #: src/components/layout/VaultHome.tsx
 msgid "Vault ready"
@@ -1663,37 +1897,44 @@ msgstr "ボルトルート"
 
 #: src/components/modals/DeviceAuthWaiting.tsx
 msgid "Verification code expired"
-msgstr ""
+msgstr "確認コードの期限が切れました"
+
+#: src/hooks/useCommands.ts
+msgid "Verifying cloud sync…"
+msgstr "クラウド同期を確認中…"
+
+#: src/components/modals/NewResourceDialog.tsx
+msgid "View existing notes"
+msgstr "既存のノートからビューを作成"
 
 #: src/components/editor/EditorShell.tsx
 msgid "View published page"
 msgstr "公開ページを表示"
 
+#: src/hooks/useCommands.ts
+msgid "Viewer access is read-only"
+msgstr "閲覧者は読み取り専用です"
+
+#: src/app/App.tsx
+#: src/components/SettingsTools.tsx
 #: src/components/sidebar/Sidebar.tsx
+#: src/hooks/useFileSystem.ts
 msgid "Viewer access is read-only."
 msgstr "ビューアーアクセスは読み取り専用です。"
 
-#. placeholder {0}: state.oauthUserCode
-#: src/components/modals/AccountDialog.tsx
-#~ msgid "Waiting for browser authorization (code {0})..."
-#~ msgstr "ブラウザ認証を待機中（コード {0}）..."
-
 #: src/components/modals/DeviceAuthWaiting.tsx
 msgid "Waiting for web confirmation"
-msgstr ""
+msgstr "Web での確認待ち"
 
 #: src/components/modals/DeviceAuthWaiting.tsx
 msgid "Web confirmation"
-msgstr ""
+msgstr "Web で確認"
 
 #: src/components/BoardView.tsx
 msgid "WIP limit (blank to clear)"
 msgstr "WIP 制限（解除する場合は空欄）"
 
-#~ msgid "WIP limit {0}"
-#~ msgstr ""
-
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Working…"
 msgstr "処理中…"
 
@@ -1701,14 +1942,15 @@ msgstr "処理中…"
 msgid "Workspace files"
 msgstr "ワークスペースファイル"
 
-#~ msgid "Write"
-#~ msgstr ""
-
 #: src/hooks/useDraftCloseGuard.ts
 msgid "You have an unsaved draft. Discard it and close?"
 msgstr "未保存の下書きがあります。破棄して閉じますか？"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/app/App.tsx
+msgid "You have been removed from this cloud workspace. Local files were kept."
+msgstr "このクラウドワークスペースから削除されました。ローカルファイルは保持されています。"
+
+#: src/components/SettingsTools.tsx
 msgid "You have unsaved changes. Switching cloud workspace before saving may cause "
 "conflicts.\n"
 "\n"
@@ -1717,9 +1959,10 @@ msgstr "未保存の変更があります。保存する前にクラウドワー
 "\n"
 "続けますか？"
 
-#: src/components/modals/AccountDialog.tsx
-#~ msgid "your account"
-#~ msgstr "あなたのアカウント"
+#: src/hooks/useCloudSync.ts
+msgid "You no longer have access to this cloud workspace. Local files were "
+"kept."
+msgstr "このクラウドワークスペースへのアクセス権がなくなりました。ローカルファイルは保持されています。"
 
 #: src/components/modals/DiskConflictDialog.tsx
 msgid "Your edits"
@@ -1728,61 +1971,3 @@ msgstr "編集中の内容"
 #: src/components/editor/EditorShell.tsx
 msgid "Your rendered document will appear here."
 msgstr "レンダリングされたドキュメントがここに表示されます。"
-
-#: src/components/editor/ZoomIndicator.tsx
-#~ msgid "Zoom in"
-#~ msgstr "拡大"
-
-#: src/components/editor/ZoomIndicator.tsx
-#~ msgid "Zoom out"
-#~ msgstr "縮小"
-
-#. placeholder {0}: item.name
-#: src/components/layout/WelcomeScreen.tsx
-#~ msgid "从列表移除「{0}」?"
-#~ msgstr ""
-
-#: src/components/layout/WelcomeScreen.tsx
-#~ msgid "移除 vault"
-#~ msgstr ""
-
-#: src/hooks/useFileSystem.ts
-msgid "Cloud request failed"
-msgstr "クラウドへのリクエストが失敗しました"
-
-#: src/hooks/useCloudSync.ts
-msgid "Different local and cloud files share this name. Rename the local file "
-"before syncing."
-msgstr ""
-
-#: src/hooks/useFileSystem.ts
-msgid "Draft changed during save. Check the new file."
-msgstr "保存中に下書きが変わりました。新しいファイルを確認してください。"
-
-#: src/hooks/useCommands.ts
-msgid "No entry selected"
-msgstr "項目が選択されていません"
-
-#: src/hooks/useCommands.ts
-msgid "No file open"
-msgstr "ファイルが開かれていません"
-
-#: src/hooks/useCommands.ts
-msgid "Open a Markdown file"
-msgstr "Markdown ファイルを開いてください"
-
-#: src/hooks/useCommands.ts
-msgid "Open a vault first"
-msgstr "先に保管庫を開いてください"
-
-#: src/hooks/useCommands.ts
-msgid "Viewer access is read-only"
-msgstr "閲覧者は読み取り専用です"
-
-#: src/components/modals/NewResourceDialog.tsx
-msgid "Filter existing notes without changing them"
-msgstr "既存のノートを変更せずに絞り込む"
-
-#: src/components/modals/NewResourceDialog.tsx
-msgid "View existing notes"
-msgstr "既存のノートからビューを作成"

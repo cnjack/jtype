@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useEffect, useRef, useState } from "react";
 import { Trans } from "@lingui/react/macro";
 import { parse as parseYaml } from "yaml";
@@ -14,7 +15,7 @@ export interface SwaggerViewProps {
 
 function parseSpec(content: string): unknown {
   const text = content.trim();
-  if (!text) throw new Error("Empty specification.");
+  if (!text) throw new Error(t`Empty specification.`);
   if (text.startsWith("{") || text.startsWith("[")) {
     return JSON.parse(text);
   }

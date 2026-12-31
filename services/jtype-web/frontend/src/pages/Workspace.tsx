@@ -1,3 +1,4 @@
+import { roleLabel, statusLabel, displayError } from "@shared/i18n/labels";
 import { ReadingTabs, OpenBeside, ReferencePane, FocusAction } from "@shared/components/Reading";
 import { useReading } from "@shared/hooks/useReading";
 import { planCloudRename } from '@shared/lib/cloudRename'
@@ -85,7 +86,8 @@ import {
   Cog6ToothIcon,
   Bars3Icon,
 } from '@heroicons/react/24/outline'
-import { t, plural } from '@lingui/core/macro'
+import type { MessageDescriptor } from '@lingui/core'
+import { msg, t, plural } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 
 // pdf.js is heavy — only load it when a PDF is actually opened.
@@ -160,8 +162,9 @@ export function Workspace() {
   const [query, setQuery] = useState('')
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set<string>())
   const [favoriteVersion, setFavoriteVersion] = useState(0)
-  const [staleWarning, setStaleWarning] = useState<{ editedBy: string; wasDirty: boolean } | null>(null)
-  const [statusMessage, setStatusMessage] = useState('')
+  const [staleWarning, setStaleWarning] = useState<{ editedBy?: string; conflict?: boolean; wasDirty: boolean } | null>(null)
+  const [status, setStatusMessage] = useState<string | MessageDescriptor | { error: unknown }>('')
+  const statusMessage = typeof status === 'string' ? status : 'error' in status ? displayError(status.error) : i18n._(status)
   const [createDialogOpen, setCreateDialogOpen] = useState(false)
   const [createDialogBaseDir, setCreateDialogBaseDir] = useState('')
   const { status: wsStatus, sessionId: wsSessionId, subscribe: wsSubscribe } = useWorkspaceSocket(workspace?.id)
@@ -275,7 +278,7 @@ export function Workspace() {
       setDomains(domainList)
       setWorkspaceName(ws.name === '.jtype' ? (ws.publishTitle || '') : ws.name)
       setPublishTitle(ws.publishTitle || ws.name)
-    }).catch(error => { if (!cancelled) setStatusMessage(String(error)) })
+    }).catch(error => { if (!cancelled) setStatusMessage({ error }) })
       .finally(() => { if (!cancelled) setLoading(false) })
     return () => { cancelled = true }
   }, [workspaceId, user, token])
@@ -343,7 +346,7 @@ export function Workspace() {
       })
     }, 120)
     return () => clearTimeout(timer)
-  }, [taskNote, selectedDoc, docContent, editorMode])
+  }, [taskNote, selectedDoc, docContent, editorMode, i18n.locale])
 
   const refreshWorkspace = useRef<((editedBy?: string) => void)>(() => {})
   refreshWorkspace.current = (editedBy) => {
@@ -364,7 +367,7 @@ export function Workspace() {
       if (!valid() || now.selectedDoc !== selectedDoc || now.loadedContentHash !== loadedContentHash ||
           doc.updatedClock < item.updatedClock || doc.contentHash === now.loadedContentHash) return
       if (pending || now.dirty || writing.current || now.docContent !== docContent) {
-        setStaleWarning({ editedBy: editedBy || 'another user', wasDirty: true })
+        setStaleWarning({ editedBy: editedBy || undefined, wasDirty: true })
         return
       }
       setDocContent(doc.content)
@@ -385,7 +388,7 @@ export function Workspace() {
             const curDoc = documents.find(d => d.id === selectedDoc)
             if (curDoc && event.relativePath === curDoc.relativePath) {
               if (dirty) {
-                setStaleWarning({ editedBy: event.editedBy || 'another user', wasDirty: true })
+                setStaleWarning({ editedBy: event.editedBy || undefined, wasDirty: true })
               } else {
                 api.getDocument(workspace.id, selectedDoc).then(doc => {
                   if (!sameSession() || active.current.workspaceId !== workspace.id || active.current.selectedDoc !== selectedDoc ||
@@ -404,7 +407,7 @@ export function Workspace() {
           if (selectedDoc) {
             const curDoc = documents.find(d => d.id === selectedDoc)
             if (curDoc && event.relativePath === curDoc.relativePath) {
-              setStatusMessage(t`This document was deleted by another user.`)
+              setStatusMessage(msg`This document was deleted by another user.`)
               setTimeout(() => setStatusMessage(''), 4000)
               if (active.current.dirty) break
               setSelectedDoc(null)
@@ -439,7 +442,7 @@ export function Workspace() {
         if (!sameSession() || now.workspaceId !== workspace.id || now.selectedDoc !== sent.documentId) return
         const newer = now.dirty || now.docContent !== sent.content
         if (newer && result.content !== sent.content) {
-          setStaleWarning({ editedBy: 'sync conflict', wasDirty: true })
+          setStaleWarning({ conflict: true, wasDirty: true })
           return
         }
         if (!newer) setDocContent(result.content)
@@ -449,13 +452,13 @@ export function Workspace() {
       }).then(result => {
         if (!result || !sameSession() || active.current.workspaceId !== workspace.id) return
         if (result.conflicts.includes(active.current.selectedDoc ?? '')) {
-          setStaleWarning({ editedBy: 'sync conflict', wasDirty: true })
+          setStaleWarning({ conflict: true, wasDirty: true })
         }
         if (result.pushed) {
-          setStatusMessage(`${result.pushed} offline change(s) synced.`)
+          setStatusMessage(msg`${result.pushed} offline change(s) synced.`)
           void api.listDocuments(workspace.id).then(setDocuments).catch(() => {})
         }
-      }).catch(error => setStatusMessage(String(error)))
+      }).catch(error => setStatusMessage({ error }))
     }
     if (wsStatus === 'connected') retry()
     window.addEventListener('online', retry)
@@ -530,9 +533,9 @@ export function Workspace() {
         setLoadedContentHash(currentNote.contentHash)
       }
       void api.listFolders(workspaceId).then(result => { if (inWorkspace()) setFolders(result) }).catch(() => {})
-      setStatusMessage(t`Renamed` + ' ' + from + ' → ' + to)
+      setStatusMessage(msg`Renamed ${from} → ${to}`)
     } catch (err) {
-      if (inWorkspace()) setStatusMessage(t`Rename failed. Refresh and check both paths.` + ' ' + String(err))
+      if (inWorkspace()) setStatusMessage(msg`Rename failed. Refresh and check both paths. ${String(err)}`)
     }
   }
 
@@ -550,8 +553,9 @@ export function Workspace() {
     if (!valid() || !sameSession() || seq !== opening.current || active.current.workspaceId !== workspaceId || active.current.user !== user ||
         active.current.docContent !== start.docContent || active.current.selectedDoc !== start.selectedDoc) return
     const offline = pending?.content === doc.content ? null : pending
-    setStaleWarning(offline && offline.baseContentHash !== doc.contentHash ? { editedBy: 'sync conflict', wasDirty: true } : null)
+    setStaleWarning(offline && offline.baseContentHash !== doc.contentHash ? { conflict: true, wasDirty: true } : null)
     setSelectedBlob(null)
+    setStatusMessage('')
     setSelectedDoc(docId)
     setDocContent(offline?.content ?? doc.content)
     setLoadedContentHash(offline?.baseContentHash ?? doc.contentHash)
@@ -595,6 +599,7 @@ export function Workspace() {
     const seq = ++opening.current
     if (!(await flushNote()) || !valid() || seq !== opening.current || !sameSession() || active.current.workspaceId !== workspaceId) return
     setSelectedDoc(null)
+    setStatusMessage('')
     setSelectedBlob(relativePath)
     setDirty(false)
     return true
@@ -609,7 +614,7 @@ export function Workspace() {
       try {
         await api.uploadBlob(workspaceId, name, file)
       } catch (err) {
-        setStatusMessage(t`Import failed` + `: ${String((err as Error)?.message || err)}`)
+        setStatusMessage(msg`Import failed: ${String(err)}`)
         setTimeout(() => setStatusMessage(''), 4000)
       }
     }
@@ -639,7 +644,7 @@ export function Workspace() {
     if (!sameSession()) { setExpired(true); return false }
     if (!workspaceId || !selectedDoc || workspace?.id !== workspaceId || reconciling) return false
     if (!canEditContent) {
-      setStatusMessage(t`Viewer access is read-only.`)
+      setStatusMessage(msg`Viewer access is read-only.`)
       return false
     }
     const doc = documents.find(d => d.id === selectedDoc)
@@ -669,7 +674,7 @@ export function Workspace() {
         await saveOffline(selectedDoc, doc.relativePath, content, loadedContentHash, loadedContent)
         if (!sameNote()) return false
         if (active.current.docContent === content) setDirty(false)
-        setStatusMessage(t`Saved offline. Will sync when reconnected.`)
+        setStatusMessage(msg`Saved offline. Will sync when reconnected.`)
         return false
       }
       if (!sameNote()) return false
@@ -693,7 +698,7 @@ export function Workspace() {
       }).catch(() => {})
       return unchanged
     } catch (error) {
-      if (sameNote()) setStatusMessage(String(error))
+      if (sameNote()) setStatusMessage({ error })
       return false
     }
   }
@@ -705,7 +710,7 @@ export function Workspace() {
 
   function openCreateDialog(baseDir = '') {
     if (!canEditContent) {
-      setStatusMessage(t`Viewer access is read-only.`)
+      setStatusMessage(msg`Viewer access is read-only.`)
       setTimeout(() => setStatusMessage(''), 3000)
       return
     }
@@ -717,7 +722,7 @@ export function Workspace() {
     if (!workspaceId || !canEditContent || workspace?.id !== workspaceId || !sameSession()) return
     const relativePath = quickName(baseDir ? `${baseDir.replace(/\/+$/, '')}/${name.trim()}` : name)
     if (!relativePath) {
-      setStatusMessage(t`Invalid document name`)
+      setStatusMessage(msg`Invalid document name`)
       return
     }
     await createResource(relativePath, '')
@@ -743,7 +748,7 @@ export function Workspace() {
         requestAnimationFrame(() => editorRef.current?.focus())
       }
     } catch (error) {
-      if (allowed()) setStatusMessage(String(error))
+      if (allowed()) setStatusMessage({ error })
     }
   }
 
@@ -769,9 +774,9 @@ export function Workspace() {
         title: base,
         groupBy: 'status',
         columns: [
-          { key: 'todo', name: 'To do' },
-          { key: 'doing', name: 'Doing' },
-          { key: 'done', name: 'Done' },
+          { key: 'todo', name: t`To do` },
+          { key: 'doing', name: t`Doing` },
+          { key: 'done', name: t`Done` },
         ],
         doneColumn: 'done',
       },
@@ -877,7 +882,7 @@ export function Workspace() {
   async function publishDocumentsByIds(docIds: string[]) {
     if (!workspaceId || docIds.length === 0) return
     if (!canEditContent) {
-      setStatusMessage(t`Viewer access is read-only.`)
+      setStatusMessage(msg`Viewer access is read-only.`)
       setTimeout(() => setStatusMessage(''), 3000)
       return
     }
@@ -892,7 +897,7 @@ export function Workspace() {
       }
       if (selectedDoc && uniqueIds.includes(selectedDoc)) await refreshPublishState(selectedDoc, selectedResult)
       setDocuments(await api.listDocuments(workspaceId))
-      setStatusMessage(uniqueIds.length === 1 ? t`Document published.` : t`${uniqueIds.length} documents published.`)
+      setStatusMessage(uniqueIds.length === 1 ? msg`Document published.` : msg`${uniqueIds.length} documents published.`)
       setTimeout(() => setStatusMessage(''), 3000)
     } finally {
       setSaving(false)
@@ -916,7 +921,7 @@ export function Workspace() {
       }
       if (selectedDoc && uniqueIds.includes(selectedDoc)) await refreshPublishState(selectedDoc)
       setDocuments(await api.listDocuments(workspaceId))
-      setStatusMessage(uniqueIds.length === 1 ? t`Document unpublished.` : t`${uniqueIds.length} documents unpublished.`)
+      setStatusMessage(uniqueIds.length === 1 ? msg`Document unpublished.` : msg`${uniqueIds.length} documents unpublished.`)
       setTimeout(() => setStatusMessage(''), 3000)
     } finally {
       setSaving(false)
@@ -936,7 +941,7 @@ export function Workspace() {
   async function deleteDocument(docId: string) {
     if (!workspaceId) return
     if (!canEditContent) {
-      setStatusMessage(t`Viewer access is read-only.`)
+      setStatusMessage(msg`Viewer access is read-only.`)
       setTimeout(() => setStatusMessage(''), 3000)
       return
     }
@@ -1003,7 +1008,7 @@ export function Workspace() {
       replaceInEditor(placeholderUrl, asset.url)
     } catch (err) {
       replaceInEditor(placeholder + '\n', '')
-      setEditorNotice(t`Image upload failed` + `: ${String((err as Error)?.message || err)}`)
+      setEditorNotice(t`Image upload failed` + `: ${displayError(err)}`)
       window.setTimeout(() => setEditorNotice(''), 4000)
     }
   }, [workspaceId, canEditContent, replaceInEditor])
@@ -1051,6 +1056,7 @@ export function Workspace() {
   }, [treeContextMenu])
 
   const selectedDocument = selectedDoc ? documents.find(d => d.id === selectedDoc) ?? null : null
+  const openedPath = selectedBlob ?? selectedDocument?.relativePath
   const isBoardFile = selectedDocument ? isBoardPath(selectedDocument.relativePath) : false
   // Diagram resources (Mermaid/Draw.io/Excalidraw/Swagger) render in their own viewer.
   const isDiagramFile = selectedDocument ? isDiagramTextPath(selectedDocument.relativePath) : false
@@ -1136,7 +1142,7 @@ export function Workspace() {
       const [rows, notes, pdfList] = await Promise.all([
         api.listDocuments(workspaceId!), api.noteSnapshot(workspaceId!), api.listBlobs(workspaceId!).catch(() => undefined),
       ])
-      if (!valid() || !sameSession() || active.current.workspaceId !== workspaceId) throw new Error('Session changed')
+      if (!valid() || !sameSession() || active.current.workspaceId !== workspaceId) throw new Error(t`Session changed`)
       // A disconnected WebSocket must not hide a newly authorized match. A concurrent
       // save or refresh takes precedence over this list.
       const nextRevision = docRevision(rows)
@@ -1280,12 +1286,12 @@ export function Workspace() {
         { ...catalog['file.new'], run: createDocument },
         { ...catalog['file.save'], run: () => { void saveDocument() }, disabled: !selectedDoc || !dirty || saving,
           detail: saving ? t`Saving` : !dirty ? t`No unsaved changes` : '' },
-        edit('editor.bold', () => wrapSelection('**', '**', 'bold text')),
-        edit('editor.italic', () => wrapSelection('_', '_', 'italic text')),
-        edit('editor.link', () => wrapSelection('[', '](url)', 'link text')),
+        edit('editor.bold', () => wrapSelection('**', '**', t`bold text`)),
+        edit('editor.italic', () => wrapSelection('_', '_', t`italic text`)),
+        edit('editor.link', () => wrapSelection('[', '](url)', t`link text`)),
         edit('editor.code', () => wrapSelection('`', '`', 'code')),
         edit('insert.table', insertOrEditTable),
-        edit('insert.task', () => insertAtCursor('\n- [ ] Task\n')),
+        edit('insert.task', () => insertAtCursor(t`\n- [ ] Task\n`)),
       ] : []),
     ]
     return () => { liveCommands.current = [] }
@@ -1314,7 +1320,7 @@ export function Workspace() {
         onOpen={item => {
           if (!sameSession()) return
           const opening = item.id.startsWith('pdf:') ? openBlob(item.relativePath) : openDocument(item.id)
-          void opening.catch(error => setStatusMessage(String(error)))
+          void opening.catch(error => setStatusMessage({ error }))
         }}
         onCreate={canEditContent ? path => { void createDocumentWeb(path, '') } : undefined} />}
       {workspace && (
@@ -1593,7 +1599,7 @@ export function Workspace() {
               {workspaceId && canEditContent && <ConflictResolver workspaceId={workspaceId} onResolved={reloadDocumentsAndTrash} />}
               {staleWarning && (
                 <div className="bg-yellow-50 border-b border-yellow-200 px-4 py-2 flex items-center justify-between text-sm">
-                  <span><Trans>&#x26A0; Modified by {staleWarning.editedBy}{staleWarning.wasDirty ? '. You have unsaved changes.' : ''}</Trans></span>
+                  <span>{staleWarning.conflict ? t`Sync conflict. You have unsaved changes.` : staleWarning.wasDirty ? t`⚠ Modified by ${staleWarning.editedBy || t`another user`}. You have unsaved changes.` : t`⚠ Modified by ${staleWarning.editedBy || t`another user`}`}</span>
                   <div className="flex gap-2">
                     <button onClick={async () => {
                       if (!workspaceId || !selectedDocument) return
@@ -1607,7 +1613,7 @@ export function Workspace() {
                       setLoadedContent(doc.content)
                       setDirty(false)
                       setStaleWarning(null)
-                    }} className="text-red-600 hover:underline"><Trans>Reload{staleWarning.wasDirty ? ' (discard)' : ''}</Trans></button>
+                    }} className="text-red-600 hover:underline">{staleWarning.wasDirty ? t`Reload (discard)` : t`Reload`}</button>
                     {staleWarning.wasDirty && canEditContent && <button onClick={() => { void saveDocument() }} className="text-blue-600 hover:underline"><Trans>Save mine</Trans></button>}
                   </div>
                 </div>
@@ -1640,16 +1646,16 @@ export function Workspace() {
                   <Bars3Icon className="h-4 w-4" />
                 </button>
                 <UndoTask undo={tasks.undo} />
-                <EditorToolbarButton title={t`Bold (Ctrl+B)`} disabled={!canEditContent} tooltipProps={tooltipProps(t`Bold (Ctrl+B)`)} onClick={() => wrapSelection('**', '**', 'bold text')}>
+                <EditorToolbarButton title={t`Bold (Ctrl+B)`} disabled={!canEditContent} tooltipProps={tooltipProps(t`Bold (Ctrl+B)`)} onClick={() => wrapSelection('**', '**', t`bold text`)}>
                   <BoldIcon className="h-4 w-4" />
                 </EditorToolbarButton>
-                <EditorToolbarButton title={t`Italic (Ctrl+I)`} disabled={!canEditContent} tooltipProps={tooltipProps(t`Italic (Ctrl+I)`)} onClick={() => wrapSelection('_', '_', 'italic text')}>
+                <EditorToolbarButton title={t`Italic (Ctrl+I)`} disabled={!canEditContent} tooltipProps={tooltipProps(t`Italic (Ctrl+I)`)} onClick={() => wrapSelection('_', '_', t`italic text`)}>
                   <ItalicIcon className="h-4 w-4" />
                 </EditorToolbarButton>
-                <EditorToolbarButton title={t`Link (Ctrl+K)`} disabled={!canEditContent} tooltipProps={tooltipProps(t`Link (Ctrl+K)`)} onClick={() => wrapSelection('[', '](url)', 'link text')}>
+                <EditorToolbarButton title={t`Link (Ctrl+K)`} disabled={!canEditContent} tooltipProps={tooltipProps(t`Link (Ctrl+K)`)} onClick={() => wrapSelection('[', '](url)', t`link text`)}>
                   <LinkIcon className="h-4 w-4" />
                 </EditorToolbarButton>
-                <EditorToolbarButton title={t`Inline code`} disabled={!canEditContent} tooltipProps={tooltipProps(t`Inline code`)} onClick={() => wrapSelection('`', '`', 'code')}>
+                <EditorToolbarButton title={t`Inline code`} disabled={!canEditContent} tooltipProps={tooltipProps(t`Inline code`)} onClick={() => wrapSelection('`', '`', t`code`)}>
                   <CodeBracketIcon className="h-4 w-4" />
                 </EditorToolbarButton>
                 <EditorToolbarButton title={t`Insert table (Ctrl+Shift+T)`} disabled={!canEditContent} tooltipProps={tooltipProps(t`Insert table (Ctrl+Shift+T)`)} onClick={() => insertOrEditTable()}>
@@ -1664,7 +1670,7 @@ export function Workspace() {
                 <EditorToolbarButton title={t`Insert image`} disabled={!canEditContent} tooltipProps={tooltipProps(t`Insert image`)} onClick={() => imageInputRef.current?.click()}>
                   <PhotoIcon className="h-4 w-4" />
                 </EditorToolbarButton>
-                <EditorToolbarButton title={t`Task list`} disabled={!canEditContent} tooltipProps={tooltipProps(t`Task list`)} onClick={() => insertAtCursor('\n- [ ] Task\n')}>
+                <EditorToolbarButton title={t`Task list`} disabled={!canEditContent} tooltipProps={tooltipProps(t`Task list`)} onClick={() => insertAtCursor(t`\n- [ ] Task\n`)}>
                   <ClipboardDocumentListIcon className="h-4 w-4" />
                 </EditorToolbarButton>
                 <div className="ml-auto flex items-center gap-1 rounded-full bg-[#eef5f1] p-1">
@@ -1951,7 +1957,7 @@ export function Workspace() {
 
       <div id="operation-log" className="col-span-full flex min-w-0 items-center justify-between bg-transparent px-2 sm:px-5 pb-1.5 pt-1 text-xs text-[#6b7773]">
         {(sidebarCollapsed || focusMode) && <SettingsButton onOpen={openPreferences} />}
-        <span className="min-w-0 flex-1 truncate">{statusMessage || (selectedDoc ? `Opened ${documents.find(d => d.id === selectedDoc)?.relativePath || 'document'}.` : t`Select a document to edit.`)}</span>
+        <span className="min-w-0 flex-1 truncate">{statusMessage || (openedPath ? t`Opened ${openedPath}.` : t`Select a document to edit.`)}</span>
         <span className="flex min-w-0 items-center gap-1 sm:shrink-0 sm:gap-3">
           {zoomTarget && (prefs.showZoom || temporary) && (
             <ZoomControls target={zoomTarget} value={zoom} onAdjust={delta => adjustZoom(zoomTarget, delta)}
@@ -1979,9 +1985,9 @@ export function Workspace() {
           style={{ left: editorContextMenu.x, top: editorContextMenu.y }}
         >
           <SelectionActions tools={tools} close={() => setEditorContextMenu(null)} />
-          <button type="button" className="context-menu-button" onClick={() => { wrapSelection('**', '**', 'bold text'); setEditorContextMenu(null) }}><BoldIcon className="mr-2 h-3.5 w-3.5" /><Trans>Bold</Trans></button>
-          <button type="button" className="context-menu-button" onClick={() => { wrapSelection('_', '_', 'italic text'); setEditorContextMenu(null) }}><ItalicIcon className="mr-2 h-3.5 w-3.5" /><Trans>Italic</Trans></button>
-          <button type="button" className="context-menu-button" onClick={() => { wrapSelection('[', '](url)', 'link text'); setEditorContextMenu(null) }}><LinkIcon className="mr-2 h-3.5 w-3.5" /><Trans>Insert link</Trans></button>
+          <button type="button" className="context-menu-button" onClick={() => { wrapSelection('**', '**', t`bold text`); setEditorContextMenu(null) }}><BoldIcon className="mr-2 h-3.5 w-3.5" /><Trans>Bold</Trans></button>
+          <button type="button" className="context-menu-button" onClick={() => { wrapSelection('_', '_', t`italic text`); setEditorContextMenu(null) }}><ItalicIcon className="mr-2 h-3.5 w-3.5" /><Trans>Italic</Trans></button>
+          <button type="button" className="context-menu-button" onClick={() => { wrapSelection('[', '](url)', t`link text`); setEditorContextMenu(null) }}><LinkIcon className="mr-2 h-3.5 w-3.5" /><Trans>Insert link</Trans></button>
           <button type="button" className="context-menu-button" onClick={() => { insertOrEditTable(); setEditorContextMenu(null) }}><TableCellsIcon className="mr-2 h-3.5 w-3.5" /><Trans>Insert table</Trans></button>
           <button type="button" className="context-menu-button" onClick={() => { addMarkdownTableRow(); setEditorContextMenu(null) }}><TableCellsIcon className="mr-2 h-3.5 w-3.5" /><Trans>Add table row below</Trans></button>
           <button type="button" className="context-menu-button" onClick={() => { insertAtCursor('\n$$\nE = mc^2\n$$\n'); setEditorContextMenu(null) }}><VariableIcon className="mr-2 h-3.5 w-3.5" /><Trans>Insert formula</Trans></button>
@@ -2330,7 +2336,7 @@ function MembersPanel({
         setPendingInvites(invites)
       }
     } catch (err) {
-      setInviteMessage(err instanceof Error ? err.message : t`Failed to create invite.`)
+      setInviteMessage(displayError(err, t`Failed to create invite.`))
     }
   }
 
@@ -2359,7 +2365,7 @@ function MembersPanel({
       await api.leaveWorkspace(workspace.id)
       navigate('/workspaces', { replace: true })
     } catch (err) {
-      setActionMessage(err instanceof Error ? err.message : t`Failed to leave workspace.`)
+      setActionMessage(displayError(err, t`Failed to leave workspace.`))
       setTimeout(() => setActionMessage(''), 4000)
     }
   }
@@ -2372,7 +2378,7 @@ function MembersPanel({
       navigate('/workspaces', { replace: true })
       onWorkspaceDeleted?.()
     } catch (err) {
-      setActionMessage(err instanceof Error ? err.message : t`Failed to delete workspace.`)
+      setActionMessage(displayError(err, t`Failed to delete workspace.`))
       setTimeout(() => setActionMessage(''), 4000)
     }
   }
@@ -2401,7 +2407,7 @@ function MembersPanel({
           />
           <Menu as="div" className="relative">
             <MenuButton type="button" className="sidebar-action gap-1 capitalize">
-              {inviteRole}
+              {roleLabel(inviteRole)}
               <ChevronDownIcon className="h-3.5 w-3.5" />
             </MenuButton>
             <MenuItems className="absolute right-0 top-9 z-20 w-36 overflow-hidden rounded-xl border border-black/[0.06] bg-white shadow-xl">
@@ -2413,7 +2419,7 @@ function MembersPanel({
                     onClick={() => setInviteRole(r)}
                   >
                     {inviteRole === r && <CheckIcon className="h-3.5 w-3.5 text-brand" />}
-                    <span className={inviteRole === r ? 'text-brand font-semibold' : ''}>{r}</span>
+                    <span className={inviteRole === r ? 'text-brand font-semibold' : ''}>{roleLabel(r)}</span>
                   </button>
                 </MenuItem>
               ))}
@@ -2454,8 +2460,8 @@ function MembersPanel({
             {pendingInvites.map(invite => (
               <div key={invite.inviteId} className="flex items-center gap-3 rounded-lg bg-[#f7faf8] px-3 py-2 text-sm">
                 <span className="min-w-0 flex-1 truncate text-zinc-600">{invite.email || <span className="text-zinc-400 italic"><Trans>no email</Trans></span>}</span>
-                <span className="shrink-0 text-xs capitalize text-zinc-500">{invite.role}</span>
-                <span className="shrink-0 text-xs text-zinc-400">{new Date(invite.createdAt).toLocaleDateString()}</span>
+                <span className="shrink-0 text-xs capitalize text-zinc-500">{roleLabel(invite.role)}</span>
+                <span className="shrink-0 text-xs text-zinc-400">{new Date(invite.createdAt).toLocaleDateString(document.documentElement.lang || undefined)}</span>
                 <button
                   type="button"
                   title={t`Revoke invite`}
@@ -2488,7 +2494,7 @@ function MembersPanel({
                 {canEdit && !isMe ? (
                   <Menu as="div" className="relative shrink-0">
                     <MenuButton type="button" className="flex items-center gap-1 rounded-md px-2 py-1 text-xs capitalize text-zinc-600 hover:bg-white hover:ring-1 hover:ring-black/[0.06]">
-                      {member.role}
+                      {roleLabel(member.role)}
                       <ChevronDownIcon className="h-3 w-3" />
                     </MenuButton>
                     <MenuItems className="absolute right-0 top-8 z-20 w-32 overflow-hidden rounded-xl border border-black/[0.06] bg-white shadow-xl">
@@ -2500,14 +2506,14 @@ function MembersPanel({
                             onClick={() => handleRoleChange(member.userId, r)}
                           >
                             {member.role === r && <CheckIcon className="h-3.5 w-3.5 text-brand" />}
-                            <span className={member.role === r ? 'text-brand font-semibold' : ''}>{r}</span>
+                            <span className={member.role === r ? 'text-brand font-semibold' : ''}>{roleLabel(r)}</span>
                           </button>
                         </MenuItem>
                       ))}
                     </MenuItems>
                   </Menu>
                 ) : (
-                  <span className="shrink-0 text-xs capitalize text-zinc-500">{member.role}</span>
+                  <span className="shrink-0 text-xs capitalize text-zinc-500">{roleLabel(member.role)}</span>
                 )}
                 {canEdit && !isMe && (
                   <button
@@ -2580,7 +2586,7 @@ function MembersPanel({
                       setActionMessage(t`Ownership transferred.`)
                       setTimeout(() => setActionMessage(''), 3000)
                     } catch (err) {
-                      setActionMessage(err instanceof Error ? err.message : t`Transfer failed.`)
+                      setActionMessage(displayError(err, t`Transfer failed.`))
                       setTimeout(() => setActionMessage(''), 4000)
                     }
                   }}
@@ -2959,7 +2965,7 @@ function DomainRow({
           <div className="mt-2 flex flex-wrap gap-2 text-xs">
             <Status label={verified ? t`DNS verified` : t`DNS pending`} tone={verified ? 'success' : 'pending'} />
             <Status label={isBound ? t`Bound here` : domain.workspaceName ? t`Bound to ${domain.workspaceName}` : t`Unbound`} tone={isBound ? 'success' : 'neutral'} />
-            <Status label={domain.sslStatus ? t`SSL ${domain.sslStatus}` : t`SSL not configured`} tone={domain.sslStatus ? 'success' : 'neutral'} />
+            <Status label={domain.sslStatus ? t`SSL ${statusLabel(domain.sslStatus)}` : t`SSL not configured`} tone={domain.sslStatus ? 'success' : 'neutral'} />
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -3023,8 +3029,8 @@ function formatBytes(bytes: number): string {
 
 function formatDateTime(value: string): string {
   const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return value || 'unknown'
-  return date.toLocaleString()
+  if (Number.isNaN(date.getTime())) return value || t`Unknown`
+  return date.toLocaleString(document.documentElement.lang || undefined)
 }
 
 function EditorToolbarButton({ title, disabled = false, onClick, tooltipProps, children }: { title: string; disabled?: boolean; onClick: () => void; tooltipProps?: React.HTMLAttributes<HTMLButtonElement>; children: React.ReactNode }) {
@@ -3063,7 +3069,7 @@ function WebPublishSection({
         </span>
       </div>
       {publishState?.publishedAt && (
-        <p className="mt-2 text-xs text-stone-500"><Trans>Published {new Date(publishState.publishedAt).toLocaleString()}</Trans></p>
+        <p className="mt-2 text-xs text-stone-500"><Trans>Published {new Date(publishState.publishedAt).toLocaleString(document.documentElement.lang || undefined)}</Trans></p>
       )}
       {hasUnpublishedChanges && (
         <p className="mt-2 text-xs text-amber-700"><Trans>The public snapshot is behind the current document.</Trans></p>
@@ -3418,7 +3424,7 @@ function WebDocExplorer({
       onFoldersChange(folderList)
       onDocumentsChange(docs)
     } catch (err) {
-      alert(String(err))
+      alert(displayError(err))
     }
   }
 
@@ -3865,8 +3871,8 @@ const WebTreeNodeRow = memo(function WebTreeNodeRow({
 
 function formatTrashTime(value: string | number): string {
   const ts = typeof value === 'string' ? new Date(value).getTime() : value * 1000
-  if (Number.isNaN(ts)) return 'Deleted'
-  return new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+  if (Number.isNaN(ts)) return t`Deleted`
+  return new Date(ts).toLocaleDateString(document.documentElement.lang || undefined, { month: 'short', day: 'numeric' })
 }
 
 function displayWorkspaceName(workspace: WorkspaceSummary | null): string {

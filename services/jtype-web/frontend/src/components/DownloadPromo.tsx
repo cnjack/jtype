@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useState } from 'react'
 import { XMarkIcon, ArrowDownTrayIcon } from '@heroicons/react/24/outline'
 import { Trans } from '@lingui/react/macro'
@@ -51,7 +52,7 @@ export function DownloadPromo() {
       <button
         type="button"
         onClick={() => setClosed(true)}
-        aria-label="Close"
+        aria-label={t`Close`}
         className="absolute -right-2.5 -top-2.5 flex h-7 w-7 items-center justify-center rounded-full bg-stone-700 text-white shadow-md hover:bg-stone-800"
       >
         <XMarkIcon className="h-4 w-4" />

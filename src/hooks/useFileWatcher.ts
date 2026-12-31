@@ -52,9 +52,10 @@ export function useFileWatcher(onExternalChange?: (changedPaths: string[]) => vo
         try {
           const { tauri: t } = await import("../lib/tauri");
           const { currentPath, currentRelativePath, isDirty, rootPath: currentRootPath } = latestStateRef.current;
-          if (!currentRootPath) return;
+          if (!mounted || currentRootPath !== rootPath) return;
 
           const workspace = await t.openWorkspace(currentRootPath);
+          if (!mounted || latestStateRef.current.rootPath !== rootPath) return;
           dispatch({ type: "UPDATE_WORKSPACE", workspace });
 
           const changedPaths = event.payload;
@@ -80,6 +81,7 @@ export function useFileWatcher(onExternalChange?: (changedPaths: string[]) => vo
             externalChanges.push(p);
           }
 
+          if (!mounted || latestStateRef.current.rootPath !== rootPath) return;
           if (externalChanges.length > 0 && onExternalChangeRef.current) {
             onExternalChangeRef.current(externalChanges);
           }

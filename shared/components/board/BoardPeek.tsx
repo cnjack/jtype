@@ -1,3 +1,4 @@
+import { displayError, priorityLabel } from "@shared/i18n/labels";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
@@ -121,7 +122,7 @@ export function BoardPeek({
       },
       (error) => {
         failedPatch.current = { ...(failedPatch.current ?? {}), ...patch };
-        setSaveError(error instanceof Error && error.message ? error.message : t`Could not save changes.`);
+        setSaveError(displayError(error, t`Could not save changes.`));
       },
     ).finally(() => {
       activeSaves.current.delete(request);
@@ -158,7 +159,7 @@ export function BoardPeek({
       setSaveError("");
     } catch (error) {
       failedAction.current = action;
-      setSaveError(error instanceof Error && error.message ? error.message : t`Could not save changes.`);
+      setSaveError(displayError(error, t`Could not save changes.`));
     } finally {
       closingRef.current = false;
       setClosing(false);
@@ -245,7 +246,7 @@ export function BoardPeek({
       .catch((error) => {
         if (!cancelled) {
           setCommentsLoading(false);
-          setCommentsError(error instanceof Error && error.message ? error.message : t`Could not load comments.`);
+          setCommentsError(displayError(error, t`Could not load comments.`));
         }
       });
     return () => {
@@ -276,7 +277,7 @@ export function BoardPeek({
       .catch((error) => {
         if (!cancelled) {
           setActivityLoading(false);
-          setActivityError(error instanceof Error ? error.message : t`Could not load activity.`);
+          setActivityError(displayError(error, t`Could not load activity.`));
         }
       });
     return () => {
@@ -859,7 +860,7 @@ export function BoardPeek({
             <PropertyRow icon={<FlagIcon className="h-4 w-4" />} label={<Trans>Priority</Trans>}>
               <ListboxSelect
                 value={draft.priority ?? "none"}
-                options={PRIORITIES.map((p) => ({ value: p, label: p }))}
+                options={PRIORITIES.map((p) => ({ value: p, label: priorityLabel(p) }))}
                 onChange={(v) => setField({ priority: v }, true)}
                 disabled={readOnly}
                 portalClassName={portalClassName}
@@ -1105,10 +1106,10 @@ function activityFieldLabel(field: string): string {
 function activityClientLabel(client: NonNullable<BoardActivityEvent["client"]>): string {
   if (client.label) return client.label;
   const labels: Record<string, string> = {
-    desktop: "Desktop",
-    web: "Web",
+    desktop: t`Desktop`,
+    web: t`Web`,
     mcp: "MCP",
-    system: "System",
+    system: t`System`,
   };
   return labels[client.kind.toLowerCase()] ?? client.kind;
 }

@@ -1,4 +1,4 @@
-import { t } from "@lingui/core/macro";
+import { msg, t } from "@lingui/core/macro";
 import { useCallback, useRef } from "react";
 import type { DocumentMove } from "@shared/lib/cloudRename";
 import { isMarkdownPath } from "@shared/lib/fileTypes";
@@ -55,7 +55,7 @@ export function useCloudSync() {
     const now = latest.current;
     const bound = currentVaultBinding(now.vaultBindings, binding.localVaultPath);
     if (now.workspace?.rootPath !== binding.localVaultPath || now.syncToken !== state.syncToken ||
-        bound?.workspaceId !== binding.workspaceId || now.vaultSettings[binding.localVaultPath]?.cloudSyncEnabled === false) throw new Error("Vault changed during sync");
+        bound?.workspaceId !== binding.workspaceId || now.vaultSettings[binding.localVaultPath]?.cloudSyncEnabled === false) throw new Error(t`Vault changed during sync`);
   };
 
   const getServiceUrl = useCallback(() => {
@@ -85,7 +85,7 @@ export function useCloudSync() {
       dispatch({ type: "SET_LOADING", isLoading: false });
       if (latest.current.syncToken) return null;
       dispatch({ type: "SET_OAUTH", deviceCode: start.deviceCode, userCode: start.userCode, startedAt: Date.now() });
-      dispatch({ type: "SET_STATUS", message: `Browser authorization opened. Use code ${start.userCode}.` });
+      dispatch({ type: "SET_STATUS", message: msg`Browser authorization opened. Use code ${start.userCode}.` });
       if (tauri.isAvailable) await openUrl(start.verificationUrl);
 
       // Only one poll can be in flight. Recheck after awaits as a cancelled
@@ -100,7 +100,7 @@ export function useCloudSync() {
         if (!poll.ok) {
           const reason = await poll.text();
           if (reason.includes("authorization pending")) continue;
-          throw new Error(`Authorization failed: ${reason}`);
+          throw new Error(t`Authorization failed: ${reason}`);
         }
         const auth = (await poll.json()) as AuthResponse;
         if (signal.aborted || latest.current.syncToken) return null;
@@ -110,7 +110,7 @@ export function useCloudSync() {
         dispatch({ type: "SET_SYNC_SESSION", token: auth.token, username: auth.username, siteUrl: auth.siteUrl, profile });
         if (tauri.isAvailable) await tauri.saveCloudProfile(profile);
         if (signal.aborted) return null;
-        dispatch({ type: "SET_STATUS", message: `Connected as ${auth.username}.` });
+        dispatch({ type: "SET_STATUS", message: msg`Connected as ${auth.username}.` });
         void httpRequest(`${serverUrl}/api/v1/workspaces`, {
           signal, headers: { Authorization: `Bearer ${auth.token}` },
         }).then(async response => {
@@ -126,7 +126,7 @@ export function useCloudSync() {
       if (!signal.aborted) {
         dispatch({ type: "CLEAR_OAUTH" });
         dispatch({ type: "SET_LOADING", isLoading: false });
-        dispatch({ type: "SET_STATUS", message: String(error) });
+        dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(error)}` });
         return undefined;
       }
     }
@@ -137,7 +137,7 @@ export function useCloudSync() {
     stopDevicePolling();
     dispatch({ type: "SET_LOADING", isLoading: false });
     dispatch({ type: "CLEAR_OAUTH" });
-    dispatch({ type: "SET_STATUS", message: "Browser authorization canceled." });
+    dispatch({ type: "SET_STATUS", message: msg`Browser authorization canceled.` });
   }, [dispatch]);
 
   // Reopen the browser at the device authorization page using the current user code.
@@ -156,7 +156,7 @@ export function useCloudSync() {
     if (tauri.isAvailable) {
       try { await tauri.saveCloudProfile({ serverUrl: state.serviceUrl, username: "", siteUrl: "", token: "", deviceId: state.cloudProfile?.deviceId ?? "" }); } catch { /* ignore */ }
     }
-    dispatch({ type: "SET_STATUS", message: "Disconnected from cloud account." });
+    dispatch({ type: "SET_STATUS", message: msg`Disconnected from cloud account.` });
   }, [dispatch, state.serviceUrl, state.cloudProfile]);
 
   const refreshCloudWorkspaces = useCallback(async () => {
@@ -203,8 +203,8 @@ export function useCloudSync() {
     dispatch({
       type: "SET_STATUS",
       message: statusCode === 404
-        ? "Cloud workspace was deleted. Local files were kept and this vault is now local-only."
-        : "You no longer have access to this cloud workspace. Local files were kept.",
+        ? msg`Cloud workspace was deleted. Local files were kept and this vault is now local-only.`
+        : msg`You no longer have access to this cloud workspace. Local files were kept.`,
     });
   }, [dispatch, state.workspace]);
 
@@ -320,21 +320,21 @@ export function useCloudSync() {
 
   const runSyncWorkspaceToWeb = useCallback(async (options: SyncWorkspaceOptions = {}): Promise<SyncPushDocument | undefined> => {
     if (!state.workspace) {
-      dispatch({ type: "SET_STATUS", message: "Open a vault before syncing." });
+      dispatch({ type: "SET_STATUS", message: msg`Open a vault before syncing.` });
       return;
     }
     if (!state.syncToken) {
-      dispatch({ type: "SET_STATUS", message: "Login or register before syncing." });
+      dispatch({ type: "SET_STATUS", message: msg`Login or register before syncing.` });
       return;
     }
     try {
       dispatch({ type: "SET_LOADING", isLoading: true });
       dispatch({ type: "SET_SYNC_STATUS", status: "syncing" });
-      if (!options.silent) dispatch({ type: "SET_STATUS", message: "Syncing vault..." });
+      if (!options.silent) dispatch({ type: "SET_STATUS", message: msg`Syncing vault...` });
 
       const vaultSettings = state.vaultSettings[state.workspace.rootPath];
       if (vaultSettings?.cloudSyncEnabled === false && !options.bindingOverride) {
-        dispatch({ type: "SET_STATUS", message: "This vault is in local mode. Enable cloud sync from Settings to sync." });
+        dispatch({ type: "SET_STATUS", message: msg`This vault is in local mode. Enable cloud sync from Settings to sync.` });
         dispatch({ type: "SET_SYNC_STATUS", status: "idle" });
         return;
       }
@@ -345,7 +345,7 @@ export function useCloudSync() {
         if (binding.workspaceRole === "viewer") {
           await pullCloudWorkspace(binding, options.skipRelativePath, undefined, new Set(), { reason: "viewer-read-only-sync" });
           await syncAssets(binding, true);
-          dispatch({ type: "SET_STATUS", message: `Pulled cloud workspace ${binding.workspaceName}. Viewer access is read-only.` });
+          dispatch({ type: "SET_STATUS", message: msg`Pulled cloud workspace ${binding.workspaceName}. Viewer access is read-only.` });
           dispatch({ type: "SET_SYNC_STATUS", status: "idle", success: true });
           return;
         }
@@ -456,7 +456,7 @@ export function useCloudSync() {
           await handleWorkspaceAccessLoss(binding, push.status);
           dispatch({ type: "SET_SYNC_STATUS", status: "idle" });
           if (options.propagateError) {
-            throw new Error(`Cloud workspace sync failed (${push.status}).`);
+            throw new Error(t`Cloud workspace sync failed (${push.status}).`);
           }
           return;
         }
@@ -521,8 +521,8 @@ export function useCloudSync() {
         await syncAssets(binding);
 
         const deleteCount = pushData.deletedPaths?.length ?? 0;
-        const deletionText = deleteCount > 0 ? ` ${deleteCount} moved to cloud trash.` : "";
-        dispatch({ type: "SET_STATUS", message: `Synced ${pushData.accepted} change(s) with cloud workspace ${binding.workspaceName}.${deletionText}` });
+        const deletionText = deleteCount > 0 ? [msg` ${deleteCount} moved to cloud trash.`] : [];
+        dispatch({ type: "SET_STATUS", message: [msg`Synced ${pushData.accepted} change(s) with cloud workspace ${binding.workspaceName}.`, ...deletionText] });
         dispatch({ type: "SET_SYNC_STATUS", status: "idle", success: true });
 
         if (options.skipRelativePath) {
@@ -532,11 +532,11 @@ export function useCloudSync() {
       }
 
       // No cloud workspace binding — cannot sync.
-      dispatch({ type: "SET_STATUS", message: "No cloud workspace bound. Open Account to connect a workspace first." });
+      dispatch({ type: "SET_STATUS", message: msg`No cloud workspace bound. Open Account to connect a workspace first.` });
       dispatch({ type: "SET_SYNC_STATUS", status: "offline" });
     } catch (error) {
       dispatch({ type: "SET_SYNC_STATUS", status: "offline" });
-      dispatch({ type: "SET_STATUS", message: String(error) });
+      dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(error)}` });
       if (options.propagateError) throw error;
     } finally {
       dispatch({ type: "SET_LOADING", isLoading: false });
@@ -634,11 +634,11 @@ export function useCloudSync() {
         const target = targets.get(move.documentId);
         const base = syncBases[from];
         const text = local.get(from);
-        if (!target || target.relativePath !== to) throw new Error("Incomplete cloud rename. Sync again.");
+        if (!target || target.relativePath !== to) throw new Error(t`Incomplete cloud rename. Sync again.`);
         // Check the destination before deciding whether this device ever
         // knew the source. A new binding can have unrelated files at both.
         if (local.has(to) && syncBases[to] === undefined && local.get(to) !== target.content) {
-          throw new Error("Local file occupies the renamed path: " + to);
+          throw new Error(t`Local file occupies the renamed path: ` + to);
         }
         if (text === undefined) continue;
         if (base == null && sinceClock === 0 && !identities.id(from)) {
@@ -649,7 +649,7 @@ export function useCloudSync() {
         if (base !== text || (identities.id(from) && identities.id(from) !== move.documentId) ||
             local.has(to) || (current.isDirty && [from,to].includes(current.currentRelativePath)) ||
             [from,to].includes(skipRelativePath ?? "")) {
-          throw new Error("Local changes conflict with a cloud rename: " + from + " → " + to);
+          throw new Error(t`Local changes conflict with a cloud rename: ` + from + " → " + to);
         }
         requireVault(binding);
         const edits = isMarkdownPath(from)
@@ -705,11 +705,11 @@ export function useCloudSync() {
         const baseContent = syncBases![cloudDoc.relativePath];
         const localId = identities.id(cloudDoc.relativePath);
         if (localId && localId !== cloudDoc.documentId && localContent !== baseContent) {
-          throw new Error("A different cloud document now uses this path: " + cloudDoc.relativePath);
+          throw new Error(t`A different cloud document now uses this path: ` + cloudDoc.relativePath);
         }
         if (baseContent == null && localContent != null && localContent !== cloudDoc.content &&
             moves.some(move => move.toRelativePath === cloudDoc.relativePath)) {
-          throw new Error("Local file occupies the renamed path: " + cloudDoc.relativePath);
+          throw new Error(t`Local file occupies the renamed path: ` + cloudDoc.relativePath);
         }
         // No common revision means neither copy can safely win. This can
         // happen after an offline or rejected creation at the same path.
@@ -1011,9 +1011,9 @@ export function useCloudSync() {
           ]);
         } catch { /* non-critical */ }
       }
-      dispatch({ type: "SET_STATUS", message: `Resolved conflict in ${document.relativePath}.` });
+      dispatch({ type: "SET_STATUS", message: msg`Resolved conflict in ${document.relativePath}.` });
     } catch (error) {
-      dispatch({ type: "SET_STATUS", message: String(error) });
+      dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(error)}` });
       throw error;
     }
   }, [dispatch, state.vaultBindings, state.workspace, state.syncToken, getServiceUrl]);
@@ -1028,7 +1028,7 @@ export function useCloudSync() {
         dispatch({ type: "SET_SYNC_SESSION", token: profile.token, username: profile.username, siteUrl: profile.siteUrl, profile });
       }
     } catch (error) {
-      dispatch({ type: "SET_STATUS", message: `Cloud profile unavailable: ${String(error)}` });
+      dispatch({ type: "SET_STATUS", message: msg`Cloud profile unavailable: ${String(error)}` });
     }
   }, [dispatch]);
 
@@ -1038,7 +1038,7 @@ export function useCloudSync() {
       const bindings = await tauri.listVaultBindings();
       dispatch({ type: "SET_VAULT_BINDINGS", bindings });
     } catch (error) {
-      dispatch({ type: "SET_STATUS", message: `Vault bindings unavailable: ${String(error)}` });
+      dispatch({ type: "SET_STATUS", message: msg`Vault bindings unavailable: ${String(error)}` });
     }
   }, [dispatch]);
 
@@ -1080,16 +1080,16 @@ export function useCloudSync() {
 
   const bindCurrentVaultToWorkspace = useCallback(async (workspace: CloudWorkspace) => {
     if (!state.workspace) {
-      dispatch({ type: "SET_STATUS", message: "Open a vault before binding a cloud workspace." });
+      dispatch({ type: "SET_STATUS", message: msg`Open a vault before binding a cloud workspace.` });
       return;
     }
-    const workspaceName = (workspace.name || workspace.slug || "Untitled workspace").replace(/^:/, "");
+    const workspaceName = (workspace.name || workspace.slug || t`Untitled workspace`).replace(/^:/, "");
     const currentBinding = currentVaultBinding(state.vaultBindings, state.workspace.rootPath);
     const isSwitch = Boolean(currentBinding && currentBinding.workspaceId !== workspace.id);
     const unpushed = isSwitch && await hasUnpushedLocalChanges();
     if (!stillCurrent()) return;
     if (unpushed) {
-      dispatch({ type: "SET_STATUS", message: "Sync this vault before switching cloud workspaces." });
+      dispatch({ type: "SET_STATUS", message: msg`Sync this vault before switching cloud workspaces.` });
       throw new Error("UNPUSHED_CHANGES");
     }
 
@@ -1115,7 +1115,7 @@ export function useCloudSync() {
     }
     dispatch({ type: "SET_VAULT_BINDINGS", bindings: nextBindings });
     await saveCurrentVaultSettings(cloudEnabledSettings);
-    dispatch({ type: "SET_STATUS", message: `Bound "${workspaceName}" to current vault.` });
+    dispatch({ type: "SET_STATUS", message: msg`Bound "${workspaceName}" to current vault.` });
   }, [dispatch, stillCurrent, refreshCommittedBinding, hasUnpushedLocalChanges, saveCurrentVaultSettings, state.vaultBindings, state.workspace]);
 
   const disconnectWorkspace = useCallback(async () => {
@@ -1128,26 +1128,26 @@ export function useCloudSync() {
     };
     if (!binding) {
       await saveCurrentVaultSettings(settings);
-      dispatch({ type: "SET_STATUS", message: "This vault is now in local mode." });
+      dispatch({ type: "SET_STATUS", message: msg`This vault is now in local mode.` });
       return;
     }
-    let persistenceWarning = "";
+    const persistenceWarnings: import("@lingui/core").MessageDescriptor[] = [];
     if (tauri.isAvailable) {
       await tauri.stopCloudListener().catch(() => undefined);
       if (!stillCurrent()) return;
       try {
         await tauri.unbindCloudWorkspace(binding.workspaceId, state.workspace.rootPath);
       } catch (error) {
-        persistenceWarning = ` Local binding persistence failed: ${String(error)}`;
+        persistenceWarnings.push(msg` Local binding persistence failed: ${String(error)}`);
       }
       try {
         await tauri.saveVaultSettings(state.workspace.rootPath, settings);
       } catch (error) {
-        persistenceWarning = ` Local sync settings persistence failed: ${String(error)}`;
+        persistenceWarnings.push(msg` Local sync settings persistence failed: ${String(error)}`);
       }
     }
     dispatch({ type: "DISCONNECT_WORKSPACE", workspaceId: binding.workspaceId, vaultPath: state.workspace.rootPath, settings });
-    dispatch({ type: "SET_STATUS", message: `Disconnected cloud sync. Local files were kept.${persistenceWarning}` });
+    dispatch({ type: "SET_STATUS", message: [msg`Disconnected cloud sync. Local files were kept.`, ...persistenceWarnings] });
   }, [dispatch, stillCurrent, saveCurrentVaultSettings, state.vaultBindings, state.workspace]);
 
   const autoCreateAndBindWorkspace = useCallback(async () => {
@@ -1158,7 +1158,7 @@ export function useCloudSync() {
     }
     try {
       dispatch({ type: "SET_LOADING", isLoading: true });
-      dispatch({ type: "SET_STATUS", message: "Creating cloud workspace..." });
+      dispatch({ type: "SET_STATUS", message: msg`Creating cloud workspace...` });
       const response = await httpRequest(`${getServiceUrl()}/api/v1/workspaces`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${state.syncToken}` },
@@ -1189,9 +1189,9 @@ export function useCloudSync() {
       if (latest.current.workspace?.rootPath !== binding.localVaultPath || latest.current.syncToken !== state.syncToken ||
           currentVaultBinding(latest.current.vaultBindings, binding.localVaultPath)?.workspaceId !== binding.workspaceId) return;
       await syncWorkspaceToWeb({ silent: true, bindingOverride: binding, propagateError: true });
-      dispatch({ type: "SET_STATUS", message: `Synced "${state.workspace.name}" to cloud workspace ${workspace.name}.` });
+      dispatch({ type: "SET_STATUS", message: msg`Synced "${state.workspace.name}" to cloud workspace ${workspace.name}.` });
     } catch (error) {
-      dispatch({ type: "SET_STATUS", message: String(error) });
+      dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(error)}` });
       return false;
     } finally {
       dispatch({ type: "SET_LOADING", isLoading: false });

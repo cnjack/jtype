@@ -11,7 +11,7 @@ export function normalizePath(path: string) {
 }
 
 export function relativePathFromWorkspace(path: string, rootPath: string) {
-  const root = normalizePath(rootPath);
+  const root = normalizePath(rootPath).replace(/\/+$/, "") + "/";
   const normalized = normalizePath(path);
   if (!normalized.startsWith(root)) return "";
   return normalized.slice(root.length).replace(/^\/+/, "");

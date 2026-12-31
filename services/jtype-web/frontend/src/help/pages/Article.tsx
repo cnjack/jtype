@@ -52,7 +52,10 @@ export function Article() {
             <Trans>Last updated {article.updated}</Trans>
           </p>
 
-          <Markdown content={dl.t(article.body)} className="mt-8" onHeadings={onHeadings} />
+          {dl.showEnglishNotice && <p className="mt-4 text-sm text-brand-gray"><Trans>This guide is in English.</Trans></p>}
+          <div lang={dl.locale}>
+            <Markdown content={dl.t(article.body)} className="mt-8" onHeadings={onHeadings} />
+          </div>
 
           {/* Was this helpful */}
           <div className="mt-12 rounded-2xl border border-black/[0.06] bg-white/70 p-5">

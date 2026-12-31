@@ -53,7 +53,10 @@ export function CaseStudy() {
         </div>
       ) : null}
 
-      <Markdown content={dl.t(item.body)} className="mt-10" />
+      {dl.showEnglishNotice && <p className="mt-4 text-sm text-brand-gray"><Trans>This guide is in English.</Trans></p>}
+      <div lang={dl.locale}>
+        <Markdown content={dl.t(item.body)} className="mt-10" />
+      </div>
 
       {/* Try it yourself */}
       <div className="mt-12 flex items-start gap-4 rounded-2xl border border-brand/20 bg-brand-soft/50 p-5">

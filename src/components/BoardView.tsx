@@ -1,3 +1,4 @@
+import { displayError } from "@shared/i18n/labels";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { t } from "@lingui/core/macro";
 import { ArrowPathIcon, ExclamationTriangleIcon } from "@heroicons/react/24/outline";
@@ -138,7 +139,7 @@ export function BoardView({
     if (!tauri.isAvailable) {
       snapshotTrustedRef.current = false;
       setSnapshotState("stale");
-      setError("Board view is available in the desktop app.");
+      setError(t`Board view is available in the desktop app.`);
       return;
     }
     try {
@@ -160,7 +161,7 @@ export function BoardView({
       snapshotTrustedRef.current = false;
       setSnapshotState("stale");
       setError(
-        `${t`The latest board snapshot could not be loaded. Editing is disabled until refresh succeeds.`} ${String(e)}`,
+        t`The latest board snapshot could not be loaded. Editing is disabled until refresh succeeds.` + " " + displayError(e),
       );
     }
   }, [boardPath, boardName, rootPath, cardsDir]);
@@ -196,7 +197,7 @@ export function BoardView({
 
   const cloudJson = useCallback(
     async <T,>(path: string, method = "GET", body?: unknown): Promise<T> => {
-      if (!cloudCtx) throw new Error("cloud not connected");
+      if (!cloudCtx) throw new Error(t`cloud not connected`);
       const res = await httpRequest(`${cloudCtx.serviceUrl}/api/v1/workspaces/${cloudCtx.workspaceId}${path}`, {
         method,
         headers: {
@@ -217,14 +218,14 @@ export function BoardView({
   const resolveDocId = useCallback(
     async (cardPath: string): Promise<string> => {
       const raw = rawById.get(cardPath);
-      if (!raw) throw new Error("card not found");
+      if (!raw) throw new Error(t`card not found`);
       const rel = normalizePath(raw.relativePath);
       const cached = docIdCache.current.get(rel);
       if (cached) return cached;
       const docs = await cloudJson<{ id: string; relativePath: string }[]>("/documents");
       for (const doc of docs) docIdCache.current.set(normalizePath(doc.relativePath), doc.id);
       const id = docIdCache.current.get(rel);
-      if (!id) throw new Error("card not synced to cloud yet");
+      if (!id) throw new Error(t`card not synced to cloud yet`);
       return id;
     },
     [rawById, cloudJson],
@@ -381,7 +382,7 @@ export function BoardView({
         await load();
       } catch (e) {
         await load().catch(() => undefined);
-        setError(String(e));
+        setError(displayError(e));
         if (throwOnError) throw e;
       }
     },
@@ -451,7 +452,7 @@ export function BoardView({
           );
           setError("");
         } catch (e) {
-          setError(String(e));
+          setError(displayError(e));
           throw e;
         }
       },
@@ -472,7 +473,7 @@ export function BoardView({
           await load();
         } catch (e) {
           await load();
-          setError(String(e));
+          setError(displayError(e));
           throw e;
         }
       },
@@ -510,7 +511,7 @@ export function BoardView({
           }
           await load();
         } catch (e) {
-          setError(String(e));
+          setError(displayError(e));
         }
       },
       deleteCard: async (card) => {
@@ -523,7 +524,7 @@ export function BoardView({
           dispatch({ type: "UPDATE_WORKSPACE", workspace: ws });
           await load();
         } catch (e) {
-          setError(String(e));
+          setError(displayError(e));
           throw e;
         }
       },
@@ -543,7 +544,7 @@ export function BoardView({
           return true;
         } catch (e) {
           await load();
-          setError(String(e));
+          setError(displayError(e));
           throw e;
         }
       },
@@ -558,7 +559,7 @@ export function BoardView({
           await writeNew(slugify(newTitle), writeFrontmatter(body, { ...data, title: newTitle, position: String(pos) }));
           await load();
         } catch (e) {
-          setError(String(e));
+          setError(displayError(e));
         }
       },
       copyCardLink: async (card) => {
@@ -596,7 +597,7 @@ export function BoardView({
           dispatch({ type: "UPDATE_WORKSPACE", workspace: await tauri.openWorkspace(rootPath) });
           await load();
         } catch (e) {
-          setError(String(e));
+          setError(displayError(e));
         }
       },
       openCardFull: (card) => {
@@ -660,7 +661,7 @@ export function BoardView({
           assertWritable();
           await saveConfig({ ...latest, columns: latest.columns.filter((c) => c.key !== key) });
         } catch (e) {
-          setError(String(e));
+          setError(displayError(e));
         }
       },
       setColumnColor: async (key, color) => {
@@ -720,7 +721,7 @@ export function BoardView({
         await writeNew(slugify(tpl.name), content);
         await load();
       } catch (e) {
-        setError(String(e));
+        setError(displayError(e));
       }
     },
     [config, actionViewConfig, rootPath, templates, cards, writeNew, load],

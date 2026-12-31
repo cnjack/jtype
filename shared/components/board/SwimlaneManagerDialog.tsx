@@ -1,3 +1,4 @@
+import { displayError } from "@shared/i18n/labels";
 import {
   useEffect,
   useMemo,
@@ -140,7 +141,7 @@ export function SwimlaneManagerDialog({
     try {
       await onSaveLanes(next);
     } catch (error) {
-      setRowError({ key, message: error instanceof Error ? error.message : String(error) });
+      setRowError({ key, message: displayError(error) });
       throw error;
     } finally {
       savingRef.current = false;
@@ -271,7 +272,7 @@ export function SwimlaneManagerDialog({
       await onSaveLanes(lanes.filter((lane) => lane.key !== deleteLane.key));
       setDeleteLane(null);
     } catch (error) {
-      setDeleteError(error instanceof Error ? error.message : String(error));
+      setDeleteError(displayError(error));
     } finally {
       setDeleteBusy(false);
     }

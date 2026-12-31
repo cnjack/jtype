@@ -1,3 +1,4 @@
+import { priorityLabel } from "@shared/i18n/labels";
 import { Fragment, type ReactNode } from "react";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
@@ -129,7 +130,7 @@ export function BoardFilterPopover({
   const chips: Array<{ key: FilterDimension; label: string }> = [];
   if (filters.priorities?.length) {
     const priorities = filters.priorities.map((priority) =>
-      priority === "none" ? t`No priority` : priority,
+      priorityLabel(priority),
     );
     chips.push({ key: "priorities", label: t`Priority: ${priorities.join(", ")}` });
   }
@@ -212,7 +213,7 @@ export function BoardFilterPopover({
                       update("priorities", toggleValue(filters.priorities, priority))
                     }
                   >
-                    {priority === "none" ? t`No priority` : priority}
+                    {priorityLabel(priority)}
                   </OptionButton>
                 ))}
               </div>

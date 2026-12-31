@@ -1,3 +1,4 @@
+import { displayError } from "@shared/i18n/labels";
 import { useEffect, useRef, useState } from "react";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
@@ -34,7 +35,7 @@ export default function DrawioView({ content }: DrawioViewProps) {
       try {
         xml = extractMxGraphXml(content);
       } catch (err) {
-        if (!cancelled) setError(err instanceof Error ? err.message : String(err));
+        if (!cancelled) setError(displayError(err));
         return;
       }
 
@@ -64,7 +65,7 @@ export default function DrawioView({ content }: DrawioViewProps) {
         g.fit(8);
         g.center(true, true);
       } catch (err) {
-        if (!cancelled) setError(err instanceof Error ? err.message : String(err));
+        if (!cancelled) setError(displayError(err));
       }
     })();
 

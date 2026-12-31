@@ -433,7 +433,8 @@ pub async fn preview(
     };
     let spec = crate::themes::resolve(theme_id, custom_json.as_deref());
     let content_html = crate::util::markdown_to_html(&payload.content);
-    let title = extract_title(&payload.content).unwrap_or_else(|| "Preview".to_string());
+    let lang = crate::themes::SiteLanguage::from_headers(&headers);
+    let title = extract_title(&payload.content).unwrap_or_else(|| lang.preview().to_string());
 
     let page = crate::handlers::site::PageMeta {
         relative_path: "preview.md".to_string(),
@@ -441,9 +442,9 @@ pub async fn preview(
         href: "#".to_string(),
     };
     let ctx = crate::themes::RenderContext {
-        site_name: "Preview",
+        site_name: lang.preview(),
         footer_html: "",
-        workspace_title: "Preview",
+        workspace_title: lang.preview(),
         workspace_slug: "preview",
         username: &user.username,
         pages: &[page.clone()],
@@ -451,7 +452,7 @@ pub async fn preview(
         content_html: &content_html,
     };
 
-    Ok(axum::response::Html(crate::themes::render_page(&spec, &ctx)))
+    Ok(axum::response::Html(crate::themes::render_page(&spec, &ctx, lang)))
 }
 
 // ── Internal helpers ──────────────────────────────────────────────────────────

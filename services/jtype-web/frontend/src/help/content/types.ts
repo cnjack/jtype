@@ -1,9 +1,7 @@
 // Content model for the JType help center.
 //
-// All long-form content (category titles/summaries, article titles/summaries,
-// article + case bodies) is authored as bilingual data — `Localized` objects
-// keyed by document locale. UI chrome (buttons, labels, breadcrumbs) stays in
-// the lingui catalogs instead. See `../i18n.ts` for locale selection.
+// Navigation, titles and summaries support all app locales. Long-form articles
+// and cases are authored in English and Chinese. See `../i18n.ts` for fallback.
 
 /** The two locales the help content is authored in. */
 export type DocLocale = 'en' | 'zh'
@@ -12,6 +10,8 @@ export type DocLocale = 'en' | 'zh'
 export interface Localized {
   en: string
   zh: string
+  ja?: string
+  ko?: string
 }
 
 /** A top-of-page category landing (the tabs across the top of the help center). */

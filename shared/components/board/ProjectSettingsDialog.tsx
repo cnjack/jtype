@@ -1,3 +1,4 @@
+import { displayError } from "@shared/i18n/labels";
 import { useEffect, useState, type FormEvent } from "react";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
@@ -53,7 +54,7 @@ export function ProjectSettingsDialog({
       await onSave(Object.values(next).some(Boolean) ? next : undefined);
       onClose();
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : t`Could not save project settings.`);
+      setError(displayError(saveError, t`Could not save project settings.`));
     } finally {
       setBusy(false);
     }

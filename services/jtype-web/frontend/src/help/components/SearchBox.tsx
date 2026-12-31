@@ -1,4 +1,4 @@
-// Client-side help search. Fuzzy-matches the flat content index across both
+// Client-side help search. Fuzzy-matches the flat content index across all
 // locales and shows a results dropdown linking to articles + cases.
 
 import { useMemo, useRef, useState } from 'react'
@@ -29,7 +29,7 @@ export function SearchBox({
     if (!q) return []
     return searchIndex
       .filter((r) => {
-        const hay = [r.title.en, r.title.zh, r.summary.en, r.summary.zh, r.context.en, r.context.zh]
+        const hay = [r.title, r.summary, r.context].flatMap(value => Object.values(value))
           .join(' ')
           .toLowerCase()
         return fuzzyMatch(hay, q)

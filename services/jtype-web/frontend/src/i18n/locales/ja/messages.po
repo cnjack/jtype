@@ -15,12 +15,51 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 
 #: src/pages/Workspace.tsx
+msgid ""
+"\n"
+"- [ ] Task\n"
+""
+msgstr ""
+"\n"
+"- [ ] タスク\n"
+""
+
+#. placeholder {0}: h.lastStatus
+#: src/components/BoardSettingsDialog.tsx
+msgid " · last: {0}"
+msgstr " · 前回の結果 {0}"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid " · more events available"
+msgstr " · 続きがあります"
+
+#: src/pages/Landing.tsx
+msgid "- cloud workspace sync"
+msgstr "- クラウドワークスペースと同期"
+
+#: src/pages/Landing.tsx
+msgid "- local-first writing"
+msgstr "- ローカル優先の執筆"
+
+#: src/pages/Landing.tsx
+msgid "- published read-only site"
+msgstr "- 読み取り専用サイトを公開"
+
+#: src/pages/Workspace.tsx
 msgid "-----BEGIN CERTIFICATE-----"
 msgstr "-----BEGIN CERTIFICATE-----"
 
 #: src/pages/Workspace.tsx
 msgid "-----BEGIN PRIVATE KEY-----"
 msgstr "-----BEGIN PRIVATE KEY-----"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "?token=<your session token> (EventSource can't set headers)"
+msgstr "?token=<セッショントークン>（EventSource はヘッダー設定不可）"
+
+#: src/components/SiteThemePanel.tsx
+msgid "(custom)"
+msgstr "（カスタム）"
 
 #: src/pages/Workspace.tsx
 msgid "(you)"
@@ -57,6 +96,11 @@ msgstr "{0} 件のドキュメントの公開を取り消しました。"
 msgid "{0} live"
 msgstr "{0} 件公開中"
 
+#. placeholder {0}: result.pushed
+#: src/pages/Workspace.tsx
+msgid "{0} offline change(s) synced."
+msgstr "オフラインの変更 {0} 件を同期しました。"
+
 #. placeholder {0}: formatBytes(storage.totalBudgetBytes)
 #: src/components/Layout.tsx
 msgid "{0} total"
@@ -80,30 +124,30 @@ msgstr "•••••••• — 現在のままにする場合は空欄"
 msgid "© {0} JType"
 msgstr "© {0} JType"
 
-#: src/pages/Login.tsx
-#~ msgid "← Back to password sign in"
-#~ msgstr ""
-
 #. placeholder {0}: preview.invitedByUsername
 #. placeholder {1}: preview.workspaceName
-#. placeholder {2}: preview.role
+#. placeholder {2}: roleLabel(preview.role)
 #: src/pages/InviteAccept.tsx
 msgid "<0>{0}</0> has invited you to join <1>{1}</1> as <2>{2}</2>."
 msgstr "<0>{0}</0> があなたを <2>{2}</2> として <1>{1}</1> に招待しました。"
 
-#. placeholder {0}: staleWarning.editedBy
-#. placeholder {1}: staleWarning.wasDirty ? '. You have unsaved changes.' : ''
+#: src/components/BoardSettingsDialog.tsx
+msgid "<generate a token first>"
+msgstr "<先にトークンを生成>"
+
+#. placeholder {0}: staleWarning.editedBy || t`another user`
 #: src/pages/Workspace.tsx
-msgid "⚠ Modified by {0}{1}"
-msgstr "⚠ {0} によって変更{1}"
+msgid "⚠ Modified by {0}"
+msgstr "⚠ {0} が変更しました"
+
+#. placeholder {0}: staleWarning.editedBy || t`another user`
+#: src/pages/Workspace.tsx
+msgid "⚠ Modified by {0}. You have unsaved changes."
+msgstr "⚠ {0} が変更しました。未保存の変更があります。"
 
 #: src/pages/Admin.tsx
 msgid "587 (STARTTLS) · 465 (TLS) · 25 (none)"
-msgstr ""
-
-#: src/pages/Login.tsx
-#~ msgid "A 6-digit code was sent to {otpEmail}."
-#~ msgstr ""
+msgstr "587 (STARTTLS) · 465 (TLS) · 25 (なし)"
 
 #: src/components/NewResourceDialog.tsx
 msgid "A hand-drawn style whiteboard canvas"
@@ -121,6 +165,26 @@ msgstr "あなたのノート上のカンバンボード"
 msgid "A Markdown document you write and preview"
 msgstr "書いてプレビューできる Markdown ドキュメント"
 
+#: src/pages/Workspace.tsx
+msgid "A note already exists at this path."
+msgstr "この場所には同名のノートがあります。"
+
+#: src/components/SiteThemePanel.tsx
+msgid "A paragraph with a [link](#), **bold** and _italic_ text, and `inline code`."
+msgstr "[リンク](#)、**太字**、_斜体_、`インラインコード` を含む段落です。"
+
+#: src/pages/Landing.tsx
+msgid "A quieter editor, faster preview, and a public site that"
+msgstr "シンプルなエディター、高速なプレビュー、そして"
+
+#: src/pages/Landing.tsx
+msgid "A quieter editor, faster preview, and a public site that stays in sync with the vault on your machine."
+msgstr "シンプルなエディター、高速なプレビュー、ローカル保管庫と同期する公開サイト。"
+
+#: src/components/SiteThemePanel.tsx
+msgid "A quotation in the accent color."
+msgstr "アクセントカラーを使った引用です。"
+
 #: src/components/NewResourceDialog.tsx
 msgid "A text document you write and preview"
 msgstr "書いてプレビューできるテキストドキュメント"
@@ -129,9 +193,13 @@ msgstr "書いてプレビューできるテキストドキュメント"
 msgid "A text-based diagram with a live preview"
 msgstr "ライブプレビュー付きのテキストベースの図"
 
+#: src/components/SiteThemePanel.tsx
+msgid "A walk through the city"
+msgstr "街歩き"
+
 #: src/pages/Admin.tsx
 msgid "About / Version"
-msgstr ""
+msgstr "このアプリについて / バージョン"
 
 #: src/components/SiteThemePanel.tsx
 msgid "Accent"
@@ -153,13 +221,9 @@ msgstr "アクセスキー"
 msgid "Access token"
 msgstr "アクセストークン"
 
-#: src/components/Layout.tsx
-msgid "Account"
-msgstr "アカウント"
-
 #: src/pages/Login.tsx
 msgid "Account email"
-msgstr ""
+msgstr "アカウントのメールアドレス"
 
 #: src/pages/Admin.tsx
 msgid "Actions"
@@ -198,14 +262,26 @@ msgstr "お気に入りに追加"
 msgid "Add TXT record <0>{0}</0>, then verify DNS."
 msgstr "TXT レコード <0>{0}</0> を追加して DNS を確認します。"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "Add webhook"
+msgstr "Webhook を追加"
+
 #: src/components/Layout.tsx
 #: src/pages/Admin.tsx
 msgid "Admin"
 msgstr "管理"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "Agent access · this board only"
+msgstr "エージェントのアクセスはこのボードのみ"
+
 #: src/pages/Landing.tsx
 msgid "AI"
 msgstr "AI"
+
+#: src/help/components/HelpVideo.tsx
+msgid "AI & MCP"
+msgstr "AI と MCP"
 
 #: src/components/Layout.tsx
 #: src/pages/AiConnections.tsx
@@ -224,6 +300,10 @@ msgstr "AI 対応"
 msgid "All case studies"
 msgstr "すべてのケーススタディ"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "All events (*)"
+msgstr "すべてのイベント (*)"
+
 #: src/pages/DeviceOAuth.tsx
 msgid "Allow access"
 msgstr "アクセスを許可"
@@ -240,6 +320,10 @@ msgstr "承諾済み"
 msgid "Already have an account?"
 msgstr "すでにアカウントをお持ちですか？"
 
+#: src/pages/Workspace.tsx
+msgid "another user"
+msgstr "他のユーザー"
+
 #: src/components/SiteThemePanel.tsx
 msgid "Appearance"
 msgstr "外観"
@@ -247,6 +331,10 @@ msgstr "外観"
 #: src/components/SiteThemePanel.tsx
 msgid "Appended last. Tags and @import are stripped for safety."
 msgstr "最後に追加されます。安全のためタグと @import は削除されます。"
+
+#: src/components/SiteThemePanel.tsx
+msgid "Arctic, north-bluish palette — calm and low-contrast."
+msgstr "コントラストを抑えた穏やかな北欧のブルー。"
 
 #: src/help/pages/CategoryLanding.tsx
 msgid "Articles"
@@ -258,11 +346,11 @@ msgstr "このトピックの記事は近日公開です。"
 
 #: src/pages/ResetPassword.tsx
 msgid "At least 8 characters"
-msgstr ""
+msgstr "8 文字以上"
 
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Authentication failed"
-#~ msgstr "認証に失敗しました"
+#: src/components/BoardSettingsDialog.tsx
+msgid "Auth"
+msgstr "認証"
 
 #: src/pages/DeviceOAuth.tsx
 msgid "Authorization failed"
@@ -272,17 +360,13 @@ msgstr "承認に失敗しました"
 msgid "Authorization request not found"
 msgstr "認可リクエストが見つかりません"
 
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Authorize Desktop"
-#~ msgstr "デスクトップを承認"
+#: src/components/BoardSettingsDialog.tsx
+msgid "Authorization: Bearer <login session>"
+msgstr "Authorization: Bearer <ログインセッション>"
 
 #: src/pages/DeviceOAuth.tsx
 msgid "Authorize device"
-msgstr ""
-
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Authorize Device"
-#~ msgstr "デバイスを承認"
+msgstr "デバイスを認証"
 
 #: src/pages/DeviceOAuth.tsx
 msgid "Authorizing..."
@@ -294,7 +378,7 @@ msgstr "戻る"
 
 #: src/pages/ResetPassword.tsx
 msgid "Back to sign in"
-msgstr ""
+msgstr "ログインに戻る"
 
 #: src/components/SiteThemePanel.tsx
 msgid "Background"
@@ -306,7 +390,7 @@ msgstr "ベースサイズ"
 
 #: src/components/Layout.tsx
 msgid "Bind an email to enable password reset and email-code sign in."
-msgstr ""
+msgstr "メールアドレスを登録すると、パスワードの再設定や確認コードでのログインができます。"
 
 #: src/pages/Workspace.tsx
 msgid "Bind custom domains and manage certificates."
@@ -314,7 +398,7 @@ msgstr "カスタムドメインをバインドし、証明書を管理します
 
 #: src/components/Layout.tsx
 msgid "Bind email"
-msgstr ""
+msgstr "メールアドレスを登録"
 
 #: src/pages/Workspace.tsx
 msgid "Bind here"
@@ -324,9 +408,25 @@ msgstr "ここにバインド"
 msgid "Bind to a cloud workspace"
 msgstr "クラウドワークスペースにバインド"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "board"
+msgstr "ボード"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Board"
+msgstr "ボード"
+
 #: src/components/NewResourceDialog.tsx
 msgid "Board name"
 msgstr "ボード名"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Board settings"
+msgstr "ボード設定"
+
+#: src/pages/WebBoardView.tsx
+msgid "Board statuses changed while the confirmation was open. Try again."
+msgstr "確認中にボードのステータスが変わりました。もう一度お試しください。"
 
 #: src/components/SiteThemePanel.tsx
 msgid "Body font"
@@ -340,6 +440,10 @@ msgstr "太字"
 msgid "Bold (Ctrl+B)"
 msgstr "太字 (Ctrl+B)"
 
+#: src/pages/Workspace.tsx
+msgid "bold text"
+msgstr "太字のテキスト"
+
 #: src/components/SiteThemePanel.tsx
 msgid "Border"
 msgstr "枠線"
@@ -347,6 +451,10 @@ msgstr "枠線"
 #: src/components/SiteThemePanel.tsx
 msgid "Border width"
 msgstr "枠線の太さ"
+
+#: src/components/SiteThemePanel.tsx
+msgid "Botanical garden"
+msgstr "植物園"
 
 #: src/pages/Workspace.tsx
 msgid "bound"
@@ -386,6 +494,23 @@ msgstr "落ち着いたデスクトップ執筆、ワークスペーススコー
 msgid "Cancel"
 msgstr "キャンセル"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "Card created"
+msgstr "カード作成"
+
+#. placeholder {0}: missing.cardId
+#: src/pages/WebBoardView.tsx
+msgid "Card metadata is missing for {0}. Refresh and try again."
+msgstr "{0} のカード情報がありません。更新して再試行してください。"
+
+#: src/pages/WebBoardView.tsx
+msgid "card not found"
+msgstr "カードが見つかりません"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Card updated"
+msgstr "カード更新"
+
 #: src/help/HelpLayout.tsx
 #: src/help/pages/CasesIndex.tsx
 #: src/help/pages/CaseStudy.tsx
@@ -406,7 +531,7 @@ msgstr "変更済み"
 
 #: src/pages/Admin.tsx
 msgid "Check the running server version against the latest published release."
-msgstr ""
+msgstr "稼働中のサーバーと最新の公開バージョンを比較します。"
 
 #: src/pages/Landing.tsx
 msgid "Checking session"
@@ -416,9 +541,13 @@ msgstr "セッションを確認中"
 msgid "Choose a cloud workspace"
 msgstr "クラウドワークスペースを選択"
 
+#: src/pages/Workspace.tsx
+msgid "Choose a different Markdown path"
+msgstr "別の Markdown パスを指定してください"
+
 #: src/pages/ResetPassword.tsx
 msgid "Choose a new password"
-msgstr ""
+msgstr "新しいパスワードを設定"
 
 #: src/pages/Workspace.tsx
 msgid "Choose a note or create a new one."
@@ -432,6 +561,10 @@ msgstr "テーマの選択、独自デザインの作成、サイトフッター
 msgid "Choose what you want to create."
 msgstr "作成するものを選んでください。"
 
+#: src/components/SiteThemePanel.tsx
+msgid "Clean green-tinted tech theme with sidebar navigation."
+msgstr "サイドバー付きの淡いグリーンのテーマ。"
+
 #: src/pages/Landing.tsx
 msgid "Clean read-only output for notes, docs, releases, and guides."
 msgstr "ノート、ドキュメント、リリース、ガイドのためのクリーンな読み取り専用出力。"
@@ -444,7 +577,8 @@ msgstr "CLI + stdio"
 msgid "Click “Save site settings” below to publish this theme."
 msgstr "このテーマを公開するには、下の「サイト設定を保存」をクリックしてください。"
 
-#: src/components/Layout.tsx
+#: src/components/BoardSettingsDialog.tsx
+#: src/components/DownloadPromo.tsx
 #: src/pages/Admin.tsx
 #: src/pages/Workspace.tsx
 msgid "Close"
@@ -479,6 +613,10 @@ msgstr "クラウドワークスペース設定"
 msgid "Cloud workspaces"
 msgstr "クラウドワークスペース"
 
+#: src/pages/Workspace.tsx
+msgid "code"
+msgstr "コード"
+
 #: src/components/SiteThemePanel.tsx
 msgid "Code bg"
 msgstr "コードの背景"
@@ -505,7 +643,7 @@ msgstr "コンパクト"
 
 #: src/pages/Admin.tsx
 msgid "Configure outbound email (SMTP). Used for password reset and email verification. Saved values override the JTYPED_SMTP_* environment variables."
-msgstr ""
+msgstr "パスワード再設定とメール認証用に送信メール（SMTP）を設定します。保存した値は環境変数 JTYPED_SMTP_* より優先されます。"
 
 #: src/pages/Admin.tsx
 msgid "Configure server object storage."
@@ -517,11 +655,15 @@ msgstr "サーバーのオブジェクトストレージを設定します。保
 
 #: src/pages/ResetPassword.tsx
 msgid "Confirm password"
-msgstr ""
+msgstr "パスワードの確認"
 
 #: src/pages/VerifyEmail.tsx
 msgid "Confirming your email address."
-msgstr ""
+msgstr "メールアドレスを確認しています。"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Connect & test"
+msgstr "接続をテスト"
 
 #: src/pages/AiConnections.tsx
 msgid "Connect Claude, Cursor, Cline, or jcode to your notes & kanban through the built-in MCP server."
@@ -534,6 +676,10 @@ msgstr "AI を接続"
 #: src/pages/Workspace.tsx
 msgid "Connected"
 msgstr "接続済み"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Connected — disconnect"
+msgstr "接続済み・切断する"
 
 #: src/components/Layout.tsx
 msgid "Connected devices"
@@ -549,13 +695,15 @@ msgstr "コンテンツ幅"
 
 #: src/pages/VerifyEmail.tsx
 msgid "Continue"
-msgstr ""
+msgstr "続行"
 
+#: src/components/BoardSettingsDialog.tsx
 #: src/pages/Admin.tsx
 #: src/pages/DeviceOAuth.tsx
 msgid "Copied"
-msgstr ""
+msgstr "コピーしました"
 
+#: src/components/BoardSettingsDialog.tsx
 #: src/pages/Admin.tsx
 #: src/pages/AiConnections.tsx
 msgid "Copy"
@@ -563,7 +711,15 @@ msgstr "コピー"
 
 #: src/pages/DeviceOAuth.tsx
 msgid "Copy code"
-msgstr ""
+msgstr "コードをコピー"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Copy config"
+msgstr "設定をコピー"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Copy into your MCP client — workspace + board pre-pinned"
+msgstr "MCP クライアントにコピー（ワークスペースとボードを指定済み）"
 
 #: src/pages/AiConnections.tsx
 msgid "Copy it now — it won't be shown again."
@@ -581,6 +737,14 @@ msgstr "パスをコピー"
 msgid "Corner radius"
 msgstr "角の丸み"
 
+#: src/pages/WebBoardView.tsx
+msgid "Could not allocate a unique Card path."
+msgstr "一意のカードパスを確保できません。"
+
+#: src/pages/WebBoardView.tsx
+msgid "Could not load Activity ({first}; fallback: {fallback})"
+msgstr "アクティビティの読み込み失敗（{first}、代替手段も失敗 {fallback}）"
+
 #: src/pages/Workspace.tsx
 msgid "Could not load this PDF."
 msgstr "この PDF を読み込めませんでした。"
@@ -588,15 +752,21 @@ msgstr "この PDF を読み込めませんでした。"
 #. placeholder {0}: info.error
 #: src/pages/Admin.tsx
 msgid "Could not reach GitHub for the latest release ({0}). Showing the last known value."
-msgstr ""
+msgstr "GitHub から最新リリースを取得できませんでした（{0}）。前回の情報を表示します。"
 
 #: src/components/SiteThemePanel.tsx
 msgid "Cozy"
 msgstr "こだわり"
 
+#: src/components/BoardSettingsDialog.tsx
 #: src/components/NewResourceDialog.tsx
+#: src/main.tsx
 msgid "Create"
 msgstr "作成"
+
+#: src/main.tsx
+msgid "Create a cloud workspace"
+msgstr "クラウドワークスペースを作成"
 
 #: src/pages/Landing.tsx
 msgid "Create a workspace for sync, publishing, and account settings. Local vault copy stays precise: folders are vaults, server-side collaboration is a cloud workspace."
@@ -614,13 +784,18 @@ msgstr "最初の Markdown ノートを作成します。"
 msgid "Creates in"
 msgstr "作成先"
 
+#: src/main.tsx
 #: src/pages/Login.tsx
 msgid "Creating..."
-msgstr ""
+msgstr "作成中…"
 
 #: src/pages/AiConnections.tsx
 msgid "current"
 msgstr "現在"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "cursor:"
+msgstr "カーソル "
 
 #: src/components/SiteThemePanel.tsx
 msgid "Custom"
@@ -651,12 +826,51 @@ msgid "Dark"
 msgstr "ダーク"
 
 #: src/components/SiteThemePanel.tsx
+msgid "Deep indigo background with soft violet-blue accents."
+msgstr "深い藍色の背景に淡い青紫のアクセント。"
+
+#: src/components/SiteThemePanel.tsx
 msgid "Define your own theme"
 msgstr "独自のテーマを定義"
 
+#: src/components/BoardSettingsDialog.tsx
 #: src/pages/Workspace.tsx
 msgid "Delete"
 msgstr "削除"
+
+#. placeholder {0}: cardsToDelete.length
+#: src/pages/WebBoardView.tsx
+msgid "Delete {0} cards? They move to the trash."
+msgstr "カード {0} 枚を削除してゴミ箱に移動しますか？"
+
+#: src/pages/WebBoardView.tsx
+msgid "Delete card"
+msgstr "カードを削除"
+
+#. placeholder {0}: card.title
+#: src/pages/WebBoardView.tsx
+msgid "Delete card \"{0}\"? It moves to the trash."
+msgstr "カード \"{0}\" を削除しますか？ゴミ箱に移動します。"
+
+#: src/pages/WebBoardView.tsx
+msgid "Delete cards"
+msgstr "カードを削除"
+
+#: src/pages/WebBoardView.tsx
+msgid "Delete column"
+msgstr "列を削除"
+
+#. placeholder {0}: col?.name ?? key
+#: src/pages/WebBoardView.tsx
+msgid "Delete column \"{0}\"?"
+msgstr "列「{0}」を削除しますか？"
+
+#. placeholder {0}: col?.name ?? key
+#. placeholder {1}: initialCards.length
+#. placeholder {2}: initialFallback.name
+#: src/pages/WebBoardView.tsx
+msgid "Delete column \"{0}\"? Its {1} card(s) move to \"{2}\"."
+msgstr "列「{0}」を削除しますか？{1} 枚のカードは「{2}」に移動します。"
 
 #: src/pages/Workspace.tsx
 msgid "Delete folder"
@@ -682,6 +896,10 @@ msgstr "ワークスペースを削除"
 msgid "Delete workspace?"
 msgstr "ワークスペースを削除しますか？"
 
+#: src/pages/Workspace.tsx
+msgid "Deleted"
+msgstr "削除済み"
+
 #. placeholder {0}: formatDateTime(item.deletedAt)
 #. placeholder {1}: formatDateTime(item.expiresAt)
 #: src/pages/Workspace.tsx
@@ -705,16 +923,12 @@ msgid "Detected save, queued push."
 msgstr "保存を検出し、プッシュをキューに入れました。"
 
 #: src/pages/DeviceOAuth.tsx
-#~ msgid "Device authorized! You can return to the JType desktop app."
-#~ msgstr "デバイスが承認されました！JType デスクトップアプリに戻れます。"
-
-#: src/pages/DeviceOAuth.tsx
 msgid "Device code"
-msgstr ""
+msgstr "デバイスコード"
 
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Device Code"
-#~ msgstr "デバイスコード"
+#: src/pages/Landing.tsx
+msgid "device cursor advanced"
+msgstr "デバイスのカーソルを更新しました"
 
 #: src/components/NewResourceDialog.tsx
 msgid "Diagram name"
@@ -773,6 +987,10 @@ msgstr "ドキュメントの公開を取り消しました。"
 msgid "Documents"
 msgstr "ドキュメント"
 
+#: src/pages/Workspace.tsx
+msgid "Doing"
+msgstr "進行中"
+
 #: src/pages/Admin.tsx
 msgid "Domain"
 msgstr "ドメイン"
@@ -794,6 +1012,10 @@ msgstr "アカウントをお持ちでないですか？ <0>サインアップ</
 msgid "Don't show this again"
 msgstr "今後表示しない"
 
+#: src/pages/Workspace.tsx
+msgid "Done"
+msgstr "完了"
+
 #: src/components/DownloadPromo.tsx
 msgid "Download for {osLabel}"
 msgstr "{osLabel} 版をダウンロード"
@@ -810,14 +1032,6 @@ msgstr "下書きのみ"
 msgid "Drawing name"
 msgstr "描画の名前"
 
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "e.g. 456478"
-#~ msgstr "例：456478"
-
-#: src/pages/Workspace.tsx
-msgid "Edits are written back to YAML frontmatter."
-msgstr "編集内容は YAML フロントマターに書き戻されます。"
-
 #: src/components/Layout.tsx
 #: src/pages/Admin.tsx
 #: src/pages/Login.tsx
@@ -830,19 +1044,19 @@ msgstr "メール（任意）"
 
 #: src/components/Layout.tsx
 msgid "Email address"
-msgstr ""
+msgstr "メールアドレス"
 
 #: src/components/Layout.tsx
 msgid "Email saved."
-msgstr ""
+msgstr "メールアドレスを保存しました。"
 
 #: src/components/Layout.tsx
 msgid "Email saved. Send a verification email to confirm it."
-msgstr ""
+msgstr "メールアドレスを保存しました。確認メールを送信してください。"
 
 #: src/pages/VerifyEmail.tsx
 msgid "Email verified"
-msgstr ""
+msgstr "メールアドレス確認済み"
 
 #: src/pages/Workspace.tsx
 msgid "Empty trash"
@@ -854,15 +1068,15 @@ msgstr "有効化"
 
 #: src/pages/Admin.tsx
 msgid "Enabled"
-msgstr ""
+msgstr "有効"
 
 #: src/pages/Admin.tsx
 msgid "Encryption"
-msgstr ""
+msgstr "暗号化"
 
 #: src/pages/ResetPassword.tsx
 msgid "Enter a new password for your JType account."
-msgstr ""
+msgstr "JType アカウントの新しいパスワードを入力してください。"
 
 #: src/pages/Admin.tsx
 msgid "Enter secret key"
@@ -870,23 +1084,11 @@ msgstr "シークレットキーを入力"
 
 #: src/pages/Admin.tsx
 msgid "Enter SMTP password"
-msgstr ""
+msgstr "SMTP パスワードを入力"
 
 #: src/pages/Login.tsx
 msgid "Enter the 6-digit code"
-msgstr ""
-
-#: src/pages/Login.tsx
-#~ msgid "Enter the code"
-#~ msgstr ""
-
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Enter the code shown in your JType desktop app"
-#~ msgstr "JType デスクトップアプリに表示されたコードを入力"
-
-#: src/pages/Login.tsx
-#~ msgid "Enter the code to sign in."
-#~ msgstr ""
+msgstr "6 桁のコードを入力"
 
 #: src/pages/Login.tsx
 msgid "Enter your password"
@@ -903,10 +1105,6 @@ msgstr "ローカルファーストのボルトで執筆し、クラウドに同
 #: src/components/NewResourceDialog.tsx
 msgid "Excalidraw drawing"
 msgstr "Excalidraw の描画"
-
-#: src/pages/Workspace.tsx
-msgid "Exit focus mode"
-msgstr "フォーカスモードを終了"
 
 #: src/pages/Workspace.tsx
 msgid "Expand all"
@@ -938,7 +1136,7 @@ msgstr "ワークスペースの退出に失敗しました。"
 
 #: src/pages/Login.tsx
 msgid "Failed to send code"
-msgstr ""
+msgstr "コードを送信できませんでした"
 
 #: src/pages/Workspace.tsx
 msgid "Favorite"
@@ -948,17 +1146,21 @@ msgstr "お気に入り"
 msgid "Favorites"
 msgstr "お気に入り"
 
+#: src/pages/Landing.tsx
+msgid "Field guide"
+msgstr "実践ガイド"
+
 #: src/pages/Workspace.tsx
 msgid "Files"
 msgstr "ファイル"
 
+#: src/components/NewResourceDialog.tsx
+msgid "Filter existing notes without changing them"
+msgstr "既存のノートを変更せずに絞り込む"
+
 #: src/pages/Landing.tsx
 msgid "Flow"
 msgstr "フロー"
-
-#: src/pages/Workspace.tsx
-msgid "Focus mode"
-msgstr "フォーカスモード"
 
 #: src/components/SiteThemePanel.tsx
 msgid "Footer HTML"
@@ -970,15 +1172,19 @@ msgstr "静的ヘッダーのみを受け付けるクライアント（例：jco
 
 #: src/pages/Login.tsx
 msgid "Forgot password?"
-msgstr ""
+msgstr "パスワードをお忘れですか？"
 
 #: src/pages/Admin.tsx
 msgid "From address"
-msgstr ""
+msgstr "送信元アドレス"
 
 #: src/pages/Admin.tsx
 msgid "from env"
 msgstr "環境変数から"
+
+#: src/pages/AiConnections.tsx
+msgid "Full access"
+msgstr "フルアクセス"
 
 #: src/pages/DeviceOAuth.tsx
 msgid "Full account access"
@@ -988,10 +1194,15 @@ msgstr "アカウントへのフルアクセス"
 msgid "General"
 msgstr "一般"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "Generate MCP token"
+msgstr "MCP トークンを生成"
+
 #: src/pages/AiConnections.tsx
 msgid "Generate token"
 msgstr "トークンを生成"
 
+#: src/components/BoardSettingsDialog.tsx
 #: src/pages/AiConnections.tsx
 msgid "Generating…"
 msgstr "生成中…"
@@ -1003,6 +1214,10 @@ msgstr "デスクトップアプリと、ターミナル・AI エージェント
 #: src/pages/Landing.tsx
 msgid "GitHub"
 msgstr "GitHub"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Give an AI agent access to this board only."
+msgstr "AI エージェントにこのボードのみへのアクセスを許可します。"
 
 #: src/pages/InviteAccept.tsx
 msgid "Go to home"
@@ -1042,13 +1257,25 @@ msgstr "ヘルプセンター"
 msgid "Hide"
 msgstr "非表示"
 
+#: src/components/SiteThemePanel.tsx
+msgid "High-contrast black-and-white editorial with a column rule."
+msgstr "段間に罫線のあるコントラストの高い白黒の新聞風。"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Hold a connection open for low-latency updates. Each message includes the same sequence as its SSE event id."
+msgstr "接続を維持して更新をすぐに受け取ります。各メッセージの連番は SSE イベント ID と同じです。"
+
 #: src/help/pages/HelpHome.tsx
 msgid "How can we help?"
 msgstr "何かお困りですか？"
 
 #: src/pages/Admin.tsx
 msgid "How to update"
-msgstr ""
+msgstr "更新方法"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "https://…  (HTTPS only)"
+msgstr "https://…（HTTPS のみ）"
 
 #: src/pages/Admin.tsx
 msgid "https://s3.example.com — leave blank to use local files"
@@ -1056,15 +1283,16 @@ msgstr "https://s3.example.com — ローカルファイルを使う場合は空
 
 #: src/pages/Login.tsx
 msgid "If an account exists for that email, a reset link is on its way."
-msgstr ""
+msgstr "登録済みのメールアドレスであれば、再設定用リンクが届きます。"
 
 #: src/pages/Workspace.tsx
 msgid "Image upload failed"
 msgstr "画像のアップロードに失敗しました"
 
+#. placeholder {0}: String(err)
 #: src/pages/Workspace.tsx
-msgid "Import failed"
-msgstr "インポートに失敗しました"
+msgid "Import failed: {0}"
+msgstr "インポートに失敗しました（{0}）"
 
 #: src/components/NewResourceDialog.tsx
 msgid "Import file"
@@ -1106,6 +1334,14 @@ msgstr "表を挿入 (Ctrl+Shift+T)"
 msgid "Inspect cloud workspace ownership and document counts."
 msgstr "クラウドワークスペースの所有権とドキュメント数を確認します。"
 
+#: src/pages/Login.tsx
+msgid "Invalid credentials"
+msgstr "ユーザー名またはパスワードが正しくありません"
+
+#: src/pages/Workspace.tsx
+msgid "Invalid document name"
+msgstr "無効な文書名です"
+
 #: src/pages/InviteAccept.tsx
 msgid "Invalid invite"
 msgstr "無効な招待"
@@ -1134,19 +1370,32 @@ msgstr "斜体"
 msgid "Italic (Ctrl+I)"
 msgstr "斜体 (Ctrl+I)"
 
+#: src/pages/Workspace.tsx
+msgid "italic text"
+msgstr "斜体のテキスト"
+
 #: src/pages/InviteAccept.tsx
 msgid "Joining…"
 msgstr "参加中…"
 
 #: src/pages/Admin.tsx
 msgid "JType <noreply@example.com>"
-msgstr ""
+msgstr "JType <noreply@example.com>"
+
+#: src/help/components/HelpVideo.tsx
+msgid "JType CLI"
+msgstr "JType コマンドライン"
+
+#: src/help/HelpLayout.tsx
+msgid "JType Help"
+msgstr "JType ヘルプ"
 
 #: src/pages/Landing.tsx
 msgid "JType ships a built-in MCP server. Connect Claude, Cursor, or any MCP client over a secure OAuth flow, then ask it to search your notes, draft a doc, or triage your board. Tokens are scoped, expiring, and revocable — and admin always stays off-limits."
 msgstr "JType には MCP サーバーが組み込まれています。安全な OAuth フローで Claude や Cursor などの MCP クライアントを接続すれば、ノートの検索、ドキュメントの下書き、ボードの整理を任せられます。トークンはスコープ付き・期限付き・取り消し可能で、管理者権限には決して触れません。"
 
 #: src/components/NewResourceDialog.tsx
+#: src/help/components/HelpVideo.tsx
 msgid "Kanban board"
 msgstr "カンバンボード"
 
@@ -1188,7 +1437,7 @@ msgstr "最終更新 {0}"
 
 #: src/pages/Admin.tsx
 msgid "Latest release"
-msgstr ""
+msgstr "最新リリース"
 
 #: src/components/SiteThemePanel.tsx
 msgid "Layout"
@@ -1200,7 +1449,7 @@ msgstr "退出"
 
 #: src/pages/Admin.tsx
 msgid "leave blank if your server needs no auth"
-msgstr ""
+msgstr "認証が不要なサーバーでは空欄にします"
 
 #: src/pages/Workspace.tsx
 msgid "Leave workspace"
@@ -1209,6 +1458,10 @@ msgstr "ワークスペースを退出"
 #: src/pages/Workspace.tsx
 msgid "Leave workspace?"
 msgstr "ワークスペースを退出しますか？"
+
+#: src/components/SiteThemePanel.tsx
+msgid "Library"
+msgstr "場所"
 
 #: src/components/SiteThemePanel.tsx
 msgid "Light"
@@ -1226,6 +1479,14 @@ msgstr "リンク (Ctrl+K)"
 msgid "Link copied!"
 msgstr "リンクをコピーしました！"
 
+#: src/pages/Workspace.tsx
+msgid "link text"
+msgstr "リンクテキスト"
+
+#: src/pages/Workspace.tsx
+msgid "Links: {count} · Files: {files}"
+msgstr "{files} ファイル内のリンク {count} 件"
+
 #: src/pages/Landing.tsx
 msgid "List, create, update, and move cards across columns."
 msgstr "カードの一覧・作成・更新、列間の移動。"
@@ -1234,6 +1495,14 @@ msgstr "カードの一覧・作成・更新、列間の移動。"
 #: src/pages/Landing.tsx
 msgid "Live preview"
 msgstr "ライブプレビュー"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Live SSE"
+msgstr "リアルタイム SSE"
+
+#: src/help/HelpSkeleton.tsx
+msgid "Loading help center"
+msgstr "ヘルプセンターを読み込み中"
 
 #: src/pages/InviteAccept.tsx
 msgid "Loading invite…"
@@ -1259,10 +1528,19 @@ msgstr "ビューアーを読み込み中…"
 msgid "Loading..."
 msgstr "読み込み中..."
 
+#: src/main.tsx
 #: src/pages/Admin.tsx
 #: src/pages/AiConnections.tsx
 msgid "Loading…"
 msgstr "読み込み中…"
+
+#: src/help/components/HelpVideo.tsx
+msgid "Local ⇄ Cloud sync"
+msgstr "ローカルとクラウドの同期"
+
+#: src/pages/Landing.tsx
+msgid "Local by default. Cloud when the team needs it."
+msgstr "基本はローカルで。チームに必要なときだけクラウドを。"
 
 #: src/pages/Admin.tsx
 msgid "Local directory"
@@ -1298,7 +1576,7 @@ msgstr "ログインして承諾"
 
 #: src/pages/Login.tsx
 msgid "Login code"
-msgstr ""
+msgstr "ログインコード"
 
 #: src/pages/Workspace.tsx
 msgid "Manage cloud workspace name, publishing title, and storage."
@@ -1316,10 +1594,6 @@ msgstr "チームメンバー、招待、アクセスを管理します。"
 msgid "Manage users, cloud workspaces, domains, and service activity."
 msgstr "ユーザー、クラウドワークスペース、ドメイン、サービスアクティビティを管理します。"
 
-#: src/components/Layout.tsx
-msgid "Manage your JType Cloud account and connected devices."
-msgstr "JType Cloud アカウントと接続デバイスを管理します。"
-
 #: src/pages/Workspace.tsx
 msgid "Markdown"
 msgstr "Markdown"
@@ -1331,6 +1605,18 @@ msgstr "Markdown ドキュメント"
 #: src/pages/Workspace.tsx
 msgid "Markdown editor"
 msgstr "Markdown エディター"
+
+#: src/pages/AiConnections.tsx
+msgid "MCP · this board only"
+msgstr "MCP・このボードのみ"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "MCP access"
+msgstr "MCP アクセス"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "MCP endpoint"
+msgstr "MCP エンドポイント"
 
 #: src/pages/AiConnections.tsx
 msgid "MCP token"
@@ -1366,6 +1652,18 @@ msgstr "Mermaid 図"
 msgid "Minimal"
 msgstr "ミニマル"
 
+#: src/components/SiteThemePanel.tsx
+msgid "Minimal white page, serif headings, wide margins — print-friendly."
+msgstr "白い紙面、明朝体の見出しと広い余白で印刷向き。"
+
+#: src/components/SiteThemePanel.tsx
+msgid "Mono"
+msgstr "等幅"
+
+#: src/components/SiteThemePanel.tsx
+msgid "Monospace, dark, green-on-black hacker aesthetic with scanlines."
+msgstr "緑の等幅文字と走査線を配した黒い背景。"
+
 #: src/help/pages/CaseStudy.tsx
 msgid "More case studies"
 msgstr "ケーススタディをもっと見る"
@@ -1381,6 +1679,10 @@ msgstr "ミュート"
 #: src/pages/Admin.tsx
 msgid "Name"
 msgstr "名前"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Name (e.g. CI notifier)"
+msgstr "名前（例：CI 通知）"
 
 #: src/pages/Workspace.tsx
 msgid "Name, publishing identity, and storage"
@@ -1429,7 +1731,7 @@ msgstr "新規 Mermaid 図"
 
 #: src/pages/ResetPassword.tsx
 msgid "New password"
-msgstr ""
+msgstr "新しいパスワード"
 
 #: src/components/NewResourceDialog.tsx
 msgid "New resource"
@@ -1485,7 +1787,7 @@ msgstr "発信リンクがありません。"
 
 #: src/pages/Admin.tsx
 msgid "No published release"
-msgstr ""
+msgstr "公開リリースなし"
 
 #: src/pages/Admin.tsx
 msgid "No records."
@@ -1499,9 +1801,13 @@ msgstr "結果がありません。別の語句でお試しください。"
 msgid "No unsaved changes"
 msgstr "未保存の変更はありません"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "No webhooks yet."
+msgstr "Webhook はまだありません。"
+
 #: src/pages/Admin.tsx
 msgid "None (port 25, not recommended)"
-msgstr ""
+msgstr "なし（ポート 25、非推奨）"
 
 #: src/pages/Workspace.tsx
 msgid "Not published"
@@ -1509,11 +1815,23 @@ msgstr "未公開"
 
 #: src/components/Layout.tsx
 msgid "Not verified — email-code sign in is disabled until verified."
-msgstr ""
+msgstr "未確認です。確認するまでメールコードでログインできません。"
+
+#: src/pages/Workspace.tsx
+msgid "Note access changed. Reload to check access."
+msgstr "ノートの権限が変わりました。再読み込みして確認してください。"
+
+#: src/pages/Workspace.tsx
+msgid "Note changed or unavailable. Reopen and retry."
+msgstr "ノートが変更されたか利用できません。開き直してください。"
 
 #: src/pages/Landing.tsx
 msgid "Notes tools"
 msgstr "ノートツール"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Notify external services when cards on this board change."
+msgstr "このボードのカードが変更されたときに外部サービスに通知します。"
 
 #: src/pages/Landing.tsx
 msgid "OAuth + PKCE"
@@ -1555,6 +1873,10 @@ msgstr "開く"
 msgid "Open a local Markdown vault, keep normal folders, and edit without turning notes into remote-only data."
 msgstr "ローカル Markdown ボルトを開き、通常のフォルダー構造を保ち、ノートをリモート専用データにせずに編集します。"
 
+#: src/pages/Workspace.tsx
+msgid "Open a Markdown file in edit mode"
+msgstr "編集モードで Markdown を開いてください"
+
 #: src/help/HelpLayout.tsx
 msgid "Open app"
 msgstr "アプリを開く"
@@ -1591,9 +1913,17 @@ msgstr "サイドバーを開く"
 msgid "Open the example vault in JType and follow along. It lives in the repo at:"
 msgstr "JType でサンプルボルトを開いて一緒に進めましょう。リポジトリの場所："
 
+#: src/pages/Workspace.tsx
+msgid "Opened {openedPath}."
+msgstr "{openedPath} を開きました。"
+
+#: src/main.tsx
+msgid "Opening {ticket}…"
+msgstr "{ticket} を開いています…"
+
 #: src/pages/Login.tsx
 msgid "optional"
-msgstr ""
+msgstr "任意"
 
 #: src/components/SiteThemePanel.tsx
 msgid "Optional. A small set of inline tags is allowed (links, emphasis)."
@@ -1626,11 +1956,15 @@ msgstr "パスワード"
 
 #: src/pages/ResetPassword.tsx
 msgid "Password must be at least 8 characters"
-msgstr ""
+msgstr "パスワードは 8 文字以上必要です"
 
 #: src/pages/ResetPassword.tsx
 msgid "Password reset"
-msgstr ""
+msgstr "パスワードの再設定"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Payloads are HMAC-SHA256 signed; the secret is shown once on create."
+msgstr "データには HMAC-SHA256 署名を使用します。シークレットは作成時に一度だけ表示されます。"
 
 #: src/pages/Workspace.tsx
 msgid "Pending invites"
@@ -1652,13 +1986,21 @@ msgstr "このアイテムを完全に削除しますか？"
 msgid "Permanently remove this workspace and all documents."
 msgstr "このワークスペースとすべてのドキュメントを完全に削除します。"
 
+#: src/components/SiteThemePanel.tsx
+msgid "Place"
+msgstr "行きたい場所"
+
+#: src/components/SiteThemePanel.tsx
+msgid "Places to visit"
+msgstr "図書館"
+
 #: src/help/components/HelpVideo.tsx
 msgid "Play the explainer video"
 msgstr "解説動画を再生"
 
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Please wait..."
-#~ msgstr "しばらくお待ちください..."
+#: src/components/BoardSettingsDialog.tsx
+msgid "Poll by sequence and save nextSequence. If a run fails, retry from that cursor to avoid missing events."
+msgstr "連番でポーリングして nextSequence を保存します。失敗時もその位置から再試行でき、イベントを取りこぼしません。"
 
 #: src/help/pages/HelpHome.tsx
 msgid "Popular articles"
@@ -1666,7 +2008,11 @@ msgstr "人気の記事"
 
 #: src/pages/Admin.tsx
 msgid "Port"
-msgstr ""
+msgstr "ポート"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "POST a signed payload to your URL when a card on this board changes."
+msgstr "カードの変更時に指定 URL に署名付きのデータを POST します。"
 
 #: src/components/SiteThemePanel.tsx
 msgid "Preset…"
@@ -1697,10 +2043,6 @@ msgstr "プロフィールを更新しました"
 msgid "Promote a member to admin first before transferring ownership."
 msgstr "所有権を移転する前に、まずメンバーを管理者に昇格させてください。"
 
-#: src/pages/Workspace.tsx
-msgid "Properties"
-msgstr "プロパティ"
-
 #: src/pages/Landing.tsx
 msgid "Public site"
 msgstr "公開サイト"
@@ -1709,6 +2051,10 @@ msgstr "公開サイト"
 #: src/pages/Workspace.tsx
 msgid "Publish"
 msgstr "公開"
+
+#: src/pages/Landing.tsx
+msgid "publish check passed"
+msgstr "公開前の確認に合格しました"
 
 #: src/pages/Workspace.tsx
 msgid "Publish drafts"
@@ -1723,7 +2069,7 @@ msgstr "公開タイトル"
 msgid "Published"
 msgstr "公開済み"
 
-#. placeholder {0}: new Date(publishState.publishedAt).toLocaleString()
+#. placeholder {0}: new Date(publishState.publishedAt).toLocaleString(document.documentElement.lang || undefined)
 #: src/pages/Workspace.tsx
 msgid "Published {0}"
 msgstr "{0} に公開"
@@ -1732,6 +2078,7 @@ msgstr "{0} に公開"
 msgid "Published pages"
 msgstr "公開済みページ"
 
+#: src/help/components/HelpVideo.tsx
 #: src/pages/Workspace.tsx
 msgid "Publishing"
 msgstr "公開"
@@ -1744,13 +2091,41 @@ msgstr "公開詳細を保存しました"
 msgid "Publishing uses a server snapshot; frontmatter status is treated as user metadata."
 msgstr "公開はサーバースナップショットを使用します。フロントマターのステータスはユーザーメタデータとして扱われます。"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "Pull"
+msgstr "取得"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Pull next page"
+msgstr "次のページを取得"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Pull once"
+msgstr "一度だけ取得"
+
 #: src/pages/Admin.tsx
 msgid "Pull the new image and restart your deployment (docker compose / helm)."
-msgstr ""
+msgstr "新しいイメージを取得し、デプロイを再起動します（docker compose / helm）。"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Pulling…"
+msgstr "取得中…"
+
+#: src/components/SiteThemePanel.tsx
+msgid "Pure black-grey surfaces with a cool blue accent — modern dark."
+msgstr "黒とグレーにクールな青を添えたダークテーマ。"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Push (HTTP)"
+msgstr "プッシュ (HTTP)"
 
 #: src/pages/Landing.tsx
 msgid "Push and pull versions, resolve conflicts, and keep collaboration scoped to the workspace you choose."
 msgstr "バージョンのプッシュ/プル、競合の解決、コラボレーションを選択したワークスペースに限定します。"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Push or resumable pull"
+msgstr "プッシュまたは再開可能な取得"
 
 #: src/pages/Workspace.tsx
 msgid "Quick open"
@@ -1758,7 +2133,7 @@ msgstr "クイックオープン"
 
 #: src/pages/ResetPassword.tsx
 msgid "Re-enter new password"
-msgstr ""
+msgstr "新しいパスワードを再入力"
 
 #: src/pages/DeviceOAuth.tsx
 msgid "Read and manage your documents and kanban boards."
@@ -1796,22 +2171,17 @@ msgstr "リージョン"
 msgid "Register"
 msgstr "登録"
 
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Register & authorize"
-#~ msgstr ""
-
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Register & Authorize"
-#~ msgstr "登録して承認"
-
-#. placeholder {0}: staleWarning.wasDirty ? ' (discard)' : ''
 #: src/pages/Workspace.tsx
-msgid "Reload{0}"
-msgstr "再読み込み{0}"
+msgid "Reload"
+msgstr "再読み込み"
+
+#: src/pages/Workspace.tsx
+msgid "Reload (discard)"
+msgstr "変更を破棄して再読み込み"
 
 #: src/pages/Login.tsx
 msgid "Remember me"
-msgstr ""
+msgstr "ログイン状態を保持"
 
 #: src/help/components/HelpVideo.tsx
 msgid "Remotion"
@@ -1844,8 +2214,25 @@ msgid "Rename"
 msgstr "名前を変更"
 
 #: src/pages/Workspace.tsx
+msgid "Rename and update links"
+msgstr "名前を変更してリンクを更新"
+
+#: src/pages/WebBoardView.tsx
+msgid "Rename column"
+msgstr "列の名前を変更"
+
+#. placeholder {0}: String(err)
+#: src/pages/Workspace.tsx
+msgid "Rename failed. Refresh and check both paths. {0}"
+msgstr "名前を変更できません。更新して両方のパスを確認してください。{0}"
+
+#: src/pages/Workspace.tsx
 msgid "Rename to:"
 msgstr "次の名前に変更："
+
+#: src/pages/Workspace.tsx
+msgid "Renamed {from} → {to}"
+msgstr "名前を変更しました {from} → {to}"
 
 #: src/pages/Workspace.tsx
 msgid "Republish"
@@ -1865,19 +2252,19 @@ msgstr "があなたの JType アカウントへのアクセスを要求して�
 
 #: src/pages/Login.tsx
 msgid "Resend code"
-msgstr ""
+msgstr "コードを再送信"
 
 #: src/components/Layout.tsx
 msgid "Resend verification"
-msgstr ""
+msgstr "確認メールを再送信"
 
 #: src/pages/ResetPassword.tsx
 msgid "Reset failed"
-msgstr ""
+msgstr "再設定に失敗しました"
 
 #: src/pages/ResetPassword.tsx
 msgid "Reset password"
-msgstr ""
+msgstr "パスワードを再設定"
 
 #: src/pages/Workspace.tsx
 msgid "Restore"
@@ -1895,6 +2282,10 @@ msgstr "削除済みドキュメントを復元するか、完全に削除しま
 msgid "Restore or delete cloud documents"
 msgstr "クラウドドキュメントを復元または削除"
 
+#: src/main.tsx
+msgid "Retry"
+msgstr "再試行"
+
 #: src/pages/Admin.tsx
 msgid "Review accounts, roles, and enabled status."
 msgstr "アカウント、ロール、有効ステータスを確認します。"
@@ -1902,6 +2293,10 @@ msgstr "アカウント、ロール、有効ステータスを確認します。
 #: src/pages/DeviceOAuth.tsx
 msgid "Review and approve an app requesting access to JType"
 msgstr "JType へのアクセスを要求するアプリを確認して承認"
+
+#: src/pages/Workspace.tsx
+msgid "Review linked notes"
+msgstr "参照元を確認"
 
 #: src/pages/Admin.tsx
 msgid "Review published custom domains and SSL state."
@@ -1925,7 +2320,7 @@ msgstr "ロール"
 
 #: src/pages/Admin.tsx
 msgid "Running version"
-msgstr ""
+msgstr "稼働中のバージョン"
 
 #: src/pages/Admin.tsx
 msgid "S3 endpoint"
@@ -1934,6 +2329,10 @@ msgstr "S3 エンドポイント"
 #: src/pages/Admin.tsx
 msgid "S3-compatible"
 msgstr "S3 互換"
+
+#: src/components/SiteThemePanel.tsx
+msgid "Sans (Inter)"
+msgstr "サンセリフ (Inter)"
 
 #: src/pages/Workspace.tsx
 msgid "Save"
@@ -1953,7 +2352,7 @@ msgstr "サイト設定を保存"
 
 #: src/pages/Admin.tsx
 msgid "Save SMTP settings"
-msgstr ""
+msgstr "SMTP 設定を保存"
 
 #: src/pages/Admin.tsx
 msgid "Save storage settings"
@@ -1967,13 +2366,17 @@ msgstr "オフラインで保存しました。再接続時に同期されます
 msgid "Saved."
 msgstr "保存しました。"
 
+#: src/pages/Workspace.tsx
+msgid "Saving"
+msgstr "保存中"
+
 #: src/pages/Admin.tsx
 msgid "Saving verifies the connection before applying."
 msgstr "保存時に接続を検証してから適用します。"
 
 #: src/pages/Admin.tsx
 msgid "Saving verifies the SMTP connection before applying."
-msgstr ""
+msgstr "保存時に SMTP 接続を確認してから適用します。"
 
 #: src/components/Layout.tsx
 #: src/pages/Admin.tsx
@@ -1988,6 +2391,10 @@ msgstr "保存中…"
 #: src/pages/AiConnections.tsx
 msgid "Scope"
 msgstr "スコープ"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "scope: this board only · 90d"
+msgstr "このボードのみ・90 日間"
 
 #: src/pages/Workspace.tsx
 msgid "Search files..."
@@ -2004,6 +2411,10 @@ msgstr "ドキュメントの検索・読み取り・作成・更新・追記。
 #: src/pages/Admin.tsx
 msgid "Secret key"
 msgstr "シークレットキー"
+
+#: src/help/pages/HelpHome.tsx
+msgid "See how JType works in 90 seconds"
+msgstr "90 秒でわかる JType の使い方"
 
 #: src/help/pages/HelpHome.tsx
 msgid "See it in action"
@@ -2026,28 +2437,40 @@ msgid "Select a Markdown file"
 msgstr "Markdown ファイルを選択"
 
 #: src/pages/Login.tsx
-#~ msgid "Self-service reset isn't available yet. Ask an admin to reset your password."
-#~ msgstr ""
-
-#: src/pages/Login.tsx
 msgid "Send"
-msgstr ""
+msgstr "送信"
 
 #: src/pages/Login.tsx
 msgid "Send code"
-msgstr ""
+msgstr "コードを送信"
 
 #: src/components/Layout.tsx
 msgid "Send verification email"
-msgstr ""
+msgstr "確認メールを送信"
 
 #: src/components/Layout.tsx
 msgid "Sending..."
-msgstr ""
+msgstr "送信中…"
 
 #: src/pages/Login.tsx
 msgid "Sending…"
-msgstr ""
+msgstr "送信中…"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Sequence pull endpoint"
+msgstr "連番で取得するエンドポイント"
+
+#: src/components/SiteThemePanel.tsx
+msgid "Serif (Georgia)"
+msgstr "セリフ (Georgia)"
+
+#: src/components/SiteThemePanel.tsx
+msgid "Serif body, narrow column, top navigation — a journal-paper feel."
+msgstr "明朝体の本文、狭い段幅、上部ナビゲーションの学術誌風。"
+
+#: src/pages/Workspace.tsx
+msgid "Session changed"
+msgstr "セッションが変わりました"
 
 #: src/components/Layout.tsx
 msgid "Settings"
@@ -2079,18 +2502,6 @@ msgid "Sign in"
 msgstr "サインイン"
 
 #: src/pages/DeviceOAuth.tsx
-#~ msgid "Sign in & authorize"
-#~ msgstr ""
-
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Sign in & Authorize"
-#~ msgstr "サインインして承認"
-
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Sign in to approve this device"
-#~ msgstr ""
-
-#: src/pages/DeviceOAuth.tsx
 msgid "Sign in to JType to continue authorizing this device."
 msgstr "このデバイスを承認するには、JType にサインインしてください。"
 
@@ -2100,7 +2511,7 @@ msgstr "JType Cloud アカウントにサインインします。"
 
 #: src/pages/Login.tsx
 msgid "Sign in with email code"
-msgstr ""
+msgstr "メールコードでログイン"
 
 #: src/components/Layout.tsx
 #: src/pages/Landing.tsx
@@ -2121,17 +2532,13 @@ msgstr "{0} としてサインイン済み"
 msgid "Signed in as <0>{0}</0>"
 msgstr "<0>{0}</0> としてサインイン中"
 
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Signed in as <0>{loggedInName}</0>"
-#~ msgstr ""
-
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Signed in. Ready to authorize device."
-#~ msgstr "サインイン済み。デバイスを承認する準備ができています。"
-
 #: src/pages/Login.tsx
 msgid "Signing in..."
-msgstr ""
+msgstr "ログイン中…"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Signing secret — shown once, copy it now:"
+msgstr "署名用シークレットは一度だけ表示されます。今すぐコピーしてください"
 
 #: src/pages/Workspace.tsx
 msgid "Site & theme"
@@ -2147,15 +2554,15 @@ msgstr "サイト設定"
 
 #: src/pages/Admin.tsx
 msgid "SMTP host"
-msgstr ""
+msgstr "SMTP ホスト"
 
 #: src/pages/Admin.tsx
 msgid "SMTP settings saved. Connection verified."
-msgstr ""
+msgstr "SMTP 設定を保存し、接続を確認しました。"
 
 #: src/pages/Admin.tsx
 msgid "smtp.example.com — leave blank to disable email"
-msgstr ""
+msgstr "smtp.example.com（空欄でメール無効）"
 
 #: src/pages/Login.tsx
 msgid "Something went wrong"
@@ -2166,12 +2573,16 @@ msgstr "エラーが発生しました"
 msgid "Split"
 msgstr "分割"
 
+#: src/pages/Landing.tsx
+msgid "Spring release notes"
+msgstr "春のリリースノート"
+
 #: src/pages/Admin.tsx
 #: src/pages/Workspace.tsx
 msgid "SSL"
 msgstr "SSL"
 
-#. placeholder {0}: domain.sslStatus
+#. placeholder {0}: statusLabel(domain.sslStatus)
 #: src/pages/Workspace.tsx
 msgid "SSL {0}"
 msgstr "SSL {0}"
@@ -2193,6 +2604,10 @@ msgstr "SSL が設定されていません"
 msgid "Start from preset"
 msgstr "プリセットから開始"
 
+#: src/main.tsx
+msgid "Start with a private cloud workspace for web editing, sync, publishing, and collaboration."
+msgstr "非公開のクラウドワークスペースを作成して、Web での編集、同期、公開、共同作業を始めましょう。"
+
 #: src/pages/Landing.tsx
 msgid "Start with a private cloud workspace."
 msgstr "プライベートクラウドワークスペースで始める。"
@@ -2211,11 +2626,15 @@ msgstr "Markdown を書き始める..."
 
 #: src/pages/Admin.tsx
 msgid "STARTTLS (recommended, port 587)"
-msgstr ""
+msgstr "STARTTLS（推奨、ポート 587）"
 
 #: src/pages/Admin.tsx
 msgid "Status"
 msgstr "ステータス"
+
+#: src/pages/Landing.tsx
+msgid "stays in sync with the vault on your machine."
+msgstr "ローカル保管庫と同期する公開サイト。"
 
 #: src/components/Layout.tsx
 #: src/pages/Admin.tsx
@@ -2230,6 +2649,18 @@ msgstr "ストレージ設定を保存して適用しました。"
 msgid "Storage used"
 msgstr "使用ストレージ"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "Stream disconnected — the server closes idle streams; reconnect to resume."
+msgstr "ストリームが切断されました。アイドル時はサーバーが接続を閉じます。再接続して再開してください。"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Stream endpoint"
+msgstr "ストリームのエンドポイント"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Streams kanban:card-created / kanban:card-updated for this board."
+msgstr "このボードの kanban:card-created と kanban:card-updated を配信します。"
+
 #: src/components/SiteThemePanel.tsx
 msgid "Surface"
 msgstr "サーフェス"
@@ -2242,6 +2673,14 @@ msgstr "サーフェス"
 msgid "Sync"
 msgstr "同期"
 
+#: src/pages/Workspace.tsx
+msgid "Sync changes before renaming this note."
+msgstr "変更を同期してから、ノートの名前を変更してください。"
+
+#: src/pages/Workspace.tsx
+msgid "Sync conflict. You have unsaved changes."
+msgstr "同期が競合しています。未保存の変更があります。"
+
 #: src/pages/Landing.tsx
 msgid "Synced"
 msgstr "同期済み"
@@ -2249,6 +2688,10 @@ msgstr "同期済み"
 #: src/pages/Workspace.tsx
 msgid "Syncing..."
 msgstr "同期中..."
+
+#: src/components/SiteThemePanel.tsx
+msgid "System"
+msgstr "システム"
 
 #: src/pages/Workspace.tsx
 msgid "Task list"
@@ -2270,17 +2713,29 @@ msgstr "テキスト"
 msgid "Thanks for the feedback!"
 msgstr "フィードバックありがとうございます！"
 
+#: src/components/SiteThemePanel.tsx
+msgid "The classic dark palette with pink and purple highlights."
+msgstr "ピンクと紫をアクセントにした定番のダークカラー。"
+
+#: src/components/SiteThemePanel.tsx
+msgid "The famous warm beige Solarized Light with cyan accents."
+msgstr "温かいベージュにシアンを添えた Solarized Light。"
+
 #: src/pages/Landing.tsx
 msgid "The landing story follows the real JType loop."
 msgstr "ランディングページのストーリーは実際の JType ループに従います。"
 
 #: src/pages/ResetPassword.tsx
 msgid "The passwords you entered do not match"
-msgstr ""
+msgstr "入力されたパスワードが一致しません"
 
 #: src/pages/Workspace.tsx
 msgid "The public snapshot is behind the current document."
 msgstr "公開スナップショットが現在のドキュメントより古くなっています。"
+
+#: src/help/components/HelpVideo.tsx
+msgid "The Vault"
+msgstr "保管庫"
 
 #: src/components/SiteThemePanel.tsx
 msgid "Theme"
@@ -2302,9 +2757,30 @@ msgstr "テーマプレビュー"
 msgid "Theme, custom design, and footer"
 msgstr "テーマ、カスタムデザイン、フッター"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "This board has no id yet — open it once so a board config is saved, then the live stream becomes available."
+msgstr "このボードにはまだ ID がありません。一度開いて設定を保存すると、ライブストリームが利用できます。"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "This board has no id yet — open it once so a board config is saved, then webhooks become available."
+msgstr "このボードにはまだ ID がありません。一度開いて設定を保存すると、Webhook が利用できます。"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "This board has no id yet — open it once so its board config is saved."
+msgstr "このボードにはまだ ID がありません。一度開いて設定を保存してください。"
+
+#: src/pages/WebBoardView.tsx
+msgid "This board is read-only."
+msgstr "このボードは読み取り専用です。"
+
 #: src/pages/Workspace.tsx
 msgid "This document was deleted by another user."
 msgstr "このドキュメントは別のユーザーによって削除されました。"
+
+#: src/help/pages/Article.tsx
+#: src/help/pages/CaseStudy.tsx
+msgid "This guide is in English."
+msgstr "このガイドの本文は英語です。"
 
 #: src/pages/InviteAccept.tsx
 msgid "This invite has already been accepted. You can go to your workspaces."
@@ -2320,24 +2796,44 @@ msgstr "この招待リンクは無効か期限切れです。"
 
 #: src/pages/ResetPassword.tsx
 msgid "This reset link is missing its token."
-msgstr ""
+msgstr "この再設定リンクにはトークンがありません。"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "This token is bound on the server to this board's immutable document id. It cannot be used against another board or the ordinary REST API, and access is rechecked when your cloud workspace membership or board changes. Treat the token like a password and revoke it when the client no longer needs access."
+msgstr "このトークンはサーバー上でボードの固定文書 ID に紐付けられ、他のボードや通常の REST API では使用できません。メンバー資格やボードが変わるとアクセス権を再確認します。パスワードと同様に管理し、クライアントが使わなくなったら失効させてください。"
 
 #: src/pages/VerifyEmail.tsx
 msgid "This verification link is missing its token."
-msgstr ""
+msgstr "この確認リンクにはトークンがありません。"
 
 #. placeholder {0}: workspace.name
 #: src/pages/Workspace.tsx
 msgid "This will permanently delete <0>{0}</0> and all its documents. This cannot be undone."
 msgstr "<0>{0}</0> とそのすべてのドキュメントが完全に削除されます。この操作は取り消せません。"
 
+#: src/main.tsx
+msgid "Ticket {ticket} not found."
+msgstr "チケット {ticket} が見つかりません。"
+
+#: src/components/SiteThemePanel.tsx
+msgid "Time"
+msgstr "時間"
+
 #: src/pages/Admin.tsx
 msgid "TLS / SSL (port 465)"
-msgstr ""
+msgstr "TLS / SSL（ポート 465）"
+
+#: src/pages/Workspace.tsx
+msgid "To do"
+msgstr "未着手"
 
 #: src/pages/Workspace.tsx
 msgid "Toggle favorite"
 msgstr "お気に入りの切り替え"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Token minted — copy the config above (shown once)."
+msgstr "トークンを生成しました。上の設定は一度だけ表示されるのでコピーしてください。"
 
 #: src/components/SiteThemePanel.tsx
 msgid "Top header"
@@ -2401,6 +2897,10 @@ msgid "Unbound"
 msgstr "バインドなし"
 
 #: src/pages/Workspace.tsx
+msgid "Unknown"
+msgstr "不明"
+
+#: src/pages/Workspace.tsx
 msgid "Unpublish"
 msgstr "公開取り消し"
 
@@ -2426,15 +2926,15 @@ msgstr "無題のドキュメント"
 
 #: src/pages/Admin.tsx
 msgid "Up to date"
-msgstr ""
+msgstr "最新版です"
 
 #: src/pages/Admin.tsx
 msgid "Update available"
-msgstr ""
+msgstr "更新があります"
 
 #: src/components/Layout.tsx
 msgid "Update email"
-msgstr ""
+msgstr "メールアドレスを更新"
 
 #: src/pages/Workspace.tsx
 msgid "Upload a PEM certificate for a verified domain. The private key is stored as a hash in the current backend model."
@@ -2446,7 +2946,7 @@ msgstr "ブラウザの外でも JType を"
 
 #: src/pages/Login.tsx
 msgid "Use password instead"
-msgstr ""
+msgstr "パスワードでログイン"
 
 #: src/pages/DeviceOAuth.tsx
 msgid "Use your workspace and administrator permissions"
@@ -2468,7 +2968,7 @@ msgstr "ユーザー名"
 
 #: src/pages/Login.tsx
 msgid "Username or email"
-msgstr ""
+msgstr "ユーザー名またはメールアドレス"
 
 #: src/pages/Admin.tsx
 msgid "Users"
@@ -2492,16 +2992,16 @@ msgstr "ボルトスペース"
 
 #: src/components/Layout.tsx
 msgid "Verification email sent. Check your inbox."
-msgstr ""
+msgstr "確認メールを送信しました。受信トレイを確認してください。"
 
 #: src/pages/Login.tsx
 #: src/pages/VerifyEmail.tsx
 msgid "Verification failed"
-msgstr ""
+msgstr "確認に失敗しました"
 
 #: src/components/Layout.tsx
 msgid "Verified"
-msgstr ""
+msgstr "確認済み"
 
 #: src/pages/Workspace.tsx
 msgid "Verified domain"
@@ -2514,15 +3014,23 @@ msgstr "DNS を確認"
 #: src/pages/Login.tsx
 #: src/pages/VerifyEmail.tsx
 msgid "Verifying…"
-msgstr ""
+msgstr "確認中…"
+
+#: src/pages/Landing.tsx
+msgid "version saved"
+msgstr "バージョンを保存しました"
 
 #: src/pages/DeviceOAuth.tsx
 msgid "View and manage all cloud workspaces you can access"
 msgstr "アクセス可能なすべてのクラウドワークスペースを表示、管理"
 
+#: src/components/NewResourceDialog.tsx
+msgid "View existing notes"
+msgstr "既存のノートからビューを作成"
+
 #: src/pages/Admin.tsx
 msgid "View latest release notes →"
-msgstr ""
+msgstr "最新のリリースノートを見る →"
 
 #: src/pages/Workspace.tsx
 msgid "View public page"
@@ -2534,11 +3042,23 @@ msgstr "公開サイトを表示"
 
 #: src/pages/Admin.tsx
 msgid "View release notes →"
-msgstr ""
+msgstr "リリースノートを見る →"
 
 #: src/pages/Workspace.tsx
 msgid "Viewer access is read-only."
 msgstr "ビューアーアクセスは読み取り専用です。"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Waiting for events… edit a card on this board to see one arrive."
+msgstr "イベントを待っています…このボードのカードを編集すると表示されます。"
+
+#: src/components/SiteThemePanel.tsx
+msgid "Warm earthy greens with serif headings — organic and grounded."
+msgstr "温かい緑に明朝体の見出しを合わせた自然な配色。"
+
+#: src/components/SiteThemePanel.tsx
+msgid "Warm sepia reading theme, easy on the eyes for long-form prose."
+msgstr "長文に適した目に優しいセピアのテーマ。"
 
 #: src/help/pages/Article.tsx
 msgid "Was this helpful?"
@@ -2553,20 +3073,32 @@ msgid "Watch the flow"
 msgstr "フローを見る"
 
 #: src/pages/Login.tsx
-#~ msgid "We'll send a 6-digit code to your verified email."
-#~ msgstr ""
-
-#: src/pages/Login.tsx
 msgid "We'll send a 6-digit sign-in code to this email."
-msgstr ""
+msgstr "このメールアドレスに 6 桁のログインコードを送信します。"
 
 #: src/pages/Landing.tsx
 msgid "Web dashboard"
 msgstr "ウェブダッシュボード"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "Webhooks"
+msgstr "Webhook 通知"
+
 #: src/pages/Login.tsx
 msgid "Welcome back"
 msgstr "おかえりなさい"
+
+#: src/help/components/HelpVideo.tsx
+msgid "What is JType"
+msgstr "JType とは"
+
+#: src/pages/WebBoardView.tsx
+msgid "WIP limit (blank to clear)"
+msgstr "WIP 制限（解除する場合は空欄）"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "workspace"
+msgstr "ワークスペース"
 
 #: src/pages/Workspace.tsx
 msgid "Workspace files"
@@ -2576,6 +3108,7 @@ msgstr "ワークスペースファイル"
 msgid "Workspace identity"
 msgstr "ワークスペース ID"
 
+#: src/main.tsx
 #: src/pages/Workspace.tsx
 msgid "Workspace name"
 msgstr "ワークスペース名"
@@ -2615,11 +3148,11 @@ msgstr "招待されました"
 
 #: src/pages/Login.tsx
 msgid "you@example.com"
-msgstr ""
+msgstr "you@example.com"
 
 #: src/pages/VerifyEmail.tsx
 msgid "Your email address is now confirmed."
-msgstr ""
+msgstr "メールアドレスを確認しました。"
 
 #: src/pages/Login.tsx
 msgid "Your files stay on your machine. Always."
@@ -2635,7 +3168,7 @@ msgstr "あなたの MCP サーバー"
 
 #: src/pages/ResetPassword.tsx
 msgid "Your password has been changed. You can sign in now."
-msgstr ""
+msgstr "パスワードを変更しました。ログインできます。"
 
 #: src/pages/Workspace.tsx
 msgid "Your rendered document will appear here."
@@ -2644,67 +3177,3 @@ msgstr "レンダリングされたドキュメントがここに表示されま
 #: src/components/SiteThemePanel.tsx
 msgid "Your theme"
 msgstr "あなたのテーマ"
-
-#: src/pages/Workspace.tsx
-msgid "A note already exists at this path."
-msgstr "この場所には同名のノートがあります。"
-
-#: src/pages/Workspace.tsx
-msgid "Links: {count} · Files: {files}"
-msgstr "{files} ファイル内のリンク {count} 件"
-
-#: src/components/Layout.tsx
-msgid "Open settings"
-msgstr "設定を開く"
-
-#: src/pages/Workspace.tsx
-msgid "Rename and update links"
-msgstr "名前を変更してリンクを更新"
-
-#: src/pages/Workspace.tsx
-msgid "Rename failed. Refresh and check both paths."
-msgstr "名前の変更に失敗しました。更新して両方のパスを確認してください。"
-
-#: src/pages/Workspace.tsx
-msgid "Renamed"
-msgstr "名前を変更しました"
-
-#: src/pages/Workspace.tsx
-msgid "Review linked notes"
-msgstr "参照元を確認"
-
-#: src/pages/Workspace.tsx
-msgid "Sync changes before renaming this note."
-msgstr "変更を同期してから、ノートの名前を変更してください。"
-
-#: src/pages/Workspace.tsx
-msgid "Invalid document name"
-msgstr "無効な文書名です"
-
-#: src/pages/Workspace.tsx
-msgid "Open a Markdown file in edit mode"
-msgstr "編集モードで Markdown を開いてください"
-
-#: src/pages/Workspace.tsx
-msgid "Saving"
-msgstr "保存中"
-
-#: src/components/NewResourceDialog.tsx
-msgid "Filter existing notes without changing them"
-msgstr "既存のノートを変更せずに絞り込む"
-
-#: src/pages/Workspace.tsx
-msgid "Note access changed. Reload to check access."
-msgstr "ノートの権限が変わりました。再読み込みして確認してください。"
-
-#: src/components/NewResourceDialog.tsx
-msgid "View existing notes"
-msgstr "既存のノートからビューを作成"
-
-#: src/pages/Workspace.tsx
-msgid "Choose a different Markdown path"
-msgstr "別の Markdown パスを指定してください"
-
-#: src/pages/Workspace.tsx
-msgid "Note changed or unavailable. Reopen and retry."
-msgstr "ノートが変更されたか利用できません。開き直してください。"

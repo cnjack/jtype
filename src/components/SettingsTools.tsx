@@ -1,3 +1,4 @@
+import { roleLabel, displayError } from "@shared/i18n/labels";
 import { useEffect, useRef, useState } from "react";
 import { useConfirm } from "@shared/components/PromptDialogContext";
 import { t } from "@lingui/core/macro";
@@ -172,7 +173,7 @@ export function SettingsTools({ activeSection, view, onAction, error }: {
                       <span className="block truncate font-semibold">{workspaceName}</span>
                       <span className="block truncate text-xs text-stone-500"><Trans>{ws.documentCount ?? 0} documents - {formatBytes(ws.storageBudgetBytes)} budget</Trans></span>
                     </span>
-                    <span className="shrink-0 rounded-full bg-stone-100 px-2 py-1 text-xs font-semibold text-stone-600">{isBound && !isLocalMode ? t`Bound` : ws.role}</span>
+                    <span className="shrink-0 rounded-full bg-stone-100 px-2 py-1 text-xs font-semibold text-stone-600">{isBound && !isLocalMode ? t`Bound` : roleLabel(ws.role)}</span>
                   </button>
                   );
                 })
@@ -196,7 +197,7 @@ function CliPage() {
 
   useEffect(() => {
     if (tauri.isAvailable) {
-      (cliChange ?? tauri.cliStatus()).then(setCli).catch(e => setCliError(String(e)))
+      (cliChange ?? tauri.cliStatus()).then(setCli).catch(e => setCliError(displayError(e, t`Command line setup failed`)))
         .finally(() => setCliBusy(false));
     }
   }, []);
@@ -209,7 +210,7 @@ function CliPage() {
       cliChange = cli.installed ? tauri.uninstallCli() : tauri.installCli();
       setCli(await cliChange);
     } catch (e) {
-      setCliError(String(e));
+      setCliError(displayError(e, t`Command line setup failed`));
     } finally {
       cliChange = undefined;
       setCliBusy(false);

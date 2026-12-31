@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { GlobeAltIcon, CheckIcon } from "@heroicons/react/24/outline";
 import { SUPPORTED_LOCALES, LOCALE_LABELS, activateLocale, type SupportedLocale } from "../i18n";
@@ -68,8 +69,7 @@ export function LanguageSwitcherMenuPanel({
     <div className={`flex flex-col gap-0.5 ${className}`}>
       <div className="flex items-center gap-2 px-3 py-1.5 text-xs font-medium uppercase tracking-wide text-stone-400">
         <GlobeAltIcon className="h-3.5 w-3.5" />
-        Language
-      </div>
+        {t`Language`} </div>
       {SUPPORTED_LOCALES.map((locale) => (
         <button
           key={locale}
@@ -108,7 +108,7 @@ export function LanguageMenuTriggerRow({ focus = false }: LanguageMenuItemProps)
       }`}
     >
       <GlobeAltIcon className="h-4 w-4" />
-      <span className="flex-1 text-left">Language</span>
+      <span className="flex-1 text-left">{t`Language`}</span>
       <span className="text-xs text-stone-400">{LOCALE_LABELS[currentLocale]}</span>
     </span>
   );

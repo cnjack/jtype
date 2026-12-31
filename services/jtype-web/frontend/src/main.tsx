@@ -1,9 +1,11 @@
+import { displayError } from "@shared/i18n/labels";
 import { initializeAppearance } from '@shared/hooks/useAppearance'
 import { StrictMode, Suspense, lazy } from 'react'
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Routes, Route, useNavigate, useParams } from 'react-router-dom'
-import { I18nProvider } from '@lingui/react'
+import { t } from '@lingui/core/macro'
+import { I18nProvider, useLingui } from '@lingui/react'
 import './index.css'
 import { AuthProvider } from './components/AuthContext'
 import { PromptDialogProvider } from '@shared/components/PromptDialogContext'
@@ -42,17 +44,60 @@ async function loadPlatformMessages(locale: SupportedLocale): Promise<Record<str
 
 /** Resolve a workspace-scoped ticket (`OCCSV-3371`) to its card and open it. */
 function TicketRedirect() {
-  const { workspaceId, ticket } = useParams<{ workspaceId: string; ticket: string }>()
+  const { workspaceId, ticket = "" } = useParams<{ workspaceId: string; ticket: string }>()
   const navigate = useNavigate()
-  const [error, setError] = useState('')
+  useLingui()
+  const key = `${workspaceId}/${ticket}`
+  const [failed, setFailed] = useState('')
   useEffect(() => {
+    let active = true
+    setFailed('')
     if (!workspaceId || !ticket) return
-    api
-      .resolveTicket(workspaceId, ticket)
-      .then((r) => navigate(`/workspaces/${workspaceId}?doc=${encodeURIComponent(r.documentId)}`, { replace: true }))
-      .catch(() => setError(`Ticket ${ticket} not found.`))
-  }, [workspaceId, ticket, navigate])
-  return <div className="p-10 text-sm text-zinc-500">{error || `Opening ${ticket}…`}</div>
+    api.resolveTicket(workspaceId, ticket)
+      .then((r) => {
+        if (active) navigate(`/workspaces/${workspaceId}?doc=${encodeURIComponent(r.documentId)}`, { replace: true })
+      })
+      .catch(() => { if (active) setFailed(key) })
+    return () => { active = false }
+  }, [workspaceId, ticket, navigate, key])
+  return <div className="p-10 text-sm text-zinc-500" role="status">
+    {failed === key ? t`Ticket ${ticket} not found.` : t`Opening ${ticket}…`}
+  </div>
+}
+
+// Re-evaluate core macro labels on screens without their own Lingui hooks.
+// Keep component identities stable so switching languages preserves form input.
+function AppRoutes() {
+  useLingui()
+  return (
+    <>
+      <Routes>
+        <Route path="/" element={<Landing />} />
+        <Route
+          path="/help/*"
+          element={
+            <Suspense fallback={<HelpSkeleton />}>
+              <HelpApp />
+            </Suspense>
+          }
+        />
+        <Route path="/login" element={<Login />} />
+        <Route path="/oauth/device" element={<DeviceOAuth />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/verify-email" element={<VerifyEmail />} />
+        <Route path="/invites/:token" element={<InviteAccept />} />
+        <Route element={<Layout />}>
+          <Route path="/dashboard" element={<WorkspaceRedirect />} />
+          <Route path="/workspaces" element={<WorkspaceRedirect />} />
+          <Route path="/admin" element={<Admin />} />
+          <Route path="/ai" element={<AiConnections />} />
+          <Route path="/workspaces/:workspaceId" element={<Workspace />} />
+          <Route path="/workspaces/:workspaceId/tickets/:ticket" element={<TicketRedirect />} />
+        </Route>
+      </Routes>
+      <DownloadPromo />
+    </>
+  )
 }
 
 function renderApp() {
@@ -65,31 +110,7 @@ function renderApp() {
         <AuthProvider>
           <PromptDialogProvider>
             <BrowserRouter>
-              <Routes>
-                <Route path="/" element={<Landing />} />
-                <Route
-                  path="/help/*"
-                  element={
-                    <Suspense fallback={<HelpSkeleton />}>
-                      <HelpApp />
-                    </Suspense>
-                  }
-                />
-                <Route path="/login" element={<Login />} />
-                <Route path="/oauth/device" element={<DeviceOAuth />} />
-                <Route path="/reset-password" element={<ResetPassword />} />
-                <Route path="/verify-email" element={<VerifyEmail />} />
-                <Route path="/invites/:token" element={<InviteAccept />} />
-                <Route element={<Layout />}>
-                  <Route path="/dashboard" element={<WorkspaceRedirect />} />
-                  <Route path="/workspaces" element={<WorkspaceRedirect />} />
-                  <Route path="/admin" element={<Admin />} />
-                  <Route path="/ai" element={<AiConnections />} />
-                  <Route path="/workspaces/:workspaceId" element={<Workspace />} />
-                  <Route path="/workspaces/:workspaceId/tickets/:ticket" element={<TicketRedirect />} />
-                </Route>
-              </Routes>
-              <DownloadPromo />
+              <AppRoutes />
             </BrowserRouter>
           </PromptDialogProvider>
         </AuthProvider>
@@ -127,15 +148,21 @@ function WorkspaceRedirect() {
   const [creating, setCreating] = useState(false)
   const [error, setError] = useState('')
 
+  const [attempt, setAttempt] = useState(0)
+  const [loadError, setLoadError] = useState<unknown>()
   useEffect(() => {
+    let active = true
+    setLoadError(undefined)
     api.listWorkspaces().then(res => {
+      if (!active) return
       if (res.workspaces[0]) {
         navigate(`/workspaces/${res.workspaces[0].id}`, { replace: true })
       } else {
         setEmpty(true)
       }
-    })
-  }, [navigate])
+    }).catch(err => { if (active) setLoadError(err) })
+    return () => { active = false }
+  }, [navigate, attempt])
 
   async function createWorkspace() {
     const name = workspaceName.trim()
@@ -146,16 +173,24 @@ function WorkspaceRedirect() {
       const workspace = await api.createWorkspace(name)
       navigate(`/workspaces/${workspace.id}`, { replace: true })
     } catch (err) {
-      setError(String(err))
+      setError(displayError(err))
     } finally {
       setCreating(false)
     }
   }
 
+  if (loadError) {
+    return (
+      <div role="alert" className="flex h-full items-center justify-center gap-3">
+        {displayError(loadError)}
+        <button className="sidebar-action" onClick={() => setAttempt(n => n + 1)}>{t`Retry`}</button>
+      </div>
+    )
+  }
   if (!empty) {
     return (
       <div className="flex h-full items-center justify-center">
-        <div className="h-6 w-6 animate-spin rounded-full border-2 border-brand border-t-transparent" />
+        <div role="status" aria-label={t`Loading…`} className="h-6 w-6 animate-spin rounded-full border-2 border-brand border-t-transparent" />
       </div>
     )
   }
@@ -163,18 +198,17 @@ function WorkspaceRedirect() {
   return (
     <div className="flex h-full items-center justify-center bg-[#fbfdfb]">
       <div className="w-full max-w-sm text-center">
-        <h1 className="text-2xl font-semibold text-zinc-950">Create a cloud workspace</h1>
+        <h1 className="text-2xl font-semibold text-zinc-950">{t`Create a cloud workspace`}</h1>
         <p className="mt-2 text-sm text-zinc-500">
-          Start with a private cloud workspace for web editing, sync, publishing, and collaboration.
-        </p>
+          {t`Start with a private cloud workspace for web editing, sync, publishing, and collaboration.`} </p>
         <div className="mt-6 flex gap-2">
           <input
             className="sync-input text-left"
             value={workspaceName}
             onChange={event => setWorkspaceName(event.target.value)}
             onKeyDown={event => event.key === 'Enter' && createWorkspace()}
-            placeholder="Workspace name"
-            aria-label="Workspace name"
+            placeholder={t`Workspace name`}
+            aria-label={t`Workspace name`}
           />
           <button
             className="sidebar-action shrink-0"
@@ -182,7 +216,7 @@ function WorkspaceRedirect() {
             disabled={!workspaceName.trim() || creating}
             onClick={createWorkspace}
           >
-            {creating ? 'Creating...' : 'Create'}
+            {creating ? t`Creating...` : t`Create`}
           </button>
         </div>
         {error && <p className="mt-3 text-xs font-medium text-red-600">{error}</p>}

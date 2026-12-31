@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import "highlight.js/styles/github.css";
 import "./previewEnhancements.css";
 
@@ -85,8 +86,8 @@ function makeCopyButton(): HTMLButtonElement {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "code-copy";
-  button.textContent = "Copy";
-  button.setAttribute("aria-label", "Copy code");
+  button.textContent = t`Copy`;
+  button.setAttribute("aria-label", t`Copy code`);
   return button;
 }
 
@@ -107,7 +108,7 @@ function buildHtmlPreviewBlocks(container: HTMLElement): void {
     previewTab.className = "html-preview-tab";
     previewTab.dataset.htmlTab = "preview";
     previewTab.setAttribute("aria-selected", "true");
-    previewTab.textContent = "Preview";
+    previewTab.textContent = t`Preview`;
     const sourceTab = document.createElement("button");
     sourceTab.type = "button";
     sourceTab.className = "html-preview-tab";
@@ -118,7 +119,7 @@ function buildHtmlPreviewBlocks(container: HTMLElement): void {
 
     const iframe = document.createElement("iframe");
     iframe.className = "html-preview-frame";
-    iframe.title = "HTML preview";
+    iframe.title = t`HTML preview`;
     // Fully sandboxed: no scripts, no same-origin, no forms, no navigation.
     iframe.setAttribute("sandbox", "");
     iframe.setAttribute("loading", "lazy");
@@ -147,7 +148,7 @@ function attachDelegatedEvents(container: HTMLElement): void {
       const text = code?.textContent ?? "";
       void navigator.clipboard.writeText(text).then(() => {
         const previous = copy.textContent;
-        copy.textContent = "Copied";
+        copy.textContent = t`Copied`;
         window.setTimeout(() => {
           copy.textContent = previous;
         }, 1200);
@@ -178,7 +179,7 @@ function openLightbox(image: HTMLImageElement): void {
   const overlay = document.createElement("div");
   overlay.className = "preview-lightbox";
   overlay.setAttribute("role", "dialog");
-  overlay.setAttribute("aria-label", image.alt || "Image preview");
+  overlay.setAttribute("aria-label", image.alt || t`Image preview`);
   const full = document.createElement("img");
   full.src = image.currentSrc || image.src;
   full.alt = image.alt ?? "";

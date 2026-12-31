@@ -27,6 +27,10 @@ export function HelpVideo({ videoId, title, caption, className = '' }: HelpVideo
 
   if (!composition) return null
 
+  const titles: Record<string, string> = {
+    intro: t`What is JType`, vault: t`The Vault`, sync: t`Local ⇄ Cloud sync`,
+    kanban: t`Kanban board`, publish: t`Publishing`, ai: t`AI & MCP`, cli: t`JType CLI`,
+  }
   const aspect = `${composition.width} / ${composition.height}`
 
   return (
@@ -61,7 +65,7 @@ export function HelpVideo({ videoId, title, caption, className = '' }: HelpVideo
             <PlayIcon className="h-7 w-7 translate-x-0.5" />
           </span>
           <span className="px-6">
-            <span className="block text-lg font-semibold text-[#0d0d0c]">{title ?? composition.label ?? t`Watch the explainer`}</span>
+            <span className="block text-lg font-semibold text-[#0d0d0c]">{title ?? titles[videoId] ?? composition.label ?? t`Watch the explainer`}</span>
             {caption ? <span className="mt-1 block text-sm text-[#5f6d68]">{caption}</span> : null}
           </span>
           <span className="absolute bottom-3 right-4 text-xs font-medium uppercase tracking-wide text-[#8a978f]">

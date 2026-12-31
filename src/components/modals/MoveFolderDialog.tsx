@@ -1,3 +1,4 @@
+import { msg } from "@lingui/core/macro";
 import { useMemo, useState } from "react";
 import { Trans } from "@lingui/react/macro";
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
@@ -46,7 +47,7 @@ export function MoveFolderDialog({
       }
       onClose();
     } catch (error) {
-      dispatch({ type: "SET_STATUS", message: String(error) });
+      dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(error)}` });
     }
   };
 

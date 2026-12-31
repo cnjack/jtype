@@ -7,6 +7,25 @@ use tauri::{
     AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder, WindowEvent,
 };
 
+struct PreferencesItem(MenuItem<tauri::Wry>);
+
+// The window title and menu live outside React. Keep them in sync without
+// opening, focusing or recreating the preferences window.
+#[tauri::command]
+pub fn update_settings_language(app: AppHandle, label: String) -> Result<(), String> {
+    if let Some(item) = app.try_state::<PreferencesItem>() {
+        item.0
+            .set_text(format!("{label}…"))
+            .map_err(|e| e.to_string())?;
+    }
+    if let Some(window) = app.get_webview_window("preferences") {
+        window
+            .set_title(&format!("{label} – JType"))
+            .map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
 pub fn install(app: &AppHandle) -> tauri::Result<()> {
     let menu = Menu::default(app)?;
     let settings = MenuItem::with_id(
@@ -23,6 +42,7 @@ pub fn install(app: &AppHandle) -> tauri::Result<()> {
     #[cfg(not(target_os = "macos"))]
     menu.prepend(&Submenu::with_items(app, "JType", true, &[&settings])?)?;
     app.set_menu(menu)?;
+    app.manage(PreferencesItem(settings));
     app.on_menu_event(|app, event| {
         if event.id().as_ref() == "jtype.settings" {
             let _ = app.emit_to("main", "open-preferences", ());

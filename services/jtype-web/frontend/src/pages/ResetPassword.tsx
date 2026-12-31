@@ -1,3 +1,4 @@
+import { displayError } from "@shared/i18n/labels";
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { t } from '@lingui/core/macro'
@@ -39,7 +40,7 @@ export function ResetPassword() {
       await api.resetPassword(token, password)
       setDone(true)
     } catch (err) {
-      setError(err instanceof Error ? err.message : t`Reset failed`)
+      setError(displayError(err, t`Reset failed`))
     } finally {
       setSubmitting(false)
     }

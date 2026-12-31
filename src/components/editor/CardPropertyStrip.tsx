@@ -1,3 +1,4 @@
+import { priorityLabel } from "@shared/i18n/labels";
 import { ViewColumnsIcon, UserIcon, CalendarDaysIcon, TagIcon } from "@heroicons/react/24/outline";
 import { Trans } from "@lingui/react/macro";
 import { parseFrontmatter } from "@shared/lib/frontmatter";
@@ -38,7 +39,7 @@ export function CardPropertyStrip({ content }: { content: string }) {
       )}
       {data.priority && data.priority !== "none" && (
         <span className={`rounded px-1.5 py-0.5 font-medium ${PRIORITY_STYLE[data.priority] ?? "bg-stone-100 text-stone-500"}`}>
-          {data.priority}
+          {priorityLabel(data.priority)}
         </span>
       )}
       {data.assignee && (

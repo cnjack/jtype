@@ -15,12 +15,51 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 
 #: src/pages/Workspace.tsx
+msgid ""
+"\n"
+"- [ ] Task\n"
+""
+msgstr ""
+"\n"
+"- [ ] 작업\n"
+""
+
+#. placeholder {0}: h.lastStatus
+#: src/components/BoardSettingsDialog.tsx
+msgid " · last: {0}"
+msgstr " · 최근 결과 {0}"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid " · more events available"
+msgstr " · 이벤트 더 있음"
+
+#: src/pages/Landing.tsx
+msgid "- cloud workspace sync"
+msgstr "- 클라우드 작업 공간 동기화"
+
+#: src/pages/Landing.tsx
+msgid "- local-first writing"
+msgstr "- 로컬 우선 작성"
+
+#: src/pages/Landing.tsx
+msgid "- published read-only site"
+msgstr "- 읽기 전용 사이트 게시"
+
+#: src/pages/Workspace.tsx
 msgid "-----BEGIN CERTIFICATE-----"
 msgstr "-----BEGIN CERTIFICATE-----"
 
 #: src/pages/Workspace.tsx
 msgid "-----BEGIN PRIVATE KEY-----"
 msgstr "-----BEGIN PRIVATE KEY-----"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "?token=<your session token> (EventSource can't set headers)"
+msgstr "?token=<세션 토큰> (EventSource에서는 헤더 설정 불가)"
+
+#: src/components/SiteThemePanel.tsx
+msgid "(custom)"
+msgstr "(사용자 지정)"
 
 #: src/pages/Workspace.tsx
 msgid "(you)"
@@ -57,6 +96,11 @@ msgstr "{0}개 문서의 게시가 취소되었습니다."
 msgid "{0} live"
 msgstr "{0}개 게시 중"
 
+#. placeholder {0}: result.pushed
+#: src/pages/Workspace.tsx
+msgid "{0} offline change(s) synced."
+msgstr "오프라인 변경 사항 {0}개를 동기화했습니다."
+
 #. placeholder {0}: formatBytes(storage.totalBudgetBytes)
 #: src/components/Layout.tsx
 msgid "{0} total"
@@ -80,30 +124,30 @@ msgstr "•••••••• — 현재값 유지 시 비워두세요"
 msgid "© {0} JType"
 msgstr "© {0} JType"
 
-#: src/pages/Login.tsx
-#~ msgid "← Back to password sign in"
-#~ msgstr ""
-
 #. placeholder {0}: preview.invitedByUsername
 #. placeholder {1}: preview.workspaceName
-#. placeholder {2}: preview.role
+#. placeholder {2}: roleLabel(preview.role)
 #: src/pages/InviteAccept.tsx
 msgid "<0>{0}</0> has invited you to join <1>{1}</1> as <2>{2}</2>."
 msgstr "<0>{0}</0>님이 <2>{2}</2>(으)로 <1>{1}</1>에 초대했습니다."
 
-#. placeholder {0}: staleWarning.editedBy
-#. placeholder {1}: staleWarning.wasDirty ? '. You have unsaved changes.' : ''
+#: src/components/BoardSettingsDialog.tsx
+msgid "<generate a token first>"
+msgstr "<먼저 토큰을 생성하세요>"
+
+#. placeholder {0}: staleWarning.editedBy || t`another user`
 #: src/pages/Workspace.tsx
-msgid "⚠ Modified by {0}{1}"
-msgstr "⚠ {0}{1}에 의해 수정됨"
+msgid "⚠ Modified by {0}"
+msgstr "⚠ {0} 님이 수정했습니다"
+
+#. placeholder {0}: staleWarning.editedBy || t`another user`
+#: src/pages/Workspace.tsx
+msgid "⚠ Modified by {0}. You have unsaved changes."
+msgstr "⚠ {0} 님이 수정했습니다. 저장하지 않은 변경 사항이 있습니다."
 
 #: src/pages/Admin.tsx
 msgid "587 (STARTTLS) · 465 (TLS) · 25 (none)"
-msgstr ""
-
-#: src/pages/Login.tsx
-#~ msgid "A 6-digit code was sent to {otpEmail}."
-#~ msgstr ""
+msgstr "587 (STARTTLS) · 465 (TLS) · 25 (없음)"
 
 #: src/components/NewResourceDialog.tsx
 msgid "A hand-drawn style whiteboard canvas"
@@ -121,6 +165,26 @@ msgstr "내 노트 위의 칸반 보드"
 msgid "A Markdown document you write and preview"
 msgstr "작성하고 미리 볼 수 있는 Markdown 문서"
 
+#: src/pages/Workspace.tsx
+msgid "A note already exists at this path."
+msgstr "이미 같은 경로에 노트가 있습니다."
+
+#: src/components/SiteThemePanel.tsx
+msgid "A paragraph with a [link](#), **bold** and _italic_ text, and `inline code`."
+msgstr "[링크](#), **굵게**, _기울임꼴_, `인라인 코드`가 있는 문단입니다."
+
+#: src/pages/Landing.tsx
+msgid "A quieter editor, faster preview, and a public site that"
+msgstr "더 간결한 편집기와 빠른 미리보기, 그리고"
+
+#: src/pages/Landing.tsx
+msgid "A quieter editor, faster preview, and a public site that stays in sync with the vault on your machine."
+msgstr "더 간결한 편집기와 빠른 미리보기, 로컬 보관함과 동기화되는 공개 사이트."
+
+#: src/components/SiteThemePanel.tsx
+msgid "A quotation in the accent color."
+msgstr "강조색을 적용한 인용문입니다."
+
 #: src/components/NewResourceDialog.tsx
 msgid "A text document you write and preview"
 msgstr "작성하고 미리 볼 수 있는 텍스트 문서"
@@ -129,9 +193,13 @@ msgstr "작성하고 미리 볼 수 있는 텍스트 문서"
 msgid "A text-based diagram with a live preview"
 msgstr "실시간 미리보기가 있는 텍스트 기반 다이어그램"
 
+#: src/components/SiteThemePanel.tsx
+msgid "A walk through the city"
+msgstr "도시 산책"
+
 #: src/pages/Admin.tsx
 msgid "About / Version"
-msgstr ""
+msgstr "정보 / 버전"
 
 #: src/components/SiteThemePanel.tsx
 msgid "Accent"
@@ -153,13 +221,9 @@ msgstr "액세스 키"
 msgid "Access token"
 msgstr "액세스 토큰"
 
-#: src/components/Layout.tsx
-msgid "Account"
-msgstr "계정"
-
 #: src/pages/Login.tsx
 msgid "Account email"
-msgstr ""
+msgstr "계정 이메일"
 
 #: src/pages/Admin.tsx
 msgid "Actions"
@@ -198,14 +262,26 @@ msgstr "즐겨찾기에 추가"
 msgid "Add TXT record <0>{0}</0>, then verify DNS."
 msgstr "TXT 레코드 <0>{0}</0>를 추가한 후 DNS를 확인합니다."
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "Add webhook"
+msgstr "웹훅 추가"
+
 #: src/components/Layout.tsx
 #: src/pages/Admin.tsx
 msgid "Admin"
 msgstr "관리"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "Agent access · this board only"
+msgstr "에이전트는 이 보드에만 접근 가능"
+
 #: src/pages/Landing.tsx
 msgid "AI"
 msgstr "AI"
+
+#: src/help/components/HelpVideo.tsx
+msgid "AI & MCP"
+msgstr "AI 및 MCP"
 
 #: src/components/Layout.tsx
 #: src/pages/AiConnections.tsx
@@ -224,6 +300,10 @@ msgstr "AI 준비됨"
 msgid "All case studies"
 msgstr "모든 사례 연구"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "All events (*)"
+msgstr "모든 이벤트 (*)"
+
 #: src/pages/DeviceOAuth.tsx
 msgid "Allow access"
 msgstr "액세스 허용"
@@ -240,6 +320,10 @@ msgstr "이미 수락됨"
 msgid "Already have an account?"
 msgstr "이미 계정이 있으신가요?"
 
+#: src/pages/Workspace.tsx
+msgid "another user"
+msgstr "다른 사용자"
+
 #: src/components/SiteThemePanel.tsx
 msgid "Appearance"
 msgstr "모양"
@@ -247,6 +331,10 @@ msgstr "모양"
 #: src/components/SiteThemePanel.tsx
 msgid "Appended last. Tags and @import are stripped for safety."
 msgstr "마지막에 추가됩니다. 안전을 위해 태그와 @import는 제거됩니다."
+
+#: src/components/SiteThemePanel.tsx
+msgid "Arctic, north-bluish palette — calm and low-contrast."
+msgstr "차분하고 대비가 낮은 북유럽풍 파란색."
 
 #: src/help/pages/CategoryLanding.tsx
 msgid "Articles"
@@ -258,11 +346,11 @@ msgstr "이 주제의 문서가 곧 게시됩니다."
 
 #: src/pages/ResetPassword.tsx
 msgid "At least 8 characters"
-msgstr ""
+msgstr "8자 이상"
 
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Authentication failed"
-#~ msgstr "인증 실패"
+#: src/components/BoardSettingsDialog.tsx
+msgid "Auth"
+msgstr "인증"
 
 #: src/pages/DeviceOAuth.tsx
 msgid "Authorization failed"
@@ -272,17 +360,13 @@ msgstr "권한 부여 실패"
 msgid "Authorization request not found"
 msgstr "인증 요청을 찾을 수 없습니다"
 
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Authorize Desktop"
-#~ msgstr "데스크탑 인증"
+#: src/components/BoardSettingsDialog.tsx
+msgid "Authorization: Bearer <login session>"
+msgstr "Authorization: Bearer <로그인 세션>"
 
 #: src/pages/DeviceOAuth.tsx
 msgid "Authorize device"
-msgstr ""
-
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Authorize Device"
-#~ msgstr "기기 인증"
+msgstr "기기 인증"
 
 #: src/pages/DeviceOAuth.tsx
 msgid "Authorizing..."
@@ -294,7 +378,7 @@ msgstr "뒤로"
 
 #: src/pages/ResetPassword.tsx
 msgid "Back to sign in"
-msgstr ""
+msgstr "로그인으로 돌아가기"
 
 #: src/components/SiteThemePanel.tsx
 msgid "Background"
@@ -306,7 +390,7 @@ msgstr "기본 크기"
 
 #: src/components/Layout.tsx
 msgid "Bind an email to enable password reset and email-code sign in."
-msgstr ""
+msgstr "이메일을 연결하면 비밀번호 재설정과 이메일 코드 로그인이 가능합니다."
 
 #: src/pages/Workspace.tsx
 msgid "Bind custom domains and manage certificates."
@@ -314,7 +398,7 @@ msgstr "커스텀 도메인을 바인딩하고 인증서를 관리합니다."
 
 #: src/components/Layout.tsx
 msgid "Bind email"
-msgstr ""
+msgstr "이메일 연결"
 
 #: src/pages/Workspace.tsx
 msgid "Bind here"
@@ -324,9 +408,25 @@ msgstr "여기에 바인딩"
 msgid "Bind to a cloud workspace"
 msgstr "클라우드 워크스페이스에 바인딩"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "board"
+msgstr "보드"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Board"
+msgstr "보드"
+
 #: src/components/NewResourceDialog.tsx
 msgid "Board name"
 msgstr "보드 이름"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Board settings"
+msgstr "보드 설정"
+
+#: src/pages/WebBoardView.tsx
+msgid "Board statuses changed while the confirmation was open. Try again."
+msgstr "확인 중에 보드 상태가 변경되었습니다. 다시 시도하세요."
 
 #: src/components/SiteThemePanel.tsx
 msgid "Body font"
@@ -340,6 +440,10 @@ msgstr "굵게"
 msgid "Bold (Ctrl+B)"
 msgstr "굵게 (Ctrl+B)"
 
+#: src/pages/Workspace.tsx
+msgid "bold text"
+msgstr "굵은 텍스트"
+
 #: src/components/SiteThemePanel.tsx
 msgid "Border"
 msgstr "테두리"
@@ -347,6 +451,10 @@ msgstr "테두리"
 #: src/components/SiteThemePanel.tsx
 msgid "Border width"
 msgstr "테두리 두께"
+
+#: src/components/SiteThemePanel.tsx
+msgid "Botanical garden"
+msgstr "식물원"
 
 #: src/pages/Workspace.tsx
 msgid "bound"
@@ -386,6 +494,23 @@ msgstr "차분한 데스크탑 글쓰기, 워크스페이스 범위 동기화, �
 msgid "Cancel"
 msgstr "취소"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "Card created"
+msgstr "카드 생성됨"
+
+#. placeholder {0}: missing.cardId
+#: src/pages/WebBoardView.tsx
+msgid "Card metadata is missing for {0}. Refresh and try again."
+msgstr "{0}의 카드 정보가 없습니다. 새로 고침 후 다시 시도하세요."
+
+#: src/pages/WebBoardView.tsx
+msgid "card not found"
+msgstr "카드를 찾을 수 없습니다"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Card updated"
+msgstr "카드 업데이트됨"
+
 #: src/help/HelpLayout.tsx
 #: src/help/pages/CasesIndex.tsx
 #: src/help/pages/CaseStudy.tsx
@@ -406,7 +531,7 @@ msgstr "변경됨"
 
 #: src/pages/Admin.tsx
 msgid "Check the running server version against the latest published release."
-msgstr ""
+msgstr "실행 중인 서버 버전을 최신 출시 버전과 비교합니다."
 
 #: src/pages/Landing.tsx
 msgid "Checking session"
@@ -416,9 +541,13 @@ msgstr "세션 확인 중"
 msgid "Choose a cloud workspace"
 msgstr "클라우드 워크스페이스 선택"
 
+#: src/pages/Workspace.tsx
+msgid "Choose a different Markdown path"
+msgstr "다른 Markdown 경로를 선택하세요"
+
 #: src/pages/ResetPassword.tsx
 msgid "Choose a new password"
-msgstr ""
+msgstr "새 비밀번호 설정"
 
 #: src/pages/Workspace.tsx
 msgid "Choose a note or create a new one."
@@ -432,6 +561,10 @@ msgstr "테마를 선택하고, 직접 디자인하고, 사이트 푸터를 설�
 msgid "Choose what you want to create."
 msgstr "생성할 항목을 선택하세요."
 
+#: src/components/SiteThemePanel.tsx
+msgid "Clean green-tinted tech theme with sidebar navigation."
+msgstr "사이드바 탐색이 있는 깔끔한 연녹색 테마."
+
 #: src/pages/Landing.tsx
 msgid "Clean read-only output for notes, docs, releases, and guides."
 msgstr "노트, 문서, 릴리즈, 가이드를 위한 깔끔한 읽기 전용 출력."
@@ -444,7 +577,8 @@ msgstr "CLI + stdio"
 msgid "Click “Save site settings” below to publish this theme."
 msgstr "이 테마를 게시하려면 아래의 “사이트 설정 저장”을 클릭하세요."
 
-#: src/components/Layout.tsx
+#: src/components/BoardSettingsDialog.tsx
+#: src/components/DownloadPromo.tsx
 #: src/pages/Admin.tsx
 #: src/pages/Workspace.tsx
 msgid "Close"
@@ -479,6 +613,10 @@ msgstr "클라우드 워크스페이스 설정"
 msgid "Cloud workspaces"
 msgstr "클라우드 워크스페이스"
 
+#: src/pages/Workspace.tsx
+msgid "code"
+msgstr "코드"
+
 #: src/components/SiteThemePanel.tsx
 msgid "Code bg"
 msgstr "코드 배경"
@@ -505,7 +643,7 @@ msgstr "컴팩트"
 
 #: src/pages/Admin.tsx
 msgid "Configure outbound email (SMTP). Used for password reset and email verification. Saved values override the JTYPED_SMTP_* environment variables."
-msgstr ""
+msgstr "비밀번호 재설정 및 이메일 인증용 발신 메일(SMTP)을 설정합니다. 저장된 값은 JTYPED_SMTP_* 환경 변수보다 우선합니다."
 
 #: src/pages/Admin.tsx
 msgid "Configure server object storage."
@@ -517,11 +655,15 @@ msgstr "서버 객체 스토리지를 구성합니다. 저장된 값은 JTYPED_S
 
 #: src/pages/ResetPassword.tsx
 msgid "Confirm password"
-msgstr ""
+msgstr "비밀번호 확인"
 
 #: src/pages/VerifyEmail.tsx
 msgid "Confirming your email address."
-msgstr ""
+msgstr "이메일 주소를 확인하고 있습니다."
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Connect & test"
+msgstr "연결 및 테스트"
 
 #: src/pages/AiConnections.tsx
 msgid "Connect Claude, Cursor, Cline, or jcode to your notes & kanban through the built-in MCP server."
@@ -534,6 +676,10 @@ msgstr "AI 연결"
 #: src/pages/Workspace.tsx
 msgid "Connected"
 msgstr "연결됨"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Connected — disconnect"
+msgstr "연결됨 · 연결 해제"
 
 #: src/components/Layout.tsx
 msgid "Connected devices"
@@ -549,13 +695,15 @@ msgstr "콘텐츠 너비"
 
 #: src/pages/VerifyEmail.tsx
 msgid "Continue"
-msgstr ""
+msgstr "계속"
 
+#: src/components/BoardSettingsDialog.tsx
 #: src/pages/Admin.tsx
 #: src/pages/DeviceOAuth.tsx
 msgid "Copied"
-msgstr ""
+msgstr "복사됨"
 
+#: src/components/BoardSettingsDialog.tsx
 #: src/pages/Admin.tsx
 #: src/pages/AiConnections.tsx
 msgid "Copy"
@@ -563,7 +711,15 @@ msgstr "복사"
 
 #: src/pages/DeviceOAuth.tsx
 msgid "Copy code"
-msgstr ""
+msgstr "코드 복사"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Copy config"
+msgstr "구성 복사"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Copy into your MCP client — workspace + board pre-pinned"
+msgstr "MCP 클라이언트에 복사 (작업 공간과 보드 지정됨)"
 
 #: src/pages/AiConnections.tsx
 msgid "Copy it now — it won't be shown again."
@@ -581,6 +737,14 @@ msgstr "경로 복사"
 msgid "Corner radius"
 msgstr "모서리 반경"
 
+#: src/pages/WebBoardView.tsx
+msgid "Could not allocate a unique Card path."
+msgstr "고유한 카드 경로를 할당할 수 없습니다."
+
+#: src/pages/WebBoardView.tsx
+msgid "Could not load Activity ({first}; fallback: {fallback})"
+msgstr "활동을 불러올 수 없습니다({first}, 대체 경로 {fallback})"
+
 #: src/pages/Workspace.tsx
 msgid "Could not load this PDF."
 msgstr "이 PDF를 불러올 수 없습니다."
@@ -588,15 +752,21 @@ msgstr "이 PDF를 불러올 수 없습니다."
 #. placeholder {0}: info.error
 #: src/pages/Admin.tsx
 msgid "Could not reach GitHub for the latest release ({0}). Showing the last known value."
-msgstr ""
+msgstr "GitHub에서 최신 버전을 확인할 수 없습니다({0}). 마지막으로 확인한 값을 표시합니다."
 
 #: src/components/SiteThemePanel.tsx
 msgid "Cozy"
 msgstr "아늑함"
 
+#: src/components/BoardSettingsDialog.tsx
 #: src/components/NewResourceDialog.tsx
+#: src/main.tsx
 msgid "Create"
 msgstr "만들기"
+
+#: src/main.tsx
+msgid "Create a cloud workspace"
+msgstr "클라우드 작업 공간 만들기"
 
 #: src/pages/Landing.tsx
 msgid "Create a workspace for sync, publishing, and account settings. Local vault copy stays precise: folders are vaults, server-side collaboration is a cloud workspace."
@@ -614,13 +784,18 @@ msgstr "첫 번째 Markdown 노트를 만드세요."
 msgid "Creates in"
 msgstr "생성 위치"
 
+#: src/main.tsx
 #: src/pages/Login.tsx
 msgid "Creating..."
-msgstr ""
+msgstr "만드는 중…"
 
 #: src/pages/AiConnections.tsx
 msgid "current"
 msgstr "현재"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "cursor:"
+msgstr "커서 "
 
 #: src/components/SiteThemePanel.tsx
 msgid "Custom"
@@ -651,12 +826,51 @@ msgid "Dark"
 msgstr "다크"
 
 #: src/components/SiteThemePanel.tsx
+msgid "Deep indigo background with soft violet-blue accents."
+msgstr "짙은 남색 배경과 부드러운 청보라색 강조색."
+
+#: src/components/SiteThemePanel.tsx
 msgid "Define your own theme"
 msgstr "나만의 테마 정의"
 
+#: src/components/BoardSettingsDialog.tsx
 #: src/pages/Workspace.tsx
 msgid "Delete"
 msgstr "삭제"
+
+#. placeholder {0}: cardsToDelete.length
+#: src/pages/WebBoardView.tsx
+msgid "Delete {0} cards? They move to the trash."
+msgstr "카드 {0}개를 삭제해 휴지통으로 옮길까요?"
+
+#: src/pages/WebBoardView.tsx
+msgid "Delete card"
+msgstr "카드 삭제"
+
+#. placeholder {0}: card.title
+#: src/pages/WebBoardView.tsx
+msgid "Delete card \"{0}\"? It moves to the trash."
+msgstr "카드 \"{0}\"을(를) 삭제하시겠습니까? 휴지통으로 이동합니다."
+
+#: src/pages/WebBoardView.tsx
+msgid "Delete cards"
+msgstr "카드 삭제"
+
+#: src/pages/WebBoardView.tsx
+msgid "Delete column"
+msgstr "열 삭제"
+
+#. placeholder {0}: col?.name ?? key
+#: src/pages/WebBoardView.tsx
+msgid "Delete column \"{0}\"?"
+msgstr "“{0}” 열을 삭제하시겠습니까?"
+
+#. placeholder {0}: col?.name ?? key
+#. placeholder {1}: initialCards.length
+#. placeholder {2}: initialFallback.name
+#: src/pages/WebBoardView.tsx
+msgid "Delete column \"{0}\"? Its {1} card(s) move to \"{2}\"."
+msgstr "“{0}” 열을 삭제하시겠습니까? 카드 {1}개가 “{2}”로 이동합니다."
 
 #: src/pages/Workspace.tsx
 msgid "Delete folder"
@@ -682,6 +896,10 @@ msgstr "워크스페이스 삭제"
 msgid "Delete workspace?"
 msgstr "워크스페이스를 삭제하시겠습니까?"
 
+#: src/pages/Workspace.tsx
+msgid "Deleted"
+msgstr "삭제됨"
+
 #. placeholder {0}: formatDateTime(item.deletedAt)
 #. placeholder {1}: formatDateTime(item.expiresAt)
 #: src/pages/Workspace.tsx
@@ -705,16 +923,12 @@ msgid "Detected save, queued push."
 msgstr "저장 감지됨, 푸시 대기 중."
 
 #: src/pages/DeviceOAuth.tsx
-#~ msgid "Device authorized! You can return to the JType desktop app."
-#~ msgstr "기기가 인증되었습니다! JType 데스크탑 앱으로 돌아갈 수 있습니다."
-
-#: src/pages/DeviceOAuth.tsx
 msgid "Device code"
-msgstr ""
+msgstr "기기 코드"
 
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Device Code"
-#~ msgstr "기기 코드"
+#: src/pages/Landing.tsx
+msgid "device cursor advanced"
+msgstr "기기 커서 업데이트됨"
 
 #: src/components/NewResourceDialog.tsx
 msgid "Diagram name"
@@ -773,6 +987,10 @@ msgstr "문서 게시가 취소되었습니다."
 msgid "Documents"
 msgstr "문서"
 
+#: src/pages/Workspace.tsx
+msgid "Doing"
+msgstr "진행 중"
+
 #: src/pages/Admin.tsx
 msgid "Domain"
 msgstr "도메인"
@@ -794,6 +1012,10 @@ msgstr "계정이 없으신가요? <0>회원가입</0>"
 msgid "Don't show this again"
 msgstr "다시 표시 안 함"
 
+#: src/pages/Workspace.tsx
+msgid "Done"
+msgstr "완료"
+
 #: src/components/DownloadPromo.tsx
 msgid "Download for {osLabel}"
 msgstr "{osLabel}용 다운로드"
@@ -810,14 +1032,6 @@ msgstr "초안만"
 msgid "Drawing name"
 msgstr "그림 이름"
 
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "e.g. 456478"
-#~ msgstr "예: 456478"
-
-#: src/pages/Workspace.tsx
-msgid "Edits are written back to YAML frontmatter."
-msgstr "편집 내용이 YAML 프론트매터에 다시 기록됩니다."
-
 #: src/components/Layout.tsx
 #: src/pages/Admin.tsx
 #: src/pages/Login.tsx
@@ -830,19 +1044,19 @@ msgstr "이메일 (선택사항)"
 
 #: src/components/Layout.tsx
 msgid "Email address"
-msgstr ""
+msgstr "이메일 주소"
 
 #: src/components/Layout.tsx
 msgid "Email saved."
-msgstr ""
+msgstr "이메일을 저장했습니다."
 
 #: src/components/Layout.tsx
 msgid "Email saved. Send a verification email to confirm it."
-msgstr ""
+msgstr "이메일을 저장했습니다. 인증 메일을 보내 확인하세요."
 
 #: src/pages/VerifyEmail.tsx
 msgid "Email verified"
-msgstr ""
+msgstr "이메일 인증됨"
 
 #: src/pages/Workspace.tsx
 msgid "Empty trash"
@@ -854,15 +1068,15 @@ msgstr "활성화"
 
 #: src/pages/Admin.tsx
 msgid "Enabled"
-msgstr ""
+msgstr "활성화됨"
 
 #: src/pages/Admin.tsx
 msgid "Encryption"
-msgstr ""
+msgstr "암호화"
 
 #: src/pages/ResetPassword.tsx
 msgid "Enter a new password for your JType account."
-msgstr ""
+msgstr "JType 계정의 새 비밀번호를 입력하세요."
 
 #: src/pages/Admin.tsx
 msgid "Enter secret key"
@@ -870,23 +1084,11 @@ msgstr "시크릿 키 입력"
 
 #: src/pages/Admin.tsx
 msgid "Enter SMTP password"
-msgstr ""
+msgstr "SMTP 비밀번호 입력"
 
 #: src/pages/Login.tsx
 msgid "Enter the 6-digit code"
-msgstr ""
-
-#: src/pages/Login.tsx
-#~ msgid "Enter the code"
-#~ msgstr ""
-
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Enter the code shown in your JType desktop app"
-#~ msgstr "JType 데스크탑 앱에 표시된 코드를 입력하세요"
-
-#: src/pages/Login.tsx
-#~ msgid "Enter the code to sign in."
-#~ msgstr ""
+msgstr "6자리 코드 입력"
 
 #: src/pages/Login.tsx
 msgid "Enter your password"
@@ -903,10 +1105,6 @@ msgstr "로컬 우선 볼트에서 작성하고, 클라우드에 동기화하고
 #: src/components/NewResourceDialog.tsx
 msgid "Excalidraw drawing"
 msgstr "Excalidraw 그림"
-
-#: src/pages/Workspace.tsx
-msgid "Exit focus mode"
-msgstr "집중 모드 종료"
 
 #: src/pages/Workspace.tsx
 msgid "Expand all"
@@ -938,7 +1136,7 @@ msgstr "워크스페이스 나가기에 실패했습니다."
 
 #: src/pages/Login.tsx
 msgid "Failed to send code"
-msgstr ""
+msgstr "코드를 전송할 수 없습니다"
 
 #: src/pages/Workspace.tsx
 msgid "Favorite"
@@ -948,17 +1146,21 @@ msgstr "즐겨찾기"
 msgid "Favorites"
 msgstr "즐겨찾기"
 
+#: src/pages/Landing.tsx
+msgid "Field guide"
+msgstr "실전 가이드"
+
 #: src/pages/Workspace.tsx
 msgid "Files"
 msgstr "파일"
 
+#: src/components/NewResourceDialog.tsx
+msgid "Filter existing notes without changing them"
+msgstr "기존 노트를 변경하지 않고 필터링합니다"
+
 #: src/pages/Landing.tsx
 msgid "Flow"
 msgstr "흐름"
-
-#: src/pages/Workspace.tsx
-msgid "Focus mode"
-msgstr "집중 모드"
 
 #: src/components/SiteThemePanel.tsx
 msgid "Footer HTML"
@@ -970,15 +1172,19 @@ msgstr "정적 헤더만 허용하는 클라이언트(예: jcode)용입니다. �
 
 #: src/pages/Login.tsx
 msgid "Forgot password?"
-msgstr ""
+msgstr "비밀번호를 잊으셨나요?"
 
 #: src/pages/Admin.tsx
 msgid "From address"
-msgstr ""
+msgstr "발신 주소"
 
 #: src/pages/Admin.tsx
 msgid "from env"
 msgstr "환경에서"
+
+#: src/pages/AiConnections.tsx
+msgid "Full access"
+msgstr "전체 접근"
 
 #: src/pages/DeviceOAuth.tsx
 msgid "Full account access"
@@ -988,10 +1194,15 @@ msgstr "계정 전체 액세스"
 msgid "General"
 msgstr "일반"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "Generate MCP token"
+msgstr "MCP 토큰 생성"
+
 #: src/pages/AiConnections.tsx
 msgid "Generate token"
 msgstr "토큰 생성"
 
+#: src/components/BoardSettingsDialog.tsx
 #: src/pages/AiConnections.tsx
 msgid "Generating…"
 msgstr "생성 중…"
@@ -1003,6 +1214,10 @@ msgstr "데스크톱 앱과 터미널·AI 에이전트용 jtype CLI를 받으세
 #: src/pages/Landing.tsx
 msgid "GitHub"
 msgstr "GitHub"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Give an AI agent access to this board only."
+msgstr "AI 에이전트가 이 보드에만 접근할 수 있도록 합니다."
 
 #: src/pages/InviteAccept.tsx
 msgid "Go to home"
@@ -1042,13 +1257,25 @@ msgstr "도움말 센터"
 msgid "Hide"
 msgstr "숨기기"
 
+#: src/components/SiteThemePanel.tsx
+msgid "High-contrast black-and-white editorial with a column rule."
+msgstr "구분선이 있는 고대비 흑백 신문 스타일."
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Hold a connection open for low-latency updates. Each message includes the same sequence as its SSE event id."
+msgstr "연결을 유지해 빠르게 업데이트를 받습니다. 각 메시지의 순번은 SSE 이벤트 ID와 같습니다."
+
 #: src/help/pages/HelpHome.tsx
 msgid "How can we help?"
 msgstr "무엇을 도와드릴까요?"
 
 #: src/pages/Admin.tsx
 msgid "How to update"
-msgstr ""
+msgstr "업데이트 방법"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "https://…  (HTTPS only)"
+msgstr "https://… (HTTPS만 지원)"
 
 #: src/pages/Admin.tsx
 msgid "https://s3.example.com — leave blank to use local files"
@@ -1056,15 +1283,16 @@ msgstr "https://s3.example.com — 로컬 파일을 사용하려면 비워두세
 
 #: src/pages/Login.tsx
 msgid "If an account exists for that email, a reset link is on its way."
-msgstr ""
+msgstr "등록된 이메일이면 재설정 링크가 전송됩니다."
 
 #: src/pages/Workspace.tsx
 msgid "Image upload failed"
 msgstr "이미지 업로드 실패"
 
+#. placeholder {0}: String(err)
 #: src/pages/Workspace.tsx
-msgid "Import failed"
-msgstr "가져오기 실패"
+msgid "Import failed: {0}"
+msgstr "가져오기에 실패했습니다. {0}"
 
 #: src/components/NewResourceDialog.tsx
 msgid "Import file"
@@ -1106,6 +1334,14 @@ msgstr "표 삽입 (Ctrl+Shift+T)"
 msgid "Inspect cloud workspace ownership and document counts."
 msgstr "클라우드 워크스페이스 소유권과 문서 수를 확인합니다."
 
+#: src/pages/Login.tsx
+msgid "Invalid credentials"
+msgstr "사용자 이름 또는 비밀번호가 올바르지 않습니다"
+
+#: src/pages/Workspace.tsx
+msgid "Invalid document name"
+msgstr "올바르지 않은 문서 이름"
+
 #: src/pages/InviteAccept.tsx
 msgid "Invalid invite"
 msgstr "유효하지 않은 초대"
@@ -1134,19 +1370,32 @@ msgstr "기울임꼴"
 msgid "Italic (Ctrl+I)"
 msgstr "기울임꼴 (Ctrl+I)"
 
+#: src/pages/Workspace.tsx
+msgid "italic text"
+msgstr "기울임꼴 텍스트"
+
 #: src/pages/InviteAccept.tsx
 msgid "Joining…"
 msgstr "참가 중…"
 
 #: src/pages/Admin.tsx
 msgid "JType <noreply@example.com>"
-msgstr ""
+msgstr "JType <noreply@example.com>"
+
+#: src/help/components/HelpVideo.tsx
+msgid "JType CLI"
+msgstr "JType 명령줄"
+
+#: src/help/HelpLayout.tsx
+msgid "JType Help"
+msgstr "JType 도움말"
 
 #: src/pages/Landing.tsx
 msgid "JType ships a built-in MCP server. Connect Claude, Cursor, or any MCP client over a secure OAuth flow, then ask it to search your notes, draft a doc, or triage your board. Tokens are scoped, expiring, and revocable — and admin always stays off-limits."
 msgstr "JType에는 MCP 서버가 내장되어 있습니다. 안전한 OAuth 흐름으로 Claude, Cursor 등 모든 MCP 클라이언트를 연결하면 노트 검색, 문서 초안 작성, 보드 정리를 맡길 수 있습니다. 토큰은 범위가 제한되고 만료되며 취소할 수 있으며, 관리자 권한에는 절대 접근하지 않습니다."
 
 #: src/components/NewResourceDialog.tsx
+#: src/help/components/HelpVideo.tsx
 msgid "Kanban board"
 msgstr "칸반 보드"
 
@@ -1188,7 +1437,7 @@ msgstr "최근 업데이트 {0}"
 
 #: src/pages/Admin.tsx
 msgid "Latest release"
-msgstr ""
+msgstr "최신 릴리스"
 
 #: src/components/SiteThemePanel.tsx
 msgid "Layout"
@@ -1200,7 +1449,7 @@ msgstr "나가기"
 
 #: src/pages/Admin.tsx
 msgid "leave blank if your server needs no auth"
-msgstr ""
+msgstr "서버에 인증이 필요하지 않으면 비워 두세요"
 
 #: src/pages/Workspace.tsx
 msgid "Leave workspace"
@@ -1209,6 +1458,10 @@ msgstr "워크스페이스 나가기"
 #: src/pages/Workspace.tsx
 msgid "Leave workspace?"
 msgstr "워크스페이스를 나가시겠습니까?"
+
+#: src/components/SiteThemePanel.tsx
+msgid "Library"
+msgstr "장소"
 
 #: src/components/SiteThemePanel.tsx
 msgid "Light"
@@ -1226,6 +1479,14 @@ msgstr "링크 (Ctrl+K)"
 msgid "Link copied!"
 msgstr "링크가 복사되었습니다!"
 
+#: src/pages/Workspace.tsx
+msgid "link text"
+msgstr "링크 텍스트"
+
+#: src/pages/Workspace.tsx
+msgid "Links: {count} · Files: {files}"
+msgstr "파일 {files}개에 링크 {count}개"
+
 #: src/pages/Landing.tsx
 msgid "List, create, update, and move cards across columns."
 msgstr "열 간에 카드를 나열, 생성, 업데이트 및 이동."
@@ -1234,6 +1495,14 @@ msgstr "열 간에 카드를 나열, 생성, 업데이트 및 이동."
 #: src/pages/Landing.tsx
 msgid "Live preview"
 msgstr "실시간 미리보기"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Live SSE"
+msgstr "실시간 SSE"
+
+#: src/help/HelpSkeleton.tsx
+msgid "Loading help center"
+msgstr "도움말 센터 불러오는 중"
 
 #: src/pages/InviteAccept.tsx
 msgid "Loading invite…"
@@ -1259,10 +1528,19 @@ msgstr "뷰어 불러오는 중…"
 msgid "Loading..."
 msgstr "불러오는 중..."
 
+#: src/main.tsx
 #: src/pages/Admin.tsx
 #: src/pages/AiConnections.tsx
 msgid "Loading…"
 msgstr "불러오는 중…"
+
+#: src/help/components/HelpVideo.tsx
+msgid "Local ⇄ Cloud sync"
+msgstr "로컬 및 클라우드 동기화"
+
+#: src/pages/Landing.tsx
+msgid "Local by default. Cloud when the team needs it."
+msgstr "기본은 로컬로, 팀에 필요할 때는 클라우드로."
 
 #: src/pages/Admin.tsx
 msgid "Local directory"
@@ -1298,7 +1576,7 @@ msgstr "로그인하여 수락"
 
 #: src/pages/Login.tsx
 msgid "Login code"
-msgstr ""
+msgstr "로그인 코드"
 
 #: src/pages/Workspace.tsx
 msgid "Manage cloud workspace name, publishing title, and storage."
@@ -1316,10 +1594,6 @@ msgstr "팀 멤버, 초대 및 접근 권한을 관리합니다."
 msgid "Manage users, cloud workspaces, domains, and service activity."
 msgstr "사용자, 클라우드 워크스페이스, 도메인 및 서비스 활동을 관리합니다."
 
-#: src/components/Layout.tsx
-msgid "Manage your JType Cloud account and connected devices."
-msgstr "JType Cloud 계정과 연결된 기기를 관리합니다."
-
 #: src/pages/Workspace.tsx
 msgid "Markdown"
 msgstr "Markdown"
@@ -1331,6 +1605,18 @@ msgstr "Markdown 문서"
 #: src/pages/Workspace.tsx
 msgid "Markdown editor"
 msgstr "Markdown 편집기"
+
+#: src/pages/AiConnections.tsx
+msgid "MCP · this board only"
+msgstr "MCP · 이 보드만"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "MCP access"
+msgstr "MCP 접근"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "MCP endpoint"
+msgstr "MCP 엔드포인트"
 
 #: src/pages/AiConnections.tsx
 msgid "MCP token"
@@ -1366,6 +1652,18 @@ msgstr "Mermaid 다이어그램"
 msgid "Minimal"
 msgstr "미니멀"
 
+#: src/components/SiteThemePanel.tsx
+msgid "Minimal white page, serif headings, wide margins — print-friendly."
+msgstr "흰 배경, 세리프 제목과 넓은 여백으로 인쇄에 적합합니다."
+
+#: src/components/SiteThemePanel.tsx
+msgid "Mono"
+msgstr "고정폭"
+
+#: src/components/SiteThemePanel.tsx
+msgid "Monospace, dark, green-on-black hacker aesthetic with scanlines."
+msgstr "검은 배경에 녹색 고정폭 글자와 주사선 효과."
+
 #: src/help/pages/CaseStudy.tsx
 msgid "More case studies"
 msgstr "더 많은 사례 연구"
@@ -1381,6 +1679,10 @@ msgstr "음소거"
 #: src/pages/Admin.tsx
 msgid "Name"
 msgstr "이름"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Name (e.g. CI notifier)"
+msgstr "이름 (예: CI 알림)"
 
 #: src/pages/Workspace.tsx
 msgid "Name, publishing identity, and storage"
@@ -1429,7 +1731,7 @@ msgstr "새 Mermaid 다이어그램"
 
 #: src/pages/ResetPassword.tsx
 msgid "New password"
-msgstr ""
+msgstr "새 비밀번호"
 
 #: src/components/NewResourceDialog.tsx
 msgid "New resource"
@@ -1485,7 +1787,7 @@ msgstr "나가는 링크가 없습니다."
 
 #: src/pages/Admin.tsx
 msgid "No published release"
-msgstr ""
+msgstr "공개된 릴리스 없음"
 
 #: src/pages/Admin.tsx
 msgid "No records."
@@ -1499,9 +1801,13 @@ msgstr "결과가 없습니다. 다른 검색어로 시도해 보세요."
 msgid "No unsaved changes"
 msgstr "저장되지 않은 변경 사항 없음"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "No webhooks yet."
+msgstr "아직 웹훅이 없습니다."
+
 #: src/pages/Admin.tsx
 msgid "None (port 25, not recommended)"
-msgstr ""
+msgstr "없음 (포트 25, 권장하지 않음)"
 
 #: src/pages/Workspace.tsx
 msgid "Not published"
@@ -1509,11 +1815,23 @@ msgstr "게시 안 됨"
 
 #: src/components/Layout.tsx
 msgid "Not verified — email-code sign in is disabled until verified."
-msgstr ""
+msgstr "미인증 상태입니다. 인증 전에는 이메일 코드로 로그인할 수 없습니다."
+
+#: src/pages/Workspace.tsx
+msgid "Note access changed. Reload to check access."
+msgstr "노트 접근 권한이 변경되었습니다. 새로 고침하여 확인하세요."
+
+#: src/pages/Workspace.tsx
+msgid "Note changed or unavailable. Reopen and retry."
+msgstr "노트가 변경되었거나 사용할 수 없습니다. 다시 열어 보세요."
 
 #: src/pages/Landing.tsx
 msgid "Notes tools"
 msgstr "노트 도구"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Notify external services when cards on this board change."
+msgstr "이 보드의 카드가 변경되면 외부 서비스에 알립니다."
 
 #: src/pages/Landing.tsx
 msgid "OAuth + PKCE"
@@ -1555,6 +1873,10 @@ msgstr "열기"
 msgid "Open a local Markdown vault, keep normal folders, and edit without turning notes into remote-only data."
 msgstr "로컬 Markdown 볼트를 열고, 일반 폴더 구조를 유지하며, 노트를 원격 전용 데이터로 만들지 않고 편집합니다."
 
+#: src/pages/Workspace.tsx
+msgid "Open a Markdown file in edit mode"
+msgstr "편집 모드에서 Markdown 파일을 여세요"
+
 #: src/help/HelpLayout.tsx
 msgid "Open app"
 msgstr "앱 열기"
@@ -1591,9 +1913,17 @@ msgstr "사이드바 열기"
 msgid "Open the example vault in JType and follow along. It lives in the repo at:"
 msgstr "JType에서 예제 볼트를 열고 따라 해보세요. 저장소 위치:"
 
+#: src/pages/Workspace.tsx
+msgid "Opened {openedPath}."
+msgstr "{openedPath}을 열었습니다."
+
+#: src/main.tsx
+msgid "Opening {ticket}…"
+msgstr "{ticket} 여는 중…"
+
 #: src/pages/Login.tsx
 msgid "optional"
-msgstr ""
+msgstr "선택 사항"
 
 #: src/components/SiteThemePanel.tsx
 msgid "Optional. A small set of inline tags is allowed (links, emphasis)."
@@ -1626,11 +1956,15 @@ msgstr "비밀번호"
 
 #: src/pages/ResetPassword.tsx
 msgid "Password must be at least 8 characters"
-msgstr ""
+msgstr "비밀번호는 8자 이상이어야 합니다"
 
 #: src/pages/ResetPassword.tsx
 msgid "Password reset"
-msgstr ""
+msgstr "비밀번호 재설정"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Payloads are HMAC-SHA256 signed; the secret is shown once on create."
+msgstr "데이터는 HMAC-SHA256으로 서명됩니다. 비밀 키는 생성 시 한 번만 표시됩니다."
 
 #: src/pages/Workspace.tsx
 msgid "Pending invites"
@@ -1652,13 +1986,21 @@ msgstr "이 항목을 영구 삭제하시겠습니까?"
 msgid "Permanently remove this workspace and all documents."
 msgstr "이 워크스페이스와 모든 문서를 영구 삭제합니다."
 
+#: src/components/SiteThemePanel.tsx
+msgid "Place"
+msgstr "가 볼 만한 곳"
+
+#: src/components/SiteThemePanel.tsx
+msgid "Places to visit"
+msgstr "도서관"
+
 #: src/help/components/HelpVideo.tsx
 msgid "Play the explainer video"
 msgstr "설명 영상 재생"
 
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Please wait..."
-#~ msgstr "잠시 기다려 주세요..."
+#: src/components/BoardSettingsDialog.tsx
+msgid "Poll by sequence and save nextSequence. If a run fails, retry from that cursor to avoid missing events."
+msgstr "순번대로 폴링하고 nextSequence를 저장하세요. 실행에 실패해도 해당 위치부터 다시 시도하면 이벤트가 누락되지 않습니다."
 
 #: src/help/pages/HelpHome.tsx
 msgid "Popular articles"
@@ -1666,7 +2008,11 @@ msgstr "인기 문서"
 
 #: src/pages/Admin.tsx
 msgid "Port"
-msgstr ""
+msgstr "포트"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "POST a signed payload to your URL when a card on this board changes."
+msgstr "카드 변경 시 지정한 URL에 서명된 데이터를 POST로 보냅니다."
 
 #: src/components/SiteThemePanel.tsx
 msgid "Preset…"
@@ -1697,10 +2043,6 @@ msgstr "프로필이 업데이트되었습니다"
 msgid "Promote a member to admin first before transferring ownership."
 msgstr "소유권을 이전하기 전에 먼저 멤버를 관리자로 승격시키세요."
 
-#: src/pages/Workspace.tsx
-msgid "Properties"
-msgstr "속성"
-
 #: src/pages/Landing.tsx
 msgid "Public site"
 msgstr "공개 사이트"
@@ -1709,6 +2051,10 @@ msgstr "공개 사이트"
 #: src/pages/Workspace.tsx
 msgid "Publish"
 msgstr "게시"
+
+#: src/pages/Landing.tsx
+msgid "publish check passed"
+msgstr "게시 검사 통과"
 
 #: src/pages/Workspace.tsx
 msgid "Publish drafts"
@@ -1723,7 +2069,7 @@ msgstr "게시 제목"
 msgid "Published"
 msgstr "게시됨"
 
-#. placeholder {0}: new Date(publishState.publishedAt).toLocaleString()
+#. placeholder {0}: new Date(publishState.publishedAt).toLocaleString(document.documentElement.lang || undefined)
 #: src/pages/Workspace.tsx
 msgid "Published {0}"
 msgstr "{0}에 게시됨"
@@ -1732,6 +2078,7 @@ msgstr "{0}에 게시됨"
 msgid "Published pages"
 msgstr "게시된 페이지"
 
+#: src/help/components/HelpVideo.tsx
 #: src/pages/Workspace.tsx
 msgid "Publishing"
 msgstr "게시"
@@ -1744,13 +2091,41 @@ msgstr "게시 세부 정보가 저장되었습니다"
 msgid "Publishing uses a server snapshot; frontmatter status is treated as user metadata."
 msgstr "게시는 서버 스냅샷을 사용합니다. 프론트매터 상태는 사용자 메타데이터로 처리됩니다."
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "Pull"
+msgstr "가져오기"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Pull next page"
+msgstr "다음 페이지 가져오기"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Pull once"
+msgstr "한 번 가져오기"
+
 #: src/pages/Admin.tsx
 msgid "Pull the new image and restart your deployment (docker compose / helm)."
-msgstr ""
+msgstr "새 이미지를 가져와 배포를 다시 시작하세요(docker compose / helm)."
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Pulling…"
+msgstr "가져오는 중…"
+
+#: src/components/SiteThemePanel.tsx
+msgid "Pure black-grey surfaces with a cool blue accent — modern dark."
+msgstr "검은 회색 배경에 시원한 파란색을 더한 다크 테마."
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Push (HTTP)"
+msgstr "푸시 (HTTP)"
 
 #: src/pages/Landing.tsx
 msgid "Push and pull versions, resolve conflicts, and keep collaboration scoped to the workspace you choose."
 msgstr "버전 푸시/풀, 충돌 해결, 선택한 워크스페이스 내에서 협업 유지."
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Push or resumable pull"
+msgstr "푸시 또는 이어서 가져오기"
 
 #: src/pages/Workspace.tsx
 msgid "Quick open"
@@ -1758,7 +2133,7 @@ msgstr "빠른 열기"
 
 #: src/pages/ResetPassword.tsx
 msgid "Re-enter new password"
-msgstr ""
+msgstr "새 비밀번호 다시 입력"
 
 #: src/pages/DeviceOAuth.tsx
 msgid "Read and manage your documents and kanban boards."
@@ -1796,22 +2171,17 @@ msgstr "리전"
 msgid "Register"
 msgstr "등록"
 
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Register & authorize"
-#~ msgstr ""
-
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Register & Authorize"
-#~ msgstr "등록 및 인증"
-
-#. placeholder {0}: staleWarning.wasDirty ? ' (discard)' : ''
 #: src/pages/Workspace.tsx
-msgid "Reload{0}"
-msgstr "새로고침{0}"
+msgid "Reload"
+msgstr "다시 불러오기"
+
+#: src/pages/Workspace.tsx
+msgid "Reload (discard)"
+msgstr "변경 내용 삭제 후 다시 불러오기"
 
 #: src/pages/Login.tsx
 msgid "Remember me"
-msgstr ""
+msgstr "로그인 유지"
 
 #: src/help/components/HelpVideo.tsx
 msgid "Remotion"
@@ -1844,8 +2214,25 @@ msgid "Rename"
 msgstr "이름 변경"
 
 #: src/pages/Workspace.tsx
+msgid "Rename and update links"
+msgstr "이름 변경 및 링크 업데이트"
+
+#: src/pages/WebBoardView.tsx
+msgid "Rename column"
+msgstr "열 이름 변경"
+
+#. placeholder {0}: String(err)
+#: src/pages/Workspace.tsx
+msgid "Rename failed. Refresh and check both paths. {0}"
+msgstr "이름을 변경할 수 없습니다. 새로 고침 후 두 경로를 확인하세요. {0}"
+
+#: src/pages/Workspace.tsx
 msgid "Rename to:"
 msgstr "이름 변경:"
+
+#: src/pages/Workspace.tsx
+msgid "Renamed {from} → {to}"
+msgstr "이름 변경됨 {from} → {to}"
 
 #: src/pages/Workspace.tsx
 msgid "Republish"
@@ -1865,19 +2252,19 @@ msgstr "앱이 JType 계정 액세스를 요청합니다."
 
 #: src/pages/Login.tsx
 msgid "Resend code"
-msgstr ""
+msgstr "코드 다시 보내기"
 
 #: src/components/Layout.tsx
 msgid "Resend verification"
-msgstr ""
+msgstr "인증 메일 재전송"
 
 #: src/pages/ResetPassword.tsx
 msgid "Reset failed"
-msgstr ""
+msgstr "재설정 실패"
 
 #: src/pages/ResetPassword.tsx
 msgid "Reset password"
-msgstr ""
+msgstr "비밀번호 재설정"
 
 #: src/pages/Workspace.tsx
 msgid "Restore"
@@ -1895,6 +2282,10 @@ msgstr "삭제된 문서를 복원하거나 영구 삭제합니다."
 msgid "Restore or delete cloud documents"
 msgstr "클라우드 문서 복원 또는 삭제"
 
+#: src/main.tsx
+msgid "Retry"
+msgstr "다시 시도"
+
 #: src/pages/Admin.tsx
 msgid "Review accounts, roles, and enabled status."
 msgstr "계정, 역할 및 활성화 상태를 검토합니다."
@@ -1902,6 +2293,10 @@ msgstr "계정, 역할 및 활성화 상태를 검토합니다."
 #: src/pages/DeviceOAuth.tsx
 msgid "Review and approve an app requesting access to JType"
 msgstr "JType 액세스를 요청하는 앱을 검토하고 승인"
+
+#: src/pages/Workspace.tsx
+msgid "Review linked notes"
+msgstr "연결된 노트 확인"
 
 #: src/pages/Admin.tsx
 msgid "Review published custom domains and SSL state."
@@ -1925,7 +2320,7 @@ msgstr "역할"
 
 #: src/pages/Admin.tsx
 msgid "Running version"
-msgstr ""
+msgstr "실행 중인 버전"
 
 #: src/pages/Admin.tsx
 msgid "S3 endpoint"
@@ -1934,6 +2329,10 @@ msgstr "S3 엔드포인트"
 #: src/pages/Admin.tsx
 msgid "S3-compatible"
 msgstr "S3 호환"
+
+#: src/components/SiteThemePanel.tsx
+msgid "Sans (Inter)"
+msgstr "산세리프 (Inter)"
 
 #: src/pages/Workspace.tsx
 msgid "Save"
@@ -1953,7 +2352,7 @@ msgstr "사이트 설정 저장"
 
 #: src/pages/Admin.tsx
 msgid "Save SMTP settings"
-msgstr ""
+msgstr "SMTP 설정 저장"
 
 #: src/pages/Admin.tsx
 msgid "Save storage settings"
@@ -1967,13 +2366,17 @@ msgstr "오프라인으로 저장되었습니다. 재연결 시 동기화됩니�
 msgid "Saved."
 msgstr "저장됨."
 
+#: src/pages/Workspace.tsx
+msgid "Saving"
+msgstr "저장 중"
+
 #: src/pages/Admin.tsx
 msgid "Saving verifies the connection before applying."
 msgstr "저장 시 연결을 검증한 후 적용합니다."
 
 #: src/pages/Admin.tsx
 msgid "Saving verifies the SMTP connection before applying."
-msgstr ""
+msgstr "저장 시 SMTP 연결을 확인한 뒤 적용합니다."
 
 #: src/components/Layout.tsx
 #: src/pages/Admin.tsx
@@ -1988,6 +2391,10 @@ msgstr "저장 중…"
 #: src/pages/AiConnections.tsx
 msgid "Scope"
 msgstr "범위"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "scope: this board only · 90d"
+msgstr "이 보드만 · 90일"
 
 #: src/pages/Workspace.tsx
 msgid "Search files..."
@@ -2004,6 +2411,10 @@ msgstr "문서 검색, 읽기, 생성, 업데이트 및 추가."
 #: src/pages/Admin.tsx
 msgid "Secret key"
 msgstr "시크릿 키"
+
+#: src/help/pages/HelpHome.tsx
+msgid "See how JType works in 90 seconds"
+msgstr "90초로 보는 JType 사용법"
 
 #: src/help/pages/HelpHome.tsx
 msgid "See it in action"
@@ -2026,28 +2437,40 @@ msgid "Select a Markdown file"
 msgstr "Markdown 파일 선택"
 
 #: src/pages/Login.tsx
-#~ msgid "Self-service reset isn't available yet. Ask an admin to reset your password."
-#~ msgstr ""
-
-#: src/pages/Login.tsx
 msgid "Send"
-msgstr ""
+msgstr "보내기"
 
 #: src/pages/Login.tsx
 msgid "Send code"
-msgstr ""
+msgstr "코드 보내기"
 
 #: src/components/Layout.tsx
 msgid "Send verification email"
-msgstr ""
+msgstr "인증 메일 보내기"
 
 #: src/components/Layout.tsx
 msgid "Sending..."
-msgstr ""
+msgstr "보내는 중…"
 
 #: src/pages/Login.tsx
 msgid "Sending…"
-msgstr ""
+msgstr "보내는 중…"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Sequence pull endpoint"
+msgstr "순번 기반 가져오기 엔드포인트"
+
+#: src/components/SiteThemePanel.tsx
+msgid "Serif (Georgia)"
+msgstr "세리프 (Georgia)"
+
+#: src/components/SiteThemePanel.tsx
+msgid "Serif body, narrow column, top navigation — a journal-paper feel."
+msgstr "세리프 본문, 좁은 단과 상단 탐색을 갖춘 학술지 스타일."
+
+#: src/pages/Workspace.tsx
+msgid "Session changed"
+msgstr "세션이 변경되었습니다"
 
 #: src/components/Layout.tsx
 msgid "Settings"
@@ -2079,18 +2502,6 @@ msgid "Sign in"
 msgstr "로그인"
 
 #: src/pages/DeviceOAuth.tsx
-#~ msgid "Sign in & authorize"
-#~ msgstr ""
-
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Sign in & Authorize"
-#~ msgstr "로그인 및 인증"
-
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Sign in to approve this device"
-#~ msgstr ""
-
-#: src/pages/DeviceOAuth.tsx
 msgid "Sign in to JType to continue authorizing this device."
 msgstr "이 기기의 승인을 계속하려면 JType에 로그인하세요."
 
@@ -2100,7 +2511,7 @@ msgstr "JType Cloud 계정에 로그인하세요."
 
 #: src/pages/Login.tsx
 msgid "Sign in with email code"
-msgstr ""
+msgstr "이메일 코드로 로그인"
 
 #: src/components/Layout.tsx
 #: src/pages/Landing.tsx
@@ -2121,17 +2532,13 @@ msgstr "{0}(으)로 로그인됨"
 msgid "Signed in as <0>{0}</0>"
 msgstr "<0>{0}</0>님으로 로그인됨"
 
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Signed in as <0>{loggedInName}</0>"
-#~ msgstr ""
-
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Signed in. Ready to authorize device."
-#~ msgstr "로그인됨. 기기 인증 준비 완료."
-
 #: src/pages/Login.tsx
 msgid "Signing in..."
-msgstr ""
+msgstr "로그인 중…"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Signing secret — shown once, copy it now:"
+msgstr "서명 비밀 키는 한 번만 표시됩니다. 지금 복사하세요"
 
 #: src/pages/Workspace.tsx
 msgid "Site & theme"
@@ -2147,15 +2554,15 @@ msgstr "사이트 설정"
 
 #: src/pages/Admin.tsx
 msgid "SMTP host"
-msgstr ""
+msgstr "SMTP 호스트"
 
 #: src/pages/Admin.tsx
 msgid "SMTP settings saved. Connection verified."
-msgstr ""
+msgstr "SMTP 설정을 저장하고 연결을 확인했습니다."
 
 #: src/pages/Admin.tsx
 msgid "smtp.example.com — leave blank to disable email"
-msgstr ""
+msgstr "smtp.example.com (비워 두면 이메일 비활성화)"
 
 #: src/pages/Login.tsx
 msgid "Something went wrong"
@@ -2166,12 +2573,16 @@ msgstr "오류가 발생했습니다"
 msgid "Split"
 msgstr "분할"
 
+#: src/pages/Landing.tsx
+msgid "Spring release notes"
+msgstr "봄 릴리스 노트"
+
 #: src/pages/Admin.tsx
 #: src/pages/Workspace.tsx
 msgid "SSL"
 msgstr "SSL"
 
-#. placeholder {0}: domain.sslStatus
+#. placeholder {0}: statusLabel(domain.sslStatus)
 #: src/pages/Workspace.tsx
 msgid "SSL {0}"
 msgstr "SSL {0}"
@@ -2193,6 +2604,10 @@ msgstr "SSL이 구성되지 않았습니다"
 msgid "Start from preset"
 msgstr "프리셋에서 시작"
 
+#: src/main.tsx
+msgid "Start with a private cloud workspace for web editing, sync, publishing, and collaboration."
+msgstr "비공개 클라우드 작업 공간을 만들어 웹 편집, 동기화, 게시 및 협업을 시작하세요."
+
 #: src/pages/Landing.tsx
 msgid "Start with a private cloud workspace."
 msgstr "프라이빗 클라우드 워크스페이스로 시작."
@@ -2211,11 +2626,15 @@ msgstr "Markdown 작성 시작..."
 
 #: src/pages/Admin.tsx
 msgid "STARTTLS (recommended, port 587)"
-msgstr ""
+msgstr "STARTTLS (권장, 포트 587)"
 
 #: src/pages/Admin.tsx
 msgid "Status"
 msgstr "상태"
+
+#: src/pages/Landing.tsx
+msgid "stays in sync with the vault on your machine."
+msgstr "로컬 보관함과 동기화되는 공개 사이트."
 
 #: src/components/Layout.tsx
 #: src/pages/Admin.tsx
@@ -2230,6 +2649,18 @@ msgstr "스토리지 설정이 저장되어 적용되었습니다."
 msgid "Storage used"
 msgstr "사용된 저장소"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "Stream disconnected — the server closes idle streams; reconnect to resume."
+msgstr "스트림 연결이 끊어졌습니다. 서버는 유휴 연결을 종료합니다. 다시 연결해 계속하세요."
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Stream endpoint"
+msgstr "스트림 엔드포인트"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Streams kanban:card-created / kanban:card-updated for this board."
+msgstr "이 보드의 kanban:card-created 및 kanban:card-updated 이벤트를 수신합니다."
+
 #: src/components/SiteThemePanel.tsx
 msgid "Surface"
 msgstr "서피스"
@@ -2242,6 +2673,14 @@ msgstr "인터페이스"
 msgid "Sync"
 msgstr "동기화"
 
+#: src/pages/Workspace.tsx
+msgid "Sync changes before renaming this note."
+msgstr "변경 사항을 동기화한 후 이 노트의 이름을 바꾸세요."
+
+#: src/pages/Workspace.tsx
+msgid "Sync conflict. You have unsaved changes."
+msgstr "동기화 충돌이 발생했습니다. 저장하지 않은 변경 사항이 있습니다."
+
 #: src/pages/Landing.tsx
 msgid "Synced"
 msgstr "동기화됨"
@@ -2249,6 +2688,10 @@ msgstr "동기화됨"
 #: src/pages/Workspace.tsx
 msgid "Syncing..."
 msgstr "동기화 중..."
+
+#: src/components/SiteThemePanel.tsx
+msgid "System"
+msgstr "시스템"
 
 #: src/pages/Workspace.tsx
 msgid "Task list"
@@ -2270,17 +2713,29 @@ msgstr "텍스트"
 msgid "Thanks for the feedback!"
 msgstr "피드백 감사합니다!"
 
+#: src/components/SiteThemePanel.tsx
+msgid "The classic dark palette with pink and purple highlights."
+msgstr "분홍색과 보라색으로 강조한 클래식 다크 테마."
+
+#: src/components/SiteThemePanel.tsx
+msgid "The famous warm beige Solarized Light with cyan accents."
+msgstr "따뜻한 베이지색에 청록색으로 강조한 Solarized Light."
+
 #: src/pages/Landing.tsx
 msgid "The landing story follows the real JType loop."
 msgstr "랜딩 페이지 스토리는 실제 JType 루프를 따릅니다."
 
 #: src/pages/ResetPassword.tsx
 msgid "The passwords you entered do not match"
-msgstr ""
+msgstr "입력한 비밀번호가 일치하지 않습니다"
 
 #: src/pages/Workspace.tsx
 msgid "The public snapshot is behind the current document."
 msgstr "공개 스냅샷이 현재 문서보다 오래되었습니다."
+
+#: src/help/components/HelpVideo.tsx
+msgid "The Vault"
+msgstr "보관함"
 
 #: src/components/SiteThemePanel.tsx
 msgid "Theme"
@@ -2302,9 +2757,30 @@ msgstr "테마 미리보기"
 msgid "Theme, custom design, and footer"
 msgstr "테마, 사용자 지정 디자인, 푸터"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "This board has no id yet — open it once so a board config is saved, then the live stream becomes available."
+msgstr "아직 보드 ID가 없습니다. 보드를 한 번 열어 설정을 저장하면 실시간 스트림을 사용할 수 있습니다."
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "This board has no id yet — open it once so a board config is saved, then webhooks become available."
+msgstr "아직 보드 ID가 없습니다. 보드를 한 번 열어 설정을 저장하면 웹훅을 사용할 수 있습니다."
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "This board has no id yet — open it once so its board config is saved."
+msgstr "아직 보드 ID가 없습니다. 보드를 한 번 열어 설정을 저장하세요."
+
+#: src/pages/WebBoardView.tsx
+msgid "This board is read-only."
+msgstr "이 보드는 읽기 전용입니다."
+
 #: src/pages/Workspace.tsx
 msgid "This document was deleted by another user."
 msgstr "이 문서는 다른 사용자에 의해 삭제되었습니다."
+
+#: src/help/pages/Article.tsx
+#: src/help/pages/CaseStudy.tsx
+msgid "This guide is in English."
+msgstr "이 가이드의 본문은 영어로 제공됩니다."
 
 #: src/pages/InviteAccept.tsx
 msgid "This invite has already been accepted. You can go to your workspaces."
@@ -2320,24 +2796,44 @@ msgstr "이 초대 링크는 유효하지 않거나 만료되었습니다."
 
 #: src/pages/ResetPassword.tsx
 msgid "This reset link is missing its token."
-msgstr ""
+msgstr "이 재설정 링크에 토큰이 없습니다."
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "This token is bound on the server to this board's immutable document id. It cannot be used against another board or the ordinary REST API, and access is rechecked when your cloud workspace membership or board changes. Treat the token like a password and revoke it when the client no longer needs access."
+msgstr "서버는 이 토큰을 보드의 고정 문서 ID에 연결합니다. 다른 보드나 일반 REST API에 사용할 수 없습니다. 클라우드 작업 공간의 멤버십 또는 보드가 바뀌면 권한을 다시 확인합니다. 비밀번호처럼 안전하게 보관하고 클라이언트에서 더 이상 필요하지 않을 때 폐기하세요."
 
 #: src/pages/VerifyEmail.tsx
 msgid "This verification link is missing its token."
-msgstr ""
+msgstr "이 인증 링크에 토큰이 없습니다."
 
 #. placeholder {0}: workspace.name
 #: src/pages/Workspace.tsx
 msgid "This will permanently delete <0>{0}</0> and all its documents. This cannot be undone."
 msgstr "<0>{0}</0>과(와) 모든 문서가 영구 삭제됩니다. 이 작업은 취소할 수 없습니다."
 
+#: src/main.tsx
+msgid "Ticket {ticket} not found."
+msgstr "티켓 {ticket}을 찾을 수 없습니다."
+
+#: src/components/SiteThemePanel.tsx
+msgid "Time"
+msgstr "시간"
+
 #: src/pages/Admin.tsx
 msgid "TLS / SSL (port 465)"
-msgstr ""
+msgstr "TLS / SSL (포트 465)"
+
+#: src/pages/Workspace.tsx
+msgid "To do"
+msgstr "할 일"
 
 #: src/pages/Workspace.tsx
 msgid "Toggle favorite"
 msgstr "즐겨찾기 전환"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Token minted — copy the config above (shown once)."
+msgstr "토큰이 생성되었습니다. 위 설정은 한 번만 표시되니 복사하세요."
 
 #: src/components/SiteThemePanel.tsx
 msgid "Top header"
@@ -2401,6 +2897,10 @@ msgid "Unbound"
 msgstr "바인딩 없음"
 
 #: src/pages/Workspace.tsx
+msgid "Unknown"
+msgstr "알 수 없음"
+
+#: src/pages/Workspace.tsx
 msgid "Unpublish"
 msgstr "게시 취소"
 
@@ -2426,15 +2926,15 @@ msgstr "제목 없는 문서"
 
 #: src/pages/Admin.tsx
 msgid "Up to date"
-msgstr ""
+msgstr "최신 버전"
 
 #: src/pages/Admin.tsx
 msgid "Update available"
-msgstr ""
+msgstr "업데이트 사용 가능"
 
 #: src/components/Layout.tsx
 msgid "Update email"
-msgstr ""
+msgstr "이메일 변경"
 
 #: src/pages/Workspace.tsx
 msgid "Upload a PEM certificate for a verified domain. The private key is stored as a hash in the current backend model."
@@ -2446,7 +2946,7 @@ msgstr "브라우저 밖에서도 JType 사용"
 
 #: src/pages/Login.tsx
 msgid "Use password instead"
-msgstr ""
+msgstr "비밀번호로 로그인"
 
 #: src/pages/DeviceOAuth.tsx
 msgid "Use your workspace and administrator permissions"
@@ -2468,7 +2968,7 @@ msgstr "사용자 이름"
 
 #: src/pages/Login.tsx
 msgid "Username or email"
-msgstr ""
+msgstr "사용자 이름 또는 이메일"
 
 #: src/pages/Admin.tsx
 msgid "Users"
@@ -2492,16 +2992,16 @@ msgstr "볼트 공간"
 
 #: src/components/Layout.tsx
 msgid "Verification email sent. Check your inbox."
-msgstr ""
+msgstr "인증 메일을 보냈습니다. 받은 편지함을 확인하세요."
 
 #: src/pages/Login.tsx
 #: src/pages/VerifyEmail.tsx
 msgid "Verification failed"
-msgstr ""
+msgstr "인증에 실패했습니다"
 
 #: src/components/Layout.tsx
 msgid "Verified"
-msgstr ""
+msgstr "인증됨"
 
 #: src/pages/Workspace.tsx
 msgid "Verified domain"
@@ -2514,15 +3014,23 @@ msgstr "DNS 확인"
 #: src/pages/Login.tsx
 #: src/pages/VerifyEmail.tsx
 msgid "Verifying…"
-msgstr ""
+msgstr "확인 중…"
+
+#: src/pages/Landing.tsx
+msgid "version saved"
+msgstr "버전 저장됨"
 
 #: src/pages/DeviceOAuth.tsx
 msgid "View and manage all cloud workspaces you can access"
 msgstr "액세스할 수 있는 모든 클라우드 워크스페이스 보기 및 관리"
 
+#: src/components/NewResourceDialog.tsx
+msgid "View existing notes"
+msgstr "기존 노트로 보기 만들기"
+
 #: src/pages/Admin.tsx
 msgid "View latest release notes →"
-msgstr ""
+msgstr "최신 릴리스 노트 보기 →"
 
 #: src/pages/Workspace.tsx
 msgid "View public page"
@@ -2534,11 +3042,23 @@ msgstr "게시된 사이트 보기"
 
 #: src/pages/Admin.tsx
 msgid "View release notes →"
-msgstr ""
+msgstr "릴리스 노트 보기 →"
 
 #: src/pages/Workspace.tsx
 msgid "Viewer access is read-only."
 msgstr "뷰어 접근은 읽기 전용입니다."
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Waiting for events… edit a card on this board to see one arrive."
+msgstr "이벤트를 기다리는 중… 이 보드에서 카드를 편집하면 이벤트가 표시됩니다."
+
+#: src/components/SiteThemePanel.tsx
+msgid "Warm earthy greens with serif headings — organic and grounded."
+msgstr "자연스러운 녹색 계열과 세리프 제목."
+
+#: src/components/SiteThemePanel.tsx
+msgid "Warm sepia reading theme, easy on the eyes for long-form prose."
+msgstr "긴 글 읽기에 편안한 따뜻한 세피아 테마."
 
 #: src/help/pages/Article.tsx
 msgid "Was this helpful?"
@@ -2553,20 +3073,32 @@ msgid "Watch the flow"
 msgstr "흐름 보기"
 
 #: src/pages/Login.tsx
-#~ msgid "We'll send a 6-digit code to your verified email."
-#~ msgstr ""
-
-#: src/pages/Login.tsx
 msgid "We'll send a 6-digit sign-in code to this email."
-msgstr ""
+msgstr "이 이메일로 6자리 로그인 코드를 보냅니다."
 
 #: src/pages/Landing.tsx
 msgid "Web dashboard"
 msgstr "웹 대시보드"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "Webhooks"
+msgstr "웹훅"
+
 #: src/pages/Login.tsx
 msgid "Welcome back"
 msgstr "다시 오신 것을 환영합니다"
+
+#: src/help/components/HelpVideo.tsx
+msgid "What is JType"
+msgstr "JType 소개"
+
+#: src/pages/WebBoardView.tsx
+msgid "WIP limit (blank to clear)"
+msgstr "WIP 한도 (지우려면 비워두기)"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "workspace"
+msgstr "작업 공간"
 
 #: src/pages/Workspace.tsx
 msgid "Workspace files"
@@ -2576,6 +3108,7 @@ msgstr "워크스페이스 파일"
 msgid "Workspace identity"
 msgstr "워크스페이스 ID"
 
+#: src/main.tsx
 #: src/pages/Workspace.tsx
 msgid "Workspace name"
 msgstr "워크스페이스 이름"
@@ -2615,11 +3148,11 @@ msgstr "초대받으셨습니다"
 
 #: src/pages/Login.tsx
 msgid "you@example.com"
-msgstr ""
+msgstr "you@example.com"
 
 #: src/pages/VerifyEmail.tsx
 msgid "Your email address is now confirmed."
-msgstr ""
+msgstr "이메일 주소가 확인되었습니다."
 
 #: src/pages/Login.tsx
 msgid "Your files stay on your machine. Always."
@@ -2635,7 +3168,7 @@ msgstr "내 MCP 서버"
 
 #: src/pages/ResetPassword.tsx
 msgid "Your password has been changed. You can sign in now."
-msgstr ""
+msgstr "비밀번호가 변경되었습니다. 이제 로그인할 수 있습니다."
 
 #: src/pages/Workspace.tsx
 msgid "Your rendered document will appear here."
@@ -2644,67 +3177,3 @@ msgstr "렌더링된 문서가 여기에 표시됩니다."
 #: src/components/SiteThemePanel.tsx
 msgid "Your theme"
 msgstr "내 테마"
-
-#: src/pages/Workspace.tsx
-msgid "A note already exists at this path."
-msgstr "이미 같은 경로에 노트가 있습니다."
-
-#: src/pages/Workspace.tsx
-msgid "Links: {count} · Files: {files}"
-msgstr "파일 {files}개에 링크 {count}개"
-
-#: src/components/Layout.tsx
-msgid "Open settings"
-msgstr "설정 열기"
-
-#: src/pages/Workspace.tsx
-msgid "Rename and update links"
-msgstr "이름 변경 및 링크 업데이트"
-
-#: src/pages/Workspace.tsx
-msgid "Rename failed. Refresh and check both paths."
-msgstr "이름을 바꾸지 못했습니다. 새로 고침한 후 두 경로를 확인하세요."
-
-#: src/pages/Workspace.tsx
-msgid "Renamed"
-msgstr "이름 변경됨"
-
-#: src/pages/Workspace.tsx
-msgid "Review linked notes"
-msgstr "연결된 노트 확인"
-
-#: src/pages/Workspace.tsx
-msgid "Sync changes before renaming this note."
-msgstr "변경 사항을 동기화한 후 이 노트의 이름을 바꾸세요."
-
-#: src/pages/Workspace.tsx
-msgid "Invalid document name"
-msgstr "올바르지 않은 문서 이름"
-
-#: src/pages/Workspace.tsx
-msgid "Open a Markdown file in edit mode"
-msgstr "편집 모드에서 Markdown 파일을 여세요"
-
-#: src/pages/Workspace.tsx
-msgid "Saving"
-msgstr "저장 중"
-
-#: src/components/NewResourceDialog.tsx
-msgid "Filter existing notes without changing them"
-msgstr "기존 노트를 변경하지 않고 필터링합니다"
-
-#: src/pages/Workspace.tsx
-msgid "Note access changed. Reload to check access."
-msgstr "노트 접근 권한이 변경되었습니다. 새로 고침하여 확인하세요."
-
-#: src/components/NewResourceDialog.tsx
-msgid "View existing notes"
-msgstr "기존 노트로 보기 만들기"
-
-#: src/pages/Workspace.tsx
-msgid "Choose a different Markdown path"
-msgstr "다른 Markdown 경로를 선택하세요"
-
-#: src/pages/Workspace.tsx
-msgid "Note changed or unavailable. Reopen and retry."
-msgstr "노트가 변경되었거나 사용할 수 없습니다. 다시 열어 보세요."

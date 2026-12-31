@@ -14,12 +14,51 @@ msgstr ""
 "Plural-Forms: \n"
 
 #: src/pages/Workspace.tsx
+msgid ""
+"\n"
+"- [ ] Task\n"
+""
+msgstr ""
+"\n"
+"- [ ] Task\n"
+""
+
+#. placeholder {0}: h.lastStatus
+#: src/components/BoardSettingsDialog.tsx
+msgid " · last: {0}"
+msgstr " · last: {0}"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid " · more events available"
+msgstr " · more events available"
+
+#: src/pages/Landing.tsx
+msgid "- cloud workspace sync"
+msgstr "- cloud workspace sync"
+
+#: src/pages/Landing.tsx
+msgid "- local-first writing"
+msgstr "- local-first writing"
+
+#: src/pages/Landing.tsx
+msgid "- published read-only site"
+msgstr "- published read-only site"
+
+#: src/pages/Workspace.tsx
 msgid "-----BEGIN CERTIFICATE-----"
 msgstr "-----BEGIN CERTIFICATE-----"
 
 #: src/pages/Workspace.tsx
 msgid "-----BEGIN PRIVATE KEY-----"
 msgstr "-----BEGIN PRIVATE KEY-----"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "?token=<your session token> (EventSource can't set headers)"
+msgstr "?token=<your session token> (EventSource can't set headers)"
+
+#: src/components/SiteThemePanel.tsx
+msgid "(custom)"
+msgstr "(custom)"
 
 #: src/pages/Workspace.tsx
 msgid "(you)"
@@ -56,6 +95,11 @@ msgstr "{0} documents unpublished."
 msgid "{0} live"
 msgstr "{0} live"
 
+#. placeholder {0}: result.pushed
+#: src/pages/Workspace.tsx
+msgid "{0} offline change(s) synced."
+msgstr "{0} offline change(s) synced."
+
 #. placeholder {0}: formatBytes(storage.totalBudgetBytes)
 #: src/components/Layout.tsx
 msgid "{0} total"
@@ -79,30 +123,30 @@ msgstr "•••••••• — leave blank to keep current"
 msgid "© {0} JType"
 msgstr "© {0} JType"
 
-#: src/pages/Login.tsx
-#~ msgid "← Back to password sign in"
-#~ msgstr "← Back to password sign in"
-
 #. placeholder {0}: preview.invitedByUsername
 #. placeholder {1}: preview.workspaceName
-#. placeholder {2}: preview.role
+#. placeholder {2}: roleLabel(preview.role)
 #: src/pages/InviteAccept.tsx
 msgid "<0>{0}</0> has invited you to join <1>{1}</1> as <2>{2}</2>."
 msgstr "<0>{0}</0> has invited you to join <1>{1}</1> as <2>{2}</2>."
 
-#. placeholder {0}: staleWarning.editedBy
-#. placeholder {1}: staleWarning.wasDirty ? '. You have unsaved changes.' : ''
+#: src/components/BoardSettingsDialog.tsx
+msgid "<generate a token first>"
+msgstr "<generate a token first>"
+
+#. placeholder {0}: staleWarning.editedBy || t`another user`
 #: src/pages/Workspace.tsx
-msgid "⚠ Modified by {0}{1}"
-msgstr "⚠ Modified by {0}{1}"
+msgid "⚠ Modified by {0}"
+msgstr "⚠ Modified by {0}"
+
+#. placeholder {0}: staleWarning.editedBy || t`another user`
+#: src/pages/Workspace.tsx
+msgid "⚠ Modified by {0}. You have unsaved changes."
+msgstr "⚠ Modified by {0}. You have unsaved changes."
 
 #: src/pages/Admin.tsx
 msgid "587 (STARTTLS) · 465 (TLS) · 25 (none)"
 msgstr "587 (STARTTLS) · 465 (TLS) · 25 (none)"
-
-#: src/pages/Login.tsx
-#~ msgid "A 6-digit code was sent to {otpEmail}."
-#~ msgstr "A 6-digit code was sent to {otpEmail}."
 
 #: src/components/NewResourceDialog.tsx
 msgid "A hand-drawn style whiteboard canvas"
@@ -120,6 +164,26 @@ msgstr "A kanban board over your notes"
 msgid "A Markdown document you write and preview"
 msgstr "A Markdown document you write and preview"
 
+#: src/pages/Workspace.tsx
+msgid "A note already exists at this path."
+msgstr "A note already exists at this path."
+
+#: src/components/SiteThemePanel.tsx
+msgid "A paragraph with a [link](#), **bold** and _italic_ text, and `inline code`."
+msgstr "A paragraph with a [link](#), **bold** and _italic_ text, and `inline code`."
+
+#: src/pages/Landing.tsx
+msgid "A quieter editor, faster preview, and a public site that"
+msgstr "A quieter editor, faster preview, and a public site that"
+
+#: src/pages/Landing.tsx
+msgid "A quieter editor, faster preview, and a public site that stays in sync with the vault on your machine."
+msgstr "A quieter editor, faster preview, and a public site that stays in sync with the vault on your machine."
+
+#: src/components/SiteThemePanel.tsx
+msgid "A quotation in the accent color."
+msgstr "A quotation in the accent color."
+
 #: src/components/NewResourceDialog.tsx
 msgid "A text document you write and preview"
 msgstr "A text document you write and preview"
@@ -127,6 +191,10 @@ msgstr "A text document you write and preview"
 #: src/components/NewResourceDialog.tsx
 msgid "A text-based diagram with a live preview"
 msgstr "A text-based diagram with a live preview"
+
+#: src/components/SiteThemePanel.tsx
+msgid "A walk through the city"
+msgstr "A walk through the city"
 
 #: src/pages/Admin.tsx
 msgid "About / Version"
@@ -151,10 +219,6 @@ msgstr "Access key"
 #: src/pages/AiConnections.tsx
 msgid "Access token"
 msgstr "Access token"
-
-#: src/components/Layout.tsx
-msgid "Account"
-msgstr "Account"
 
 #: src/pages/Login.tsx
 msgid "Account email"
@@ -197,14 +261,26 @@ msgstr "Add to favorites"
 msgid "Add TXT record <0>{0}</0>, then verify DNS."
 msgstr "Add TXT record <0>{0}</0>, then verify DNS."
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "Add webhook"
+msgstr "Add webhook"
+
 #: src/components/Layout.tsx
 #: src/pages/Admin.tsx
 msgid "Admin"
 msgstr "Admin"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "Agent access · this board only"
+msgstr "Agent access · this board only"
+
 #: src/pages/Landing.tsx
 msgid "AI"
 msgstr "AI"
+
+#: src/help/components/HelpVideo.tsx
+msgid "AI & MCP"
+msgstr "AI & MCP"
 
 #: src/components/Layout.tsx
 #: src/pages/AiConnections.tsx
@@ -223,6 +299,10 @@ msgstr "AI-Ready"
 msgid "All case studies"
 msgstr "All case studies"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "All events (*)"
+msgstr "All events (*)"
+
 #: src/pages/DeviceOAuth.tsx
 msgid "Allow access"
 msgstr "Allow access"
@@ -239,6 +319,10 @@ msgstr "Already accepted"
 msgid "Already have an account?"
 msgstr "Already have an account?"
 
+#: src/pages/Workspace.tsx
+msgid "another user"
+msgstr "another user"
+
 #: src/components/SiteThemePanel.tsx
 msgid "Appearance"
 msgstr "Appearance"
@@ -246,6 +330,10 @@ msgstr "Appearance"
 #: src/components/SiteThemePanel.tsx
 msgid "Appended last. Tags and @import are stripped for safety."
 msgstr "Appended last. Tags and @import are stripped for safety."
+
+#: src/components/SiteThemePanel.tsx
+msgid "Arctic, north-bluish palette — calm and low-contrast."
+msgstr "Arctic, north-bluish palette — calm and low-contrast."
 
 #: src/help/pages/CategoryLanding.tsx
 msgid "Articles"
@@ -259,9 +347,9 @@ msgstr "Articles for this topic are on the way."
 msgid "At least 8 characters"
 msgstr "At least 8 characters"
 
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Authentication failed"
-#~ msgstr "Authentication failed"
+#: src/components/BoardSettingsDialog.tsx
+msgid "Auth"
+msgstr "Auth"
 
 #: src/pages/DeviceOAuth.tsx
 msgid "Authorization failed"
@@ -271,17 +359,13 @@ msgstr "Authorization failed"
 msgid "Authorization request not found"
 msgstr "Authorization request not found"
 
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Authorize Desktop"
-#~ msgstr "Authorize Desktop"
+#: src/components/BoardSettingsDialog.tsx
+msgid "Authorization: Bearer <login session>"
+msgstr "Authorization: Bearer <login session>"
 
 #: src/pages/DeviceOAuth.tsx
 msgid "Authorize device"
 msgstr "Authorize device"
-
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Authorize Device"
-#~ msgstr "Authorize Device"
 
 #: src/pages/DeviceOAuth.tsx
 msgid "Authorizing..."
@@ -323,9 +407,25 @@ msgstr "Bind here"
 msgid "Bind to a cloud workspace"
 msgstr "Bind to a cloud workspace"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "board"
+msgstr "board"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Board"
+msgstr "Board"
+
 #: src/components/NewResourceDialog.tsx
 msgid "Board name"
 msgstr "Board name"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Board settings"
+msgstr "Board settings"
+
+#: src/pages/WebBoardView.tsx
+msgid "Board statuses changed while the confirmation was open. Try again."
+msgstr "Board statuses changed while the confirmation was open. Try again."
 
 #: src/components/SiteThemePanel.tsx
 msgid "Body font"
@@ -339,6 +439,10 @@ msgstr "Bold"
 msgid "Bold (Ctrl+B)"
 msgstr "Bold (Ctrl+B)"
 
+#: src/pages/Workspace.tsx
+msgid "bold text"
+msgstr "bold text"
+
 #: src/components/SiteThemePanel.tsx
 msgid "Border"
 msgstr "Border"
@@ -346,6 +450,10 @@ msgstr "Border"
 #: src/components/SiteThemePanel.tsx
 msgid "Border width"
 msgstr "Border width"
+
+#: src/components/SiteThemePanel.tsx
+msgid "Botanical garden"
+msgstr "Botanical garden"
 
 #: src/pages/Workspace.tsx
 msgid "bound"
@@ -385,6 +493,23 @@ msgstr "Calm desktop writing, workspace-scoped sync, and public Markdown publish
 msgid "Cancel"
 msgstr "Cancel"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "Card created"
+msgstr "Card created"
+
+#. placeholder {0}: missing.cardId
+#: src/pages/WebBoardView.tsx
+msgid "Card metadata is missing for {0}. Refresh and try again."
+msgstr "Card metadata is missing for {0}. Refresh and try again."
+
+#: src/pages/WebBoardView.tsx
+msgid "card not found"
+msgstr "card not found"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Card updated"
+msgstr "Card updated"
+
 #: src/help/HelpLayout.tsx
 #: src/help/pages/CasesIndex.tsx
 #: src/help/pages/CaseStudy.tsx
@@ -415,6 +540,10 @@ msgstr "Checking session"
 msgid "Choose a cloud workspace"
 msgstr "Choose a cloud workspace"
 
+#: src/pages/Workspace.tsx
+msgid "Choose a different Markdown path"
+msgstr "Choose a different Markdown path"
+
 #: src/pages/ResetPassword.tsx
 msgid "Choose a new password"
 msgstr "Choose a new password"
@@ -431,6 +560,10 @@ msgstr "Choose a theme, design your own, and set the site footer."
 msgid "Choose what you want to create."
 msgstr "Choose what you want to create."
 
+#: src/components/SiteThemePanel.tsx
+msgid "Clean green-tinted tech theme with sidebar navigation."
+msgstr "Clean green-tinted tech theme with sidebar navigation."
+
 #: src/pages/Landing.tsx
 msgid "Clean read-only output for notes, docs, releases, and guides."
 msgstr "Clean read-only output for notes, docs, releases, and guides."
@@ -443,7 +576,8 @@ msgstr "CLI + stdio"
 msgid "Click “Save site settings” below to publish this theme."
 msgstr "Click “Save site settings” below to publish this theme."
 
-#: src/components/Layout.tsx
+#: src/components/BoardSettingsDialog.tsx
+#: src/components/DownloadPromo.tsx
 #: src/pages/Admin.tsx
 #: src/pages/Workspace.tsx
 msgid "Close"
@@ -477,6 +611,10 @@ msgstr "Cloud workspace settings"
 #: src/pages/Admin.tsx
 msgid "Cloud workspaces"
 msgstr "Cloud workspaces"
+
+#: src/pages/Workspace.tsx
+msgid "code"
+msgstr "code"
 
 #: src/components/SiteThemePanel.tsx
 msgid "Code bg"
@@ -522,6 +660,10 @@ msgstr "Confirm password"
 msgid "Confirming your email address."
 msgstr "Confirming your email address."
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "Connect & test"
+msgstr "Connect & test"
+
 #: src/pages/AiConnections.tsx
 msgid "Connect Claude, Cursor, Cline, or jcode to your notes & kanban through the built-in MCP server."
 msgstr "Connect Claude, Cursor, Cline, or jcode to your notes & kanban through the built-in MCP server."
@@ -533,6 +675,10 @@ msgstr "Connect your AI"
 #: src/pages/Workspace.tsx
 msgid "Connected"
 msgstr "Connected"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Connected — disconnect"
+msgstr "Connected — disconnect"
 
 #: src/components/Layout.tsx
 msgid "Connected devices"
@@ -550,11 +696,13 @@ msgstr "Content width"
 msgid "Continue"
 msgstr "Continue"
 
+#: src/components/BoardSettingsDialog.tsx
 #: src/pages/Admin.tsx
 #: src/pages/DeviceOAuth.tsx
 msgid "Copied"
 msgstr "Copied"
 
+#: src/components/BoardSettingsDialog.tsx
 #: src/pages/Admin.tsx
 #: src/pages/AiConnections.tsx
 msgid "Copy"
@@ -563,6 +711,14 @@ msgstr "Copy"
 #: src/pages/DeviceOAuth.tsx
 msgid "Copy code"
 msgstr "Copy code"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Copy config"
+msgstr "Copy config"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Copy into your MCP client — workspace + board pre-pinned"
+msgstr "Copy into your MCP client — workspace + board pre-pinned"
 
 #: src/pages/AiConnections.tsx
 msgid "Copy it now — it won't be shown again."
@@ -580,6 +736,14 @@ msgstr "Copy path"
 msgid "Corner radius"
 msgstr "Corner radius"
 
+#: src/pages/WebBoardView.tsx
+msgid "Could not allocate a unique Card path."
+msgstr "Could not allocate a unique Card path."
+
+#: src/pages/WebBoardView.tsx
+msgid "Could not load Activity ({first}; fallback: {fallback})"
+msgstr "Could not load Activity ({first}; fallback: {fallback})"
+
 #: src/pages/Workspace.tsx
 msgid "Could not load this PDF."
 msgstr "Could not load this PDF."
@@ -593,9 +757,15 @@ msgstr "Could not reach GitHub for the latest release ({0}). Showing the last kn
 msgid "Cozy"
 msgstr "Cozy"
 
+#: src/components/BoardSettingsDialog.tsx
 #: src/components/NewResourceDialog.tsx
+#: src/main.tsx
 msgid "Create"
 msgstr "Create"
+
+#: src/main.tsx
+msgid "Create a cloud workspace"
+msgstr "Create a cloud workspace"
 
 #: src/pages/Landing.tsx
 msgid "Create a workspace for sync, publishing, and account settings. Local vault copy stays precise: folders are vaults, server-side collaboration is a cloud workspace."
@@ -613,6 +783,7 @@ msgstr "Create your first Markdown note."
 msgid "Creates in"
 msgstr "Creates in"
 
+#: src/main.tsx
 #: src/pages/Login.tsx
 msgid "Creating..."
 msgstr "Creating..."
@@ -620,6 +791,10 @@ msgstr "Creating..."
 #: src/pages/AiConnections.tsx
 msgid "current"
 msgstr "current"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "cursor:"
+msgstr "cursor:"
 
 #: src/components/SiteThemePanel.tsx
 msgid "Custom"
@@ -650,12 +825,51 @@ msgid "Dark"
 msgstr "Dark"
 
 #: src/components/SiteThemePanel.tsx
+msgid "Deep indigo background with soft violet-blue accents."
+msgstr "Deep indigo background with soft violet-blue accents."
+
+#: src/components/SiteThemePanel.tsx
 msgid "Define your own theme"
 msgstr "Define your own theme"
 
+#: src/components/BoardSettingsDialog.tsx
 #: src/pages/Workspace.tsx
 msgid "Delete"
 msgstr "Delete"
+
+#. placeholder {0}: cardsToDelete.length
+#: src/pages/WebBoardView.tsx
+msgid "Delete {0} cards? They move to the trash."
+msgstr "Delete {0} cards? They move to the trash."
+
+#: src/pages/WebBoardView.tsx
+msgid "Delete card"
+msgstr "Delete card"
+
+#. placeholder {0}: card.title
+#: src/pages/WebBoardView.tsx
+msgid "Delete card \"{0}\"? It moves to the trash."
+msgstr "Delete card \"{0}\"? It moves to the trash."
+
+#: src/pages/WebBoardView.tsx
+msgid "Delete cards"
+msgstr "Delete cards"
+
+#: src/pages/WebBoardView.tsx
+msgid "Delete column"
+msgstr "Delete column"
+
+#. placeholder {0}: col?.name ?? key
+#: src/pages/WebBoardView.tsx
+msgid "Delete column \"{0}\"?"
+msgstr "Delete column \"{0}\"?"
+
+#. placeholder {0}: col?.name ?? key
+#. placeholder {1}: initialCards.length
+#. placeholder {2}: initialFallback.name
+#: src/pages/WebBoardView.tsx
+msgid "Delete column \"{0}\"? Its {1} card(s) move to \"{2}\"."
+msgstr "Delete column \"{0}\"? Its {1} card(s) move to \"{2}\"."
 
 #: src/pages/Workspace.tsx
 msgid "Delete folder"
@@ -681,6 +895,10 @@ msgstr "Delete workspace"
 msgid "Delete workspace?"
 msgstr "Delete workspace?"
 
+#: src/pages/Workspace.tsx
+msgid "Deleted"
+msgstr "Deleted"
+
 #. placeholder {0}: formatDateTime(item.deletedAt)
 #. placeholder {1}: formatDateTime(item.expiresAt)
 #: src/pages/Workspace.tsx
@@ -704,16 +922,12 @@ msgid "Detected save, queued push."
 msgstr "Detected save, queued push."
 
 #: src/pages/DeviceOAuth.tsx
-#~ msgid "Device authorized! You can return to the JType desktop app."
-#~ msgstr "Device authorized! You can return to the JType desktop app."
-
-#: src/pages/DeviceOAuth.tsx
 msgid "Device code"
 msgstr "Device code"
 
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Device Code"
-#~ msgstr "Device Code"
+#: src/pages/Landing.tsx
+msgid "device cursor advanced"
+msgstr "device cursor advanced"
 
 #: src/components/NewResourceDialog.tsx
 msgid "Diagram name"
@@ -772,6 +986,10 @@ msgstr "Document unpublished."
 msgid "Documents"
 msgstr "Documents"
 
+#: src/pages/Workspace.tsx
+msgid "Doing"
+msgstr "Doing"
+
 #: src/pages/Admin.tsx
 msgid "Domain"
 msgstr "Domain"
@@ -793,6 +1011,10 @@ msgstr "Don't have an account? <0>Sign up</0>"
 msgid "Don't show this again"
 msgstr "Don't show this again"
 
+#: src/pages/Workspace.tsx
+msgid "Done"
+msgstr "Done"
+
 #: src/components/DownloadPromo.tsx
 msgid "Download for {osLabel}"
 msgstr "Download for {osLabel}"
@@ -808,14 +1030,6 @@ msgstr "Draft only"
 #: src/components/NewResourceDialog.tsx
 msgid "Drawing name"
 msgstr "Drawing name"
-
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "e.g. 456478"
-#~ msgstr "e.g. 456478"
-
-#: src/pages/Workspace.tsx
-msgid "Edits are written back to YAML frontmatter."
-msgstr "Edits are written back to YAML frontmatter."
 
 #: src/components/Layout.tsx
 #: src/pages/Admin.tsx
@@ -876,18 +1090,6 @@ msgid "Enter the 6-digit code"
 msgstr "Enter the 6-digit code"
 
 #: src/pages/Login.tsx
-#~ msgid "Enter the code"
-#~ msgstr "Enter the code"
-
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Enter the code shown in your JType desktop app"
-#~ msgstr "Enter the code shown in your JType desktop app"
-
-#: src/pages/Login.tsx
-#~ msgid "Enter the code to sign in."
-#~ msgstr "Enter the code to sign in."
-
-#: src/pages/Login.tsx
 msgid "Enter your password"
 msgstr "Enter your password"
 
@@ -902,10 +1104,6 @@ msgstr "Everything you need to write in a local-first vault, sync to the cloud, 
 #: src/components/NewResourceDialog.tsx
 msgid "Excalidraw drawing"
 msgstr "Excalidraw drawing"
-
-#: src/pages/Workspace.tsx
-msgid "Exit focus mode"
-msgstr "Exit focus mode"
 
 #: src/pages/Workspace.tsx
 msgid "Expand all"
@@ -947,17 +1145,21 @@ msgstr "Favorite"
 msgid "Favorites"
 msgstr "Favorites"
 
+#: src/pages/Landing.tsx
+msgid "Field guide"
+msgstr "Field guide"
+
 #: src/pages/Workspace.tsx
 msgid "Files"
 msgstr "Files"
 
+#: src/components/NewResourceDialog.tsx
+msgid "Filter existing notes without changing them"
+msgstr "Filter existing notes without changing them"
+
 #: src/pages/Landing.tsx
 msgid "Flow"
 msgstr "Flow"
-
-#: src/pages/Workspace.tsx
-msgid "Focus mode"
-msgstr "Focus mode"
 
 #: src/components/SiteThemePanel.tsx
 msgid "Footer HTML"
@@ -979,6 +1181,10 @@ msgstr "From address"
 msgid "from env"
 msgstr "from env"
 
+#: src/pages/AiConnections.tsx
+msgid "Full access"
+msgstr "Full access"
+
 #: src/pages/DeviceOAuth.tsx
 msgid "Full account access"
 msgstr "Full account access"
@@ -987,10 +1193,15 @@ msgstr "Full account access"
 msgid "General"
 msgstr "General"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "Generate MCP token"
+msgstr "Generate MCP token"
+
 #: src/pages/AiConnections.tsx
 msgid "Generate token"
 msgstr "Generate token"
 
+#: src/components/BoardSettingsDialog.tsx
 #: src/pages/AiConnections.tsx
 msgid "Generating…"
 msgstr "Generating…"
@@ -1002,6 +1213,10 @@ msgstr "Get the desktop app — and a jtype CLI for your terminal & AI agents."
 #: src/pages/Landing.tsx
 msgid "GitHub"
 msgstr "GitHub"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Give an AI agent access to this board only."
+msgstr "Give an AI agent access to this board only."
 
 #: src/pages/InviteAccept.tsx
 msgid "Go to home"
@@ -1041,6 +1256,14 @@ msgstr "Help center"
 msgid "Hide"
 msgstr "Hide"
 
+#: src/components/SiteThemePanel.tsx
+msgid "High-contrast black-and-white editorial with a column rule."
+msgstr "High-contrast black-and-white editorial with a column rule."
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Hold a connection open for low-latency updates. Each message includes the same sequence as its SSE event id."
+msgstr "Hold a connection open for low-latency updates. Each message includes the same sequence as its SSE event id."
+
 #: src/help/pages/HelpHome.tsx
 msgid "How can we help?"
 msgstr "How can we help?"
@@ -1048,6 +1271,10 @@ msgstr "How can we help?"
 #: src/pages/Admin.tsx
 msgid "How to update"
 msgstr "How to update"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "https://…  (HTTPS only)"
+msgstr "https://…  (HTTPS only)"
 
 #: src/pages/Admin.tsx
 msgid "https://s3.example.com — leave blank to use local files"
@@ -1061,9 +1288,10 @@ msgstr "If an account exists for that email, a reset link is on its way."
 msgid "Image upload failed"
 msgstr "Image upload failed"
 
+#. placeholder {0}: String(err)
 #: src/pages/Workspace.tsx
-msgid "Import failed"
-msgstr "Import failed"
+msgid "Import failed: {0}"
+msgstr "Import failed: {0}"
 
 #: src/components/NewResourceDialog.tsx
 msgid "Import file"
@@ -1105,6 +1333,14 @@ msgstr "Insert table (Ctrl+Shift+T)"
 msgid "Inspect cloud workspace ownership and document counts."
 msgstr "Inspect cloud workspace ownership and document counts."
 
+#: src/pages/Login.tsx
+msgid "Invalid credentials"
+msgstr "Invalid credentials"
+
+#: src/pages/Workspace.tsx
+msgid "Invalid document name"
+msgstr "Invalid document name"
+
 #: src/pages/InviteAccept.tsx
 msgid "Invalid invite"
 msgstr "Invalid invite"
@@ -1133,6 +1369,10 @@ msgstr "Italic"
 msgid "Italic (Ctrl+I)"
 msgstr "Italic (Ctrl+I)"
 
+#: src/pages/Workspace.tsx
+msgid "italic text"
+msgstr "italic text"
+
 #: src/pages/InviteAccept.tsx
 msgid "Joining…"
 msgstr "Joining…"
@@ -1141,11 +1381,20 @@ msgstr "Joining…"
 msgid "JType <noreply@example.com>"
 msgstr "JType <noreply@example.com>"
 
+#: src/help/components/HelpVideo.tsx
+msgid "JType CLI"
+msgstr "JType CLI"
+
+#: src/help/HelpLayout.tsx
+msgid "JType Help"
+msgstr "JType Help"
+
 #: src/pages/Landing.tsx
 msgid "JType ships a built-in MCP server. Connect Claude, Cursor, or any MCP client over a secure OAuth flow, then ask it to search your notes, draft a doc, or triage your board. Tokens are scoped, expiring, and revocable — and admin always stays off-limits."
 msgstr "JType ships a built-in MCP server. Connect Claude, Cursor, or any MCP client over a secure OAuth flow, then ask it to search your notes, draft a doc, or triage your board. Tokens are scoped, expiring, and revocable — and admin always stays off-limits."
 
 #: src/components/NewResourceDialog.tsx
+#: src/help/components/HelpVideo.tsx
 msgid "Kanban board"
 msgstr "Kanban board"
 
@@ -1210,6 +1459,10 @@ msgid "Leave workspace?"
 msgstr "Leave workspace?"
 
 #: src/components/SiteThemePanel.tsx
+msgid "Library"
+msgstr "Library"
+
+#: src/components/SiteThemePanel.tsx
 msgid "Light"
 msgstr "Light"
 
@@ -1225,6 +1478,14 @@ msgstr "Link (Ctrl+K)"
 msgid "Link copied!"
 msgstr "Link copied!"
 
+#: src/pages/Workspace.tsx
+msgid "link text"
+msgstr "link text"
+
+#: src/pages/Workspace.tsx
+msgid "Links: {count} · Files: {files}"
+msgstr "Links: {count} · Files: {files}"
+
 #: src/pages/Landing.tsx
 msgid "List, create, update, and move cards across columns."
 msgstr "List, create, update, and move cards across columns."
@@ -1233,6 +1494,14 @@ msgstr "List, create, update, and move cards across columns."
 #: src/pages/Landing.tsx
 msgid "Live preview"
 msgstr "Live preview"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Live SSE"
+msgstr "Live SSE"
+
+#: src/help/HelpSkeleton.tsx
+msgid "Loading help center"
+msgstr "Loading help center"
 
 #: src/pages/InviteAccept.tsx
 msgid "Loading invite…"
@@ -1258,10 +1527,19 @@ msgstr "Loading viewer…"
 msgid "Loading..."
 msgstr "Loading..."
 
+#: src/main.tsx
 #: src/pages/Admin.tsx
 #: src/pages/AiConnections.tsx
 msgid "Loading…"
 msgstr "Loading…"
+
+#: src/help/components/HelpVideo.tsx
+msgid "Local ⇄ Cloud sync"
+msgstr "Local ⇄ Cloud sync"
+
+#: src/pages/Landing.tsx
+msgid "Local by default. Cloud when the team needs it."
+msgstr "Local by default. Cloud when the team needs it."
 
 #: src/pages/Admin.tsx
 msgid "Local directory"
@@ -1315,10 +1593,6 @@ msgstr "Manage team members, invitations, and access."
 msgid "Manage users, cloud workspaces, domains, and service activity."
 msgstr "Manage users, cloud workspaces, domains, and service activity."
 
-#: src/components/Layout.tsx
-msgid "Manage your JType Cloud account and connected devices."
-msgstr "Manage your JType Cloud account and connected devices."
-
 #: src/pages/Workspace.tsx
 msgid "Markdown"
 msgstr "Markdown"
@@ -1330,6 +1604,18 @@ msgstr "Markdown document"
 #: src/pages/Workspace.tsx
 msgid "Markdown editor"
 msgstr "Markdown editor"
+
+#: src/pages/AiConnections.tsx
+msgid "MCP · this board only"
+msgstr "MCP · this board only"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "MCP access"
+msgstr "MCP access"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "MCP endpoint"
+msgstr "MCP endpoint"
 
 #: src/pages/AiConnections.tsx
 msgid "MCP token"
@@ -1365,6 +1651,18 @@ msgstr "Mermaid diagram"
 msgid "Minimal"
 msgstr "Minimal"
 
+#: src/components/SiteThemePanel.tsx
+msgid "Minimal white page, serif headings, wide margins — print-friendly."
+msgstr "Minimal white page, serif headings, wide margins — print-friendly."
+
+#: src/components/SiteThemePanel.tsx
+msgid "Mono"
+msgstr "Mono"
+
+#: src/components/SiteThemePanel.tsx
+msgid "Monospace, dark, green-on-black hacker aesthetic with scanlines."
+msgstr "Monospace, dark, green-on-black hacker aesthetic with scanlines."
+
 #: src/help/pages/CaseStudy.tsx
 msgid "More case studies"
 msgstr "More case studies"
@@ -1380,6 +1678,10 @@ msgstr "Muted"
 #: src/pages/Admin.tsx
 msgid "Name"
 msgstr "Name"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Name (e.g. CI notifier)"
+msgstr "Name (e.g. CI notifier)"
 
 #: src/pages/Workspace.tsx
 msgid "Name, publishing identity, and storage"
@@ -1498,6 +1800,10 @@ msgstr "No results. Try another term."
 msgid "No unsaved changes"
 msgstr "No unsaved changes"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "No webhooks yet."
+msgstr "No webhooks yet."
+
 #: src/pages/Admin.tsx
 msgid "None (port 25, not recommended)"
 msgstr "None (port 25, not recommended)"
@@ -1510,9 +1816,21 @@ msgstr "Not published"
 msgid "Not verified — email-code sign in is disabled until verified."
 msgstr "Not verified — email-code sign in is disabled until verified."
 
+#: src/pages/Workspace.tsx
+msgid "Note access changed. Reload to check access."
+msgstr "Note access changed. Reload to check access."
+
+#: src/pages/Workspace.tsx
+msgid "Note changed or unavailable. Reopen and retry."
+msgstr "Note changed or unavailable. Reopen and retry."
+
 #: src/pages/Landing.tsx
 msgid "Notes tools"
 msgstr "Notes tools"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Notify external services when cards on this board change."
+msgstr "Notify external services when cards on this board change."
 
 #: src/pages/Landing.tsx
 msgid "OAuth + PKCE"
@@ -1554,6 +1872,10 @@ msgstr "Open"
 msgid "Open a local Markdown vault, keep normal folders, and edit without turning notes into remote-only data."
 msgstr "Open a local Markdown vault, keep normal folders, and edit without turning notes into remote-only data."
 
+#: src/pages/Workspace.tsx
+msgid "Open a Markdown file in edit mode"
+msgstr "Open a Markdown file in edit mode"
+
 #: src/help/HelpLayout.tsx
 msgid "Open app"
 msgstr "Open app"
@@ -1589,6 +1911,14 @@ msgstr "Open sidebar"
 #: src/help/pages/CaseStudy.tsx
 msgid "Open the example vault in JType and follow along. It lives in the repo at:"
 msgstr "Open the example vault in JType and follow along. It lives in the repo at:"
+
+#: src/pages/Workspace.tsx
+msgid "Opened {openedPath}."
+msgstr "Opened {openedPath}."
+
+#: src/main.tsx
+msgid "Opening {ticket}…"
+msgstr "Opening {ticket}…"
 
 #: src/pages/Login.tsx
 msgid "optional"
@@ -1631,6 +1961,10 @@ msgstr "Password must be at least 8 characters"
 msgid "Password reset"
 msgstr "Password reset"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "Payloads are HMAC-SHA256 signed; the secret is shown once on create."
+msgstr "Payloads are HMAC-SHA256 signed; the secret is shown once on create."
+
 #: src/pages/Workspace.tsx
 msgid "Pending invites"
 msgstr "Pending invites"
@@ -1651,13 +1985,21 @@ msgstr "Permanently delete this item?"
 msgid "Permanently remove this workspace and all documents."
 msgstr "Permanently remove this workspace and all documents."
 
+#: src/components/SiteThemePanel.tsx
+msgid "Place"
+msgstr "Place"
+
+#: src/components/SiteThemePanel.tsx
+msgid "Places to visit"
+msgstr "Places to visit"
+
 #: src/help/components/HelpVideo.tsx
 msgid "Play the explainer video"
 msgstr "Play the explainer video"
 
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Please wait..."
-#~ msgstr "Please wait..."
+#: src/components/BoardSettingsDialog.tsx
+msgid "Poll by sequence and save nextSequence. If a run fails, retry from that cursor to avoid missing events."
+msgstr "Poll by sequence and save nextSequence. If a run fails, retry from that cursor to avoid missing events."
 
 #: src/help/pages/HelpHome.tsx
 msgid "Popular articles"
@@ -1666,6 +2008,10 @@ msgstr "Popular articles"
 #: src/pages/Admin.tsx
 msgid "Port"
 msgstr "Port"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "POST a signed payload to your URL when a card on this board changes."
+msgstr "POST a signed payload to your URL when a card on this board changes."
 
 #: src/components/SiteThemePanel.tsx
 msgid "Preset…"
@@ -1696,10 +2042,6 @@ msgstr "Profile updated"
 msgid "Promote a member to admin first before transferring ownership."
 msgstr "Promote a member to admin first before transferring ownership."
 
-#: src/pages/Workspace.tsx
-msgid "Properties"
-msgstr "Properties"
-
 #: src/pages/Landing.tsx
 msgid "Public site"
 msgstr "Public site"
@@ -1708,6 +2050,10 @@ msgstr "Public site"
 #: src/pages/Workspace.tsx
 msgid "Publish"
 msgstr "Publish"
+
+#: src/pages/Landing.tsx
+msgid "publish check passed"
+msgstr "publish check passed"
 
 #: src/pages/Workspace.tsx
 msgid "Publish drafts"
@@ -1722,7 +2068,7 @@ msgstr "Publish title"
 msgid "Published"
 msgstr "Published"
 
-#. placeholder {0}: new Date(publishState.publishedAt).toLocaleString()
+#. placeholder {0}: new Date(publishState.publishedAt).toLocaleString(document.documentElement.lang || undefined)
 #: src/pages/Workspace.tsx
 msgid "Published {0}"
 msgstr "Published {0}"
@@ -1731,6 +2077,7 @@ msgstr "Published {0}"
 msgid "Published pages"
 msgstr "Published pages"
 
+#: src/help/components/HelpVideo.tsx
 #: src/pages/Workspace.tsx
 msgid "Publishing"
 msgstr "Publishing"
@@ -1743,13 +2090,41 @@ msgstr "Publishing details saved"
 msgid "Publishing uses a server snapshot; frontmatter status is treated as user metadata."
 msgstr "Publishing uses a server snapshot; frontmatter status is treated as user metadata."
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "Pull"
+msgstr "Pull"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Pull next page"
+msgstr "Pull next page"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Pull once"
+msgstr "Pull once"
+
 #: src/pages/Admin.tsx
 msgid "Pull the new image and restart your deployment (docker compose / helm)."
 msgstr "Pull the new image and restart your deployment (docker compose / helm)."
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "Pulling…"
+msgstr "Pulling…"
+
+#: src/components/SiteThemePanel.tsx
+msgid "Pure black-grey surfaces with a cool blue accent — modern dark."
+msgstr "Pure black-grey surfaces with a cool blue accent — modern dark."
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Push (HTTP)"
+msgstr "Push (HTTP)"
+
 #: src/pages/Landing.tsx
 msgid "Push and pull versions, resolve conflicts, and keep collaboration scoped to the workspace you choose."
 msgstr "Push and pull versions, resolve conflicts, and keep collaboration scoped to the workspace you choose."
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Push or resumable pull"
+msgstr "Push or resumable pull"
 
 #: src/pages/Workspace.tsx
 msgid "Quick open"
@@ -1795,18 +2170,13 @@ msgstr "Region"
 msgid "Register"
 msgstr "Register"
 
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Register & authorize"
-#~ msgstr "Register & authorize"
-
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Register & Authorize"
-#~ msgstr "Register & Authorize"
-
-#. placeholder {0}: staleWarning.wasDirty ? ' (discard)' : ''
 #: src/pages/Workspace.tsx
-msgid "Reload{0}"
-msgstr "Reload{0}"
+msgid "Reload"
+msgstr "Reload"
+
+#: src/pages/Workspace.tsx
+msgid "Reload (discard)"
+msgstr "Reload (discard)"
 
 #: src/pages/Login.tsx
 msgid "Remember me"
@@ -1843,8 +2213,25 @@ msgid "Rename"
 msgstr "Rename"
 
 #: src/pages/Workspace.tsx
+msgid "Rename and update links"
+msgstr "Rename and update links"
+
+#: src/pages/WebBoardView.tsx
+msgid "Rename column"
+msgstr "Rename column"
+
+#. placeholder {0}: String(err)
+#: src/pages/Workspace.tsx
+msgid "Rename failed. Refresh and check both paths. {0}"
+msgstr "Rename failed. Refresh and check both paths. {0}"
+
+#: src/pages/Workspace.tsx
 msgid "Rename to:"
 msgstr "Rename to:"
+
+#: src/pages/Workspace.tsx
+msgid "Renamed {from} → {to}"
+msgstr "Renamed {from} → {to}"
 
 #: src/pages/Workspace.tsx
 msgid "Republish"
@@ -1894,6 +2281,10 @@ msgstr "Restore deleted documents or remove them permanently."
 msgid "Restore or delete cloud documents"
 msgstr "Restore or delete cloud documents"
 
+#: src/main.tsx
+msgid "Retry"
+msgstr "Retry"
+
 #: src/pages/Admin.tsx
 msgid "Review accounts, roles, and enabled status."
 msgstr "Review accounts, roles, and enabled status."
@@ -1901,6 +2292,10 @@ msgstr "Review accounts, roles, and enabled status."
 #: src/pages/DeviceOAuth.tsx
 msgid "Review and approve an app requesting access to JType"
 msgstr "Review and approve an app requesting access to JType"
+
+#: src/pages/Workspace.tsx
+msgid "Review linked notes"
+msgstr "Review linked notes"
 
 #: src/pages/Admin.tsx
 msgid "Review published custom domains and SSL state."
@@ -1934,6 +2329,10 @@ msgstr "S3 endpoint"
 msgid "S3-compatible"
 msgstr "S3-compatible"
 
+#: src/components/SiteThemePanel.tsx
+msgid "Sans (Inter)"
+msgstr "Sans (Inter)"
+
 #: src/pages/Workspace.tsx
 msgid "Save"
 msgstr "Save"
@@ -1966,6 +2365,10 @@ msgstr "Saved offline. Will sync when reconnected."
 msgid "Saved."
 msgstr "Saved."
 
+#: src/pages/Workspace.tsx
+msgid "Saving"
+msgstr "Saving"
+
 #: src/pages/Admin.tsx
 msgid "Saving verifies the connection before applying."
 msgstr "Saving verifies the connection before applying."
@@ -1988,6 +2391,10 @@ msgstr "Saving…"
 msgid "Scope"
 msgstr "Scope"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "scope: this board only · 90d"
+msgstr "scope: this board only · 90d"
+
 #: src/pages/Workspace.tsx
 msgid "Search files..."
 msgstr "Search files..."
@@ -2003,6 +2410,10 @@ msgstr "Search, read, create, update, and append documents."
 #: src/pages/Admin.tsx
 msgid "Secret key"
 msgstr "Secret key"
+
+#: src/help/pages/HelpHome.tsx
+msgid "See how JType works in 90 seconds"
+msgstr "See how JType works in 90 seconds"
 
 #: src/help/pages/HelpHome.tsx
 msgid "See it in action"
@@ -2025,10 +2436,6 @@ msgid "Select a Markdown file"
 msgstr "Select a Markdown file"
 
 #: src/pages/Login.tsx
-#~ msgid "Self-service reset isn't available yet. Ask an admin to reset your password."
-#~ msgstr "Self-service reset isn't available yet. Ask an admin to reset your password."
-
-#: src/pages/Login.tsx
 msgid "Send"
 msgstr "Send"
 
@@ -2047,6 +2454,22 @@ msgstr "Sending..."
 #: src/pages/Login.tsx
 msgid "Sending…"
 msgstr "Sending…"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Sequence pull endpoint"
+msgstr "Sequence pull endpoint"
+
+#: src/components/SiteThemePanel.tsx
+msgid "Serif (Georgia)"
+msgstr "Serif (Georgia)"
+
+#: src/components/SiteThemePanel.tsx
+msgid "Serif body, narrow column, top navigation — a journal-paper feel."
+msgstr "Serif body, narrow column, top navigation — a journal-paper feel."
+
+#: src/pages/Workspace.tsx
+msgid "Session changed"
+msgstr "Session changed"
 
 #: src/components/Layout.tsx
 msgid "Settings"
@@ -2076,18 +2499,6 @@ msgstr "Sidebar width"
 #: src/pages/Login.tsx
 msgid "Sign in"
 msgstr "Sign in"
-
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Sign in & authorize"
-#~ msgstr "Sign in & authorize"
-
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Sign in & Authorize"
-#~ msgstr "Sign in & Authorize"
-
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Sign in to approve this device"
-#~ msgstr "Sign in to approve this device"
 
 #: src/pages/DeviceOAuth.tsx
 msgid "Sign in to JType to continue authorizing this device."
@@ -2120,17 +2531,13 @@ msgstr "Signed in as {0}"
 msgid "Signed in as <0>{0}</0>"
 msgstr "Signed in as <0>{0}</0>"
 
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Signed in as <0>{loggedInName}</0>"
-#~ msgstr "Signed in as <0>{loggedInName}</0>"
-
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Signed in. Ready to authorize device."
-#~ msgstr "Signed in. Ready to authorize device."
-
 #: src/pages/Login.tsx
 msgid "Signing in..."
 msgstr "Signing in..."
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Signing secret — shown once, copy it now:"
+msgstr "Signing secret — shown once, copy it now:"
 
 #: src/pages/Workspace.tsx
 msgid "Site & theme"
@@ -2165,12 +2572,16 @@ msgstr "Something went wrong"
 msgid "Split"
 msgstr "Split"
 
+#: src/pages/Landing.tsx
+msgid "Spring release notes"
+msgstr "Spring release notes"
+
 #: src/pages/Admin.tsx
 #: src/pages/Workspace.tsx
 msgid "SSL"
 msgstr "SSL"
 
-#. placeholder {0}: domain.sslStatus
+#. placeholder {0}: statusLabel(domain.sslStatus)
 #: src/pages/Workspace.tsx
 msgid "SSL {0}"
 msgstr "SSL {0}"
@@ -2191,6 +2602,10 @@ msgstr "SSL not configured"
 #: src/components/SiteThemePanel.tsx
 msgid "Start from preset"
 msgstr "Start from preset"
+
+#: src/main.tsx
+msgid "Start with a private cloud workspace for web editing, sync, publishing, and collaboration."
+msgstr "Start with a private cloud workspace for web editing, sync, publishing, and collaboration."
 
 #: src/pages/Landing.tsx
 msgid "Start with a private cloud workspace."
@@ -2216,6 +2631,10 @@ msgstr "STARTTLS (recommended, port 587)"
 msgid "Status"
 msgstr "Status"
 
+#: src/pages/Landing.tsx
+msgid "stays in sync with the vault on your machine."
+msgstr "stays in sync with the vault on your machine."
+
 #: src/components/Layout.tsx
 #: src/pages/Admin.tsx
 msgid "Storage"
@@ -2229,6 +2648,18 @@ msgstr "Storage settings saved and applied."
 msgid "Storage used"
 msgstr "Storage used"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "Stream disconnected — the server closes idle streams; reconnect to resume."
+msgstr "Stream disconnected — the server closes idle streams; reconnect to resume."
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Stream endpoint"
+msgstr "Stream endpoint"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Streams kanban:card-created / kanban:card-updated for this board."
+msgstr "Streams kanban:card-created / kanban:card-updated for this board."
+
 #: src/components/SiteThemePanel.tsx
 msgid "Surface"
 msgstr "Surface"
@@ -2241,6 +2672,14 @@ msgstr "Surfaces"
 msgid "Sync"
 msgstr "Sync"
 
+#: src/pages/Workspace.tsx
+msgid "Sync changes before renaming this note."
+msgstr "Sync changes before renaming this note."
+
+#: src/pages/Workspace.tsx
+msgid "Sync conflict. You have unsaved changes."
+msgstr "Sync conflict. You have unsaved changes."
+
 #: src/pages/Landing.tsx
 msgid "Synced"
 msgstr "Synced"
@@ -2248,6 +2687,10 @@ msgstr "Synced"
 #: src/pages/Workspace.tsx
 msgid "Syncing..."
 msgstr "Syncing..."
+
+#: src/components/SiteThemePanel.tsx
+msgid "System"
+msgstr "System"
 
 #: src/pages/Workspace.tsx
 msgid "Task list"
@@ -2269,6 +2712,14 @@ msgstr "Text"
 msgid "Thanks for the feedback!"
 msgstr "Thanks for the feedback!"
 
+#: src/components/SiteThemePanel.tsx
+msgid "The classic dark palette with pink and purple highlights."
+msgstr "The classic dark palette with pink and purple highlights."
+
+#: src/components/SiteThemePanel.tsx
+msgid "The famous warm beige Solarized Light with cyan accents."
+msgstr "The famous warm beige Solarized Light with cyan accents."
+
 #: src/pages/Landing.tsx
 msgid "The landing story follows the real JType loop."
 msgstr "The landing story follows the real JType loop."
@@ -2280,6 +2731,10 @@ msgstr "The passwords you entered do not match"
 #: src/pages/Workspace.tsx
 msgid "The public snapshot is behind the current document."
 msgstr "The public snapshot is behind the current document."
+
+#: src/help/components/HelpVideo.tsx
+msgid "The Vault"
+msgstr "The Vault"
 
 #: src/components/SiteThemePanel.tsx
 msgid "Theme"
@@ -2301,9 +2756,30 @@ msgstr "Theme preview"
 msgid "Theme, custom design, and footer"
 msgstr "Theme, custom design, and footer"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "This board has no id yet — open it once so a board config is saved, then the live stream becomes available."
+msgstr "This board has no id yet — open it once so a board config is saved, then the live stream becomes available."
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "This board has no id yet — open it once so a board config is saved, then webhooks become available."
+msgstr "This board has no id yet — open it once so a board config is saved, then webhooks become available."
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "This board has no id yet — open it once so its board config is saved."
+msgstr "This board has no id yet — open it once so its board config is saved."
+
+#: src/pages/WebBoardView.tsx
+msgid "This board is read-only."
+msgstr "This board is read-only."
+
 #: src/pages/Workspace.tsx
 msgid "This document was deleted by another user."
 msgstr "This document was deleted by another user."
+
+#: src/help/pages/Article.tsx
+#: src/help/pages/CaseStudy.tsx
+msgid "This guide is in English."
+msgstr "This guide is in English."
 
 #: src/pages/InviteAccept.tsx
 msgid "This invite has already been accepted. You can go to your workspaces."
@@ -2321,6 +2797,10 @@ msgstr "This invite link is invalid or has expired."
 msgid "This reset link is missing its token."
 msgstr "This reset link is missing its token."
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "This token is bound on the server to this board's immutable document id. It cannot be used against another board or the ordinary REST API, and access is rechecked when your cloud workspace membership or board changes. Treat the token like a password and revoke it when the client no longer needs access."
+msgstr "This token is bound on the server to this board's immutable document id. It cannot be used against another board or the ordinary REST API, and access is rechecked when your cloud workspace membership or board changes. Treat the token like a password and revoke it when the client no longer needs access."
+
 #: src/pages/VerifyEmail.tsx
 msgid "This verification link is missing its token."
 msgstr "This verification link is missing its token."
@@ -2330,13 +2810,29 @@ msgstr "This verification link is missing its token."
 msgid "This will permanently delete <0>{0}</0> and all its documents. This cannot be undone."
 msgstr "This will permanently delete <0>{0}</0> and all its documents. This cannot be undone."
 
+#: src/main.tsx
+msgid "Ticket {ticket} not found."
+msgstr "Ticket {ticket} not found."
+
+#: src/components/SiteThemePanel.tsx
+msgid "Time"
+msgstr "Time"
+
 #: src/pages/Admin.tsx
 msgid "TLS / SSL (port 465)"
 msgstr "TLS / SSL (port 465)"
 
 #: src/pages/Workspace.tsx
+msgid "To do"
+msgstr "To do"
+
+#: src/pages/Workspace.tsx
 msgid "Toggle favorite"
 msgstr "Toggle favorite"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Token minted — copy the config above (shown once)."
+msgstr "Token minted — copy the config above (shown once)."
 
 #: src/components/SiteThemePanel.tsx
 msgid "Top header"
@@ -2398,6 +2894,10 @@ msgstr "Unbind"
 #: src/pages/Workspace.tsx
 msgid "Unbound"
 msgstr "Unbound"
+
+#: src/pages/Workspace.tsx
+msgid "Unknown"
+msgstr "Unknown"
 
 #: src/pages/Workspace.tsx
 msgid "Unpublish"
@@ -2515,9 +3015,17 @@ msgstr "Verify DNS"
 msgid "Verifying…"
 msgstr "Verifying…"
 
+#: src/pages/Landing.tsx
+msgid "version saved"
+msgstr "version saved"
+
 #: src/pages/DeviceOAuth.tsx
 msgid "View and manage all cloud workspaces you can access"
 msgstr "View and manage all cloud workspaces you can access"
+
+#: src/components/NewResourceDialog.tsx
+msgid "View existing notes"
+msgstr "View existing notes"
 
 #: src/pages/Admin.tsx
 msgid "View latest release notes →"
@@ -2539,6 +3047,18 @@ msgstr "View release notes →"
 msgid "Viewer access is read-only."
 msgstr "Viewer access is read-only."
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "Waiting for events… edit a card on this board to see one arrive."
+msgstr "Waiting for events… edit a card on this board to see one arrive."
+
+#: src/components/SiteThemePanel.tsx
+msgid "Warm earthy greens with serif headings — organic and grounded."
+msgstr "Warm earthy greens with serif headings — organic and grounded."
+
+#: src/components/SiteThemePanel.tsx
+msgid "Warm sepia reading theme, easy on the eyes for long-form prose."
+msgstr "Warm sepia reading theme, easy on the eyes for long-form prose."
+
 #: src/help/pages/Article.tsx
 msgid "Was this helpful?"
 msgstr "Was this helpful?"
@@ -2552,10 +3072,6 @@ msgid "Watch the flow"
 msgstr "Watch the flow"
 
 #: src/pages/Login.tsx
-#~ msgid "We'll send a 6-digit code to your verified email."
-#~ msgstr "We'll send a 6-digit code to your verified email."
-
-#: src/pages/Login.tsx
 msgid "We'll send a 6-digit sign-in code to this email."
 msgstr "We'll send a 6-digit sign-in code to this email."
 
@@ -2563,9 +3079,25 @@ msgstr "We'll send a 6-digit sign-in code to this email."
 msgid "Web dashboard"
 msgstr "Web dashboard"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "Webhooks"
+msgstr "Webhooks"
+
 #: src/pages/Login.tsx
 msgid "Welcome back"
 msgstr "Welcome back"
+
+#: src/help/components/HelpVideo.tsx
+msgid "What is JType"
+msgstr "What is JType"
+
+#: src/pages/WebBoardView.tsx
+msgid "WIP limit (blank to clear)"
+msgstr "WIP limit (blank to clear)"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "workspace"
+msgstr "workspace"
 
 #: src/pages/Workspace.tsx
 msgid "Workspace files"
@@ -2575,6 +3107,7 @@ msgstr "Workspace files"
 msgid "Workspace identity"
 msgstr "Workspace identity"
 
+#: src/main.tsx
 #: src/pages/Workspace.tsx
 msgid "Workspace name"
 msgstr "Workspace name"
@@ -2643,67 +3176,3 @@ msgstr "Your rendered document will appear here."
 #: src/components/SiteThemePanel.tsx
 msgid "Your theme"
 msgstr "Your theme"
-
-#: src/pages/Workspace.tsx
-msgid "A note already exists at this path."
-msgstr "A note already exists at this path."
-
-#: src/pages/Workspace.tsx
-msgid "Links: {count} · Files: {files}"
-msgstr "Links: {count} · Files: {files}"
-
-#: src/components/Layout.tsx
-msgid "Open settings"
-msgstr "Open settings"
-
-#: src/pages/Workspace.tsx
-msgid "Rename and update links"
-msgstr "Rename and update links"
-
-#: src/pages/Workspace.tsx
-msgid "Rename failed. Refresh and check both paths."
-msgstr "Rename failed. Refresh and check both paths."
-
-#: src/pages/Workspace.tsx
-msgid "Renamed"
-msgstr "Renamed"
-
-#: src/pages/Workspace.tsx
-msgid "Review linked notes"
-msgstr "Review linked notes"
-
-#: src/pages/Workspace.tsx
-msgid "Sync changes before renaming this note."
-msgstr "Sync changes before renaming this note."
-
-#: src/pages/Workspace.tsx
-msgid "Invalid document name"
-msgstr "Invalid document name"
-
-#: src/pages/Workspace.tsx
-msgid "Open a Markdown file in edit mode"
-msgstr "Open a Markdown file in edit mode"
-
-#: src/pages/Workspace.tsx
-msgid "Saving"
-msgstr "Saving"
-
-#: src/components/NewResourceDialog.tsx
-msgid "Filter existing notes without changing them"
-msgstr "Filter existing notes without changing them"
-
-#: src/pages/Workspace.tsx
-msgid "Note access changed. Reload to check access."
-msgstr "Note access changed. Reload to check access."
-
-#: src/components/NewResourceDialog.tsx
-msgid "View existing notes"
-msgstr "View existing notes"
-
-#: src/pages/Workspace.tsx
-msgid "Choose a different Markdown path"
-msgstr "Choose a different Markdown path"
-
-#: src/pages/Workspace.tsx
-msgid "Note changed or unavailable. Reopen and retry."
-msgstr "Note changed or unavailable. Reopen and retry."

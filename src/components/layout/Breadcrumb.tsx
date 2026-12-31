@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useAppDispatch, useAppState } from "../../app/AppState";
 import { ChevronRightIcon, HomeIcon } from "@heroicons/react/24/outline";
 
@@ -10,7 +11,7 @@ export function Breadcrumb() {
   const segments = state.currentRelativePath.split("/");
 
   return (
-    <nav className="flex items-center gap-0.5 text-xs text-[#6b7773]" aria-label="Breadcrumb">
+    <nav className="flex items-center gap-0.5 text-xs text-[#6b7773]" aria-label={t`Breadcrumb`}>
       <button
         type="button"
         className="flex items-center gap-1 rounded px-1 py-0.5 hover:bg-[#e8f6f2] hover:text-[#006f6b]"

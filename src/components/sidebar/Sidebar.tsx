@@ -1,7 +1,7 @@
 import { openPreferences } from "../DesktopSettings";
 import { shortcutLabel } from "@shared/lib/appearance";
 import { SidebarSettings } from "@shared/components/ZoomControls";
-import { t } from "@lingui/core/macro";
+import { msg, t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useAppDispatch, useAppState } from "../../app/AppState";
 import { useFileSystem } from "../../hooks";
@@ -283,7 +283,7 @@ function ExplorerPanel() {
   const handleDrop = useCallback(async (targetFolder: string, sourceRelativePath: string) => {
     if (!state.workspace) return;
     if (isCloudViewer) {
-      dispatch({ type: "SET_STATUS", message: t`Viewer access is read-only.` });
+      dispatch({ type: "SET_STATUS", message: msg`Viewer access is read-only.` });
       return;
     }
     const sourceName = sourceRelativePath.split("/").pop() ?? sourceRelativePath;
@@ -294,7 +294,7 @@ function ExplorerPanel() {
       const sourceNode = findNode(state.workspace.entries, sourceRelativePath);
       if (sourceNode?.kind === "folder") {
         if (destPath.startsWith(sourceRelativePath + "/")) {
-          dispatch({ type: "SET_STATUS", message: t`Cannot move folder into itself.` });
+          dispatch({ type: "SET_STATUS", message: msg`Cannot move folder into itself.` });
           return;
         }
         await fs.moveFolder(sourceRelativePath, destPath);
@@ -302,7 +302,7 @@ function ExplorerPanel() {
         await fs.renameEntry(sourceRelativePath, destPath);
       }
     } catch (error) {
-      dispatch({ type: "SET_STATUS", message: String(error) });
+      dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(error)}` });
     }
   }, [isCloudViewer, state.workspace, dispatch, fs]);
 
@@ -434,9 +434,9 @@ function ExplorerPanel() {
                       if (name && name.trim()) {
                         try {
                           await fs.createFolder(name.trim());
-                          dispatch({ type: "SET_STATUS", message: t`Created folder ${name.trim()}.` });
+                          dispatch({ type: "SET_STATUS", message: msg`Created folder ${name.trim()}.` });
                         } catch (error) {
-                          dispatch({ type: "SET_STATUS", message: String(error) });
+                          dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(error)}` });
                         }
                       }
                     }}
@@ -506,10 +506,10 @@ function ExplorerPanel() {
                                   meta.pendingTrashOps.push({ type: "restore", trashId: item.cloudTrashId! });
                                   meta.items = meta.items.filter((i) => i.cloudTrashId !== item.cloudTrashId);
                                   await tauri.saveTrashMetadata(state.workspace!.rootPath, meta);
-                                  dispatch({ type: "SET_STATUS", message: t`Restore queued. Will sync on next push.` });
+                                  dispatch({ type: "SET_STATUS", message: msg`Restore queued. Will sync on next push.` });
                                   void loadTrash();
                                 } catch (error) {
-                                  dispatch({ type: "SET_STATUS", message: String(error) });
+                                  dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(error)}` });
                                 }
                               })();
                             }
@@ -531,10 +531,10 @@ function ExplorerPanel() {
                                   meta.pendingTrashOps.push({ type: "permanent_delete", trashId: item.cloudTrashId! });
                                   meta.items = meta.items.filter((i) => i.cloudTrashId !== item.cloudTrashId);
                                   await tauri.saveTrashMetadata(state.workspace!.rootPath, meta);
-                                  dispatch({ type: "SET_STATUS", message: t`Permanent delete queued. Will sync on next push.` });
+                                  dispatch({ type: "SET_STATUS", message: msg`Permanent delete queued. Will sync on next push.` });
                                   void loadTrash();
                                 } catch (error) {
-                                  dispatch({ type: "SET_STATUS", message: String(error) });
+                                  dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(error)}` });
                                 }
                               })();
                             }
@@ -582,9 +582,9 @@ function ExplorerPanel() {
                       if (name && state.workspace) {
                         try {
                           await fs.createFolder(`${contextMenu.node.relativePath}/${name.trim()}`);
-                          dispatch({ type: "SET_STATUS", message: t`Created folder ${name.trim()}.` });
+                          dispatch({ type: "SET_STATUS", message: msg`Created folder ${name.trim()}.` });
                         } catch (error) {
-                          dispatch({ type: "SET_STATUS", message: String(error) });
+                          dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(error)}` });
                         }
                       }
                       setContextMenu(null);
@@ -603,7 +603,7 @@ function ExplorerPanel() {
                         try {
                           await fs.renameFolder(contextMenu.node.relativePath, newRelative);
                         } catch (error) {
-                          dispatch({ type: "SET_STATUS", message: String(error) });
+                          dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(error)}` });
                         }
                       }
                       setContextMenu(null);
@@ -639,7 +639,7 @@ function ExplorerPanel() {
                       try {
                         await fs.renameEntry(contextMenu.node.relativePath, newRelative);
                       } catch (error) {
-                        dispatch({ type: "SET_STATUS", message: String(error) });
+                        dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(error)}` });
                       }
                     }
                     setContextMenu(null);
@@ -672,7 +672,7 @@ function ExplorerPanel() {
             className="context-menu-button"
             onClick={() => {
               void navigator.clipboard.writeText(contextMenu.node.relativePath);
-              dispatch({ type: "SET_STATUS", message: t`Path copied to clipboard.` });
+              dispatch({ type: "SET_STATUS", message: msg`Path copied to clipboard.` });
               setContextMenu(null);
             }}
           >
@@ -688,7 +688,7 @@ function ExplorerPanel() {
                     const { revealItemInDir } = await import("@tauri-apps/plugin-opener");
                     await revealItemInDir(contextMenu.node.path);
                   } catch (error) {
-                    dispatch({ type: "SET_STATUS", message: String(error) });
+                    dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(error)}` });
                   }
                 })();
                 setContextMenu(null);
@@ -913,5 +913,5 @@ function recentVaults(currentPath?: string): RecentItem[] {
 
 function formatTrashTime(value: number) {
   if (!value) return t`Deleted`;
-  return new Date(value * 1000).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  return new Date(value * 1000).toLocaleDateString(document.documentElement.lang || undefined, { month: "short", day: "numeric" });
 }

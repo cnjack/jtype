@@ -1,3 +1,4 @@
+import { msg } from "@lingui/core/macro";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { emitTo, listen } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
@@ -82,7 +83,7 @@ export function useSettingsAccount() {
   const handle = (request: SettingsRequest) => {
     void perform(request).catch(error => {
       setFailed(true);
-      if (!String(error).includes("UNPUSHED_CHANGES")) dispatch({ type: "SET_STATUS", message: String(error) });
+      if (!String(error).includes("UNPUSHED_CHANGES")) dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(error)}` });
     });
   };
   const latest = useRef(handle);

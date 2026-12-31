@@ -12,8 +12,15 @@ declare global {
     __REQUEST_CLOSE__: () => void;
     __CLOSE_TRACE__: string[];
     __RELEASE_HISTORY__: () => void;
+    __DROP_PDF__: () => void;
+    __RELEASE_IMPORT__?: () => void;
+    __VAULT_CHANGED__: () => void;
+    __DELAY_REFRESH__?: boolean;
+    __RELEASE_REFRESH__?: () => void;
+    __NEXT_VAULT__?: string;
     __DEFER_READ__?: string;
     __RELEASE_READ__?: () => void;
+    __REJECT_READ__?: () => void;
     __SYNC_REQUESTS__: unknown[];
     __SYNC_BASES__: Record<string, string>;
     __SYNC_FOLDER_BASES__: string[];
@@ -212,6 +219,14 @@ test.beforeEach(async ({ page }) => {
           if (cmd === "open_default_vault") return { ...workspaceSnapshot(), rootPath: "C:/Users/Jack/Documents/.jtype", name: ".jtype", metadataCreated: true };
           if (cmd === "plugin:event|listen") {
             const id = ++eventId;
+            if (args.event === "tauri://drag-drop") {
+              window.__DROP_PDF__ = () => callbacks.get(Number(args.handler))!({
+                id, event: args.event, payload: { paths: ["C:/downloads/sample.pdf"], position: { x: 0, y: 0 } },
+              });
+            }
+            if (args.event === "vault-file-changed") {
+              window.__VAULT_CHANGED__ = () => callbacks.get(Number(args.handler))!({ id, event: args.event, payload: [] });
+            }
             if (args.event === "tauri://close-requested") {
               window.__REQUEST_CLOSE__ = () => callbacks.get(Number(args.handler))!({ id, event: args.event, payload: null });
             }
@@ -225,7 +240,7 @@ test.beforeEach(async ({ page }) => {
           if (cmd === "plugin:updater|check") return null;
           if (cmd === "plugin:dialog|open") {
             const options = args.options as { directory?: boolean };
-            return options.directory ? "C:/workspace" : "C:/workspace/intro.md";
+            return options.directory ? (window.__NEXT_VAULT__ ?? "C:/workspace") : "C:/workspace/intro.md";
           }
           if (cmd === "plugin:dialog|save") {
             // "Save as" used by the draft flow when no workspace is open.
@@ -236,7 +251,19 @@ test.beforeEach(async ({ page }) => {
           }
           if (cmd === "read_text_file") return window.__E2E_FS__[String(args.path)];
           if (cmd === "read_binary_file" && args.path === "C:/workspace/sample.pdf") return window.__E2E_PDF__;
-          if (cmd === "open_workspace") return workspaceSnapshot();
+          if (cmd === "import_external_paths") {
+            await new Promise<void>(done => { window.__RELEASE_IMPORT__ = done; });
+            return [workspaceSnapshot(), ["sample.pdf"]];
+          }
+          if (cmd === "open_workspace") {
+            if (window.__DELAY_REFRESH__) {
+              window.__DELAY_REFRESH__ = false;
+              await new Promise<void>(done => { window.__RELEASE_REFRESH__ = done; });
+            }
+            if (args.path === "C:/second") return { ...workspaceSnapshot(), rootPath: args.path, name: "second", files: [] };
+            if (args.path === "C:/missing") throw new Error("Vault unavailable");
+            return workspaceSnapshot();
+          }
           if (cmd === "read_board_file") {
             window.__BOARD_READ_COUNT__ += 1;
             if (window.__DEFER_BOARD_READS__) {
@@ -272,7 +299,10 @@ test.beforeEach(async ({ page }) => {
           }
           if (cmd === "scan_card_templates") return [];
           if (cmd === "read_markdown_file") {
-            if (window.__DEFER_READ__ === args.path) await new Promise<void>(resolve => { window.__RELEASE_READ__ = resolve; });
+            if (window.__DEFER_READ__ === args.path) await new Promise<void>((resolve, reject) => {
+              window.__RELEASE_READ__ = resolve;
+              window.__REJECT_READ__ = () => reject(new Error("Delayed read failed"));
+            });
             return files[String(args.path)] ?? "";
           }
           if (cmd === "create_vault_note") {
@@ -437,6 +467,7 @@ test.beforeEach(async ({ page }) => {
           if (cmd === "load_asset_sync_state") return { clock: 0, bases: {} };
           if (cmd === "save_asset_sync_state") return null;
           if (cmd === "start_cloud_listener" || cmd === "stop_cloud_listener" || cmd === "cloud_ws_send") return null;
+          if (cmd === "update_settings_language") return null;
           throw new Error(`Unhandled invoke: ${cmd}`);
         },
       },
@@ -1452,7 +1483,7 @@ test("accepts workspace invite and creates local vault binding", async ({ page }
 
   await page.getByRole("button", { name: "General" }).click();
   await expect(page.locator("#account-workspace-list")).toContainText("Team Docs");
-  await expect(page.locator("#account-workspace-list")).toContainText("editor");
+  await expect(page.locator("#account-workspace-list")).toContainText("Editor");
 
   await page.locator("#account-workspace-list").getByRole("button", { name: "Team Docs" }).click();
   const bindings = await page.evaluate(() => window.__VAULT_BINDINGS__);
@@ -2420,6 +2451,9 @@ test("desktop full-text updates saved notes, handles blocked storage and discard
   await page.evaluate(() => { window.__DEFER_READ__ = "C:/workspace/intro.md"; });
   await hits.getByTitle("intro.md").click();
   await page.waitForFunction(() => !!window.__RELEASE_READ__);
+  await expect(page.locator("#operation-log")).toContainText("Opening...");
+  await input.fill("path:guides");
+  await expect(page.locator("#operation-log")).not.toContainText("Opening...");
   await hits.getByTitle("guides/setup.md").click();
   await page.evaluate(() => window.__RELEASE_READ__!());
   await expect(hits.getByTitle("guides/setup.md")).toHaveAttribute("aria-current", "true");
@@ -2729,3 +2763,124 @@ test("writing tools empty history and full local storage never clobber current c
   await expect(editor).toHaveValue("Keep B");
   expect(await page.evaluate(() => window.__E2E_FS__["C:/workspace/intro.md"])).toBe("Keep B");
 });
+
+for (const failure of [false, true]) {
+  test(`opening a board retires a pending note before late ${failure ? "failure" : "success"}`, async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("jtype-locale", "zh"));
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("lang", "zh-Hans");
+    await openWorkspace(page);
+    const tree = page.locator("#workspace-sidebar");
+    const log = page.locator("#operation-log span").first();
+    await page.evaluate(() => { window.__DEFER_READ__ = "C:/workspace/intro.md"; });
+    await tree.getByRole("button", { name: /intro\.md/ }).click();
+    await page.waitForFunction(() => !!window.__RELEASE_READ__);
+    await expect(log).toHaveText("正在打开…");
+    await tree.getByRole("button", { name: /roadmap\.board/ }).click();
+    await expect(page.getByText("Product roadmap")).toBeVisible();
+    await expect(log).toHaveText("已打开 roadmap.board。");
+    await page.evaluate(async fail => {
+      if (fail) window.__REJECT_READ__!();
+      else window.__RELEASE_READ__!();
+      await new Promise(requestAnimationFrame);
+    }, failure);
+    await expect(log).toHaveText("已打开 roadmap.board。");
+    await expect(page.getByText("Product roadmap")).toBeVisible();
+  });
+}
+
+test("opening a note restores it in the right vault, and typing cancels another read", async ({ page }) => {
+  await openWorkspace(page);
+  const tree = page.locator("#workspace-sidebar");
+  const log = page.locator("#operation-log span").first();
+  await tree.getByRole("button", { name: /intro\.md/ }).click();
+  await expect(log).toHaveText("Opened intro.md.");
+  await page.reload();
+  await expect(page.locator("#editor")).toHaveValue(/Hello from workspace/);
+  await expect(log).toHaveText("Opened intro.md.");
+  await page.evaluate(() => { window.__DEFER_READ__ = "C:/workspace/guides/setup.md"; });
+  await tree.getByRole("button", { name: /^guides$/ }).first().click();
+  await tree.getByRole("button", { name: /setup\.md/ }).click();
+  await page.waitForFunction(() => !!window.__RELEASE_READ__);
+  await expect(log).toHaveText("Opening...");
+  await page.locator("#editor").fill("Retain this change");
+  await expect(log).not.toContainText("Opening");
+  await page.evaluate(() => window.__RELEASE_READ__!());
+  await expect(page.locator("#editor")).toHaveValue("Retain this change");
+  await expect(log).not.toContainText("Opening");
+});
+
+test("failed vault restoration does not start a second read", async ({ page }) => {
+  await page.evaluate(() => {
+    localStorage.setItem("jtype.lastWorkspacePath", JSON.stringify("C:/missing"));
+    localStorage.setItem("jtype.lastFilePath", JSON.stringify("C:/missing/saved.md"));
+  });
+  await page.reload();
+  await expect(page.locator("#operation-log")).toContainText("Vault unavailable");
+  await expect(page.locator("#welcome-open-folder")).toBeVisible();
+});
+
+test("desktop language changes redraw the current status and persist across reload", async ({ page }) => {
+  await openWorkspace(page);
+  await page.locator("#workspace-sidebar").getByRole("button", { name: /intro\.md/ }).click();
+  const log = page.locator("#operation-log span").first();
+  await expect(log).toHaveText("Opened intro.md.");
+  for (const [language, gear, about, label, opened] of [
+    ["zh", "Settings", "About", "Language", "已打开 intro.md。"],
+    ["ja", "设置", "关于", "语言", "intro.md を開きました。"],
+    ["ko", "設定", "概要", "言語", "intro.md을 열었습니다."],
+  ]) {
+    await page.getByRole("button", { name: gear, exact: true }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("button", { name: about, exact: true }).click();
+    await dialog.getByLabel(label, { exact: true }).selectOption(language);
+    await expect(log).toHaveText(opened);
+    await page.keyboard.press("Escape");
+    await page.reload();
+    await expect(log).toHaveText(opened);
+    await expect(page.locator("#editor")).toHaveValue(/Hello from workspace/);
+  }
+});
+
+test("a delayed file watcher refresh cannot switch back to a previous vault", async ({ page }) => {
+  await openWorkspace(page);
+  await page.waitForFunction(() => !!window.__VAULT_CHANGED__);
+  // Skip the watcher's one-second suppression of recent local writes.
+  await page.clock.setFixedTime(new Date(Date.now() + 5000));
+  await page.evaluate(() => {
+    window.__DELAY_REFRESH__ = true;
+    window.__VAULT_CHANGED__();
+  });
+  await page.waitForFunction(() => !!window.__RELEASE_REFRESH__);
+  await page.evaluate(() => { window.__NEXT_VAULT__ = "C:/second"; });
+  await page.locator("#workspace-name").click();
+  await page.getByRole("menuitem", { name: /Open another vault/ }).click();
+  await expect(page.locator("#workspace-name")).toHaveText("second");
+  await page.evaluate(async () => {
+    window.__RELEASE_REFRESH__!();
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
+  await expect(page.locator("#workspace-name")).toHaveText("second");
+  await expect(page.locator("#operation-log")).not.toContainText("Opening...");
+});
+
+for (const draft of [true, false]) {
+  test(`dropping a PDF preserves ${draft ? "an unsaved draft" : "edits made during import"}`, async ({ page }) => {
+    await openWorkspace(page);
+    if (draft) await createDraft(page);
+    else await page.locator("#workspace-sidebar").getByRole("button", { name: /intro\.md/ }).click();
+    const editor = page.getByLabel("Markdown editor");
+    await expect(editor).toBeVisible();
+    if (draft) await editor.fill("# Keep this");
+    await page.waitForFunction(() => !!window.__DROP_PDF__);
+    await page.evaluate(() => window.__DROP_PDF__());
+    await page.waitForFunction(() => !!window.__RELEASE_IMPORT__);
+    if (!draft) await editor.fill("# Keep this");
+    await page.evaluate(async () => {
+      window.__RELEASE_IMPORT__!();
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    });
+    await expect(editor).toHaveValue("# Keep this");
+    if (draft) await expect(page.getByRole("button", { name: "Discard draft" })).toBeVisible();
+  });
+}

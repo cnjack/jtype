@@ -19,8 +19,14 @@ export function pick(value: Localized, locale: DocLocale): string {
 }
 
 /** Hook: returns the active doc locale and a bound picker. */
-export function useDocLocale(): { locale: DocLocale; t: (value: Localized) => string } {
+export function useDocLocale(): { locale: DocLocale; showEnglishNotice: boolean; t: (value: Localized) => string } {
   const { i18n } = useLingui()
   const locale = toDocLocale(i18n.locale)
-  return { locale, t: (value: Localized) => pick(value, locale) }
+  const language = i18n.locale
+  return {
+    locale,
+    showEnglishNotice: language === 'ja' || language === 'ko',
+    t: (value: Localized) =>
+      (language === 'ja' || language === 'ko' ? value[language] : undefined) || pick(value, locale),
+  }
 }

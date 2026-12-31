@@ -278,7 +278,7 @@ export const api = {
     const token = getStoredToken()
     const res = await httpRequest(`${API_BASE}/api/v1/workspaces/${workspaceId}/preview`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      headers: { 'Content-Type': 'application/json', 'Accept-Language': document.documentElement.lang || 'en', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       body: JSON.stringify(data),
     })
     if (!res.ok) {
