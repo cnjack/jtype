@@ -168,6 +168,16 @@ msgid "A vault is a local folder for notes, sync, and publishing. A single file 
 "opens JType as a focused Markdown editor."
 msgstr "库是用于笔记、同步和发布的本地文件夹。单个文件会以专注的 Markdown 编辑器模式打开 JType。"
 
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "About"
+msgstr "关于"
+
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "About JType"
+msgstr "关于 JType"
+
 #: src/components/SettingsTools.tsx
 msgid "Account service URL"
 msgstr "账户服务 URL"
@@ -371,6 +381,11 @@ msgstr "点击复制"
 msgid "Close"
 msgstr "关闭"
 
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Close"
+msgstr "关闭"
+
 #: src/components/modals/AccountDialog.tsx
 msgid "Close account dialog"
 msgstr "关闭账户对话框"
@@ -386,6 +401,11 @@ msgstr "关闭查找栏"
 #: src/components/sidebar/Sidebar.tsx
 msgid "Close vault"
 msgstr "关闭库"
+
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Close Window"
+msgstr "关闭窗口"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Cloud document not found."
@@ -507,6 +527,11 @@ msgstr "已以 {0} 身份连接。"
 msgid "Copied"
 msgstr "已复制"
 
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Copy"
+msgstr "复制"
+
 #: src/components/sidebar/Sidebar.tsx
 msgid "Copy path"
 msgstr "复制路径"
@@ -577,6 +602,11 @@ msgstr "正在创建云工作区…"
 #: src/components/SettingsTools.tsx
 msgid "Current vault"
 msgstr "当前库"
+
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Cut"
+msgstr "剪切"
 
 #: src/hooks/useFileSystem.ts
 msgid "Default vault created."
@@ -765,6 +795,11 @@ msgstr "绘图名称"
 msgid "Drop a folder here to open it as a vault."
 msgstr "将文件夹拖到此处以作为库打开。"
 
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Edit"
+msgstr "编辑"
+
 #: src/components/editor/CardPropertyStrip.tsx
 msgid "Edit properties in the board"
 msgstr "在看板中编辑属性"
@@ -794,6 +829,11 @@ msgstr "在网页上输入此代码"
 #: src/components/modals/NewResourceDialog.tsx
 msgid "Excalidraw drawing"
 msgstr "Excalidraw 绘图"
+
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Exit"
+msgstr "退出"
 
 #: src/components/sidebar/Sidebar.tsx
 msgid "Expand all"
@@ -842,6 +882,11 @@ msgstr "收藏"
 #: src/components/sidebar/Sidebar.tsx
 msgid "Favorites"
 msgstr "收藏"
+
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "File"
+msgstr "文件"
 
 #: src/components/modals/DiskConflictDialog.tsx
 #: src/hooks/useFileSystem.ts
@@ -893,9 +938,29 @@ msgstr "二级标题"
 msgid "Heading 3"
 msgstr "三级标题"
 
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Help"
+msgstr "帮助"
+
 #: src/components/editor/EditorShell.tsx
 msgid "Hide"
 msgstr "隐藏"
+
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Hide"
+msgstr "隐藏"
+
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Hide JType"
+msgstr "隐藏 JType"
+
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Hide Others"
+msgstr "隐藏其他应用"
 
 #: src/components/editor/FindBar.tsx
 msgid "Hide replace"
@@ -1093,10 +1158,20 @@ msgstr "区分大小写"
 msgid "Math block"
 msgstr "数学公式块"
 
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Maximize"
+msgstr "最大化"
+
 #: src/components/editor/SlashMenu.tsx
 #: src/components/modals/NewResourceDialog.tsx
 msgid "Mermaid diagram"
 msgstr "Mermaid 图表"
+
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Minimize"
+msgstr "最小化"
 
 #: src/components/modals/MoveFolderDialog.tsx
 msgid "Move"
@@ -1361,6 +1436,11 @@ msgstr "操作失败，{0}"
 msgid "Outgoing links"
 msgstr "出站链接"
 
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Paste"
+msgstr "粘贴"
+
 #: src/components/sidebar/Sidebar.tsx
 msgid "Path copied to clipboard."
 msgstr "路径已复制到剪贴板。"
@@ -1443,6 +1523,16 @@ msgstr "已拉取云工作区 {0}，当前只有查看权限。"
 msgid "Quick open"
 msgstr "快速打开"
 
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Quit"
+msgstr "退出"
+
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Quit JType"
+msgstr "退出 JType"
+
 #: src/components/editor/SlashMenu.tsx
 msgid "Quote"
 msgstr "引用"
@@ -1455,6 +1545,11 @@ msgstr "只读"
 #: src/components/layout/WelcomeScreen.tsx
 msgid "Recent"
 msgstr "最近"
+
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Redo"
+msgstr "重做"
 
 #: src/components/BoardView.tsx
 msgid "Refresh"
@@ -1642,9 +1737,19 @@ msgstr "搜索文件…"
 msgid "Select a Markdown file"
 msgstr "选择 Markdown 文件"
 
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Select All"
+msgstr "全选"
+
 #: src/components/modals/MoveFolderDialog.tsx
 msgid "Select destination for \"{sourceName}\""
 msgstr "为\"{sourceName}\"选择目标位置"
+
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Services"
+msgstr "服务"
 
 #: src/app/App.tsx
 #: src/components/DesktopSettings.tsx
@@ -1791,6 +1896,11 @@ msgstr "待办"
 msgid "Toggle favorite"
 msgstr "切换收藏"
 
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Toggle Full Screen"
+msgstr "切换全屏"
+
 #: src/components/modals/NewResourceDialog.tsx
 msgid "Track work in columns and cards"
 msgstr "用列和卡片管理工作"
@@ -1806,6 +1916,11 @@ msgstr "回收站已清空。"
 #: src/components/modals/CommandPalette.tsx
 msgid "Unavailable"
 msgstr "不可用"
+
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Undo"
+msgstr "撤销"
 
 #: src/app/App.tsx
 msgid "Undo rename"
@@ -1903,6 +2018,11 @@ msgstr "验证码已过期"
 msgid "Verifying cloud sync…"
 msgstr "正在验证云同步…"
 
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "View"
+msgstr "显示"
+
 #: src/components/modals/NewResourceDialog.tsx
 msgid "View existing notes"
 msgstr "从已有笔记创建视图"
@@ -1929,6 +2049,11 @@ msgstr "等待网页确认"
 #: src/components/modals/DeviceAuthWaiting.tsx
 msgid "Web confirmation"
 msgstr "网页确认"
+
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Window"
+msgstr "窗口"
 
 #: src/components/BoardView.tsx
 msgid "WIP limit (blank to clear)"
@@ -1971,3 +2096,8 @@ msgstr "你的编辑"
 #: src/components/editor/EditorShell.tsx
 msgid "Your rendered document will appear here."
 msgstr "渲染后的文档将显示在此处。"
+
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Zoom"
+msgstr "缩放"

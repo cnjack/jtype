@@ -1,22 +1,90 @@
-#[cfg(not(target_os = "macos"))]
-use tauri::menu::Submenu;
-#[cfg(target_os = "macos")]
-use tauri::menu::{MenuItemKind, PredefinedMenuItem};
+use std::collections::HashMap;
+use tauri::menu::{MenuItemKind, PredefinedMenuItem, Submenu};
 use tauri::{
     menu::{Menu, MenuItem},
     AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder, WindowEvent,
 };
 
-struct PreferencesItem(MenuItem<tauri::Wry>);
+// Capture Tauri's original labels once. The same command can occur in
+// multiple submenus, and reading its current text after a switch loses the key.
+// Keep the native items so their roles, shortcuts and IDs do not change.
+struct NativeMenu {
+    settings: MenuItem<tauri::Wry>,
+    groups: Vec<(String, Submenu<tauri::Wry>)>,
+    actions: Vec<(String, PredefinedMenuItem<tauri::Wry>)>,
+}
+
+impl NativeMenu {
+    fn capture(menu: &Menu<tauri::Wry>, settings: MenuItem<tauri::Wry>) -> tauri::Result<Self> {
+        let mut groups = Vec::new();
+        let mut actions = Vec::new();
+        for item in menu.items()? {
+            if let MenuItemKind::Submenu(group) = item {
+                for child in group.items()? {
+                    if let MenuItemKind::Predefined(action) = child {
+                        let text = action.text()?;
+                        if !text.is_empty() {
+                            actions.push((text, action));
+                        }
+                    }
+                }
+                groups.push((group.text()?, group));
+            }
+        }
+        Ok(Self {
+            settings,
+            groups,
+            actions,
+        })
+    }
+
+    fn translate(&self, settings: &str, labels: &HashMap<String, String>) -> tauri::Result<()> {
+        self.settings.set_text(format!("{settings}…"))?;
+        for (original, group) in &self.groups {
+            if let Some(text) = menu_label(original, labels) {
+                group.set_text(text)?;
+            }
+        }
+        for (original, action) in &self.actions {
+            if let Some(text) = menu_label(original, labels) {
+                action.set_text(text)?;
+            }
+        }
+        Ok(())
+    }
+}
+
+fn menu_label(original: &str, labels: &HashMap<String, String>) -> Option<String> {
+    // Muda marks Windows access keys with '&' and appends the localized
+    // application name on macOS. Preserve the mnemonic even in CJK labels.
+    let clean = original.replace('&', "");
+    let key = match clean.as_str() {
+        "Hide Others" => "Hide Others",
+        s if s.starts_with("Hide ") => "Hide JType",
+        s if s.starts_with("Quit ") => "Quit JType",
+        s if s.starts_with("About ") => "About JType",
+        s => s,
+    };
+    let text = labels.get(key)?;
+    if text == key {
+        return Some(original.to_owned());
+    }
+    match original.split_once('&').and_then(|(_, s)| s.chars().next()) {
+        Some(c) => Some(format!("{text} (&{})", c.to_ascii_uppercase())),
+        None => Some(text.clone()),
+    }
+}
 
 // The window title and menu live outside React. Keep them in sync without
 // opening, focusing or recreating the preferences window.
 #[tauri::command]
-pub fn update_settings_language(app: AppHandle, label: String) -> Result<(), String> {
-    if let Some(item) = app.try_state::<PreferencesItem>() {
-        item.0
-            .set_text(format!("{label}…"))
-            .map_err(|e| e.to_string())?;
+pub fn update_settings_language(
+    app: AppHandle,
+    label: String,
+    labels: HashMap<String, String>,
+) -> Result<(), String> {
+    if let Some(menu) = app.try_state::<NativeMenu>() {
+        menu.translate(&label, &labels).map_err(|e| e.to_string())?;
     }
     if let Some(window) = app.get_webview_window("preferences") {
         window
@@ -41,8 +109,9 @@ pub fn install(app: &AppHandle) -> tauri::Result<()> {
     }
     #[cfg(not(target_os = "macos"))]
     menu.prepend(&Submenu::with_items(app, "JType", true, &[&settings])?)?;
+    let native = NativeMenu::capture(&menu, settings)?;
     app.set_menu(menu)?;
-    app.manage(PreferencesItem(settings));
+    app.manage(native);
     app.on_menu_event(|app, event| {
         if event.id().as_ref() == "jtype.settings" {
             let _ = app.emit_to("main", "open-preferences", ());
@@ -127,8 +196,32 @@ pub fn settings_account_request(
 
 #[cfg(test)]
 mod tests {
-    use super::SettingsRequest;
+    use super::{menu_label, HashMap, SettingsRequest};
     use serde_json::{from_value, json};
+
+    #[test]
+    fn localizes_native_commands_without_losing_access_keys() {
+        let labels = HashMap::from([
+            ("Copy".into(), "复制".into()),
+            ("Hide".into(), "隐藏".into()),
+            ("Hide JType".into(), "隐藏 JType".into()),
+            ("Hide Others".into(), "隐藏其他应用".into()),
+            ("Cut".into(), "Cut".into()),
+        ]);
+        assert_eq!(menu_label("&Copy", &labels).as_deref(), Some("复制 (&C)"));
+        assert_eq!(menu_label("Copy", &labels).as_deref(), Some("复制"));
+        assert_eq!(menu_label("Hide", &labels).as_deref(), Some("隐藏"));
+        assert_eq!(
+            menu_label("Hide JType Dev", &labels).as_deref(),
+            Some("隐藏 JType")
+        );
+        assert_eq!(
+            menu_label("Hide Others", &labels).as_deref(),
+            Some("隐藏其他应用")
+        );
+        assert_eq!(menu_label("Cu&t", &labels).as_deref(), Some("Cu&t"));
+        assert!(menu_label("Unknown", &labels).is_none());
+    }
 
     #[test]
     fn accepts_only_scoped_settings_actions() {
