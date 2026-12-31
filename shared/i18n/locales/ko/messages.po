@@ -219,6 +219,10 @@ msgstr ""
 msgid "Additional information"
 msgstr "추가 정보"
 
+#: shared/components/NoteProperties.tsx
+msgid "Advanced"
+msgstr "고급"
+
 #: shared/components/board/BoardCalendar.tsx
 msgid "Agenda"
 msgstr ""
@@ -410,6 +414,10 @@ msgstr ""
 #: shared/components/board/SwimlaneManagerDialog.tsx
 msgid "Changes save automatically."
 msgstr ""
+
+#: shared/components/NoteProperties.tsx
+msgid "Check the YAML header in the Markdown source before editing properties."
+msgstr "속성을 편집하기 전에 Markdown 소스에서 YAML 헤더를 확인하세요."
 
 #: shared/components/board/SwimlaneDeleteDialog.tsx
 #~ msgid "Choose another row, then update the cards first."
@@ -785,6 +793,10 @@ msgstr ""
 msgid "Edit comment"
 msgstr ""
 
+#: shared/components/NoteProperties.tsx
+msgid "Edit this value in the Markdown source."
+msgstr "Markdown 소스에서 이 값을 편집하세요."
+
 #: shared/components/board/BoardPeek.tsx
 msgid "edited"
 msgstr ""
@@ -800,6 +812,10 @@ msgstr "편집기"
 #: shared/components/SettingsPanel.tsx
 msgid "Editor and preview. Keyboard changes last until you switch documents."
 msgstr "편집기와 미리보기에 적용합니다. 단축키 변경은 문서를 바꿀 때까지 유지됩니다."
+
+#: shared/components/NoteProperties.tsx
+msgid "Edits are written back to YAML frontmatter."
+msgstr "변경 사항은 YAML 머리말에 기록됩니다."
 
 #: shared/components/board/BoardSurface.tsx
 msgid "Exit fullscreen"
@@ -1378,6 +1394,7 @@ msgid "Project timeline"
 msgstr ""
 
 #: shared/components/board/BoardPeek.tsx
+#: shared/components/NoteProperties.tsx
 msgid "Properties"
 msgstr "속성"
 

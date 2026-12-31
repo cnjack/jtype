@@ -1,0 +1,18 @@
+import { expect, test, type Page } from "@playwright/test";
+
+export async function checkNoteProperties(page: Page, web: boolean) {
+  const editor = page.locator("#editor");
+  const doc = "---\nowner: Lin # keep\ntags:\n  - a\n  - b\naliases:\n  - 春季发布\n---\n\n    code\n";
+  await editor.fill(doc);
+  if (web) await page.getByRole("button", { name: "Document info", exact: true }).click();
+  const panel = page.locator("#properties-panel");
+  await expect(panel.getByLabel("tags", { exact: true })).toBeDisabled();
+  await panel.getByLabel("title", { exact: true }).fill("Spring Launch");
+  const expected = doc.replace("春季发布\n", "春季发布\ntitle: Spring Launch\n");
+  await expect(editor).toHaveValue(expected);
+  await page.keyboard.press("Control+s");
+  if (web) await expect(page.getByRole("button", { name: "No unsaved changes" })).toBeVisible();
+  else await expect.poll(() => page.evaluate(() => window.__E2E_FS__["C:/workspace/intro.md"])).toBe(expected);
+  await page.screenshot({ path: test.info().outputPath("properties.png") });
+  return expected;
+}

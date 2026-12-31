@@ -141,8 +141,8 @@ msgid "Added to favorites."
 msgstr "已添加到收藏。"
 
 #: src/components/editor/EditorShell.tsx
-msgid "Advanced"
-msgstr "高级"
+#~ msgid "Advanced"
+#~ msgstr "高级"
 
 #: src/components/editor/FindBar.tsx
 msgid "All"
@@ -615,8 +615,8 @@ msgid "Edit properties in the board"
 msgstr "在看板中编辑属性"
 
 #: src/components/editor/EditorShell.tsx
-msgid "Edits are written back to YAML frontmatter."
-msgstr "编辑内容将写回 YAML frontmatter。"
+#~ msgid "Edits are written back to YAML frontmatter."
+#~ msgstr "编辑内容将写回 YAML frontmatter。"
 
 #: src/components/sidebar/Sidebar.tsx
 msgid "Empty trash"
@@ -1161,8 +1161,8 @@ msgid "Profile"
 msgstr "个人资料"
 
 #: src/components/editor/EditorShell.tsx
-msgid "Properties"
-msgstr "属性"
+#~ msgid "Properties"
+#~ msgstr "属性"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Properties, outline, links, and publish."

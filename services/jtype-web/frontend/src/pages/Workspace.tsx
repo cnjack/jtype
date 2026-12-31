@@ -7,7 +7,8 @@ import { Menu, MenuButton, MenuItems, MenuItem, Dialog, DialogPanel } from '@hea
 import { Link, useLocation, useNavigate, useOutletContext, useParams, useSearchParams } from 'react-router-dom'
 import { api, getStoredUsername, setSessionId, type WorkspaceSummary, type DocumentListItem, type FolderListItem, type DomainResponse, type TrashItem, type MemberInfo, type InviteListItem, type InviteResponse, type PublishStatusResponse, type BlobManifestEntry } from '../api'
 import { renderToContainer } from '@shared/lib/markdown'
-import { parseFrontmatter, writeFrontmatter } from '@shared/lib/frontmatter'
+import { NoteProperties } from '@shared/components/NoteProperties'
+import { inspectProperties } from '@shared/lib/noteProperties'
 import type { EditorMode } from '@shared/lib/types'
 import { isBoardPath, isBinaryDocumentPath, isDiagramTextPath, isMarkdownPath, resourceTypeForPath } from '@shared/lib/fileTypes'
 import { usePrompt, useConfirm } from '@shared/components/PromptDialogContext'
@@ -435,12 +436,12 @@ export function Workspace() {
     if (overrideContent !== undefined) setDocContent(overrideContent)
     setSaving(true)
     try {
-      const parsedDoc = parseFrontmatter(content)
+      const title = inspectProperties(content)?.fields.title?.text
       try {
         const result = await api.saveDocument(workspaceId, {
           relativePath: doc.relativePath,
           content,
-          title: parsedDoc.data.title || undefined,
+          title: title || undefined,
           baseContentHash: loadedContentHash || undefined,
           baseContent: loadedContent || undefined,
         })
@@ -1294,7 +1295,8 @@ export function Workspace() {
                         onUnpublish={unpublishSelectedDocument}
                       />
                     )}
-                    <WebPropertiesSection
+                    <NoteProperties readOnly={!canEditContent}
+                      onSave={() => { if (dirty && !saving) void saveDocument() }}
                       content={docContent}
                       onChange={(c) => { setDocContent(c); setDirty(true) }}
                     />
@@ -2512,36 +2514,6 @@ function EditorToolbarButton({ title, disabled = false, onClick, tooltipProps, c
     <button className="editor-tool" type="button" aria-label={title} aria-disabled={disabled} {...tooltipProps} onClick={() => { if (!disabled) onClick() }}>
       {children}
     </button>
-  )
-}
-
-function WebPropertiesSection({ content, onChange }: { content: string; onChange: (c: string) => void }) {
-  const parsed = parseFrontmatter(content)
-  const fields = ['title', 'description', 'tags', 'slug']
-
-  const updateField = (field: string, value: string) => {
-    const newContent = writeFrontmatter(content, { [field]: value.trim() })
-    onChange(newContent)
-  }
-
-  return (
-    <section className="document-info-section">
-      <p className="text-sm font-semibold text-stone-950"><Trans>Properties</Trans></p>
-      <p className="mt-1 text-xs text-stone-500"><Trans>Edits are written back to YAML frontmatter.</Trans></p>
-      <div className="mt-3 space-y-3">
-        {fields.map((field) => (
-          <label key={field} className="block">
-            <span className="field-label">{field}</span>
-            <input
-              className="field-input"
-              defaultValue={parsed.data[field] ?? ''}
-              aria-label={field}
-              onBlur={(e) => updateField(field, e.target.value)}
-            />
-          </label>
-        ))}
-      </div>
-    </section>
   )
 }
 

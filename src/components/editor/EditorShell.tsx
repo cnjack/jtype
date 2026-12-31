@@ -6,7 +6,8 @@ import { save } from "@tauri-apps/plugin-dialog";
 import { useAppDispatch, useAppState } from "../../app/AppState";
 import { useFileSystem } from "../../hooks";
 import { renderMarkdownToHtml, renderToContainer } from "@shared/lib/markdown";
-import { parseFrontmatter, writeFrontmatter } from "@shared/lib/frontmatter";
+import { NoteProperties } from "@shared/components/NoteProperties";
+import { parseFrontmatter } from "@shared/lib/frontmatter";
 import { basename, escapeHtml, isTauriRuntime, markdownNodes, normalizePath } from "../../lib/utils";
 import { useCommandsList } from "../../app/App";
 import { addMarkdownTableColumn, addMarkdownTableRow, formatMarkdownTable, insertAtCursor, insertBlockAtSafeCursor, insertOrEditTable } from "../../hooks/useCommands";
@@ -1038,61 +1039,8 @@ function PropertiesSection() {
       </section>
     );
   }
-  const parsed = parseFrontmatter(state.editorContent);
-  const basicFields = ["title", "description", "tags", "slug"];
-  const advancedFields = ["createdAt", "updatedAt"];
-
-  const updateField = (field: string, value: string) => {
-    if (readOnly) return;
-    const editor = document.querySelector<HTMLTextAreaElement>("#editor");
-    if (!editor) return;
-    const newContent = writeFrontmatter(editor.value, { [field]: value.trim() });
-    editor.value = newContent;
-    dispatch({ type: "SET_EDITOR_CONTENT", content: newContent });
-  };
-
-  return (
-    <section id="properties-panel" className="document-info-section">
-      <p className="text-sm font-semibold text-stone-950"><Trans>Properties</Trans></p>
-      <p className="mt-1 text-xs text-stone-500"><Trans>Edits are written back to YAML frontmatter.</Trans></p>
-      <div className="mt-3 space-y-3">
-        {basicFields.map((field) => <PropertyField key={field} field={field} value={parsed.data[field] ?? ""} disabled={readOnly} onUpdate={updateField} />)}
-        <details className="rounded-md border border-stone-200 bg-stone-50 p-2">
-          <summary className="cursor-pointer text-xs font-semibold uppercase text-stone-500"><Trans>Advanced</Trans></summary>
-          <div className="mt-3 space-y-3">
-            {advancedFields.map((field) => <PropertyField key={field} field={field} value={parsed.data[field] ?? ""} disabled={readOnly} onUpdate={updateField} />)}
-          </div>
-        </details>
-      </div>
-    </section>
-  );
-}
-
-function PropertyField({ field, value, disabled, onUpdate }: { field: string; value: string; disabled: boolean; onUpdate: (field: string, value: string) => void }) {
-  return (
-    <label className="block">
-      <span className="field-label">{field}</span>
-      {field === "description" ? (
-        <textarea
-          className="field-textarea"
-          defaultValue={value}
-          disabled={disabled}
-          aria-label={field}
-          onChange={(e) => onUpdate(field, e.target.value)}
-          onBlur={(e) => onUpdate(field, e.target.value)}
-        />
-      ) : (
-        <input
-          className="field-input"
-          defaultValue={value}
-          disabled={disabled}
-          aria-label={field}
-          onChange={(e) => onUpdate(field, e.target.value)}
-          onBlur={(e) => onUpdate(field, e.target.value)}
-        />
-      )}
-    </label>
-  );
+  return <NoteProperties content={state.editorContent} readOnly={readOnly}
+    onChange={content => dispatch({ type: "SET_EDITOR_CONTENT", content, sync: true })} />;
 }
 
 /**

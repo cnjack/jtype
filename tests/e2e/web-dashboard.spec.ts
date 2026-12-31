@@ -1,3 +1,4 @@
+import { checkNoteProperties } from "./noteProperties";
 import { checkAppearance, checkPdfZoom } from "./appearance";
 import { expect, test, type Page } from "@playwright/test";
 
@@ -21,6 +22,7 @@ function mockApi(page: Page, options: { emptyWorkspaces?: boolean; workspaceRole
     { id: "folder-1", relativePath: "guides", updatedClock: 2 },
   ];
   const trashItems: Array<Record<string, string>> = [];
+  let introContent = "# Intro\n\nHello from cloud.";
   let cardContent = "---\nboard: infra-web\nstatus: todo\nposition: 0\ntitle: Todo card\npriority: high\nassignee: testuser\ntags: frontend\ndue: 2026-08-02\nblocked_by: dependency\n---\n\nVerify the pull cursor.";
   let boardContent = JSON.stringify({
     id: "infra-web",
@@ -490,7 +492,7 @@ function mockApi(page: Page, options: { emptyWorkspaces?: boolean; workspaceRole
           relativePath: "intro.md",
           title: "Intro",
           status: "published",
-          content: "# Intro\n\nHello from cloud.",
+          content: introContent,
           contentHash: "abc",
           versionId: "v1",
           updatedClock: 5,
@@ -507,6 +509,7 @@ function mockApi(page: Page, options: { emptyWorkspaces?: boolean; workspaceRole
           body: JSON.stringify({ error: "document path already exists; retry with another path" }),
         });
       }
+      if (relativePath === "intro.md") introContent = body.content;
       if (relativePath === "infra-web.board") boardContent = body?.content || boardContent;
       if (relativePath === "infra-web/todo-card.md") cardContent = body?.content || cardContent;
       const existing = documents.find((doc) => doc.relativePath === relativePath);
@@ -1187,6 +1190,9 @@ test("appearance settings persist for a read-only cloud workspace", async ({ pag
   const open = () => page.getByRole("button", { name: "intro.md", exact: true }).click();
   await open();
   await expect(page.locator("#editor")).toHaveAttribute("readonly", "");
+  await page.getByRole("button", { name: "Document info", exact: true }).click();
+  await expect(page.locator("#properties-panel").getByLabel("title", { exact: true })).toBeDisabled();
+  await page.getByRole("button", { name: "Document info", exact: true }).click();
   await checkAppearance(page, open);
 });
 
@@ -1233,4 +1239,18 @@ test("appearance settings keep zoom and navigation reachable on narrow screens",
   await expect(page.locator("#zoom-indicator")).toBeInViewport({ ratio: 1 });
   await page.locator("#zoom-indicator").getByTitle("Open zoom settings").click();
   await expect(zoom.locator("output")).toHaveText("110%");
+});
+
+test("property editing preserves list metadata and body after reload", async ({ page }) => {
+  await mockApi(page);
+  await loginAs(page);
+  await page.goto("/workspaces/ws-1");
+  const note = page.getByRole("button", { name: "intro.md", exact: true });
+  await note.click();
+  const saved = page.waitForRequest(r => r.url().endsWith("/documents/save") && r.method() === "POST");
+  const expected = await checkNoteProperties(page, true);
+  expect((await saved).postDataJSON()).toMatchObject({ title: "Spring Launch", content: expected });
+  await page.reload();
+  await note.click();
+  await expect(page.locator("#editor")).toHaveValue(expected);
 });

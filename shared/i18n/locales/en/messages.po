@@ -220,6 +220,10 @@ msgstr "Added comment"
 msgid "Additional information"
 msgstr "Additional information"
 
+#: shared/components/NoteProperties.tsx
+msgid "Advanced"
+msgstr "Advanced"
+
 #: shared/components/board/BoardCalendar.tsx
 msgid "Agenda"
 msgstr "Agenda"
@@ -411,6 +415,10 @@ msgstr "Changed status"
 #: shared/components/board/SwimlaneManagerDialog.tsx
 msgid "Changes save automatically."
 msgstr "Changes save automatically."
+
+#: shared/components/NoteProperties.tsx
+msgid "Check the YAML header in the Markdown source before editing properties."
+msgstr "Check the YAML header in the Markdown source before editing properties."
 
 #: shared/components/board/SwimlaneDeleteDialog.tsx
 #~ msgid "Choose another row, then update the cards first."
@@ -787,6 +795,10 @@ msgstr "e.g. JT"
 msgid "Edit comment"
 msgstr "Edit comment"
 
+#: shared/components/NoteProperties.tsx
+msgid "Edit this value in the Markdown source."
+msgstr "Edit this value in the Markdown source."
+
 #: shared/components/board/BoardPeek.tsx
 msgid "edited"
 msgstr "edited"
@@ -802,6 +814,10 @@ msgstr "Editor"
 #: shared/components/SettingsPanel.tsx
 msgid "Editor and preview. Keyboard changes last until you switch documents."
 msgstr "Editor and preview. Keyboard changes last until you switch documents."
+
+#: shared/components/NoteProperties.tsx
+msgid "Edits are written back to YAML frontmatter."
+msgstr "Edits are written back to YAML frontmatter."
 
 #: shared/components/board/BoardSurface.tsx
 msgid "Exit fullscreen"
@@ -1392,6 +1408,7 @@ msgid "Project timeline"
 msgstr "Project timeline"
 
 #: shared/components/board/BoardPeek.tsx
+#: shared/components/NoteProperties.tsx
 msgid "Properties"
 msgstr "Properties"
 

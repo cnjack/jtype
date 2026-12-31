@@ -141,8 +141,8 @@ msgid "Added to favorites."
 msgstr "お気に入りに追加しました。"
 
 #: src/components/editor/EditorShell.tsx
-msgid "Advanced"
-msgstr "詳細"
+#~ msgid "Advanced"
+#~ msgstr "詳細"
 
 #: src/components/editor/FindBar.tsx
 msgid "All"
@@ -615,8 +615,8 @@ msgid "Edit properties in the board"
 msgstr "ボードでプロパティを編集"
 
 #: src/components/editor/EditorShell.tsx
-msgid "Edits are written back to YAML frontmatter."
-msgstr "編集内容は YAML フロントマターに書き戻されます。"
+#~ msgid "Edits are written back to YAML frontmatter."
+#~ msgstr "編集内容は YAML フロントマターに書き戻されます。"
 
 #: src/components/sidebar/Sidebar.tsx
 msgid "Empty trash"
@@ -1161,8 +1161,8 @@ msgid "Profile"
 msgstr "プロフィール"
 
 #: src/components/editor/EditorShell.tsx
-msgid "Properties"
-msgstr "プロパティ"
+#~ msgid "Properties"
+#~ msgstr "プロパティ"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Properties, outline, links, and publish."

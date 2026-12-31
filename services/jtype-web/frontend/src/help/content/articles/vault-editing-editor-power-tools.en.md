@@ -11,6 +11,10 @@ Click the gear at the bottom of the file tree or press **⌘,** on Mac or **Ctrl
 
 Changes apply immediately, including in a read-only cloud workspace. Preferences stay in the current desktop app or browser profile. They do not change the file or sync to other devices. On upgrade, the old combined zoom resets once to 100%.
 
+## Edit document properties
+
+In Document info, edit a simple field such as title. The inspector keeps the rest of the header and body intact. Edit lists, nested values, and multiline blocks directly in Markdown. With an invalid YAML header, correct the source before using these fields. Viewers can inspect properties without changing them.
+
 ## The slash menu
 
 Type `/` at the **start of a line** and a small insert menu opens at the caret. Keep typing to filter (`/tab` finds *Table*), navigate with ↑/↓, and press Enter to insert. Escape closes it.

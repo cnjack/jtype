@@ -1,3 +1,4 @@
+import { checkNoteProperties } from "./noteProperties";
 import { checkAppearance, checkPdfZoom } from "./appearance";
 import { expect, test } from "@playwright/test";
 
@@ -1625,4 +1626,16 @@ test("appearance settings synchronize the desktop preferences window with an uns
   await settings.close();
   await expect(page.locator("#zoom-indicator").getByTitle("打开缩放设置")).toBeVisible();
   await expect(editor).toHaveValue("Keep these unsaved edits");
+});
+
+test("property editing preserves list metadata and body after reopening", async ({ page }) => {
+  await openWorkspace(page);
+  const tree = page.locator("#workspace-sidebar");
+  await tree.getByRole("button", { name: /intro\.md/ }).click();
+  const expected = await checkNoteProperties(page, false);
+  await page.keyboard.press("Control+o");
+  await page.locator("#quick-results").getByRole("button", { name: /setup\.md/ }).click();
+  await expect(page.locator("#editor")).toHaveValue(/Setup/);
+  await tree.getByRole("button", { name: /intro\.md/ }).click();
+  await expect(page.locator("#editor")).toHaveValue(expected);
 });

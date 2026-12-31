@@ -141,8 +141,8 @@ msgid "Added to favorites."
 msgstr "즐겨찾기에 추가되었습니다."
 
 #: src/components/editor/EditorShell.tsx
-msgid "Advanced"
-msgstr "고급"
+#~ msgid "Advanced"
+#~ msgstr "고급"
 
 #: src/components/editor/FindBar.tsx
 msgid "All"
@@ -615,8 +615,8 @@ msgid "Edit properties in the board"
 msgstr "보드에서 속성 편집"
 
 #: src/components/editor/EditorShell.tsx
-msgid "Edits are written back to YAML frontmatter."
-msgstr "편집 내용이 YAML 프론트매터에 다시 기록됩니다."
+#~ msgid "Edits are written back to YAML frontmatter."
+#~ msgstr "편집 내용이 YAML 프론트매터에 다시 기록됩니다."
 
 #: src/components/sidebar/Sidebar.tsx
 msgid "Empty trash"
@@ -1161,8 +1161,8 @@ msgid "Profile"
 msgstr "프로필"
 
 #: src/components/editor/EditorShell.tsx
-msgid "Properties"
-msgstr "속성"
+#~ msgid "Properties"
+#~ msgstr "속성"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Properties, outline, links, and publish."
