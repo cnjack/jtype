@@ -51,7 +51,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          ref: refs/tags/${{ inputs.tag }}
+          ref: ${{ github.event_name == 'push' && github.sha || format('refs/tags/{0}', inputs.tag) }}
 
       - name: Check recovery target
         if: inputs.intel_host
@@ -119,6 +119,12 @@ jobs:
       - name: Upload to release
         shell: bash
         env:
+          RECOVERY: ${{ inputs.intel_host }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ inputs.tag }}
-        run: gh release upload "$TAG" "${{ matrix.asset }}" --clobber
+        run: |
+          set -euo pipefail
+          if [[ "$RECOVERY" == true ]]; then
+            test "$(gh release view "$TAG" --json isDraft -q .isDraft)" = true
+          fi
+          gh release upload "$TAG" "${{ matrix.asset }}" --clobber

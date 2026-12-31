@@ -67,7 +67,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          ref: refs/tags/${{ inputs.tag }}
+          ref: ${{ github.event_name == 'push' && github.sha || format('refs/tags/{0}', inputs.tag) }}
 
       - name: Check recovery target
         if: inputs.intel_host
@@ -196,10 +196,14 @@ jobs:
       - name: Upload installer + updater artifacts to release
         shell: bash
         env:
+          RECOVERY: ${{ inputs.intel_host }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ inputs.tag }}
         run: |
           set -euo pipefail
+          if [[ "$RECOVERY" == true ]]; then
+            test "$(gh release view "$TAG" --json isDraft -q .isDraft)" = true
+          fi
           gh release upload "$TAG" ${{ matrix.installer-glob }} --clobber
           gh release upload "$TAG" ${{ matrix.updater-glob }} ${{ matrix.updater-glob }}.sig --clobber
 
@@ -251,6 +255,7 @@ jobs:
       - name: Assemble and upload latest.json
         shell: bash
         env:
+          RECOVERY: ${{ inputs.intel_host }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ inputs.tag }}
@@ -281,4 +286,7 @@ jobs:
             fs.writeFileSync("latest.json", JSON.stringify(manifest, null, 2));
           '
           cat latest.json
+          if [[ "$RECOVERY" == true ]]; then
+            test "$(gh release view "$TAG" --json isDraft -q .isDraft)" = true
+          fi
           gh release upload "$TAG" latest.json --clobber
