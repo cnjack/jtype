@@ -7,6 +7,7 @@ import { useAppDispatch, useAppState } from "../../app/AppState";
 import { hasPendingWrite } from "../../hooks/useFileSystem";
 import { useFileSystem } from "../../hooks";
 import { WikiSuggestions } from "@shared/components/NoteRelations";
+import { SelectionActions, HistoryButton } from "@shared/components/WritingTools";
 import type { Relations } from "@shared/hooks/useRelations";
 import { linkParts, matchNotePaths, revealHeading } from "@shared/lib/noteLinks";
 import { applyListKey, editorSource } from "@shared/lib/markdownTasks";
@@ -228,7 +229,7 @@ async function renderPreviewPdfBytes(content: string): Promise<Uint8Array> {
   }
 }
 
-export function EditorShell({ zoom, links, pdfPage }: { zoom: number; links: Relations; pdfPage: number }) {
+export function EditorShell({ zoom, links, pdfPage, tools }: { tools: import("@shared/hooks/useWritingTools").WritingTools; zoom: number; links: Relations; pdfPage: number }) {
   const state = useAppState();
   const dispatch = useAppDispatch();
   const fs = useFileSystem();
@@ -929,6 +930,7 @@ export function EditorShell({ zoom, links, pdfPage }: { zoom: number; links: Rel
             tooltipProps={tooltipProps}
           />
         </div>
+        {!state.isDraft && state.currentPath && <HistoryButton tools={tools} />}
         {showVaultDocumentTools && (
           <>
             <button className={`editor-tool shrink-0 ${state.documentPanelOpen ? "bg-[#e8f6f2] text-[#006f6b] ring-1 ring-[#008884]/15 hover:bg-[#e8f6f2] hover:text-[#006f6b]" : ""}`} type="button" aria-label={t`Document info`} {...tooltipProps(t`Document info`)} onClick={() => dispatch({ type: "TOGGLE_DOCUMENT_PANEL" })}>
@@ -1035,6 +1037,7 @@ export function EditorShell({ zoom, links, pdfPage }: { zoom: number; links: Rel
           className="context-menu"
           style={{ left: contextMenu.x, top: contextMenu.y }}
         >
+          <SelectionActions tools={tools} close={() => setContextMenu(null)} />
           <button type="button" className="context-menu-button" disabled={!canEditMarkdown} onClick={() => { runCommand("editor.bold"); setContextMenu(null); }}><BoldIcon className="mr-2 h-3.5 w-3.5" /><Trans>Bold</Trans></button>
           <button type="button" className="context-menu-button" disabled={!canEditMarkdown} onClick={() => { runCommand("editor.link"); setContextMenu(null); }}><LinkIcon className="mr-2 h-3.5 w-3.5" /><Trans>Insert link</Trans></button>
           <button type="button" className="context-menu-button" disabled={!canEditMarkdown} onClick={() => { insertOrEditTable(); setContextMenu(null); }}><TableCellsIcon className="mr-2 h-3.5 w-3.5" /><Trans>Insert or format table</Trans></button>

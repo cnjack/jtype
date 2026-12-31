@@ -2699,3 +2699,11 @@ msgstr "Note access changed. Reload to check access."
 #: src/components/NewResourceDialog.tsx
 msgid "View existing notes"
 msgstr "View existing notes"
+
+#: src/pages/Workspace.tsx
+msgid "Choose a different Markdown path"
+msgstr "Choose a different Markdown path"
+
+#: src/pages/Workspace.tsx
+msgid "Note changed or unavailable. Reopen and retry."
+msgstr "Note changed or unavailable. Reopen and retry."

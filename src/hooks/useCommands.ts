@@ -16,7 +16,7 @@ export interface CommandDef {
   run: () => void;
 }
 
-export function useCommands(fs: ReturnType<typeof import("./useFileSystem").useFileSystem>, sync: ReturnType<typeof import("./useCloudSync").useCloudSync>, showSearch: () => void) {
+export function useCommands(fs: ReturnType<typeof import("./useFileSystem").useFileSystem>, sync: ReturnType<typeof import("./useCloudSync").useCloudSync>, showSearch: () => void, tools: import("@shared/hooks/useWritingTools").WritingTools) {
   const state = useAppState();
   const dispatch = useAppDispatch();
   const currentVaultSettings = state.workspace ? state.vaultSettings[state.workspace.rootPath] : undefined;
@@ -27,6 +27,10 @@ export function useCommands(fs: ReturnType<typeof import("./useFileSystem").useF
 
   const catalog = commandCatalog();
   const all: CommandDef[] = [
+    { ...catalog["view.daily"], scope: ["workspace"], isEnabled: () => !!state.workspace, run: () => tools.show("daily") },
+    { ...catalog["view.history"], scope: ["global"], isEnabled: () => !!state.currentPath && state.currentKind === "markdown" && !state.isDraft, run: () => tools.show("versions") },
+    { ...catalog["editor.extract"], scope: ["editor"], isEnabled: () => tools.canExtract && state.editorMode !== "preview", run: () => tools.show("extract") },
+    { ...catalog["editor.card"], scope: ["editor"], isEnabled: () => tools.canExtract && state.editorMode !== "preview", run: () => tools.show("card") },
     {
       ...catalog["file.open"],
       scope: ["global"],

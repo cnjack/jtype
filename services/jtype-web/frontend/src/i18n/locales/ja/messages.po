@@ -2700,3 +2700,11 @@ msgstr "ノートの権限が変わりました。再読み込みして確認し
 #: src/components/NewResourceDialog.tsx
 msgid "View existing notes"
 msgstr "既存のノートからビューを作成"
+
+#: src/pages/Workspace.tsx
+msgid "Choose a different Markdown path"
+msgstr "別の Markdown パスを指定してください"
+
+#: src/pages/Workspace.tsx
+msgid "Note changed or unavailable. Reopen and retry."
+msgstr "ノートが変更されたか利用できません。開き直してください。"

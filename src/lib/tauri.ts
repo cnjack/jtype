@@ -29,6 +29,9 @@ export const tauri = {
   writeFile(path: string, content: string, expectedContent?: string) {
     return invoke<boolean>("write_markdown_file", { path, content, expectedContent });
   },
+  createVaultNote(rootPath: string, relativePath: string, content: string, daily: boolean, readOnly: boolean) {
+    return invoke<void>("create_vault_note", {rootPath, relativePath, content, daily, readOnly});
+  },
   createCopy(path: string, content: string) {
     return invoke<boolean>("write_markdown_file", { path, content, createOnly: true });
   },

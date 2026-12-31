@@ -200,3 +200,103 @@ mod tests {
             .any(|f| fs::read(f.unwrap().path()).unwrap() == b"D"));
     }
 }
+
+/// Create only, including missing parents. Never follow a linked subdirectory.
+pub fn create_note(
+    root: &Path,
+    relative: &str,
+    content: &str,
+    daily: bool,
+    read_only: bool,
+) -> Result<(), String> {
+    let mut dest = root.canonicalize().map_err(|e| e.to_string())?;
+    let mut parts = relative.split('/').peekable();
+    if !relative.to_lowercase().ends_with(".md") {
+        return Err("Expected a Markdown path".into());
+    }
+    while let Some(name) = parts.next() {
+        if name.is_empty()
+            || name.starts_with('.')
+            || name.ends_with('.')
+            || name.trim() != name
+            || name.contains(['\\', ':'])
+            || matches!(name.to_lowercase().as_str(), "target" | "node_modules")
+        {
+            return Err("Invalid vault note path".into());
+        }
+        dest.push(name);
+        if parts.peek().is_some() {
+            if !read_only {
+                if let Err(error) = fs::create_dir(&dest) {
+                    if error.kind() != io::ErrorKind::AlreadyExists {
+                        return Err(error.to_string());
+                    }
+                }
+            }
+            let meta = fs::symlink_metadata(&dest).map_err(|e| e.to_string())?;
+            if !meta.is_dir()
+                || meta.is_symlink()
+                || dest.canonicalize().map_err(|e| e.to_string())? != dest
+            {
+                return Err("Invalid vault note directory".into());
+            }
+        }
+    }
+    match fs::symlink_metadata(&dest) {
+        Ok(meta) => {
+            if !meta.is_file()
+                || meta.is_symlink()
+                || dest.canonicalize().map_err(|e| e.to_string())? != dest
+            {
+                return Err("Invalid note destination".into());
+            }
+            if daily || fs::read_to_string(&dest).map_err(|e| e.to_string())? == content {
+                return Ok(());
+            }
+            Err("Target already exists.".into())
+        }
+        Err(e) if e.kind() == io::ErrorKind::NotFound && !read_only => {
+            save(&dest, content, None, true).map(|_| ())
+        }
+        Err(e) => Err(e.to_string()),
+    }
+}
+
+#[test]
+fn vault_note_creation_is_exclusive_and_confined() {
+    let root = tempfile::tempdir().unwrap();
+    let create_note = |root: &Path, relative: &str, content: &str| {
+        self::create_note(root, relative, content, false, false)
+    };
+    create_note(root.path(), "Daily/2026-12-31.md", "A").unwrap();
+    assert!(create_note(root.path(), "Daily/2026-12-31.md", "B").is_err());
+    assert_eq!(
+        fs::read_to_string(root.path().join("Daily/2026-12-31.md")).unwrap(),
+        "A"
+    );
+    for path in [
+        "../Outside.md",
+        "/Root.md",
+        ".jtype/Hidden.md",
+        "unrelated.board",
+    ] {
+        assert!(create_note(root.path(), path, "B").is_err());
+    }
+    #[cfg(unix)]
+    {
+        let other = tempfile::tempdir().unwrap();
+        std::os::unix::fs::symlink(other.path(), root.path().join("link")).unwrap();
+        assert!(create_note(root.path(), "link/file.md", "copy").is_err());
+        assert!(!other.path().join("file.md").exists());
+        fs::write(other.path().join("file.md"), "outside").unwrap();
+        std::os::unix::fs::symlink(other.path().join("file.md"), root.path().join("file.md"))
+            .unwrap();
+        for path in ["link/file.md", "file.md"] {
+            assert!(self::create_note(root.path(), path, "outside", true, false).is_err());
+            assert!(self::create_note(root.path(), path, "outside", true, true).is_err());
+        }
+        assert!(self::create_note(root.path(), "Daily/2026-12-31.md", "B", true, true).is_ok());
+        assert!(self::create_note(root.path(), "Other/day.md", "B", true, true).is_err());
+        assert!(!root.path().join("Other").exists());
+    }
+}

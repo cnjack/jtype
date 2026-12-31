@@ -29,9 +29,17 @@ pub async fn setup_db() -> Pool<MySql> {
         .await
         .expect("Cannot connect to test DB. Set TEST_DATABASE_URL.");
 
-    jtype_web::db::migrations::run_all(&pool)
-        .await
-        .expect("Migration failed");
+    // run_all also repairs membership data across workspaces. Run it before
+    // any tests in this binary start writing, never alongside another test's
+    // transaction. Each Tokio runtime still owns its own connection pool.
+    static INITIALIZED: tokio::sync::OnceCell<()> = tokio::sync::OnceCell::const_new();
+    INITIALIZED
+        .get_or_init(|| async {
+            jtype_web::db::migrations::run_all(&pool)
+                .await
+                .expect("Migration failed");
+        })
+        .await;
 
     pool
 }
@@ -68,6 +76,12 @@ pub async fn setup_with_trusted_full_oauth() -> (Router, Pool<MySql>) {
 }
 
 // ── Unique name helpers ───────────────────────────────────────────────────────
+
+/// GET /api/me/profile and return the user's id field.
+pub async fn get_user_id(app: Router, token: &str) -> String {
+    let (_, body) = req(app, "GET", "/api/me/profile", Some(token), None).await;
+    body["id"].as_str().unwrap().to_string()
+}
 
 /// Generate a unique username safe for MySQL (alpha, <= 30 chars).
 pub fn uid() -> String {

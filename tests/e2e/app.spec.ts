@@ -251,6 +251,17 @@ test.beforeEach(async ({ page }) => {
             if (window.__DEFER_READ__ === args.path) await new Promise<void>(resolve => { window.__RELEASE_READ__ = resolve; });
             return files[String(args.path)] ?? "";
           }
+          if (cmd === "create_vault_note") {
+            const path = args.rootPath + "/" + args.relativePath;
+            if (path in files) {
+              if (!args.daily && files[path] !== args.content) throw new Error("Already exists");
+            } else {
+              if (args.readOnly) throw new Error("Read only");
+              files[path] = String(args.content);
+              workspace.entries.push({name: String(args.relativePath), relativePath: String(args.relativePath), path, kind: "markdown", children: []});
+            }
+            return;
+          }
           if (cmd === "write_markdown_file") {
             const path = String(args.path);
             if (args.createOnly && path in files) throw new Error("Already exists");
@@ -2213,4 +2224,126 @@ test("desktop wiki suggestions, graph depth and backlinks, then jump to PDF page
   const second = page.locator('.pdf-page-wrapper[data-page-number="2"]');
   await expect(second).toBeVisible();
   await expect.poll(() => second.evaluate(el => Math.abs(el.getBoundingClientRect().top - el.parentElement!.parentElement!.getBoundingClientRect().top))).toBeLessThan(20);
+});
+
+test("desktop writing tools open a day twice and use a template only once", async ({ page }) => {
+  await openWorkspace(page);
+  await page.locator("#workspace-sidebar").getByRole("button", { name: /intro\.md/ }).click();
+  const editor = page.locator("#editor");
+  await expect(editor).toHaveValue(/Hello from/);
+  const open = page.getByRole("button", {name: "Daily note", exact:true});
+  await open.click();
+  await page.getByLabel("Date", {exact:true}).fill("2024-03-01");
+  await page.getByLabel("Previous day").click();
+  await expect(page.getByLabel("Date", {exact:true})).toHaveValue("2024-02-29");
+  await page.getByLabel("Daily folder").fill("Journal");
+  await page.getByLabel("Template for new days").fill("Log {{date}}");
+  await page.screenshot({path:test.info().outputPath("calendar-desktop.png")});
+  await page.getByLabel("Open daily note").click();
+  await expect(editor).toHaveValue("Log 2024-02-29");
+  await open.click();
+  await expect(page.getByLabel("Daily folder")).toHaveValue("Journal");
+  await page.getByLabel("Date", {exact:true}).fill("2024-02-29");
+  await page.getByLabel("Template for new days").fill("must not replace");
+  await page.getByLabel("Open daily note").click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(editor).toHaveValue("Log 2024-02-29");
+  expect(await page.evaluate(() => window.__E2E_FS__["C:/workspace/Journal/2024-02-29.md"])).toBe("Log 2024-02-29");
+});
+
+test("desktop writing tools extract an unsaved paragraph, then undo without deleting its card", async ({page}) => {
+  await openWorkspace(page);
+  await page.locator("#workspace-sidebar").getByRole("button", { name: /intro\.md/ }).click();
+  const editor = page.locator("#editor");
+  await expect(editor).toHaveValue(/Hello from/);
+  await editor.fill("# Interview\n\nOrbit 527");
+  await editor.evaluate((node: HTMLTextAreaElement) => node.setSelectionRange(node.value.indexOf("Orbit"), node.value.length));
+  await editor.dispatchEvent("contextmenu", { clientX: 400, clientY: 160 });
+  await page.getByRole("button", {name:"Extract to board card"}).click();
+  await page.getByLabel("Destination name").fill("Orbit");
+  await page.screenshot({path:test.info().outputPath("selection-desktop.png")});
+  await page.getByRole("dialog").getByRole("button", {name:"Extract to board card"}).click();
+  await expect(editor).toHaveValue(/Interview\n\n\[\[\/.*\/Orbit.md\|Orbit\]\]/);
+  await page.getByLabel("Undo extraction").first().click();
+  await page.getByRole("dialog").getByRole("button",{name:"Undo extraction"}).click();
+  await expect(editor).toHaveValue("# Interview\n\nOrbit 527");
+  expect(await page.evaluate(() => window.__E2E_FS__["C:/workspace/roadmap/Orbit.md"])).toContain("Orbit 527\n\n↩ [[/intro.md#Interview]]");
+});
+
+test("desktop writing tools inspect, copy and restore an old revision", async ({page,context}) => {
+  await openWorkspace(page);
+  await page.locator("#workspace-sidebar").getByRole("button", { name: /intro\.md/ }).click();
+  const editor = page.locator("#editor");
+  await expect(editor).toHaveValue(/Hello from/);
+  await editor.fill("new revision");
+  await editor.press("Control+s");
+  await expect.poll(() => page.evaluate(() => window.__E2E_FS__["C:/workspace/intro.md"])).toBe("new revision");
+  await page.addInitScript(() => { window.__E2E_FS__["C:/workspace/intro.md"] = "new revision"; });
+  await page.reload();
+  await page.locator("#workspace-sidebar").getByRole("button", { name: /intro\.md/ }).click();
+  await expect(editor).toHaveValue("new revision");
+  await context.grantPermissions(["clipboard-read","clipboard-write"]);
+  await page.getByRole("button",{name:"Version history"}).click();
+  await expect(page.getByRole("dialog")).toContainText("Changed range");
+  await page.screenshot({path:test.info().outputPath("history-desktop.png")});
+  await page.getByLabel("Copy version").click();
+  await expect(page.getByRole("dialog")).toContainText("Copied");
+  await expect(editor).toHaveValue(/new revision/);
+  await page.getByLabel("Restore this version").click();
+  await expect(editor).toHaveValue(/Hello from/);
+  await page.getByRole("button",{name:"Version history"}).click();
+  await expect(page.getByRole("dialog").locator("pre")).toHaveText("new revision");
+});
+
+test("writing tools recognize a matching daily note without pushing a second creation", async ({page}) => {
+  await page.addInitScript(() => {
+    window.__VAULT_BINDINGS__ = [{
+      workspaceId: "workspace-e2e", workspaceName: "workspace", workspaceSlug: "workspace",
+      localVaultPath: "C:/workspace", lastPulledClock: 5,
+    }];
+    window.__E2E_FS__["C:/workspace/intro.md"] = "Shared template";
+    const original = window.fetch;
+    window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (String(input).includes("/sync/pull")) return Response.json({
+        workspaceId:"workspace-e2e", deletedPaths:[], conflicts:[],
+        documents:[{ documentId:"same", relativePath:"intro.md", content:"Shared template",
+          contentHash:"v2", title:"Daily", updatedClock:6 }],
+      });
+      if (String(input).includes("/sync/push")) {
+        window.__SYNC_REQUESTS__.push(JSON.parse(String(init?.body)));
+        return Response.json({workspaceId:"workspace-e2e",accepted:0,documents:[],conflicts:[]});
+      }
+      return original(input, init);
+    };
+  });
+  await page.goto("/");
+  await openWorkspace(page);
+  await page.locator("#workspace-sidebar").getByRole("button", { name: /intro\.md/ }).click();
+  await page.locator("#editor").fill("New daily draft");
+  await openProfileSettings(page);
+  await page.getByRole("button", { name: "Connect in browser" }).click();
+  await expect.poll(() => page.evaluate(() => window.__SYNC_BASES__["intro.md"])).toBe("Shared template");
+  await expect(page.locator("#editor")).toHaveValue("New daily draft");
+  await page.locator("#account-sync").click();
+  await expect.poll(() => page.evaluate(() => window.__SYNC_REQUESTS__.length)).toBeGreaterThan(0);
+  const writes = await page.evaluate(() => window.__SYNC_REQUESTS__.flatMap((r:any) => r.documents));
+  expect(writes.filter((d:any) => d.relativePath === "intro.md" && d.createOnly)).toEqual([]);
+});
+
+test("writing tools preserve a prior revision when the disk changed before restore", async ({page}) => {
+  await openWorkspace(page);
+  await page.locator("#workspace-sidebar").getByRole("button", { name: /intro\.md/ }).click();
+  const editor = page.locator("#editor");
+  await editor.fill("B");
+  await editor.press("Control+s");
+  await expect.poll(() => page.evaluate(() => window.__E2E_FS__["C:/workspace/intro.md"])).toBe("B");
+  await page.getByLabel("Version history").click();
+  await page.evaluate(() => {window.__E2E_FS__["C:/workspace/intro.md"] = "C";});
+  await page.getByLabel("Restore this version").click();
+  await expect(page.getByRole("dialog").locator("pre")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(editor).toHaveValue("B");
+  expect(await page.evaluate(() => window.__E2E_FS__["C:/workspace/intro.md"])).toBe("C");
+  await page.getByLabel("Version history").click();
+  await expect(page.getByRole("dialog").locator("pre")).toContainText("Hello from workspace");
 });

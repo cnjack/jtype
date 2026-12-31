@@ -162,14 +162,24 @@ async fn concurrent_saves_with_same_base_hash_do_not_silently_overwrite() {
         1,
         "exactly one writer must win: first={first_body}, second={second_body}"
     );
-    assert_eq!(
-        statuses
-            .iter()
-            .filter(|status| **status == StatusCode::BAD_REQUEST)
-            .count(),
-        1,
-        "stale writer must be rejected: first={first_body}, second={second_body}"
-    );
+    let (winner, rejected, reason) = if first_status == StatusCode::OK {
+        ("first writer", second_status, &second_body)
+    } else {
+        ("second writer", first_status, &first_body)
+    };
+    // An optimistic read after the winner commits records a conflict. A
+    // concurrent read before that commit fails the locked hash recheck.
+    match rejected {
+        StatusCode::CONFLICT => {
+            assert_eq!(reason["error"], "conflict");
+            assert_eq!(reason["relativePath"], "race.md");
+            assert!(reason["conflictId"].as_str().is_some_and(|id| !id.is_empty()));
+        }
+        StatusCode::BAD_REQUEST => {
+            assert_eq!(reason["error"], "document changed since it was read; retry");
+        }
+        _ => panic!("unexpected response from stale writer: {rejected} {reason}"),
+    }
 
     let (status, current) = common::req(
         app,
@@ -180,13 +190,7 @@ async fn concurrent_saves_with_same_base_hash_do_not_silently_overwrite() {
     )
     .await;
     assert_eq!(status, StatusCode::OK);
-    assert!(
-        matches!(
-            current["content"].as_str(),
-            Some("first writer") | Some("second writer")
-        ),
-        "unexpected final content: {current}"
-    );
+    assert_eq!(current["content"], winner, "only the winning save may persist");
 }
 
 #[tokio::test]
