@@ -178,7 +178,7 @@ export function Sidebar() {
                   as="button"
                   type="button"
                   className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-zinc-700 transition hover:bg-[#e8f6f2]"
-                  onClick={async () => { if (await fs.flushNote()) dispatch({ type: "CLOSE_WORKSPACE" }); }}
+                  onClick={async () => { if (await fs.leaveNote()) dispatch({ type: "CLOSE_WORKSPACE" }); }}
                 >
                   <XMarkIcon className="h-4 w-4 shrink-0 text-zinc-500" />
                   <span className="font-semibold"><Trans>Close vault</Trans></span>
@@ -834,7 +834,7 @@ function TreeNode({
           } else if (node.kind === "diagram") {
             fs.openDiagramFile(node.path, node.relativePath);
           } else {
-            if (await fs.flushNote()) dispatch({ type: "SELECT_TREE_NODE", node });
+            if (await fs.leaveNote()) dispatch({ type: "SELECT_TREE_NODE", node });
           }
         }}
         onContextMenu={(e) => {

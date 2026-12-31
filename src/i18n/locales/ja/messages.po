@@ -1745,3 +1745,36 @@ msgstr "レンダリングされたドキュメントがここに表示されま
 #: src/components/layout/WelcomeScreen.tsx
 #~ msgid "移除 vault"
 #~ msgstr ""
+
+#: src/hooks/useFileSystem.ts
+msgid "Cloud request failed"
+msgstr "クラウドへのリクエストが失敗しました"
+
+#: src/hooks/useCloudSync.ts
+msgid "Different local and cloud files share this name. Rename the local file "
+"before syncing."
+msgstr ""
+
+#: src/hooks/useFileSystem.ts
+msgid "Draft changed during save. Check the new file."
+msgstr "保存中に下書きが変わりました。新しいファイルを確認してください。"
+
+#: src/hooks/useCommands.ts
+msgid "No entry selected"
+msgstr "項目が選択されていません"
+
+#: src/hooks/useCommands.ts
+msgid "No file open"
+msgstr "ファイルが開かれていません"
+
+#: src/hooks/useCommands.ts
+msgid "Open a Markdown file"
+msgstr "Markdown ファイルを開いてください"
+
+#: src/hooks/useCommands.ts
+msgid "Open a vault first"
+msgstr "先に保管庫を開いてください"
+
+#: src/hooks/useCommands.ts
+msgid "Viewer access is read-only"
+msgstr "閲覧者は読み取り専用です"

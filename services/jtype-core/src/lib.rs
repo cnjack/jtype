@@ -285,10 +285,15 @@ pub fn create_entry(root: &Path, relative_path: &str, kind: EntryKind) -> Result
             if let Some(parent) = target.parent() {
                 fs::create_dir_all(parent).map_err(|error| error.to_string())?;
             }
-            if target.exists() {
-                return Err("Target already exists.".to_string());
-            }
-            fs::write(target, "").map_err(|error| error.to_string())
+            fs::OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .open(target)
+                .map(|_| ())
+                .map_err(|error| match error.kind() {
+                    std::io::ErrorKind::AlreadyExists => "Target already exists.".to_string(),
+                    _ => error.to_string(),
+                })
         }
     }
 }
@@ -2147,6 +2152,16 @@ pub fn save_trash_metadata(root: &Path, metadata: &TrashMetadata) -> Result<(), 
 mod tests {
     use super::*;
     use tempfile::tempdir;
+
+    #[test]
+    fn create_entry_keeps_existing_markdown_intact() {
+        let vault = tempdir().unwrap();
+        create_entry(vault.path(), "Notes/Receipt.md", EntryKind::Markdown).unwrap();
+        let file = vault.path().join("Notes/Receipt.md");
+        fs::write(&file, "first writer").unwrap();
+        assert!(create_entry(vault.path(), "Notes/Receipt.md", EntryKind::Markdown).is_err());
+        assert_eq!(fs::read_to_string(file).unwrap(), "first writer");
+    }
 
     #[test]
     fn opens_workspace_and_creates_metadata() {

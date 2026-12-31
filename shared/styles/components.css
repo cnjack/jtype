@@ -341,3 +341,8 @@
     @apply mt-0.5 text-[8.5px] uppercase tracking-wider text-stone-400;
   }
 }
+
+.command-row[aria-current="true"]:enabled {
+  background: var(--color-brand-soft);
+  color: var(--color-brand-dark);
+}

@@ -12,13 +12,16 @@ This is the slow, deliberate way to browse. For speed, reach for quick open.
 
 ## Quick open
 
-**Quick open** is the fastest way to jump to a note: start typing part of its name and pick it from the list, without taking your hands off the keyboard.
+Click the magnifier in a vault or next to **New Document** on the Web. You can also press **Ctrl+O** (**⌘O** on Mac). With an empty search, recent files from this vault or cloud workspace come first.
 
-- Type a few letters of the title or path — matches narrow as you go.
-- Press Enter to open the top result.
-- It searches across every folder, so you don't need to remember where a note lives.
+- Enter a filename, path, title or YAML alias such as `aliases: [Spring, Launch]`. Check the path when names match. Use `folder:guides` to narrow the list to a folder.
+- Use ↑ and ↓, then Enter, or click a result. PDFs open in the viewer. Escape closes the list.
+- To create a note, type a new name such as `Trips/Receipt.md`. With no matches, press Enter. When the Create row is visible, you can also click it or use Shift+Enter. Wait for alias lookup to finish. If aliases are unavailable, check the path and explicitly choose Create. Viewers can only open files.
+- On desktop, **Ctrl+N** starts an untitled draft. If your browser reserves a shortcut, use the button.
 
-When you know roughly what a note is called, quick open beats clicking through the tree every time.
+## Find a command
+
+Press **Ctrl+Shift+P** (**⌘⇧P** on Mac) and type `save` or `保存`. Recently used commands are listed first when available. A command can be disabled while a file is saving. Check **Settings → Keyboard shortcuts** for the bindings on this device.
 
 ## Document info
 
@@ -69,3 +72,5 @@ Desktop and Web previews recognize links such as `[[projects/Launch#Timeline|Dat
 Update the server and clients first. In the Web file tree or a bound desktop vault, right-click a note and choose **Rename**. Owners, admins and editors can rename online. Review linked notes before confirming. The note keeps its identity, history and favorites. A rename does not republish your site.
 
 Let pending saves finish and sync your devices before renaming. If a target exists or another edit arrives during review, keep both copies, sync and review again. If the connection drops after confirmation, check the current name on Web and sync the desktop before retrying. A local-only vault can rename offline. Desktop undo also checks for later edits.
+
+When a different local file and a cloud file share a path without a common revision, sync stops. Give the local file an unused name, then sync and compare the two copies.

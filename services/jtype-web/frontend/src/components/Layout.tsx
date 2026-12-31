@@ -1,5 +1,5 @@
-import { shortcutLabel } from '@shared/lib/appearance'
-import { CommandPalette } from '@shared/components/PaletteModal'
+import { commandCatalog, shortcutCommand, shortcutRows, webKeys } from '@shared/lib/commandCatalog'
+import { CommandPalette, type PaletteItem } from '@shared/components/PaletteModal'
 import { usePaletteQuery } from '@shared/hooks/usePaletteQuery'
 import { SettingsDialog, SettingsPanel, preferenceSections } from '@shared/components/SettingsPanel'
 import { useSettingsPanel } from '@shared/hooks/useSettingsPanel'
@@ -45,21 +45,28 @@ export function Layout() {
   const openPreferences = () => setSettingsTab('appearance')
   const [paletteOpen, setPaletteOpen] = useState(false)
   const palette = usePaletteQuery(paletteOpen)
+  const [workspaceCommands, setWorkspaceCommands] = useState<PaletteItem[]>([])
 
   useEffect(() => {
     if (!user) return
     function onShortcut(event: KeyboardEvent) {
-      if (event.defaultPrevented || event.isComposing || event.altKey || !(event.metaKey || event.ctrlKey)
-        || document.querySelector('[role="dialog"]')) return
-      if (event.key === ',' || (event.key.toLowerCase() === 'p' && event.shiftKey)) {
+      const id = shortcutCommand(event, webKeys)
+      if (!id) return
+      if (id === 'view.settings' || id === 'view.commandPalette') {
         event.preventDefault()
-        if (event.key === ',') openPreferences()
+        if (id === 'view.settings') openPreferences()
         else setPaletteOpen(true)
+        return
       }
+      if ((id.startsWith('editor.') || id.startsWith('insert.')) && event.target !== document.getElementById('editor')) return
+      const cmd = workspaceCommands.find(c => c.id === id)
+      if (!cmd) return
+      event.preventDefault()
+      if (!cmd.disabled) cmd.run()
     }
     document.addEventListener('keydown', onShortcut)
     return () => document.removeEventListener('keydown', onShortcut)
-  }, [user])
+  }, [user, workspaceCommands])
   const [adminOpen, setAdminOpen] = useState(false)
   const [showLangPanel, setShowLangPanel] = useState(false)
 
@@ -189,12 +196,12 @@ export function Layout() {
       </header>
 
       <main className="relative z-0 min-h-0 overflow-hidden">
-        <Outlet context={{ refreshWorkspaces: loadWorkspaces, openPreferences }} />
+        <Outlet context={{ refreshWorkspaces: loadWorkspaces, openPreferences, setWorkspaceCommands }} />
       </main>
 
       {paletteOpen && <CommandPalette {...palette} onClose={() => setPaletteOpen(false)} items={[
-        { id: 'view.settings', title: t`Open settings`, shortcut: shortcutLabel('Mod+,', navigator.platform),
-          aliases: ['preferences', 'appearance', 'font', 'zoom', '设置', '外观', '字体', '缩放'], run: openPreferences },
+        { ...commandCatalog()['view.settings'], run: openPreferences },
+        ...workspaceCommands,
         ...preferenceSections().filter(section => section.id !== 'appearance').map(section => ({
           id: section.id, title: section.label, detail: t`Settings`, run: () => setSettingsTab(section.id),
         })),
@@ -292,10 +299,7 @@ function UserSettingsDialog({ settingsTab, onSelect, onClose }: {
           { id: 'profile', label: t`Profile`, icon: UserCircleIcon },
           { id: 'email', label: t`Email`, icon: EnvelopeIcon },
         ]}
-        shortcuts={[
-          { label: t`Save`, keys: 'Mod+S' }, { label: t`Bold`, keys: 'Mod+B' },
-          { label: t`Italic`, keys: 'Mod+I' }, { label: t`Insert link`, keys: 'Mod+K' },
-        ]}>
+        shortcuts={shortcutRows(webKeys)}>
         <h2 className="text-lg font-semibold">{settingsTab === 'profile' ? t`Profile` : t`Email`}</h2>
           {!profile ? (
             <div className="h-6 w-6 animate-spin rounded-full border-2 border-brand border-t-transparent" />

@@ -4,7 +4,12 @@ import { useLingui } from '@lingui/react'
 import { shortcutLabel } from '@shared/lib/appearance'
 import { SettingsButton, SidebarSettings, ZoomControls } from '@shared/components/ZoomControls'
 import { adjustZoom, changeAppearance, useAppearance, useDocumentZoom } from '@shared/hooks/useAppearance'
-import { useEffect, useState, useRef, useCallback, useMemo, memo, lazy, Suspense } from 'react'
+import { flushCanvas } from '@shared/lib/pendingCanvas'
+import { commandCatalog } from '@shared/lib/commandCatalog'
+import { QuickOpen, type PaletteItem } from '@shared/components/PaletteModal'
+import { useNoteNames, usePaletteQuery } from '@shared/hooks/usePaletteQuery'
+import { quickName } from '@shared/lib/quickOpen'
+import { useEffect, useLayoutEffect, useState, useRef, useCallback, useMemo, memo, lazy, Suspense } from 'react'
 import { Menu, MenuButton, MenuItems, MenuItem, Dialog, DialogPanel } from '@headlessui/react'
 import { Link, useLocation, useNavigate, useOutletContext, useParams, useSearchParams } from 'react-router-dom'
 import { api, getStoredToken, getStoredUsername, setSessionId, type WorkspaceSummary, type DocumentListItem, type FolderListItem, type DomainResponse, type TrashItem, type MemberInfo, type InviteListItem, type InviteResponse, type PublishStatusResponse, type BlobManifestEntry } from '../api'
@@ -50,6 +55,7 @@ import {
   PhotoIcon,
   PlusIcon,
   DocumentPlusIcon,
+  MagnifyingGlassIcon,
   ChevronDownIcon,
   ChevronRightIcon,
   CheckIcon,
@@ -87,7 +93,7 @@ type FloatingTooltipState = {
 }
 
 export function Workspace() {
-  useLingui()
+  const { i18n } = useLingui()
   const { workspaceId } = useParams<{ workspaceId: string }>()
   const navigate = useNavigate()
   const location = useLocation()
@@ -135,7 +141,12 @@ export function Workspace() {
     setFocusMode(false)
     setMobileSidebarOpen(true)
   }
-  const { openPreferences } = useOutletContext<{ openPreferences: () => void }>()
+  const { openPreferences, setWorkspaceCommands } = useOutletContext<{
+    openPreferences: () => void
+    setWorkspaceCommands: (commands: PaletteItem[]) => void
+  }>()
+  const [quickOpen, setQuickOpen] = useState(false)
+  const quick = usePaletteQuery(quickOpen)
   const [loadedContentHash, setLoadedContentHash] = useState('')
   const [loadedContent, setLoadedContent] = useState('')
   const [newWorkspaceName, setNewWorkspaceName] = useState('')
@@ -218,6 +229,17 @@ export function Workspace() {
 
   useEffect(() => {
     if (!workspaceId) return
+    let cancelled = false
+    setLoading(true)
+    setSelectedDoc(null)
+    setSelectedBlob(null)
+    setDirty(false)
+    setDocContent('')
+    setStaleWarning(null)
+    setPublishState(null)
+    setWorkspace(null)
+    setDocuments([])
+    setBlobs([])
     Promise.all([
       api.listWorkspaces(),
       api.getWorkspace(workspaceId),
@@ -227,6 +249,7 @@ export function Workspace() {
       api.listDomains(),
       api.listBlobs(workspaceId).catch(() => [] as BlobManifestEntry[]),
     ]).then(([workspaceList, ws, folderList, docs, trash, domainList, blobList]) => {
+      if (cancelled || !sameSession()) return
       setWorkspaces(workspaceList.workspaces)
       setWorkspace(ws)
       setFolders(folderList)
@@ -236,8 +259,10 @@ export function Workspace() {
       setDomains(domainList)
       setWorkspaceName(ws.name === '.jtype' ? (ws.publishTitle || '') : ws.name)
       setPublishTitle(ws.publishTitle || ws.name)
-    }).finally(() => setLoading(false))
-  }, [workspaceId])
+    }).catch(error => { if (!cancelled) setStatusMessage(String(error)) })
+      .finally(() => { if (!cancelled) setLoading(false) })
+    return () => { cancelled = true }
+  }, [workspaceId, user, token])
 
   useEffect(() => {
     const nextSection = (location.state as { section?: WorkspaceSection } | null)?.section
@@ -431,10 +456,18 @@ export function Workspace() {
     return () => clearInterval(timer)
   }, [wsStatus, workspace?.id])
 
+  const saveLatest = useRef(saveDocument)
+  saveLatest.current = saveDocument
+
   async function flushNote() {
-    if (!dirty || !selectedDoc || !isMarkdownDoc) return true
-    const ok = await (writing.current ?? saveDocument())
-    return ok && active.current.docContent === docContent && active.current.selectedDoc === selectedDoc
+    flushCanvas()
+    const from = active.current
+    if (from.selectedDoc !== selectedDoc || from.workspaceId !== workspaceId || !sameSession()) return false
+    if (!from.selectedDoc || (!from.dirty && !writing.current)) return true
+    const ok = await (writing.current ?? saveLatest.current())
+    flushCanvas()
+    return ok && active.current.docContent === from.docContent && active.current.selectedDoc === from.selectedDoc &&
+      active.current.workspaceId === from.workspaceId && sameSession()
   }
 
   async function renameCloudNote(doc: DocumentListItem, to: string) {
@@ -444,7 +477,7 @@ export function Workspace() {
     const blocked = t`Sync changes before renaming this note.`
     try {
       if (reconciling || !navigator.onLine) throw new Error(blocked)
-      const { documents: notes } = await api.renameSnapshot(workspaceId)
+      const { documents: notes } = await api.noteSnapshot(workspaceId)
       const from = doc.relativePath
       if (!inWorkspace()) return
       const plan = planCloudRename(notes, from, to)
@@ -486,15 +519,16 @@ export function Workspace() {
     }
   }
 
-  async function openDocument(docId: string) {
+  async function openDocument(docId: string, alreadySaved = false) {
     const seq = ++opening.current
-    if (!workspaceId || !sameSession() || !(await flushNote())) return
+    if (!workspaceId || !sameSession() || (!alreadySaved && !(await flushNote()))) return
     const start = active.current
     const [doc, publish] = await Promise.all([
       api.getDocument(workspaceId, docId),
       api.getPublishStatus(workspaceId, docId).catch(() => null),
     ])
     const pending = await pendingFor(docId)
+    flushCanvas()
     if (!sameSession() || seq !== opening.current || active.current.workspaceId !== workspaceId || active.current.user !== user ||
         active.current.docContent !== start.docContent || active.current.selectedDoc !== start.selectedDoc) return
     const offline = pending?.content === doc.content ? null : pending
@@ -506,6 +540,7 @@ export function Workspace() {
     setLoadedContent(offline?.baseContent ?? doc.content)
     setPublishState(publish)
     setDirty(false)
+    return true
   }
 
   // Deep link: `/workspaces/:id?doc=<documentId>` (e.g. from a resolved
@@ -655,17 +690,37 @@ export function Workspace() {
   }
 
   async function createDocumentWeb(name: string, baseDir: string) {
-    if (!workspaceId || !canEditContent) return
-    let trimmed = name.trim()
-    if (!trimmed) return
-    if (!trimmed.toLowerCase().endsWith('.md')) trimmed = `${trimmed}.md`
-    const relativePath = baseDir ? `${baseDir.replace(/\/+$/, '')}/${trimmed}` : trimmed
-    await api.saveDocument(workspaceId, { relativePath, content: '' })
-    const docs = await api.listDocuments(workspaceId)
-    setDocuments(docs)
-    setFolders(await api.listFolders(workspaceId))
-    const created = docs.find((d) => d.relativePath === relativePath)
-    if (created) void openDocument(created.id)
+    if (!workspaceId || !canEditContent || workspace?.id !== workspaceId || !sameSession()) return
+    const relativePath = quickName(baseDir ? `${baseDir.replace(/\/+$/, '')}/${name.trim()}` : name)
+    if (!relativePath) {
+      setStatusMessage(t`Invalid document name`)
+      return
+    }
+    await createResource(relativePath, '')
+  }
+
+  async function createResource(relativePath: string, content: string) {
+    if (!workspaceId || workspace?.id !== workspaceId || !canEditContent) return
+    const allowed = () => sameSession() && active.current.workspaceId === workspaceId && active.current.canEditContent
+    if (!(await flushNote()) || !allowed()) return
+    const start = active.current
+    try {
+      const created = await api.saveDocument(workspaceId, { relativePath, content, createOnly: true })
+      const docs = await api.listDocuments(workspaceId)
+      if (!allowed()) return
+      setDocuments(docs)
+      void api.listFolders(workspaceId).then(rows => { if (allowed()) setFolders(rows) }).catch(() => {})
+      flushCanvas()
+      const doc = docs.find(d => d.relativePath === relativePath || d.id === created.documentId)
+      if (doc && active.current.selectedDoc === start.selectedDoc && active.current.docContent === start.docContent &&
+          await openDocument(doc.id, true) && allowed()) {
+        if (!isMarkdownPath(relativePath)) return
+        setEditorMode(mode => mode === 'preview' ? 'write' : mode)
+        requestAnimationFrame(() => editorRef.current?.focus())
+      }
+    } catch (error) {
+      if (allowed()) setStatusMessage(String(error))
+    }
   }
 
   // Create a diagram resource (Mermaid/Excalidraw) with starter content. The
@@ -675,12 +730,7 @@ export function Workspace() {
     const trimmed = relativePath.trim()
     if (!trimmed) return
     const full = baseDir ? `${baseDir.replace(/\/+$/, '')}/${trimmed}` : trimmed
-    await api.saveDocument(workspaceId, { relativePath: full, content })
-    const docs = await api.listDocuments(workspaceId)
-    setDocuments(docs)
-    setFolders(await api.listFolders(workspaceId))
-    const created = docs.find((d) => d.relativePath === full)
-    if (created) void openDocument(created.id)
+    await createResource(full, content)
   }
 
   // Seed a default kanban config so the web renders the new `.board` as a board.
@@ -704,19 +754,18 @@ export function Workspace() {
       null,
       2,
     )
-    await api.saveDocument(workspaceId, { relativePath, content })
-    const docs = await api.listDocuments(workspaceId)
-    setDocuments(docs)
-    setFolders(await api.listFolders(workspaceId))
-    const created = docs.find((d) => d.relativePath === relativePath)
-    if (created) void openDocument(created.id)
+    await createResource(relativePath, content)
+  }
+
+  async function switchWorkspace(id: string) {
+    if (id !== workspaceId && await flushNote()) navigate(`/workspaces/${id}`)
   }
 
   async function createCloudWorkspace() {
-    if (!newWorkspaceName.trim()) return
+    if (!newWorkspaceName.trim() || !(await flushNote())) return
     const ws = await api.createWorkspace(newWorkspaceName.trim())
     setNewWorkspaceName('')
-    navigate(`/workspaces/${ws.id}`)
+    await switchWorkspace(ws.id)
   }
 
   async function reloadDocumentsAndTrash() {
@@ -956,31 +1005,7 @@ export function Workspace() {
     for (const f of files) void uploadImageFile(f)
   }, [canEditContent, uploadImageFile])
 
-  const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
-    if (!canEditContent) return
-    if (e.ctrlKey || e.metaKey) {
-      if (e.key === 's') {
-        e.preventDefault()
-        saveDocument()
-      }
-      if (e.key === 'b') {
-        e.preventDefault()
-        wrapSelection('**', '**', 'bold text')
-      }
-      if (e.key === 'i') {
-        e.preventDefault()
-        wrapSelection('_', '_', 'italic text')
-      }
-      if (e.key === 'k') {
-        e.preventDefault()
-        wrapSelection('[', '](url)', 'link text')
-      }
-      if (e.shiftKey && e.key === 'T') {
-        e.preventDefault()
-        insertOrEditTable()
-      }
-    }
-  }, [canEditContent, selectedDoc, docContent, documents, workspaceId])
+
 
   const handleContextMenu = useCallback((e: React.MouseEvent) => {
     e.preventDefault()
@@ -1047,11 +1072,63 @@ export function Workspace() {
     return 'editor-preview-grid view-mode-split'
   }
 
+  const inWorkspace = Boolean(workspaceId && workspace?.id === workspaceId && !loading && !expired && user && sameSession())
+  const scope = inWorkspace ? 'cloud:' + JSON.stringify([user, workspaceId]) : ''
+  const { names, degraded } = useNoteNames(quickOpen, scope, selectedBlob ? 'pdf:' + selectedBlob : selectedDoc,
+    async () => (await api.noteSnapshot(workspaceId!)).documents,
+    selectedDocument && isMarkdownDoc ? { relativePath: selectedDocument.relativePath, content: docContent } : undefined)
+  useEffect(() => setQuickOpen(false), [scope])
+  const liveCommands = useRef<PaletteItem[]>([])
+  useLayoutEffect(() => {
+    if (!inWorkspace || activeSection !== 'documents') { liveCommands.current = []; return }
+    const catalog = commandCatalog()
+    const editing = isMarkdownDoc && editorMode !== 'preview'
+    const edit = (id: keyof typeof catalog, run: () => void) => ({
+      ...catalog[id], run, disabled: !editing, detail: editing ? '' : t`Open a Markdown file in edit mode`,
+    })
+    liveCommands.current = [
+      { ...catalog['view.quickSwitcher'], run: () => setQuickOpen(true) },
+      ...(canEditContent ? [
+        { ...catalog['file.new'], run: createDocument },
+        { ...catalog['file.save'], run: () => { void saveDocument() }, disabled: !selectedDoc || !dirty || saving,
+          detail: saving ? t`Saving` : !dirty ? t`No unsaved changes` : '' },
+        edit('editor.bold', () => wrapSelection('**', '**', 'bold text')),
+        edit('editor.italic', () => wrapSelection('_', '_', 'italic text')),
+        edit('editor.link', () => wrapSelection('[', '](url)', 'link text')),
+        edit('editor.code', () => wrapSelection('`', '`', 'code')),
+        edit('insert.table', insertOrEditTable),
+        edit('insert.task', () => insertAtCursor('\n- [ ] Task\n')),
+      ] : []),
+    ]
+    return () => { liveCommands.current = [] }
+  })
+  // Keep a palette that is already open in sync with autosave, permission and
+  // document changes. Look up the live action even between renders.
+  useLayoutEffect(() => {
+    setWorkspaceCommands(liveCommands.current.map(item => ({
+      ...item, run: () => {
+        const action = liveCommands.current.find(current => current.id === item.id)
+        if (action && !action.disabled && sameSession()) action.run()
+      },
+    })))
+    return () => setWorkspaceCommands([])
+  }, [setWorkspaceCommands, scope, activeSection, canEditContent, isMarkdownDoc, editorMode,
+    selectedDoc, dirty, saving, i18n.locale])
+
   if (loading) return <div className="flex items-center justify-center py-20"><div className="h-6 w-6 animate-spin rounded-full border-2 border-brand border-t-transparent" /></div>
 
   return (
     <div className="grid h-full min-h-0 grid-rows-[minmax(0,1fr)_auto] overflow-hidden bg-[#f5f8f6]">
       <DraftNotice {...recovery} expired={expired} />
+      {inWorkspace && quickOpen && <QuickOpen {...quick} names={names} degraded={degraded} scope={scope}
+        items={[...documents, ...pdfBlobs.map(b => ({ id: 'pdf:' + b.relativePath, relativePath: b.relativePath }))]}
+        onClose={() => setQuickOpen(false)}
+        onOpen={item => {
+          if (!sameSession()) return
+          const opening = item.id.startsWith('pdf:') ? openBlob(item.relativePath) : openDocument(item.id)
+          void opening.catch(error => setStatusMessage(String(error)))
+        }}
+        onCreate={canEditContent ? path => { void createDocumentWeb(path, '') } : undefined} />}
       {workspace && (
         <WorkspaceSettingsDialog
           open={settingsOpen}
@@ -1130,6 +1207,7 @@ export function Workspace() {
                   newWorkspaceName={newWorkspaceName}
                   onNewWorkspaceNameChange={setNewWorkspaceName}
                   onCreateWorkspace={createCloudWorkspace}
+                  onSwitch={switchWorkspace}
                   onOpenSettings={() => {
                     setSettingsSection('general')
                     setSettingsOpen(true)
@@ -1145,6 +1223,10 @@ export function Workspace() {
                   >
                     <DocumentPlusIcon className="h-4 w-4" />
                     <span className="ml-1.5"><Trans>New Document</Trans></span>
+                  </button>
+                  <button className="sidebar-action" type="button" disabled={!inWorkspace}
+                    title={t`Quick open`} aria-label={t`Quick open`} onClick={() => setQuickOpen(true)}>
+                    <MagnifyingGlassIcon className="size-4" />
                   </button>
                 </div>
               </div>
@@ -1341,7 +1423,11 @@ export function Workspace() {
                     content={docContent}
                     editable={canEditContent}
                     onChange={(next) => { setDocContent(next); setDirty(true) }}
-                    onSave={(next) => { void saveDocument(next) }}
+                    onSave={(next) => {
+                      setDocContent(next)
+                      setDirty(true)
+                      void saveDocument(next)
+                    }}
                   />
                 </div>
               ) : (
@@ -1428,7 +1514,7 @@ export function Workspace() {
                     id="editor"
                     value={docContent}
                     onChange={canEditContent ? handleEditorInput : undefined}
-                    onKeyDown={e => { if (!applyListKey(e)) handleKeyDown(e) }}
+                    onKeyDown={e => { applyListKey(e) }}
                     onContextMenu={canEditContent ? handleContextMenu : undefined}
                     onPaste={canEditContent ? handlePaste : undefined}
                     onDrop={canEditContent ? handleImageDrop : undefined}
@@ -1549,10 +1635,7 @@ export function Workspace() {
                     <button
                       className="toolbar-button"
                       type="button"
-                      onClick={() => {
-                        const first = documents[0]
-                        if (first) openDocument(first.id)
-                      }}
+                      onClick={() => setQuickOpen(true)}
                     >
                       <Trans>Quick open</Trans>
                     </button>
@@ -1704,6 +1787,7 @@ function CloudWorkspaceSwitcher({
   newWorkspaceName,
   onNewWorkspaceNameChange,
   onCreateWorkspace,
+  onSwitch,
   onOpenSettings,
 }: {
   workspace: WorkspaceSummary | null
@@ -1712,6 +1796,7 @@ function CloudWorkspaceSwitcher({
   newWorkspaceName: string
   onNewWorkspaceNameChange: (value: string) => void
   onCreateWorkspace: () => void
+  onSwitch: (id: string) => void
   onOpenSettings: () => void
 }) {
   return (
@@ -1741,6 +1826,11 @@ function CloudWorkspaceSwitcher({
               <MenuItem key={ws.id}>
                 <Link
                   to={`/workspaces/${ws.id}`}
+                  onClick={event => {
+                    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return
+                    event.preventDefault()
+                    onSwitch(ws.id)
+                  }}
                   className={`flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm transition data-[focus]:bg-[#e8f6f2] ${ws.id === activeWorkspaceId ? 'bg-[#e8f6f2] font-semibold text-brand' : 'text-zinc-700'}`}
                 >
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-white text-xs font-semibold text-zinc-500 ring-1 ring-black/[0.04]">

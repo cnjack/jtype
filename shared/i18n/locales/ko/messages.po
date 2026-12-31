@@ -2127,3 +2127,139 @@ msgstr "할 일 변경 실행 취소"
 #: ../../../shared/components/FontOrder.tsx
 msgid "Up to 10 fonts"
 msgstr "글꼴은 최대 10개까지 추가할 수 있습니다"
+
+#: ../../../shared/components/PaletteModal.tsx
+msgid "Aliases unavailable. Search by filename."
+msgstr "별칭을 불러올 수 없습니다. 파일 이름으로 검색하세요."
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Bold selection"
+msgstr "선택 영역 굵게"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Build AI index"
+msgstr "AI 색인 만들기"
+
+#: ../../../shared/components/PaletteModal.tsx
+msgid "Create"
+msgstr "만들기"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Create new document"
+msgstr "새 문서 만들기"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Delete current entry"
+msgstr "현재 항목 삭제"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Export static site"
+msgstr "정적 사이트 내보내기"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Find in document"
+msgstr "문서에서 찾기"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Inline code"
+msgstr "인라인 코드"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Insert formula block"
+msgstr "수식 블록 삽입"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Insert link"
+msgstr "링크 삽입"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Insert Mermaid diagram"
+msgstr "Mermaid 다이어그램 삽입"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Insert or format table"
+msgstr "표 삽입 또는 서식 지정"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Insert task list"
+msgstr "할 일 목록 삽입"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Italic selection"
+msgstr "선택 영역 기울임꼴"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "New untitled document"
+msgstr "제목 없는 새 문서"
+
+#: ../../../shared/components/PaletteModal.tsx
+msgid "No matches"
+msgstr "검색 결과 없음"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Open Markdown file"
+msgstr "Markdown 파일 열기"
+
+#: ../../../shared/components/PaletteModal.tsx
+msgid "Open or create Document"
+msgstr "문서 열기 또는 만들기"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Open quick switcher"
+msgstr "빠른 열기"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Open vault folder"
+msgstr "보관함 폴더 열기"
+
+#: ../../../shared/components/PaletteModal.tsx
+msgid "Quick switcher"
+msgstr "빠른 열기"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Rename current entry"
+msgstr "현재 항목 이름 바꾸기"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Run publish checks"
+msgstr "게시 전 검사"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Save current file"
+msgstr "현재 파일 저장"
+
+#: ../../../shared/components/PaletteModal.tsx
+msgid "Searching aliases…"
+msgstr "별칭 찾는 중…"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Sync vault to cloud workspace"
+msgstr "보관함을 클라우드 작업 공간에 동기화"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Toggle document info"
+msgstr "문서 정보 표시 전환"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Toggle edit and preview"
+msgstr "편집 및 미리보기 분할 전환"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Toggle favorite"
+msgstr "즐겨찾기 전환"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Toggle focus mode"
+msgstr "집중 모드 전환"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Toggle preview mode"
+msgstr "미리보기 모드 전환"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Undo rename"
+msgstr "이름 변경 실행 취소"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Verify and repair cloud sync"
+msgstr "클라우드 동기화 확인 및 복구"

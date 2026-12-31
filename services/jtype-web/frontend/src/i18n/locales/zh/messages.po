@@ -2676,3 +2676,15 @@ msgstr "确认受影响的笔记"
 #: src/pages/Workspace.tsx
 msgid "Sync changes before renaming this note."
 msgstr "请先同步改动，再重命名这篇笔记。"
+
+#: src/pages/Workspace.tsx
+msgid "Invalid document name"
+msgstr "文档名称无效"
+
+#: src/pages/Workspace.tsx
+msgid "Open a Markdown file in edit mode"
+msgstr "请用编辑模式打开 Markdown 文件"
+
+#: src/pages/Workspace.tsx
+msgid "Saving"
+msgstr "正在保存"

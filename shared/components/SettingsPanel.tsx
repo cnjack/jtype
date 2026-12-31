@@ -15,7 +15,7 @@ import { formatAppVersion } from "../lib/version";
 
 export type PreferenceSection = "about" | "appearance" | "interface" | "editor" | "shortcuts";
 export type SettingsItem = { id: string; label: string; icon: ComponentType<{ className: string }> };
-export type Shortcut = { label: string; keys: string };
+export type Shortcut = { label: string; keys: string; aliases?: string[] };
 interface SettingsProps {
   fontDraft: FontDraft | null;
   onFontDraft: (draft: FontDraft | null) => void;
@@ -156,15 +156,13 @@ export function SettingsPanel(props: SettingsProps) {
   });
   const modified = temporary || prefs.uiZoom !== 100 || prefs.markdownZoom !== 100 || prefs.pdfZoom !== 100;
   const shortcutRows = [
-    { label: t`Open settings`, keys: "Mod+," },
-    { label: t`Open command palette`, keys: "Mod+Shift+P" },
     { label: t`Zoom in`, keys: "Mod++" },
     { label: t`Zoom out`, keys: "Mod+−" },
     { label: t`Reset zoom`, keys: "Mod+0" },
     ...(props.shortcuts ?? []),
-  ].map(({ label, keys }) => {
+  ].map(({ label, keys, aliases = [] }: Shortcut) => {
     const display = shortcutLabel(keys, props.platform);
-    return { name: label, keywords: display, control: <kbd className="rounded-md bg-stone-200/70 px-2 py-1 font-sans text-xs">{display}</kbd> };
+    return { name: label, keywords: [display, ...aliases].join(" "), control: <kbd className="rounded-md bg-stone-200/70 px-2 py-1 font-sans text-xs">{display}</kbd> };
   });
   const groups: Group[] = [
     { id: "about", title: t`About`, rows: [

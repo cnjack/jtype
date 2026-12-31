@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useCallback, useRef } from "react";
 import type { DocumentMove } from "@shared/lib/cloudRename";
 import { isMarkdownPath } from "@shared/lib/fileTypes";
@@ -701,7 +702,11 @@ export function useCloudSync() {
             moves.some(move => move.toRelativePath === cloudDoc.relativePath)) {
           throw new Error("Local file occupies the renamed path: " + cloudDoc.relativePath);
         }
-        // If no base exists (new file from cloud), apply it
+        // No common revision means neither copy can safely win. This can
+        // happen after an offline or rejected creation at the same path.
+        if (baseContent == null && localContent != null && localContent !== cloudDoc.content) {
+          throw new Error(t`Different local and cloud files share this name. Rename the local file before syncing.` + " " + cloudDoc.relativePath);
+        }
         if (baseContent == null) return true;
         // If local content matches the base, local hasn't changed → safe to overwrite with cloud
         if (localContent === baseContent) return true;
@@ -1221,23 +1226,19 @@ export function useCloudSync() {
       }
       if (repair.length === 0) return { inSync, repaired: 0, localEdits, orphans };
 
-      // 4. Repair: clear the stale/poisoned bases for the drifted paths so the
-      // dirty-filter treats them as fresh-from-cloud, then re-pull from just below
-      // the lowest drifted clock. Bases for OTHER (locally-edited) docs are kept,
-      // so the same pull cannot clobber genuine local edits. applyCloudDocuments
-      // (gate-fixed) writes the files and records correct bases off writtenPaths.
+      // Keep proof of the common revision until a replacement is actually
+      // written. Only missing files need the fresh-file path on this pull.
       const repairPaths = repair.map((r) => r.relativePath);
-      await tauri.deleteSyncBases(rootPath, repairPaths).catch(() => undefined);
       const basesForPull: Record<string, string> = { ...bases };
-      for (const p of repairPaths) delete basesForPull[p];
+      for (const path of repairPaths) if (!localHash.has(path)) delete basesForPull[path];
       const minClock = Math.min(...repair.map((r) => r.updatedClock));
-      await pullCloudWorkspace(binding, undefined, basesForPull, new Set(), {
+      const applied = await pullCloudWorkspace(binding, undefined, basesForPull, new Set(), {
         sinceClock: Math.max(0, minClock - 1),
         sinceTrashEventClock: Math.max(0, minClock - 1),
         reason: "reconcile-repair",
       });
-      console.warn("[reconcile] repaired drifted documents", { count: repair.length, paths: repairPaths });
-      return { inSync, repaired: repair.length, localEdits, orphans };
+      const repaired = repairPaths.filter(path => applied.documentPaths.includes(path)).length;
+      return { inSync, repaired, localEdits, orphans };
     } catch (error) {
       console.error("[reconcile] failed (non-critical):", error);
       return undefined;

@@ -1745,3 +1745,36 @@ msgstr "渲染后的文档将显示在此处。"
 #: src/components/layout/WelcomeScreen.tsx
 #~ msgid "移除 vault"
 #~ msgstr ""
+
+#: src/hooks/useFileSystem.ts
+msgid "Cloud request failed"
+msgstr "云端请求未成功"
+
+#: src/hooks/useCloudSync.ts
+msgid "Different local and cloud files share this name. Rename the local file "
+"before syncing."
+msgstr ""
+
+#: src/hooks/useFileSystem.ts
+msgid "Draft changed during save. Check the new file."
+msgstr "保存时草稿已更改，请检查新文件。"
+
+#: src/hooks/useCommands.ts
+msgid "No entry selected"
+msgstr "未选中文件"
+
+#: src/hooks/useCommands.ts
+msgid "No file open"
+msgstr "未打开文件"
+
+#: src/hooks/useCommands.ts
+msgid "Open a Markdown file"
+msgstr "请打开 Markdown 文件"
+
+#: src/hooks/useCommands.ts
+msgid "Open a vault first"
+msgstr "请先打开库"
+
+#: src/hooks/useCommands.ts
+msgid "Viewer access is read-only"
+msgstr "查看者仅可阅读"

@@ -2675,3 +2675,15 @@ msgstr "Review linked notes"
 #: src/pages/Workspace.tsx
 msgid "Sync changes before renaming this note."
 msgstr "Sync changes before renaming this note."
+
+#: src/pages/Workspace.tsx
+msgid "Invalid document name"
+msgstr "Invalid document name"
+
+#: src/pages/Workspace.tsx
+msgid "Open a Markdown file in edit mode"
+msgstr "Open a Markdown file in edit mode"
+
+#: src/pages/Workspace.tsx
+msgid "Saving"
+msgstr "Saving"

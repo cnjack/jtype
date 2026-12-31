@@ -169,7 +169,7 @@ export const api = {
     request<FolderListItem>(`/api/v1/workspaces/${workspaceId}/folders`, { method: 'POST', body: JSON.stringify({ relativePath }) }),
   deleteFolder: (workspaceId: string, folderId: string) =>
     request<void>(`/api/v1/workspaces/${workspaceId}/folders/${folderId}`, { method: 'DELETE' }),
-  renameSnapshot: (workspaceId: string) =>
+  noteSnapshot: (workspaceId: string) =>
     request<{ documents: CloudDocument[] }>(`/api/v1/workspaces/${workspaceId}/sync/pull`, {
       method: 'POST', body: JSON.stringify({ sinceClock: 0 }),
     }),

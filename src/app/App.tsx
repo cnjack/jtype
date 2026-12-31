@@ -166,17 +166,11 @@ function AppContent() {
   }, []);
 
   const handleAction = useCallback((action: string) => {
-    if (action === "quickSwitcher.create") {
-      const input = document.querySelector<HTMLInputElement>("#quick-switcher-input");
-      if (input) fs.createDocument(`${input.value || "untitled"}.md`);
-      dispatch({ type: "SET_QUICK_SWITCHER", open: false });
-      return;
-    }
     const cmd = findCommand(action);
     if (cmd && cmd.isEnabled()) {
       cmd.run();
     }
-  }, [findCommand, fs, dispatch]);
+  }, [findCommand]);
 
   useKeyboardShortcuts(handleAction);
   useDraftCloseGuard(fs.flushNote);

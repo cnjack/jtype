@@ -2676,3 +2676,15 @@ msgstr "参照元を確認"
 #: src/pages/Workspace.tsx
 msgid "Sync changes before renaming this note."
 msgstr "変更を同期してから、ノートの名前を変更してください。"
+
+#: src/pages/Workspace.tsx
+msgid "Invalid document name"
+msgstr "無効な文書名です"
+
+#: src/pages/Workspace.tsx
+msgid "Open a Markdown file in edit mode"
+msgstr "編集モードで Markdown を開いてください"
+
+#: src/pages/Workspace.tsx
+msgid "Saving"
+msgstr "保存中"

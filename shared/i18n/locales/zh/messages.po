@@ -2127,3 +2127,139 @@ msgstr "撤销任务修改"
 #: ../../../shared/components/FontOrder.tsx
 msgid "Up to 10 fonts"
 msgstr "最多添加 10 种字体"
+
+#: ../../../shared/components/PaletteModal.tsx
+msgid "Aliases unavailable. Search by filename."
+msgstr "暂时无法检索别名，请按文件名查找。"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Bold selection"
+msgstr "加粗所选文字"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Build AI index"
+msgstr "建立 AI 索引"
+
+#: ../../../shared/components/PaletteModal.tsx
+msgid "Create"
+msgstr "新建"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Create new document"
+msgstr "新建文档"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Delete current entry"
+msgstr "删除当前文件"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Export static site"
+msgstr "导出静态站点"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Find in document"
+msgstr "在文档中查找"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Inline code"
+msgstr "行内代码"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Insert formula block"
+msgstr "插入公式块"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Insert link"
+msgstr "插入链接"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Insert Mermaid diagram"
+msgstr "插入 Mermaid 图表"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Insert or format table"
+msgstr "插入或格式化表格"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Insert task list"
+msgstr "插入任务列表"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Italic selection"
+msgstr "将所选文字设为斜体"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "New untitled document"
+msgstr "新建无标题文档"
+
+#: ../../../shared/components/PaletteModal.tsx
+msgid "No matches"
+msgstr "没有匹配项"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Open Markdown file"
+msgstr "打开 Markdown 文件"
+
+#: ../../../shared/components/PaletteModal.tsx
+msgid "Open or create Document"
+msgstr "打开或新建文档"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Open quick switcher"
+msgstr "快速打开"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Open vault folder"
+msgstr "打开库文件夹"
+
+#: ../../../shared/components/PaletteModal.tsx
+msgid "Quick switcher"
+msgstr "快速打开"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Rename current entry"
+msgstr "重命名当前文件"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Run publish checks"
+msgstr "检查发布条件"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Save current file"
+msgstr "保存当前文件"
+
+#: ../../../shared/components/PaletteModal.tsx
+msgid "Searching aliases…"
+msgstr "正在查找别名…"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Sync vault to cloud workspace"
+msgstr "同步库到云工作区"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Toggle document info"
+msgstr "显示或隐藏文档信息"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Toggle edit and preview"
+msgstr "切换分栏编辑和预览"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Toggle favorite"
+msgstr "切换收藏"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Toggle focus mode"
+msgstr "切换专注模式"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Toggle preview mode"
+msgstr "切换预览模式"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Undo rename"
+msgstr "撤回重命名"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Verify and repair cloud sync"
+msgstr "检查并修复云同步"
