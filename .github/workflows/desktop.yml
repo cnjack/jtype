@@ -187,7 +187,7 @@ jobs:
             pnpm exec tauri build --target aarch64-apple-darwin --bundles ${{ matrix.bundles }}
             app=(src-tauri/target/aarch64-apple-darwin/release/bundle/macos/*.app)
             bin=$(plutil -extract CFBundleExecutable raw "${app[0]}/Contents/Info.plist")
-            lipo -verify_arch arm64 "${app[0]}/Contents/MacOS/$bin"
+            lipo "${app[0]}/Contents/MacOS/$bin" -verify_arch arm64
             codesign --verify --deep --strict "${app[0]}"
           else
             pnpm exec tauri build --bundles ${{ matrix.bundles }}

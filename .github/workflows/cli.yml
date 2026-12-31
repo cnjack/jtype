@@ -114,7 +114,7 @@ jobs:
 
       - name: Verify macOS architecture
         if: runner.os == 'macOS'
-        run: lipo -verify_arch ${{ matrix.target == 'aarch64-apple-darwin' && 'arm64' || 'x86_64' }} "${{ matrix.asset }}"
+        run: lipo "${{ matrix.asset }}" -verify_arch ${{ matrix.target == 'aarch64-apple-darwin' && 'arm64' || 'x86_64' }}
 
       - name: Upload to release
         shell: bash
