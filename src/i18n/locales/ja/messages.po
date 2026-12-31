@@ -97,6 +97,10 @@ msgstr "書いてプレビューできる Markdown ドキュメント"
 msgid "A new version is available"
 msgstr ""
 
+#: src/hooks/useFileSystem.ts
+msgid "A note already exists at this path."
+msgstr "この場所には同名のノートがあります。"
+
 #: src/components/modals/NewResourceDialog.tsx
 msgid "A text document you write and preview"
 msgstr "書いてプレビューできるテキストドキュメント"
@@ -839,6 +843,10 @@ msgstr "{0} 行目"
 msgid "Link - Ctrl+K"
 msgstr "リンク - Ctrl+K"
 
+#: src/hooks/useFileSystem.ts
+msgid "Links: {count} · Files: {files}"
+msgstr "{files} ファイル内のリンク {count} 件"
+
 #: src/components/editor/ResourceViewer.tsx
 msgid "Loading preview"
 msgstr "プレビューを読み込み中"
@@ -901,6 +909,10 @@ msgstr "Mermaid 図"
 #: src/components/modals/MoveFolderDialog.tsx
 msgid "Move"
 msgstr "移動"
+
+#: src/hooks/useFileSystem.ts
+msgid "Move or rename path"
+msgstr "パスを移動または変更"
 
 #: src/components/modals/MoveFolderDialog.tsx
 msgid "Move to Folder"
@@ -1286,6 +1298,10 @@ msgstr "お気に入りから削除しました。"
 msgid "Rename"
 msgstr "名前を変更"
 
+#: src/hooks/useFileSystem.ts
+msgid "Rename and update links"
+msgstr "名前を変更してリンクを更新"
+
 #: src/components/BoardView.tsx
 msgid "Rename column"
 msgstr "列の名前を変更"
@@ -1297,6 +1313,10 @@ msgstr "フォルダーを次の名前に変更："
 #: src/components/sidebar/Sidebar.tsx
 msgid "Rename to:"
 msgstr "次の名前に変更："
+
+#: src/hooks/useFileSystem.ts
+msgid "Renamed"
+msgstr "名前を変更しました"
 
 #: src/components/modals/DeviceAuthWaiting.tsx
 msgid "Reopen browser"
@@ -1337,6 +1357,10 @@ msgstr "復元をキューに入れました。次のプッシュ時に同期さ
 #: src/components/layout/UpdateBanner.tsx
 msgid "Retry"
 msgstr ""
+
+#: src/hooks/useFileSystem.ts
+msgid "Review linked notes"
+msgstr "参照元を確認"
 
 #: src/components/DesktopSettings.tsx
 #: src/components/editor/EditorShell.tsx
@@ -1562,6 +1586,11 @@ msgstr "ゴミ箱"
 #: src/components/modals/CommandPalette.tsx
 msgid "Unavailable"
 msgstr "利用不可"
+
+#: src/app/App.tsx
+#: src/hooks/useCommands.ts
+msgid "Undo rename"
+msgstr "名前の変更を元に戻す"
 
 #: src/components/modals/AccountDialog.tsx
 msgid "Uninstall jtype CLI"

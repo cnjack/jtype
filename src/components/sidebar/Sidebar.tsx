@@ -5,6 +5,7 @@ import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useAppDispatch, useAppState } from "../../app/AppState";
 import { useFileSystem } from "../../hooks";
+import { relativePathFromWorkspace } from "../../lib/utils";
 import { markdownNodes } from "../../lib/utils";
 import { tauri } from "../../lib/tauri";
 import { appStorage } from "../../lib/storage";
@@ -291,7 +292,7 @@ function ExplorerPanel() {
         }
         await fs.moveFolder(sourceRelativePath, destPath);
       } else {
-        await fs.renameEntry(sourceRelativePath, destPath, false);
+        await fs.renameEntry(sourceRelativePath, destPath);
       }
     } catch (error) {
       dispatch({ type: "SET_STATUS", message: String(error) });
@@ -624,12 +625,12 @@ function ExplorerPanel() {
                   type="button"
                   className="context-menu-button"
                   onClick={async () => {
-                    const newName = await prompt(t`Rename to:`, contextMenu.node.name);
+                    const newName = await prompt(t`Rename to:`, contextMenu.node.name.replace(/\.(md|markdown|mdown|mkd)$/i, ""));
                     if (newName && newName !== contextMenu.node.name && state.workspace) {
                       const parentPath = contextMenu.node.relativePath.split("/").slice(0, -1).join("/");
                       const newRelative = parentPath ? `${parentPath}/${newName.trim()}` : newName.trim();
                       try {
-                        await fs.renameEntry(contextMenu.node.relativePath, newRelative, true);
+                        await fs.renameEntry(contextMenu.node.relativePath, newRelative);
                       } catch (error) {
                         dispatch({ type: "SET_STATUS", message: String(error) });
                       }
@@ -884,7 +885,7 @@ function readFavorites(rootPath?: string): FileTreeNode[] {
   const paths: string[] = appStorage.get(`favorites:${rootPath ?? "global"}`, []);
   return paths.map((p: string) => {
     const name = p.split(/[\\/]/).pop() ?? p;
-    return { name, path: p, relativePath: name, kind: "markdown" as EntryKind, children: [] };
+    return { name, path: p, relativePath: rootPath ? relativePathFromWorkspace(p, rootPath) : name, kind: "markdown" as EntryKind, children: [] };
   });
 }
 

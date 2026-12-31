@@ -57,3 +57,9 @@ Standard Markdown links work too, for anything outside the vault:
 - The basics of the editor: [Writing Markdown](/help/c/vault-editing/writing-markdown).
 - What a vault actually is: [How vaults work](/help/c/vault-editing/how-vaults-work).
 - Take a vault to other devices: [Push, pull, sync](/help/c/sync-workspaces/push-pull-sync).
+
+## Rename a linked note
+
+In a desktop vault, right-click a Markdown note and select **Rename**. Type the new name without its extension. Check the affected files and link count before confirming. Cancel leaves all files unchanged. The status bar offers **Undo rename** for the last note rename in this session. If a target already exists or a file has changed outside JType, check the files before trying again.
+
+Desktop and Web previews recognize links such as `[[projects/Launch#Timeline|Dates]]` and `[Dates](projects/Launch.md#Timeline)`. Use the full vault path in a wiki link when several notes share a name. Automatic link updates apply to local Markdown renames. They skip unresolved targets, frontmatter and code examples. Check other devices after syncing a renamed note.

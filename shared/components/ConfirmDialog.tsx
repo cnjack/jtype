@@ -33,7 +33,7 @@ export function ConfirmDialog({
             <ExclamationTriangleIcon className={`h-5 w-5 ${danger ? "text-red-600" : "text-amber-500"}`} />
             {title}
           </DialogTitle>
-          <p className="mt-3 text-sm text-stone-600 whitespace-pre-line">{message}</p>
+          <p className="mt-3 max-h-[50vh] overflow-auto break-words text-sm text-stone-600 whitespace-pre-line">{message}</p>
           <div className="mt-4 flex justify-end gap-2">
             <button
               type="button"

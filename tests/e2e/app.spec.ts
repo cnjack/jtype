@@ -291,7 +291,21 @@ test.beforeEach(async ({ page }) => {
             });
             return workspaceSnapshot();
           }
-          if (cmd === "rename_workspace_entry") return workspaceSnapshot();
+          if (cmd === "rename_workspace_entry") {
+            const from = String(args.fromRelativePath);
+            const to = String(args.toRelativePath);
+            const oldPath = "C:/workspace/" + from;
+            const nextPath = "C:/workspace/" + to;
+            const edits = args.edits as Array<{relativePath: string; before: string; after: string}>;
+            if (files[nextPath] !== undefined || files[oldPath] === undefined) throw new Error("collision");
+            for (const e of edits) if (files["C:/workspace/" + e.relativePath] !== e.before) throw new Error("stale");
+            for (const e of edits) files["C:/workspace/" + e.relativePath] = e.after;
+            files[nextPath] = files[oldPath];
+            delete files[oldPath];
+            const node = workspace.entries.find(n => n.relativePath === from);
+            if (node) Object.assign(node, { name: to, relativePath: to, path: nextPath });
+            return workspaceSnapshot();
+          }
           if (cmd === "delete_workspace_entry") return workspaceSnapshot();
           if (cmd === "trash_workspace_entry") {
             const relativePath = String(args.relativePath);
@@ -1701,4 +1715,49 @@ test("named Markdown recovers from a reload before idle and preserves a divergen
   await expect(page.getByRole("dialog").getByRole("textbox")).toHaveValue("stale draft");
   await expect(editor).toHaveValue(/Setup/);
   await page.screenshot({ path: test.info().outputPath("desktop-recovery.png") });
+});
+
+test("vault rename previews five links, preserves code and favorites and supports guarded undo", async ({ page }) => {
+  await openWorkspace(page);
+  const sample = "[[intro]]\n[[intro.md]]\n[[intro|账本]]\n[[intro#Batches]]\n[费用](../intro.md)\n`[[intro.md]]`";
+  await page.evaluate(body => { window.__E2E_FS__["C:/workspace/guides/setup.md"] = body; }, sample);
+  const tree = page.locator("#workspace-sidebar");
+  const note = tree.getByRole("button", { name: "intro.md", exact: true });
+  await note.click();
+  await page.getByRole("button", { name: "Add to favorites" }).click();
+  const rename = async () => {
+    await note.click({ button: "right" });
+    await page.getByRole("button", { name: "Rename", exact: true }).click();
+    const name = page.getByRole("dialog").locator("input");
+    await expect(name).toHaveValue("intro");
+    await name.fill("Finance");
+    await name.press("Enter");
+    await expect(page.getByText(/Links: 5 · Files: 1/)).toBeVisible();
+  };
+  await rename();
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(note).toBeVisible();
+  await rename();
+  await page.screenshot({ path: test.info().outputPath("rename-impact.png") });
+  await page.getByRole("button", { name: "Rename and update links" }).click();
+  await expect(page.locator("#favorite-list")).toContainText("Finance.md");
+  expect(await page.evaluate(() => localStorage.getItem("jtype.recent"))).toContain("Finance.md");
+  await page.keyboard.press("Control+o");
+  await page.locator("#quick-results").getByRole("button", { name: /setup\.md/ }).click();
+  await expect(page.locator("#editor")).toHaveValue(sample.replaceAll("intro","Finance").replace("`[[Finance.md]]`", "`[[intro.md]]`"));
+  await expect(page.locator("#preview [data-wikilink]")).toHaveCount(4);
+  const references = page.locator("#preview [data-wikilink], #preview a");
+  await expect(references).toHaveCount(5);
+  for (let index = 0; index < 5; index++) {
+    if (index) {
+      await page.keyboard.press("Control+o");
+      await page.locator("#quick-results").getByRole("button", { name: /setup\.md/ }).click();
+      await expect(references).toHaveCount(5);
+    }
+    await references.nth(index).click();
+    await expect(page.locator("#editor")).toHaveValue(/Hello from workspace/);
+  }
+  await page.getByRole("button", { name: "Undo rename" }).click();
+  await expect(page.locator("#favorite-list")).toContainText("intro.md");
+  expect(await page.evaluate(() => window.__E2E_FS__["C:/workspace/guides/setup.md"])).toBe(sample);
 });

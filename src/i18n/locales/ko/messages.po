@@ -97,6 +97,10 @@ msgstr "작성하고 미리 볼 수 있는 Markdown 문서"
 msgid "A new version is available"
 msgstr ""
 
+#: src/hooks/useFileSystem.ts
+msgid "A note already exists at this path."
+msgstr "이미 같은 경로에 노트가 있습니다."
+
 #: src/components/modals/NewResourceDialog.tsx
 msgid "A text document you write and preview"
 msgstr "작성하고 미리 볼 수 있는 텍스트 문서"
@@ -839,6 +843,10 @@ msgstr "{0}번째 줄"
 msgid "Link - Ctrl+K"
 msgstr "링크 - Ctrl+K"
 
+#: src/hooks/useFileSystem.ts
+msgid "Links: {count} · Files: {files}"
+msgstr "파일 {files}개에 링크 {count}개"
+
 #: src/components/editor/ResourceViewer.tsx
 msgid "Loading preview"
 msgstr "미리보기 불러오는 중"
@@ -901,6 +909,10 @@ msgstr "Mermaid 다이어그램"
 #: src/components/modals/MoveFolderDialog.tsx
 msgid "Move"
 msgstr "이동"
+
+#: src/hooks/useFileSystem.ts
+msgid "Move or rename path"
+msgstr "경로 이동 또는 이름 변경"
 
 #: src/components/modals/MoveFolderDialog.tsx
 msgid "Move to Folder"
@@ -1286,6 +1298,10 @@ msgstr "즐겨찾기에서 제거되었습니다."
 msgid "Rename"
 msgstr "이름 변경"
 
+#: src/hooks/useFileSystem.ts
+msgid "Rename and update links"
+msgstr "이름 변경 및 링크 업데이트"
+
 #: src/components/BoardView.tsx
 msgid "Rename column"
 msgstr "열 이름 변경"
@@ -1297,6 +1313,10 @@ msgstr "폴더 이름 변경:"
 #: src/components/sidebar/Sidebar.tsx
 msgid "Rename to:"
 msgstr "이름 변경:"
+
+#: src/hooks/useFileSystem.ts
+msgid "Renamed"
+msgstr "이름 변경됨"
 
 #: src/components/modals/DeviceAuthWaiting.tsx
 msgid "Reopen browser"
@@ -1337,6 +1357,10 @@ msgstr "복원이 대기 중입니다. 다음 푸시 시 동기화됩니다."
 #: src/components/layout/UpdateBanner.tsx
 msgid "Retry"
 msgstr ""
+
+#: src/hooks/useFileSystem.ts
+msgid "Review linked notes"
+msgstr "연결된 노트 확인"
 
 #: src/components/DesktopSettings.tsx
 #: src/components/editor/EditorShell.tsx
@@ -1562,6 +1586,11 @@ msgstr "휴지통"
 #: src/components/modals/CommandPalette.tsx
 msgid "Unavailable"
 msgstr "사용 불가"
+
+#: src/app/App.tsx
+#: src/hooks/useCommands.ts
+msgid "Undo rename"
+msgstr "이름 변경 실행 취소"
 
 #: src/components/modals/AccountDialog.tsx
 msgid "Uninstall jtype CLI"

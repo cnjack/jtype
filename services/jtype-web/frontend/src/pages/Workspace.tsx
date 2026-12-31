@@ -6,6 +6,7 @@ import { useEffect, useState, useRef, useCallback, useMemo, memo, lazy, Suspense
 import { Menu, MenuButton, MenuItems, MenuItem, Dialog, DialogPanel } from '@headlessui/react'
 import { Link, useLocation, useNavigate, useOutletContext, useParams, useSearchParams } from 'react-router-dom'
 import { api, getStoredToken, getStoredUsername, setSessionId, type WorkspaceSummary, type DocumentListItem, type FolderListItem, type DomainResponse, type TrashItem, type MemberInfo, type InviteListItem, type InviteResponse, type PublishStatusResponse, type BlobManifestEntry } from '../api'
+import { linkParts, matchNotePaths, revealHeading } from '@shared/lib/noteLinks'
 import { renderToContainer } from '@shared/lib/markdown'
 import { DraftNotice } from '@shared/components/DraftNotice'
 import { useNoteDraft } from '@shared/hooks/useNoteDraft'
@@ -199,6 +200,7 @@ export function Workspace() {
   const importInputRef = useRef<HTMLInputElement>(null)
   const [editorNotice, setEditorNotice] = useState('')
   const previewRef = useRef<HTMLElement>(null)
+  const jump = useRef<{ id: string; fragment: string } | null>(null)
   const isSyncingScroll = useRef(false)
 
   useEffect(() => {
@@ -278,10 +280,15 @@ export function Workspace() {
     const container = previewRef.current
     const content = docContent
     const timer = setTimeout(() => {
-      void renderToContainer(content, container)
+      void renderToContainer(content, container).then(() => {
+        if (jump.current?.id === selectedDoc && jump.current) {
+          revealHeading(container, jump.current.fragment)
+          jump.current = null
+        }
+      })
     }, 120)
     return () => clearTimeout(timer)
-  }, [docContent, editorMode])
+  }, [selectedDoc, docContent, editorMode])
 
   useEffect(() => {
     if (!wsSubscribe || !workspace?.id) return
@@ -1359,6 +1366,22 @@ export function Workspace() {
                   )}
                   <article
                     ref={previewRef}
+                    onClick={event => {
+                      const el = event.target as HTMLElement
+                      const wiki = el.closest('[data-wikilink]')
+                      const target = wiki?.getAttribute('data-wikilink') ?? el.closest('a[href]')?.getAttribute('href')
+                      if (!target || !selectedDocument || (!wiki && /^(?:[a-z][\w+.-]*:|\/\/)/i.test(target))) return
+                      event.preventDefault()
+                      const paths = documents.filter(doc => isMarkdownPath(doc.relativePath)).map(doc => doc.relativePath)
+                      const matches = matchNotePaths(target, selectedDocument.relativePath, paths, !!wiki)
+                      const doc = matches.length === 1 && documents.find(d => d.relativePath === matches[0])
+                      const { fragment } = linkParts(target)
+                      if (doc && doc.id === selectedDoc) revealHeading(event.currentTarget, fragment)
+                      else if (doc) {
+                        jump.current = fragment ? { id: doc.id, fragment } : null
+                        void openDocument(doc.id)
+                      } else setStatusMessage(matches.length ? matches.join(' · ') : target)
+                    }}
                     className="preview empty min-h-0 overflow-y-auto overflow-x-hidden bg-[#f8fbf9] p-10"
                     style={{ position: 'relative', zIndex: 1 }}
                   >

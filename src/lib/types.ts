@@ -268,6 +268,13 @@ export type TrashItem = {
 
 export type SyncStatus = "idle" | "syncing" | "conflict" | "offline";
 
+export type NoteRename = {
+  root: string;
+  from: string;
+  to: string;
+  edits: { relativePath: string; before: string; after: string; count: number }[];
+};
+
 export type RecentItem = {
   kind: "file" | "workspace";
   name: string;

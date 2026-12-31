@@ -89,6 +89,13 @@ export function useCommands(fs: ReturnType<typeof import("./useFileSystem").useF
       run: () => fs.renameCurrentEntry(),
     },
     {
+      id: "file.undoRename",
+      title: t`Undo rename`,
+      scope: ["file"],
+      isEnabled: () => Boolean(state.lastRename && state.workspace?.rootPath === state.lastRename.root) && !isCloudViewer,
+      run: () => fs.undoRename(),
+    },
+    {
       id: "file.delete",
       title: "Delete current entry",
       scope: ["file"],

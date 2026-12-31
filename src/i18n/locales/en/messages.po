@@ -97,6 +97,10 @@ msgstr "A Markdown document you write and preview"
 msgid "A new version is available"
 msgstr "A new version is available"
 
+#: src/hooks/useFileSystem.ts
+msgid "A note already exists at this path."
+msgstr "A note already exists at this path."
+
 #: src/components/modals/NewResourceDialog.tsx
 msgid "A text document you write and preview"
 msgstr "A text document you write and preview"
@@ -877,6 +881,10 @@ msgstr "line {0}"
 msgid "Link - Ctrl+K"
 msgstr "Link - Ctrl+K"
 
+#: src/hooks/useFileSystem.ts
+msgid "Links: {count} · Files: {files}"
+msgstr "Links: {count} · Files: {files}"
+
 #: src/components/editor/ResourceViewer.tsx
 msgid "Loading preview"
 msgstr "Loading preview"
@@ -940,6 +948,10 @@ msgstr "Mermaid diagram"
 #: src/components/modals/MoveFolderDialog.tsx
 msgid "Move"
 msgstr "Move"
+
+#: src/hooks/useFileSystem.ts
+msgid "Move or rename path"
+msgstr "Move or rename path"
 
 #: src/components/modals/MoveFolderDialog.tsx
 msgid "Move to Folder"
@@ -1341,6 +1353,10 @@ msgstr "Removed from favorites."
 msgid "Rename"
 msgstr "Rename"
 
+#: src/hooks/useFileSystem.ts
+msgid "Rename and update links"
+msgstr "Rename and update links"
+
 #: src/components/BoardView.tsx
 msgid "Rename column"
 msgstr "Rename column"
@@ -1352,6 +1368,10 @@ msgstr "Rename folder to:"
 #: src/components/sidebar/Sidebar.tsx
 msgid "Rename to:"
 msgstr "Rename to:"
+
+#: src/hooks/useFileSystem.ts
+msgid "Renamed"
+msgstr "Renamed"
 
 #: src/components/modals/DeviceAuthWaiting.tsx
 msgid "Reopen browser"
@@ -1392,6 +1412,10 @@ msgstr "Restore queued. Will sync on next push."
 #: src/components/layout/UpdateBanner.tsx
 msgid "Retry"
 msgstr "Retry"
+
+#: src/hooks/useFileSystem.ts
+msgid "Review linked notes"
+msgstr "Review linked notes"
 
 #: src/components/DesktopSettings.tsx
 #: src/components/editor/EditorShell.tsx
@@ -1635,6 +1659,11 @@ msgstr "Trash"
 #: src/components/modals/CommandPalette.tsx
 msgid "Unavailable"
 msgstr "Unavailable"
+
+#: src/app/App.tsx
+#: src/hooks/useCommands.ts
+msgid "Undo rename"
+msgstr "Undo rename"
 
 #: src/components/modals/AccountDialog.tsx
 msgid "Uninstall jtype CLI"

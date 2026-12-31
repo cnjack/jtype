@@ -11,7 +11,9 @@ import { basename, isMarkdownPath, relativePathFromWorkspace, normalizePath } fr
 import { isEditableResourcePath, isDiagramTextPath, isViewableAssetPath } from "@shared/lib/fileTypes";
 import { writeFrontmatter, titleFromMarkdown } from "@shared/lib/frontmatter";
 import type { RecentItem, FileTreeNode, BoardConfig } from "../lib/types";
-import { markdownNodes, extractMarkdownLinks } from "../lib/utils";
+import { markdownNodes } from "../lib/utils";
+import { keepNoteExtension, rewriteNoteLinks } from "@shared/lib/noteLinks";
+import type { NoteRename } from "../lib/types";
 import { appStorage } from "../lib/storage";
 import type { AICommandProposal } from "../lib/aiCommands";
 
@@ -531,54 +533,82 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
     }
   }, [dispatch, isCloudViewer, state.workspace, openDiagramFile]);
 
-  const renameEntry = useCallback(async (fromRelativePath: string, toRelativePath: string, updateLinks: boolean) => {
-    if (!(await flushNote())) return;
-    if (!state.workspace) return;
-    if (isCloudViewer) {
-      dispatch({ type: "SET_STATUS", message: "Viewer access is read-only." });
-      return;
+  const applyRename = useCallback(async (plan: NoteRename, undo: boolean) => {
+    const { root, from, to, edits } = plan;
+    const before = latest.current;
+    if (before.workspace?.rootPath !== root || isCloudViewer || before.isDirty) return;
+    const workspace = await tauri.renameEntry(root, from, to, edits);
+    const oldPath = normalizePath(root + "/" + from);
+    const newPath = root + "/" + to;
+    const favoritesKey = "favorites:" + root;
+    const favorites = appStorage.get<string[]>(favoritesKey, []);
+    appStorage.set(favoritesKey, [...new Set(favorites.map(path => normalizePath(path) === oldPath ? newPath : path))]);
+    appStorage.set("recent", readRecentItems().map(item => normalizePath(item.path) === oldPath
+      ? { ...item, path: newPath, name: basename(newPath) } : item));
+    if (latest.current.workspace?.rootPath !== root) return;
+    dispatch({ type: "UPDATE_WORKSPACE", workspace });
+    dispatch({ type: "RENAME_COMPLETED", plan, undo });
+    dispatch({ type: "SET_STATUS", message: t`Renamed` + " " + from + " → " + to });
+    window.dispatchEvent(new CustomEvent("jtype:vault-folder-changed"));
+  }, [dispatch, isCloudViewer]);
+
+  const undoRename = useCallback(async () => {
+    if (!state.lastRename || isCloudViewer || !(await flushNote())) return;
+    const { root, from, to, edits } = state.lastRename;
+    if (root !== latest.current.workspace?.rootPath) return;
+    try {
+      await applyRename({ root, from: to, to: from, edits: edits.map(e => ({
+        ...e, relativePath: e.relativePath === from ? to : e.relativePath, before: e.after, after: e.before,
+      })) }, true);
+    } catch (error) {
+      dispatch({ type: "SET_STATUS", message: String(error) });
     }
+  }, [state.lastRename, isCloudViewer, flushNote, applyRename, dispatch]);
+
+  const renameEntry = useCallback(async (from: string, requested: string) => {
+    if (!state.workspace || isCloudViewer || !(await flushNote())) return;
+    const root = state.workspace.rootPath;
+    if (!requested.trim()) return;
+    const to = keepNoteExtension(from, requested.trim());
+    if (to === from) return;
     try {
       dispatch({ type: "SET_LOADING", isLoading: true });
-      const impacted = updateLinks ? await findLinkImpacts(fromRelativePath) : [];
-      const workspace = await tauri.renameEntry(state.workspace.rootPath, fromRelativePath, toRelativePath);
-      dispatch({ type: "UPDATE_WORKSPACE", workspace });
-      if (updateLinks) await updateLinksAfterRename(impacted, fromRelativePath, toRelativePath);
-      if (fromRelativePath !== latest.current.currentRelativePath) {
-        dispatch({ type: "SET_STATUS", message: `Renamed entry to ${toRelativePath}.` });
-      } else if (isMarkdownPath(toRelativePath)) {
-        await openMarkdownFile(`${workspace.rootPath}/${toRelativePath}`, toRelativePath);
-      } else if (isDiagramTextPath(toRelativePath)) {
-        // Re-point the editor at the renamed diagram so saves don't target the old path.
-        await openDiagramFile(`${workspace.rootPath}/${toRelativePath}`, toRelativePath);
-      } else {
-        dispatch({ type: "SET_STATUS", message: `Renamed entry to ${toRelativePath}.` });
+      const edits: NoteRename["edits"] = [];
+      if (isMarkdownPath(from)) {
+        const nodes = markdownNodes(state.workspace.entries);
+        const paths = nodes.map(n => n.relativePath);
+        if (paths.includes(to)) throw new Error(t`A note already exists at this path.`);
+        for (const node of nodes) {
+          const before = await tauri.readFile(node.path);
+          const { content, count } = rewriteNoteLinks(before, node.relativePath, from, to, paths);
+          if (count || node.relativePath === from) edits.push({ relativePath: node.relativePath, before, after: content, count });
+        }
+        if (!edits.some(e => e.relativePath === from)) throw new Error(t`File changed on disk`);
+        const linked = edits.filter(e => e.count > 0);
+        if (linked.length) {
+          const count = linked.reduce((sum, e) => sum + e.count, 0);
+          const files = linked.length;
+          const list = linked.map(e => e.relativePath + "  ·  " + e.count).join("\n");
+          const ok = await confirm(from + " → " + to + "\n\n" + t`Links: ${count} · Files: ${files}` + "\n" + list, {
+            title: t`Review linked notes`, confirmLabel: t`Rename and update links`,
+          });
+          if (!ok) return;
+        }
       }
-      window.dispatchEvent(new CustomEvent("jtype:vault-folder-changed"));
-      // Cloud hook: notify rename so web clients see the move immediately
-      cloudRest("/documents/rename", "POST", { fromRelativePath, toRelativePath });
+      await applyRename({ root, from, to, edits }, false);
     } catch (error) {
       dispatch({ type: "SET_STATUS", message: String(error) });
     } finally {
       dispatch({ type: "SET_LOADING", isLoading: false });
     }
-  }, [dispatch, isCloudViewer, state.workspace, openMarkdownFile, openDiagramFile, getCloudContext, cloudRest]);
+  }, [dispatch, state.workspace, isCloudViewer, flushNote, applyRename, confirm]);
 
   const renameCurrentEntry = useCallback(async () => {
     if (!state.workspace || !state.currentRelativePath) return;
-    const fromRelativePath = state.currentRelativePath;
-    const nextPath = (await prompt("Move or rename path", fromRelativePath))?.trim();
-    if (!nextPath || nextPath === fromRelativePath) return;
-    const impacted = await findLinkImpacts(fromRelativePath);
-    let updateLinks = false;
-    if (impacted.length > 0) {
-      updateLinks = await confirm(
-        `Rename impact:\n\n${impacted.length} Markdown file(s) link to ${fromRelativePath}.\n\nChoose OK to rename and update links, or Cancel to rename only.`,
-        { title: "Rename impact" }
-      );
-    }
-    await renameEntry(fromRelativePath, nextPath, updateLinks);
-  }, [dispatch, state.workspace, state.currentRelativePath, renameEntry, prompt]);
+    const from = state.currentRelativePath;
+    const next = (await prompt(t`Move or rename path`, from))?.trim();
+    if (next && next !== from) await renameEntry(from, next);
+  }, [state.workspace, state.currentRelativePath, renameEntry, prompt]);
 
   const deleteEntry = useCallback(async (relativePath: string) => {
     if (!(await flushNote())) return;
@@ -841,47 +871,6 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
     dispatch({ type: "SET_INSPECTOR", tab: "ai" });
   }, [dispatch, state.currentPath, state.currentKind, state.editorContent, state.currentRelativePath]);
 
-  const findLinkImpacts = useCallback(async (targetRelativePath: string) => {
-    if (!state.workspace) return [];
-    const targetName = basename(targetRelativePath);
-    const impacts: Array<{ relativePath: string; path: string; line: number; content: string }> = [];
-    for (const node of markdownNodes(state.workspace.entries)) {
-      try {
-        const content = await tauri.readFile(node.path);
-        const links = extractMarkdownLinks(content);
-        for (const link of links) {
-          if (normalizePath(link.target) === normalizePath(targetRelativePath) || basename(link.target) === targetName) {
-            impacts.push({ relativePath: node.relativePath, path: node.path, line: link.line, content });
-          }
-        }
-      } catch { /* ignore unreadable files */ }
-    }
-    return impacts;
-  }, [state.workspace, state.currentPath, state.editorContent]);
-
-  const updateLinksAfterRename = useCallback(async (
-    impacts: Array<{ relativePath: string; path: string; content: string }>,
-    fromRelativePath: string,
-    toRelativePath: string
-  ) => {
-    const fromName = basename(fromRelativePath);
-    const toName = basename(toRelativePath);
-    const seen = new Set<string>();
-    for (const impact of impacts) {
-      if (seen.has(impact.path)) continue;
-      seen.add(impact.path);
-      const before = impact.content;
-      const after = before
-        .split(`](${fromRelativePath})`).join(`](${toRelativePath})`)
-        .split(`](${fromName})`).join(`](${toName})`)
-        .split(`[[${fromRelativePath}]]`).join(`[[${toRelativePath}]]`)
-        .split(`[[${fromName}]]`).join(`[[${toName}]]`);
-      if (after !== before) {
-        if (await tauri.writeFile(impact.path, after, before) === false) throw new Error(`File changed on disk: ${impact.relativePath}`);
-      }
-    }
-  }, []);
-
   /**
    * Copy externally-dropped files/folders into the current vault and reveal the
    * first one that has a viewer. The drop target is the selected folder, else
@@ -1135,6 +1124,7 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
     moveFolder,
     deleteFolder,
     renameEntry,
+    undoRename,
     removeRecentItem,
     removeVaultFromList,
   };

@@ -439,6 +439,9 @@ function mockApi(page: Page, options: { emptyWorkspaces?: boolean; workspaceRole
     }
     if (url.match(/\/api\/v1\/workspaces\/[^/]+\/documents\/[^/]+$/) && method === "GET") {
       const docId = url.split("/").pop();
+      if (docId === "doc-2") {
+        return route.fulfill({ json: { relativePath: "guides/setup.md", title: "Setup Guide", content: "# Setup Guide", contentHash: "def" } });
+      }
       if (docId === "doc-board") {
         return route.fulfill({
           status: 200,
@@ -1387,4 +1390,16 @@ test("cold deep link recovers the pending body and a delayed reconnect preserves
   resume();
   expect((await undo).postDataJSON()).toMatchObject({ content: original, baseContentHash: "new123", baseContent: "B-offline" });
   await expect(editor).toHaveValue(original);
+});
+
+test("Web preview follows aliased Wiki links, ignores code examples and saves before navigation", async ({ page }) => {
+  await mockApi(page);
+  await loginAs(page);
+  await page.goto("/workspaces/ws-1");
+  await page.getByRole("button", { name: "intro.md", exact: true }).click();
+  await page.locator("#editor").fill("[[guides/setup#Setup Guide|Open guide]]\n\n`[[intro.md]]`");
+  await expect(page.locator("article.preview [data-wikilink]")).toHaveCount(1);
+  await page.screenshot({ path: test.info().outputPath("web-links.png") });
+  await page.locator("article.preview").getByText("Open guide").click();
+  await expect(page.locator("#editor")).toHaveValue("# Setup Guide");
 });
