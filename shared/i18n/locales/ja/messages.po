@@ -2368,3 +2368,52 @@ msgstr "絞り込みを試す"
 #: ../../../shared/components/VaultSearch.tsx
 msgid "View existing notes"
 msgstr "既存のノートからビューを作成"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "All files"
+msgstr "すべてのファイル"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "Backlinks"
+msgstr "バックリンク"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "Choose a link destination"
+msgstr "リンク先を選択"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "Close graph"
+msgstr "グラフを閉じる"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "Depth"
+msgstr "深さ"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "Filter paths"
+msgstr "パスを絞り込む"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "Include tags"
+msgstr "タグを表示"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "Link suggestions"
+msgstr "リンク候補"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "Linked notes"
+msgstr "関連ノート"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "Local graph"
+msgstr "ローカルグラフ"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "No linked notes yet"
+msgstr "関連ノートはまだありません"
+
+#: ../../../shared/components/NoteRelations.tsx
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Note graph"
+msgstr "ノートグラフ"

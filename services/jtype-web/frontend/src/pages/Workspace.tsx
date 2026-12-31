@@ -31,6 +31,7 @@ import { useTaskEditing } from "@shared/hooks/useTaskEditing";
 import { UndoTask } from "@shared/components/UndoTask";
 import { useOfflineSync } from '../hooks/useOfflineSync'
 import { ConflictResolver } from '../components/ConflictResolver'
+import { ChooseNote, WikiSuggestions } from '@shared/components/NoteRelations'
 import { useVaultSearch } from '@shared/hooks/useVaultSearch'
 import { SearchButton, SearchPanel, SavedViews } from '@shared/components/VaultSearch'
 import { NewResourceDialog } from '../components/NewResourceDialog'
@@ -574,17 +575,23 @@ export function Workspace() {
     [blobs],
   )
 
+  const blobGeneration = useRef(0)
   const reloadBlobs = useCallback(async () => {
     if (!workspaceId) return
-    try { setBlobs(await api.listBlobs(workspaceId)) } catch { /* best-effort */ }
-  }, [workspaceId])
+    const generation = ++blobGeneration.current
+    try {
+      const rows = await api.listBlobs(workspaceId)
+      if (generation === blobGeneration.current && sameSession() && active.current.workspaceId === workspaceId) setBlobs(rows)
+    } catch { /* best-effort */ }
+  }, [workspaceId, user, token])
 
-  async function openBlob(relativePath: string) {
+  async function openBlob(relativePath: string, valid: () => boolean = () => true) {
     const seq = ++opening.current
-    if (!(await flushNote()) || seq !== opening.current) return
+    if (!(await flushNote()) || !valid() || seq !== opening.current || !sameSession() || active.current.workspaceId !== workspaceId) return
     setSelectedDoc(null)
     setSelectedBlob(relativePath)
     setDirty(false)
+    return true
   }
 
   // Import a binary document (PDF) into the path-keyed blob store so it syncs to
@@ -1088,14 +1095,41 @@ export function Workspace() {
   const prompt = usePrompt()
   const docRevision = (docs: DocumentListItem[]) => JSON.stringify(docs.map(doc => [doc.id, doc.relativePath, doc.contentHash]))
   const searchRevision = useMemo(() => docRevision(documents), [documents])
+  const [blobFailure, setBlobFailure] = useState(0)
+  useEffect(() => {
+    function invalid(event: Event) {
+      const detail = (event as CustomEvent).detail
+      if (detail?.workspaceId !== workspaceId) return
+      setBlobFailure(n => n + 1)
+      setBlobs(files => files.filter(file => file.relativePath !== detail.relativePath))
+      void reloadBlobs()
+    }
+    window.addEventListener('jtype:blob-unavailable', invalid)
+    return () => window.removeEventListener('jtype:blob-unavailable', invalid)
+  }, [workspaceId, reloadBlobs])
+  const [pdfTarget, setPdfTarget] = useState<{ path: string; page: number }>()
+  useEffect(() => { if (selectedBlob !== pdfTarget?.path) setPdfTarget(undefined) }, [selectedBlob, workspaceId])
   const search = useVaultSearch({
+    pdfs: useMemo(() => pdfBlobs.map(b => b.relativePath), [pdfBlobs]),
+    currentPdf: selectedBlob ?? undefined,
+    openPdf: async (path, page, valid) => {
+      if (!sameSession() || !pdfBlobs.some(b => b.relativePath === path)) return
+      if (await openBlob(path, valid)) {
+        setPdfTarget({ path, page })
+        setMobileSidebarOpen(false)
+        return true
+      }
+    },
     scope: activeSection === 'documents' ? scope : '',
-    revision: workspace?.role + searchRevision,
+    revision: workspace?.role + String(blobFailure) + searchRevision,
     current: selectedDocument && isMarkdownDoc ? { relativePath: selectedDocument.relativePath, content: docContent } : undefined,
     prompt,
     reveal: openMobileSidebar,
     load: async valid => {
-      const [rows, notes] = await Promise.all([api.listDocuments(workspaceId!), api.noteSnapshot(workspaceId!)])
+      const generation = blobGeneration.current
+      const [rows, notes, pdfList] = await Promise.all([
+        api.listDocuments(workspaceId!), api.noteSnapshot(workspaceId!), api.listBlobs(workspaceId!).catch(() => undefined),
+      ])
       if (!valid() || !sameSession() || active.current.workspaceId !== workspaceId) throw new Error('Session changed')
       // A disconnected WebSocket must not hide a newly authorized match. A concurrent
       // save or refresh takes precedence over this list.
@@ -1103,8 +1137,9 @@ export function Workspace() {
       const allowed = new Map(rows.map(doc => [doc.id, doc.relativePath]))
       return {
         rows: notes.documents.filter(note => allowed.get(note.documentId) === note.relativePath),
-        revision: workspace?.role + nextRevision,
+        revision: workspace?.role + String(blobFailure) + nextRevision,
         commit: () => {
+          if (pdfList && valid() && sameSession() && generation === blobGeneration.current) setBlobs(pdfList)
           if (valid() && sameSession() && nextRevision !== searchRevision) {
             setDocuments(previous => docRevision(previous) === searchRevision ? rows : previous)
           }
@@ -1215,6 +1250,7 @@ export function Workspace() {
         />
       )}
 
+      <ChooseNote links={search.links} />
       <NewResourceDialog
         onViewNotes={() => search.show('table')}
         open={createDialogOpen}
@@ -1269,8 +1305,8 @@ export function Workspace() {
                     disabled={!workspace || !canEditContent}
                     onClick={createDocument}
                   >
-                    <DocumentPlusIcon className="h-4 w-4" />
-                    <span className="ml-1.5"><Trans>New Document</Trans></span>
+                    <DocumentPlusIcon className="size-4 shrink-0" />
+                    <span className="ml-1 truncate"><Trans>New Document</Trans></span>
                   </button>
                   {inWorkspace && <SearchButton search={search} />}
                   <button className="sidebar-action shrink-0 px-2" type="button" disabled={!inWorkspace}
@@ -1321,6 +1357,7 @@ export function Workspace() {
         <section className="m-2.5 flex min-w-0 flex-col overflow-hidden rounded-2xl bg-[#fbfdfb] shadow-[0_1px_2px_rgba(20,45,38,0.04),0_16px_38px_-24px_rgba(20,45,38,0.22)] ring-1 ring-black/[0.035] max-md:m-0 max-md:rounded-none max-md:shadow-none max-md:ring-0">
           {selectedBlob && workspaceId ? (
             <PdfPane
+              page={pdfTarget?.path === selectedBlob ? pdfTarget.page : 1}
               zoom={zoom}
               workspaceId={workspaceId}
               relativePath={selectedBlob}
@@ -1558,6 +1595,7 @@ export function Workspace() {
                 </button>
               </div>
 
+              <WikiSuggestions links={search.links} />
               <div className={`grid min-h-0 flex-1 ${infoPanel ? 'grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_340px]' : 'grid-cols-[minmax(0,1fr)]'}`}>
                 <div className={`jtype-document ${getGridClass(editorMode)}`} style={{ position: 'relative', '--jtype-zoom': zoom / 100 } as React.CSSProperties}>
                   <textarea
@@ -1565,7 +1603,12 @@ export function Workspace() {
                     id="editor"
                     value={docContent}
                     onChange={canEditContent ? handleEditorInput : undefined}
-                    onKeyDown={e => { applyListKey(e) }}
+                    aria-controls={search.links.choices.length ? 'wiki-items' : undefined}
+                    aria-activedescendant={search.links.active >= 0 ? 'wiki-item-' + search.links.active : undefined}
+                    onInput={e => { if (!(e.nativeEvent as InputEvent).isComposing) search.links.inspect(e.currentTarget) }}
+                    onCompositionEnd={e => search.links.inspect(e.currentTarget)}
+                    onBlur={search.links.hide} onClick={search.links.hide}
+                    onKeyDown={e => { search.links.key(e); applyListKey(e) }}
                     onContextMenu={canEditContent ? handleContextMenu : undefined}
                     onPaste={canEditContent ? handlePaste : undefined}
                     onDrop={canEditContent ? handleImageDrop : undefined}
@@ -1593,7 +1636,7 @@ export function Workspace() {
                   <article
                     ref={previewRef}
                     onClickCapture={tasks.click}
-                    onKeyDown={tasks.keyDown}
+                    onKeyDown={event => { search.links.previewKey(event); tasks.keyDown(event) }}
                     onClick={event => {
                       const el = event.target as HTMLElement
                       const wiki = el.closest('[data-wikilink]')
@@ -1601,14 +1644,26 @@ export function Workspace() {
                       if (!target || !selectedDocument || (!wiki && /^(?:[a-z][\w+.-]*:|\/\/)/i.test(target))) return
                       event.preventDefault()
                       const paths = documents.filter(doc => isMarkdownPath(doc.relativePath)).map(doc => doc.relativePath)
-                      const matches = matchNotePaths(target, selectedDocument.relativePath, paths, !!wiki)
-                      const doc = matches.length === 1 && documents.find(d => d.relativePath === matches[0])
+                      const matches = matchNotePaths(target, selectedDocument.relativePath, [...paths, ...search.links.pdfs], !!wiki)
                       const { fragment } = linkParts(target)
-                      if (doc && doc.id === selectedDoc) revealHeading(event.currentTarget, fragment)
-                      else if (doc) {
-                        jump.current = fragment ? { id: doc.id, fragment } : null
-                        void openDocument(doc.id)
-                      } else setStatusMessage(matches.length ? matches.join(' · ') : target)
+                      const container = event.currentTarget
+                      if (!matches.length) { setStatusMessage(target); return }
+                      search.links.follow(matches, target, async (path, valid) => {
+                        const doc = documents.find(d => d.relativePath === path)
+                        if (!doc) return
+                        if (doc.id === selectedDoc) { revealHeading(container, fragment); return true }
+                        else {
+                          jump.current = fragment ? { id: doc.id, fragment } : null
+                          try {
+                            const ok = await openDocument(doc.id, false, valid)
+                            if (!ok && valid() && jump.current?.id === doc.id) jump.current = null
+                            return ok
+                          } catch (error) {
+                            if (valid() && jump.current?.id === doc.id) jump.current = null
+                            throw error
+                          }
+                        }
+                      })
                     }}
                     className="preview empty min-h-0 overflow-y-auto overflow-x-hidden bg-[#f8fbf9] p-10"
                     style={{ position: 'relative', zIndex: 1 }}
@@ -3529,6 +3584,7 @@ function WebDocExplorer({
 
 /** Read-only viewer pane for a binary document (PDF) from the blob store. */
 function PdfPane({
+  page,
   zoom,
   workspaceId,
   relativePath,
@@ -3536,6 +3592,7 @@ function PdfPane({
   onOpenSidebar,
   onDelete,
 }: {
+  page: number
   zoom: number
   workspaceId: string
   relativePath: string
@@ -3580,7 +3637,7 @@ function PdfPane({
         )}
         {state.status === 'ready' && state.bytes && (
           <Suspense fallback={<div className="flex h-full items-center justify-center text-sm text-stone-500"><Trans>Loading viewer…</Trans></div>}>
-            <PdfView data={state.bytes} scale={zoom / 100} />
+            <PdfView initialPage={page} data={state.bytes} scale={zoom / 100} />
           </Suspense>
         )}
       </div>

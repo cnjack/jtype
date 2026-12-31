@@ -2387,3 +2387,52 @@ msgstr "Try a filter"
 #: ../../../shared/components/VaultSearch.tsx
 msgid "View existing notes"
 msgstr "View existing notes"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "All files"
+msgstr "All files"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "Backlinks"
+msgstr "Backlinks"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "Choose a link destination"
+msgstr "Choose a link destination"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "Close graph"
+msgstr "Close graph"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "Depth"
+msgstr "Depth"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "Filter paths"
+msgstr "Filter paths"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "Include tags"
+msgstr "Include tags"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "Link suggestions"
+msgstr "Link suggestions"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "Linked notes"
+msgstr "Linked notes"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "Local graph"
+msgstr "Local graph"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "No linked notes yet"
+msgstr "No linked notes yet"
+
+#: ../../../shared/components/NoteRelations.tsx
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Note graph"
+msgstr "Note graph"

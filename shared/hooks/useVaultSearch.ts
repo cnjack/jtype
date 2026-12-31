@@ -1,3 +1,4 @@
+import { useRelations, useWikiInput } from "./useRelations";
 import { t } from "@lingui/core/macro";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { isMarkdownPath } from "../lib/fileTypes";
@@ -11,6 +12,9 @@ export function useVaultSearch(options: {
   scope: string;
   revision: unknown;
   current?: IndexedNote;
+  currentPdf?: string;
+  pdfs: string[];
+  openPdf: (path: string, page: number, valid: () => boolean) => Promise<boolean | undefined>;
   load: (valid: () => boolean) => Promise<{ rows: IndexedNote[]; revision?: unknown; commit?: () => void }>;
   reveal: () => void;
   openFile: (path: string, valid: () => boolean) => Promise<boolean | undefined>;
@@ -33,19 +37,27 @@ export function useVaultSearch(options: {
   const input = useRef<HTMLInputElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
   const open = !!scope && scope === owner;
+  const wiki = useWikiInput(scope, current?.relativePath ?? "");
+  const indexing = open || (!!scope && !!wiki.draft);
+  const [graphMode, setGraphMode] = useState(false);
   const views = saved.scope === scope ? saved.views : [];
   const sequence = useRef(0);
   const scrollPosition = useRef(0);
 
   useEffect(() => {
     setSaved({ scope, views: readViews(scope) });
-    setOwner(""); setText(""); setSelected(undefined); setLimit(80); setMessage("");
+    setOwner(""); setGraphMode(false); setText(""); setSelected(undefined); setLimit(80); setMessage("");
     setSnapshot(undefined);
     return () => { sequence.current++; };
   }, [scope]);
 
   useEffect(() => {
-    if (!open) { setSnapshot(undefined); return; }
+    if (!indexing) {
+      setBusy(false);
+      // Keep a warm revision briefly during consecutive completions.
+      const timer = setTimeout(() => setSnapshot(undefined), 4000);
+      return () => clearTimeout(timer);
+    }
     if (snapshot?.scope === scope && snapshot.revision === revision && snapshot.key === revisionKey) {
       setBusy(false);
       return;
@@ -75,14 +87,16 @@ export function useVaultSearch(options: {
       if (!cancelled) { sequence.current++; setSnapshot(undefined); setSelected(undefined); setFailure(true); }
     }).finally(() => { if (!cancelled) setBusy(false); });
     return () => { cancelled = true; };
-  }, [scope, open, revision, revisionKey]);
+  }, [scope, indexing, revision, revisionKey]);
 
   const liveContent = useDeferredValue(current?.content);
   const index = useMemo(() => {
-    if (!open || scope !== snapshot?.scope || revision !== snapshot.revision) return [];
-    return snapshot.notes.map(note => note.relativePath === current?.relativePath && liveContent === current.content &&
-      note.content !== liveContent.replace(/\r\n?/g, "\n") ? indexNote(current) : note);
-  }, [open, scope, revision, snapshot, current?.relativePath, liveContent]);
+    if (!indexing || scope !== snapshot?.scope || revision !== snapshot.revision) return [];
+    if (!current || current.content !== liveContent) return snapshot.notes;
+    const item = snapshot.notes.find(note => note.relativePath === current.relativePath);
+    if (!item || item.content === liveContent.replace(/\r\n?/g, "\n")) return snapshot.notes;
+    return snapshot.notes.map(note => note === item ? indexNote(current) : note);
+  }, [indexing, scope, revision, snapshot, current?.relativePath, liveContent]);
   const matches = useMemo(() => searchNotes(index, query, layout, limit), [index, query, layout, limit]);
 
   useEffect(() => {
@@ -99,7 +113,7 @@ export function useVaultSearch(options: {
   function show(mode: ViewLayout = "lines", filter = "") {
     if (!scope) return;
     host.current.reveal();
-    setOwner(scope); setLayout(mode); setText(filter);
+    setGraphMode(false); setOwner(scope); setLayout(mode); setText(filter);
     reset();
     refresh(n => n + 1);
     requestAnimationFrame(() => { input.current?.focus(); input.current?.select(); });
@@ -175,7 +189,31 @@ export function useVaultSearch(options: {
     }
   }
 
+  const links = useRelations({
+    begin: () => {
+      const seq = ++sequence.current;
+      setSelected(undefined);
+      return () => sequence.current === seq && host.current.scope === scope;
+    },
+    ready: !busy && !failure && !!snapshot && snapshot.scope === scope && snapshot.revision === revision,
+    wiki, scope, visible: graphMode && open, notes: index, pdfs: options.pdfs, select,
+    current: current?.relativePath || options.currentPdf || "",
+    tagSearch: filter => show("lines", filter), openFile: options.openFile, openPdf: options.openPdf,
+    reportFailure: () => {
+      if (host.current.scope !== scope) return;
+      sequence.current++; setSnapshot(undefined); setSelected(undefined);
+      setMessage(t`Could not open the note. Check pending changes.`);
+      refresh(n => n + 1);
+    },
+  });
+  function graph() {
+    if (!scope) return;
+    reset(); setOwner(scope); setGraphMode(true);
+    links.setDepth(links.current ? 1 : 0);
+    host.current.reveal(); refresh(n => n + 1);
+  }
   return {
+    links, graph,
     input, resultsRef, open, layout, query, selected, matches, views, message, busy, failure, show, bookmark, select,
     rememberScroll: () => {
       if (!busy && !failure && snapshot?.revision === revision && resultsRef.current) scrollPosition.current = resultsRef.current.scrollTop;

@@ -6,6 +6,8 @@ import { save } from "@tauri-apps/plugin-dialog";
 import { useAppDispatch, useAppState } from "../../app/AppState";
 import { hasPendingWrite } from "../../hooks/useFileSystem";
 import { useFileSystem } from "../../hooks";
+import { WikiSuggestions } from "@shared/components/NoteRelations";
+import type { Relations } from "@shared/hooks/useRelations";
 import { linkParts, matchNotePaths, revealHeading } from "@shared/lib/noteLinks";
 import { applyListKey, editorSource } from "@shared/lib/markdownTasks";
 import { useTaskEditing } from "@shared/hooks/useTaskEditing";
@@ -226,7 +228,7 @@ async function renderPreviewPdfBytes(content: string): Promise<Uint8Array> {
   }
 }
 
-export function EditorShell({ zoom }: { zoom: number }) {
+export function EditorShell({ zoom, links, pdfPage }: { zoom: number; links: Relations; pdfPage: number }) {
   const state = useAppState();
   const dispatch = useAppDispatch();
   const fs = useFileSystem();
@@ -494,13 +496,21 @@ export function EditorShell({ zoom }: { zoom: number }) {
     if (wikilink || (state.workspace && !/^(?:[a-z][\w+.-]*:|\/\/)/i.test(href))) {
       event.preventDefault();
       const nodes = markdownNodes(state.workspace?.entries);
-      const matches = matchNotePaths(href, state.currentRelativePath, nodes.map(n => n.relativePath), !!wikilink);
-      const node = matches.length === 1 && nodes.find(n => n.relativePath === matches[0]);
+      const matches = matchNotePaths(href, state.currentRelativePath, [...nodes.map(n => n.relativePath), ...links.pdfs], !!wikilink);
       const { fragment } = linkParts(href);
-      if (node && node.path === state.currentPath) revealHeading(event.currentTarget, fragment);
-      else if (node) {
-        jump.current = fragment ? { path: node.relativePath, fragment } : null;
-        void fs.openMarkdownFile(node.path, node.relativePath);
+      const container = event.currentTarget;
+      if (matches.length) {
+        links.follow(matches, href, async (path, valid) => {
+          const node = nodes.find(n => n.relativePath === path);
+          if (!node) return;
+          if (node.path === state.currentPath) { revealHeading(container, fragment); return true; }
+          else {
+            jump.current = fragment ? { path, fragment } : null;
+            const ok = await fs.openMarkdownFile(node.path, path, false, valid);
+            if (!ok && valid() && jump.current?.path === path) jump.current = null;
+            return ok;
+          }
+        });
       } else {
         const target = href;
         dispatch({ type: "SET_STATUS", message: matches.length ? matches.join(" · ") : t`No note named "${target}".` });
@@ -533,7 +543,7 @@ export function EditorShell({ zoom }: { zoom: number }) {
       .catch(() => {
         window.open(url.href, "_blank", "noopener,noreferrer");
       });
-  }, [dispatch, fs, state.workspace, state.currentPath, state.currentRelativePath]);
+  }, [dispatch, fs, links, state.workspace, state.currentPath, state.currentRelativePath]);
 
   const cloudPublishRequest = useCallback(async <T,>(path: string, init: RequestInit = {}) => {
     if (!currentVaultBinding || !state.syncToken || !state.cloudProfile?.token) return null;
@@ -934,6 +944,7 @@ export function EditorShell({ zoom }: { zoom: number }) {
 
       {isMarkdown && <CardPropertyStrip content={state.editorContent} />}
 
+      <WikiSuggestions links={links} />
       <div id="workbench-body" className={`workbench-body grid min-h-0 flex-1 bg-[#fbfdfb] ${showDocumentPanel ? "grid-cols-[minmax(0,1fr)_340px]" : "grid-cols-[minmax(0,1fr)]"}`}>
         {isBoardView ? (
           <BoardView
@@ -943,7 +954,7 @@ export function EditorShell({ zoom }: { zoom: number }) {
             readOnly={isCloudViewer}
           />
         ) : isAssetView ? (
-          <ResourceViewer zoom={zoom} path={state.currentPath} relativePath={state.currentRelativePath} />
+          <ResourceViewer page={pdfPage} zoom={zoom} path={state.currentPath} relativePath={state.currentRelativePath} />
         ) : isDiagramView ? (
           <DiagramView
             path={state.currentPath}
@@ -964,8 +975,12 @@ export function EditorShell({ zoom }: { zoom: number }) {
             placeholder={t`Open or drop a Markdown file to start editing.`}
             disabled={!isMarkdown}
             readOnly={isCloudViewer}
-            onInput={handleInput}
-            onKeyDown={applyListKey}
+            aria-controls={links.choices.length ? "wiki-items" : undefined}
+            aria-activedescendant={links.active >= 0 ? "wiki-item-" + links.active : undefined}
+            onInput={e => { handleInput(); if (!(e.nativeEvent as InputEvent).isComposing) links.inspect(e.currentTarget); }}
+            onCompositionEnd={e => links.inspect(e.currentTarget)}
+            onBlur={links.hide} onClick={links.hide}
+            onKeyDown={e => { links.key(e); applyListKey(e); }}
             onPaste={handleEditorPaste}
             onContextMenu={handleContextMenu}
           />
@@ -975,7 +990,7 @@ export function EditorShell({ zoom }: { zoom: number }) {
             className="preview empty min-h-0 overflow-y-auto overflow-x-hidden border-l border-black/[0.04] bg-[#f8fbf9] p-10"
             style={{ position: "relative", zIndex: 1 }}
             onClickCapture={tasks.click}
-            onKeyDown={tasks.keyDown}
+            onKeyDown={event => { links.previewKey(event); tasks.keyDown(event); }}
             onClick={handlePreviewClick}
           >
             <h2><Trans>Select a Markdown file</Trans></h2>

@@ -1754,3 +1754,89 @@ test("web full-text loses access during flush without erasing the user's draft",
   await expect(page.getByTestId("note-matches")).toHaveCount(0);
   await expect(editor).toHaveValue("Retain this draft");
 });
+
+test("web wiki suggestions, graph depth and backlinks, then jump to PDF page 2", async ({ page, context }) => {
+  const print = await context.newPage();
+  await print.setContent('<div style="height:1200px">Birds</div>');
+  const pdf = await print.pdf({ width: "440px", height: "550px" });
+  await print.close();
+  const intro = "# Trip\n\n[[sample.pdf#page=2|Guide page two]]\n\n";
+  const setup = "# Setup\n\n" + "Context text\n\n".repeat(36) + "## Section Nine\n\n#research";
+  await mockApi(page);
+  let text = intro;
+  await page.route("**/api/v1/workspaces/ws-1/blobs**", route => route.request().url().includes("sinceClock")
+    ? route.fulfill({ json: [{ relativePath: "sample.pdf", deletedClock: null }] })
+    : route.fulfill({ contentType: "application/pdf", body: pdf }));
+  const notes = () => [
+    { documentId: "doc-1", relativePath: "intro.md", content: text, contentHash: "abc" },
+    { documentId: "doc-2", relativePath: "guides/setup.md", content: setup, contentHash: "def" },
+  ];
+  for (const [i, doc] of notes().entries()) await page.route("**/ws-1/documents/" + doc.documentId, route => route.fulfill({ json: notes()[i] }));
+  await page.route("**/ws-1/sync/pull", route => route.fulfill({ json: { documents: notes() } }));
+  await page.route("**/ws-1/documents/save", route => {
+    text = route.request().postDataJSON().content;
+    return route.fulfill({ json: notes()[0] });
+  });
+  await loginAs(page);
+  await page.goto("/workspaces/ws-1?doc=doc-1");
+  const editor = page.locator("#editor");
+  await expect(editor).toHaveValue(intro);
+  await editor.fill(intro + "[[setup#Nine");
+  const row = page.getByRole("option", { name: /Section Nine/ });
+  await expect(row).toBeVisible();
+  await editor.press("Enter");
+  await expect(editor).toHaveValue(intro + "[[guides/setup.md#Section Nine]]");
+  const preview = page.locator("article.preview");
+  await preview.locator("[data-wikilink]").last().press("Enter");
+  await expect(editor).toHaveValue(setup);
+  await expect.poll(() => preview.evaluate(el => el.scrollTop)).toBeGreaterThan(100);
+  await page.getByRole("button", { name: "Note graph", exact: true }).click();
+  const graph = page.getByRole("region", { name: "Note graph" });
+  await expect(graph).toContainText("Backlinks · 1");
+  await graph.getByLabel("Depth").selectOption("2");
+  await graph.getByRole("button", { name: "Include tags" }).click();
+  await expect(graph.getByText("#research", { exact: true }).last()).toBeVisible();
+  await expect(graph.getByText("sample.pdf", { exact: true }).last()).toBeVisible();
+  await page.screenshot({ path: test.info().outputPath("graph-web.png") });
+  await graph.getByRole("button", { name: /intro.md · L5/ }).click();
+  await expect(editor).toHaveValue(intro + "[[guides/setup.md#Section Nine]]");
+  await expect.poll(() => editor.evaluate((el: HTMLTextAreaElement) => el.value.slice(el.selectionStart, el.selectionEnd))).toBe("[[guides/setup.md#Section Nine]]");
+  await graph.getByRole("button", { name: "All files" }).click();
+  await graph.getByLabel("Filter paths").fill("guides");
+  await expect(graph.getByText("guides/setup.md", { exact: true }).last()).toBeVisible();
+  await graph.getByRole("button", { name: "Close graph" }).click();
+  await preview.getByText("Guide page two").click();
+  const second = page.locator('.pdf-page-wrapper[data-page-number="2"]');
+  await expect(second).toBeVisible();
+  await expect.poll(() => second.evaluate(el => Math.abs(el.getBoundingClientRect().top - el.parentElement!.parentElement!.getBoundingClientRect().top))).toBeLessThan(20);
+});
+
+test("web wiki picker disambiguates same names and clears graph on a denied navigation", async ({ page }) => {
+  await mockApi(page, { workspaceRole: "viewer" });
+  const notes = [
+    { id: "doc-1", relativePath: "intro.md", content: "# Start\n\n[[Checklist|List]]" },
+    { id: "doc-2", relativePath: "Atlas/Checklist.md", content: "# Atlas" },
+    { id: "doc-3", relativePath: "Phoenix/Checklist.md", content: "# Phoenix\n\n[[intro]]" },
+  ];
+  let revoked = false;
+  await page.route("**/ws-1/documents", route => route.fulfill(revoked ? { status: 404, json: { error: "No access" } } : { json: notes }));
+  const documents = notes.map(row => ({ ...row, documentId: row.id, contentHash: row.id }));
+  for (const doc of documents) await page.route("**/ws-1/documents/" + doc.id, route =>
+    route.fulfill(revoked ? { status: 404, json: { error: "No access" } } : { json: doc }));
+  await page.route("**/ws-1/sync/pull", route => route.fulfill({ json: { documents } }));
+  await loginAs(page);
+  await page.goto("/workspaces/ws-1?doc=doc-1");
+  await page.locator("article.preview [data-wikilink]").click();
+  const dialog = page.getByRole("dialog", { name: "Choose a link destination" });
+  await expect(dialog).toContainText("Atlas/Checklist.md");
+  await dialog.getByRole("button", { name: "Phoenix/Checklist.md" }).click();
+  await expect(page.locator("#editor")).toHaveValue(/Phoenix/);
+  await expect(page.locator("#editor")).toHaveAttribute("readonly", "");
+  await page.getByRole("button", { name: "Note graph", exact: true }).click();
+  const graph = page.getByRole("region", { name: "Note graph" });
+  await expect(graph.locator("button").filter({ hasText: /^intro\.md$/ })).toBeVisible();
+  revoked = true;
+  await graph.locator("button").filter({ hasText: /^intro\.md$/ }).click();
+  await expect(page.getByText("Note access changed. Reload to check access.")).toBeVisible();
+  await expect(graph).toHaveCount(0);
+});

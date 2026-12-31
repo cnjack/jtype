@@ -55,7 +55,16 @@ export function indexNote(note: IndexedNote): SearchNote {
         return false;
       }
       if (/^(?:ATX|Setext)Heading/.test(node.name)) {
-        const label = body.slice(node.from, node.to).split("\n")[0]!.replace(/^#{1,6}\s+/, "").replace(/\s+#+\s*$/, "").trim();
+        // Remove formatting delimiters but keep the heading's visible text.
+        const line = body.slice(node.from, node.to).split("\n")[0]!;
+        let label = line;
+        const markers: [number, number][] = [];
+        node.node.toTree().iterate({ enter(part) {
+          if (["EmphasisMark", "CodeMark", "LinkMark", "URL", "HTMLTag"].includes(part.name))
+            markers.push([part.from, part.to]);
+        } });
+        for (const [left, right] of markers.reverse()) label = label.slice(0, left) + label.slice(right);
+        label = label.replace(/^#{1,6}\s+/, "").replace(/\s+#+\s*$/, "").trim();
         headings.set(body.lastIndexOf("\n", node.from - 1) + 1 + start, label);
       }
     },

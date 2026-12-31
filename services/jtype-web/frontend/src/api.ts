@@ -247,7 +247,14 @@ export const api = {
     const res = await httpRequest(`${API_BASE}/api/v1/workspaces/${workspaceId}/blobs/${encodeBlobPath(relativePath)}`, {
       headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     })
-    if (!res.ok) throw new Error(res.statusText)
+    if (!res.ok) {
+      if (token === getStoredToken() && [401, 403, 404].includes(res.status)) {
+        if (res.status === 404) {
+          window.dispatchEvent(new CustomEvent('jtype:blob-unavailable', { detail: { workspaceId, relativePath } }))
+        } else window.dispatchEvent(new CustomEvent('jtype:note-access-denied', { detail: workspaceId }))
+      }
+      throw new Error(res.statusText)
+    }
     return res.arrayBuffer()
   },
   deleteBlob: (workspaceId: string, relativePath: string) =>
