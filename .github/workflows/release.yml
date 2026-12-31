@@ -46,7 +46,7 @@ jobs:
           DISPATCH_TAG: ${{ inputs.tag }}
         run: |
           tag="${DISPATCH_TAG:-${GITHUB_REF_NAME}}"
-          [[ "$tag" == v* ]] || { echo "::error::Desktop releases require a v* tag"; exit 1; }
+          [[ "$tag" == v* && "$GITHUB_REF" != refs/tags/web-* ]] || { echo "::error::Desktop releases require a v* tag"; exit 1; }
           echo "tag=${tag}" >> "$GITHUB_OUTPUT"
 
       - name: Verify tag exists
