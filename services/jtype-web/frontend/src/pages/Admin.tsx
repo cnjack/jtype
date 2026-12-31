@@ -1,3 +1,4 @@
+import { roleLabel, statusLabel, displayError } from "@shared/i18n/labels";
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Dialog, DialogPanel } from '@headlessui/react'
@@ -153,7 +154,7 @@ function UsersTable({ users, onToggleUser }: { users: AdminUser[]; onToggleUser:
           <td className="px-4 py-3 font-semibold text-zinc-950">{user.username}</td>
           <td className="px-4 py-3">
             <span className={`status-chip ${user.role === 'admin' ? 'status-chip-warning' : 'status-chip-neutral'}`}>
-              {user.role}
+              {roleLabel(user.role)}
             </span>
           </td>
           <td className="px-4 py-3 text-stone-600">{user.workspaceCount}</td>
@@ -203,10 +204,10 @@ function DomainsTable({ domains }: { domains: AdminDomain[] }) {
           <td className="px-4 py-3 text-stone-600">{domain.username}</td>
           <td className="px-4 py-3">
             <span className={`text-xs font-semibold ${domain.status === 'verified' ? 'text-brand' : 'text-amber-600'}`}>
-              {domain.status}
+              {statusLabel(domain.status)}
             </span>
           </td>
-          <td className="px-4 py-3 text-xs font-semibold text-stone-500">{domain.sslStatus || '-'}</td>
+          <td className="px-4 py-3 text-xs font-semibold text-stone-500">{domain.sslStatus ? statusLabel(domain.sslStatus) : '-'}</td>
         </tr>
       ))}
     </AdminTable>
@@ -277,7 +278,7 @@ function AboutPanel() {
     let cancelled = false
     api.adminVersion()
       .then(v => { if (!cancelled) setInfo(v) })
-      .catch(e => { if (!cancelled) setLoadError(String(e)) })
+      .catch(e => { if (!cancelled) setLoadError(displayError(e)) })
     return () => { cancelled = true }
   }, [])
 
@@ -324,7 +325,7 @@ function AboutPanel() {
           {info.publishedAt && (
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-stone-400"><Trans>Published</Trans></p>
-              <p className="mt-1 text-sm text-stone-600">{new Date(info.publishedAt).toLocaleDateString()}</p>
+              <p className="mt-1 text-sm text-stone-600">{new Date(info.publishedAt).toLocaleDateString(document.documentElement.lang || undefined)}</p>
             </div>
           )}
         </div>
@@ -387,7 +388,7 @@ function StorageSettingsPanel() {
   }
 
   useEffect(() => {
-    api.getStorageSettings().then(apply).catch(err => setMessage({ kind: 'err', text: String(err?.message || err) }))
+    api.getStorageSettings().then(apply).catch(err => setMessage({ kind: 'err', text: displayError(err) }))
   }, [])
 
   async function handleSubmit(e: FormEvent) {
@@ -406,7 +407,7 @@ function StorageSettingsPanel() {
       apply(updated)
       setMessage({ kind: 'ok', text: t`Storage settings saved and applied.` })
     } catch (err) {
-      setMessage({ kind: 'err', text: String(err instanceof Error ? err.message : err) })
+      setMessage({ kind: 'err', text: displayError(err) })
     } finally {
       setSaving(false)
     }
@@ -522,7 +523,7 @@ function SmtpSettingsPanel() {
   }
 
   useEffect(() => {
-    api.getSmtpSettings().then(apply).catch(err => setMessage({ kind: 'err', text: String(err?.message || err) }))
+    api.getSmtpSettings().then(apply).catch(err => setMessage({ kind: 'err', text: displayError(err) }))
   }, [])
 
   async function handleSubmit(e: FormEvent) {
@@ -542,7 +543,7 @@ function SmtpSettingsPanel() {
       apply(updated)
       setMessage({ kind: 'ok', text: t`SMTP settings saved. Connection verified.` })
     } catch (err) {
-      setMessage({ kind: 'err', text: String(err instanceof Error ? err.message : err) })
+      setMessage({ kind: 'err', text: displayError(err) })
     } finally {
       setSaving(false)
     }

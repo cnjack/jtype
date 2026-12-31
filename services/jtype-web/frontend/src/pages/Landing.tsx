@@ -22,20 +22,20 @@ import {
 import { LanguageSwitcher } from '@shared/components/LanguageSwitcher'
 import { useAuth } from '../components/AuthContext'
 
-const markdownLines = [
+const markdownLines = () => [
   '---',
-  'title: Spring release notes',
+  'title: ' + t`Spring release notes`,
   'publish: true',
   '---',
   '',
-  '# Spring release notes',
+  '# ' + t`Spring release notes`,
   '',
-  'A quieter editor, faster preview, and a public site that',
-  'stays in sync with the vault on your machine.',
+  t`A quieter editor, faster preview, and a public site that`,
+  t`stays in sync with the vault on your machine.`,
   '',
-  '- local-first writing',
-  '- cloud workspace sync',
-  '- published read-only site',
+  t`- local-first writing`,
+  t`- cloud workspace sync`,
+  t`- published read-only site`,
 ]
 
 const flowSteps = [
@@ -405,7 +405,7 @@ function ProductFilm() {
           </div>
           <div className="grid min-h-[278px] md:grid-cols-[minmax(0,1fr)_42%]">
             <div className="relative p-4 font-mono text-[12px] leading-5 text-[#27312e]">
-              {markdownLines.map((line, index) => (
+              {markdownLines().map((line, index) => (
                 <p key={`${line}-${index}`} className="landing-md-line">
                   <span className="mr-4 select-none text-[#9aa6a1]">{String(index + 1).padStart(2, '0')}</span>
                   <span className={line.startsWith('#') ? 'font-semibold text-brand-dark' : ''}>{line || ' '}</span>
@@ -415,13 +415,11 @@ function ProductFilm() {
             </div>
             <article className="hidden border-l border-black/[0.04] bg-[#f8fbf9] p-5 md:block">
               <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6b7773]"><Trans>Live preview</Trans></p>
-              <h3 className="mt-5 text-2xl font-bold leading-tight text-[#0d0d0c]">Spring release notes</h3>
+              <h3 className="mt-5 text-2xl font-bold leading-tight text-[#0d0d0c]">{t`Spring release notes`}</h3>
               <p className="mt-4 text-sm leading-6 text-[#4b5753]">
-                A quieter editor, faster preview, and a public site that stays in sync with the vault on your machine.
-              </p>
+                {t`A quieter editor, faster preview, and a public site that stays in sync with the vault on your machine.`} </p>
               <blockquote className="mt-5 border-l-4 border-brand pl-4 text-sm leading-6 text-[#5f6d68]">
-                Local by default. Cloud when the team needs it.
-              </blockquote>
+                {t`Local by default. Cloud when the team needs it.`} </blockquote>
             </article>
           </div>
         </section>
@@ -433,7 +431,7 @@ function ProductFilm() {
               <CloudArrowUpIcon className="h-5 w-5 text-brand" />
             </div>
             <div className="mt-4 space-y-3">
-              {['version saved', 'device cursor advanced', 'publish check passed'].map((item, index) => (
+              {[t`version saved`, t`device cursor advanced`, t`publish check passed`].map((item, index) => (
                 <div key={item} className="flex items-center gap-3 text-sm text-[#4b5753]">
                   <CheckCircleIcon className={`h-5 w-5 ${index === 2 ? 'landing-check-pop text-brand' : 'text-brand/70'}`} />
                   <span>{item}</span>
@@ -448,7 +446,7 @@ function ProductFilm() {
               <p className="mt-1 truncate text-xs text-brand-dark">/u/jack/field-guide</p>
             </div>
             <div className="landing-publish-body p-4">
-              <p className="text-lg font-semibold text-[#0d0d0c]">Field guide</p>
+              <p className="text-lg font-semibold text-[#0d0d0c]">{t`Field guide`}</p>
               <div className="mt-4 space-y-2">
                 <div className="h-2 rounded-full bg-[#d9f2ed]" />
                 <div className="h-2 w-10/12 rounded-full bg-[#edf1ef]" />

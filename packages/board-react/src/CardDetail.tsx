@@ -1,3 +1,4 @@
+import { priorityLabel } from "@shared/i18n/labels";
 import type { ReactNode } from 'react'
 import { Dialog, DialogBackdrop, DialogPanel, DialogTitle } from '@headlessui/react'
 import { XMarkIcon } from '@heroicons/react/24/outline'
@@ -89,7 +90,7 @@ export function CardDetail({
                   <dd className="text-sm text-stone-800">
                     {label === strings.priority ? (
                       <span className={`rounded px-1.5 py-0.5 text-[11px] font-medium ${PRIORITY_STYLE[value] ?? 'bg-stone-100 text-stone-500'}`}>
-                        {value}
+                        {priorityLabel(value)}
                       </span>
                     ) : (
                       value

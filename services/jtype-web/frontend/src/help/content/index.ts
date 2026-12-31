@@ -52,7 +52,7 @@ export const searchIndex: SearchRecord[] = [
       href: articleHref(a),
       title: a.title,
       summary: a.summary,
-      context: category?.title ?? { en: 'Help', zh: '帮助' },
+      context: category?.title ?? { en: 'Help', zh: '帮助', ja: 'ヘルプ', ko: '도움말' },
     }
   }),
   ...cases.map((c): SearchRecord => ({
@@ -60,6 +60,6 @@ export const searchIndex: SearchRecord[] = [
     href: caseHref(c),
     title: c.title,
     summary: c.tagline,
-    context: { en: 'Case study', zh: '案例' },
+    context: { en: 'Case study', zh: '案例', ja: '導入事例', ko: '사용 사례' },
   })),
 ]

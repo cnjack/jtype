@@ -1,11 +1,11 @@
 import { historyFor } from "../lib/noteHistory";
 import { flushSync } from "react-dom";
-import { useCallback, useRef } from "react";
+import { useContext, useCallback, useRef } from "react";
 import { open, save } from "@tauri-apps/plugin-dialog";
 import { openPath } from "@tauri-apps/plugin-opener";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
-import { t } from "@lingui/core/macro";
-import { useAppDispatch, useAppState } from "../app/AppState";
+import { msg, t } from "@lingui/core/macro";
+import { LatestStateContext, useAppDispatch, useAppState } from "../app/AppState";
 import { usePrompt, useConfirm } from "@shared/components/PromptDialogContext";
 import { tauri } from "../lib/tauri";
 import { flushCanvas } from "@shared/lib/pendingCanvas";
@@ -58,7 +58,7 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
     };
   }, [state.workspace, state.syncToken, state.vaultBindings, state.vaultSettings, state.cloudProfile, state.serviceUrl]);
 
-  const latest = useRef(state);
+  const latest = useContext(LatestStateContext);
   const cloudRest = useCallback(async (path: string, method: string, body?: Record<string, unknown>) => {
     const ctx = getCloudContext();
     if (!ctx) return;
@@ -92,7 +92,6 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
     syncIdentities(binding).update([stored]);
   }), [cloudRest, currentVaultBinding, state.workspace, state.syncToken]);
 
-  latest.current = state;
   const saveActive = useRef<(contentOverride?: string) => Promise<unknown>>(async () => false);
   const flushNote = useCallback(async () => {
     flushCanvas();
@@ -123,52 +122,49 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
     return true;
   }, [confirm, flushNote]);
 
-  const openMarkdownFile = useCallback(async (path: string, relativePath = "", approved = false, valid: () => boolean = () => true) => {
-    if (!isMarkdownPath(path) || (!approved && !(await leaveNote())) || !valid()) return;
+  // The provider owns the active read across hooks. Check both its identity
+  // and the editor snapshot before committing a result or surfacing a failure.
+  const runOpen = useCallback(async <T,>(
+    read: () => Promise<T>, commit: (value: T) => void,
+    approved = false, valid: () => boolean = () => true,
+  ) => {
+    if ((!approved && !(await leaveNote())) || !valid()) return;
+    const id = Symbol();
+    flushSync(() => dispatch({ type: "BEGIN_OPEN", id, valid }));
+    const start = latest.current;
+    const isCurrent = () => valid() && stillEditing(start) && latest.current.opening?.id === id;
     try {
-      dispatch({ type: "SET_LOADING", isLoading: true });
-      dispatch({ type: "SET_STATUS", message: "Opening..." });
-      const start = latest.current;
-      const content = await tauri.readFile(path);
-      if (!valid() || !stillEditing(start)) return;
-      const derivedRelativePath = relativePath || (state.workspace ? relativePathFromWorkspace(path, state.workspace.rootPath) : "");
-      if (!relativePath && state.workspace && !derivedRelativePath) {
-        // File is outside the current vault — switch to single-file mode
-        dispatch({ type: "CLOSE_WORKSPACE" });
-      }
-      dispatch({ type: "OPEN_FILE", path, relativePath: derivedRelativePath, content, kind: "markdown" });
-      dispatch({ type: "SET_STATUS", message: `Opened ${derivedRelativePath || basename(path)}.` });
-      addRecent({ kind: "file", name: basename(path), path });
-      return true;
+      const value = await read();
+      if (!isCurrent()) return;
+      // Startup may immediately restore a document in the newly committed vault.
+      flushSync(() => commit(value));
+      return value;
     } catch (error) {
-      dispatch({ type: "SET_STATUS", message: String(error) });
+      if (isCurrent()) dispatch({ type: "SET_STATUS", message: msg`Could not open: ${String(error)}` });
     } finally {
-      dispatch({ type: "SET_LOADING", isLoading: false });
+      dispatch({ type: "END_OPEN", id });
     }
-  }, [dispatch, leaveNote, state.workspace]);
+  }, [dispatch, leaveNote, latest]);
 
-  const openDiagramFile = useCallback(async (path: string, relativePath = "", approved = false) => {
-    if (!approved && !(await leaveNote())) return;
-    try {
-      dispatch({ type: "SET_LOADING", isLoading: true });
-      dispatch({ type: "SET_STATUS", message: "Opening..." });
-      const start = latest.current;
-      const content = await tauri.readDiagramFile(path);
-      if (!stillEditing(start)) return;
-      const derivedRelativePath = relativePath || (state.workspace ? relativePathFromWorkspace(path, state.workspace.rootPath) : "");
-      if (!relativePath && state.workspace && !derivedRelativePath) {
-        // File is outside the current vault — switch to single-file mode
-        dispatch({ type: "CLOSE_WORKSPACE" });
-      }
-      dispatch({ type: "OPEN_FILE", path, relativePath: derivedRelativePath, content, kind: "diagram" });
-      dispatch({ type: "SET_STATUS", message: `Opened ${derivedRelativePath || basename(path)}.` });
-      addRecent({ kind: "file", name: basename(path), path });
-    } catch (error) {
-      dispatch({ type: "SET_STATUS", message: String(error) });
-    } finally {
-      dispatch({ type: "SET_LOADING", isLoading: false });
-    }
-  }, [dispatch, state.workspace, leaveNote]);
+  const openTextFile = useCallback(async (kind: "markdown" | "diagram", path: string, relativePath: string, approved: boolean, valid?: () => boolean) => {
+    const result = await runOpen(
+      () => kind === "markdown" ? tauri.readFile(path) : tauri.readDiagramFile(path),
+      content => {
+        const root = latest.current.workspace?.rootPath;
+        const relative = relativePath || (root ? relativePathFromWorkspace(path, root) : "");
+        if (root && !relative) dispatch({ type: "CLOSE_WORKSPACE" });
+        dispatch({ type: "OPEN_FILE", path, relativePath: relative, content, kind });
+        addRecent({ kind: "file", name: basename(path), path });
+      }, approved, valid,
+    );
+    return result !== undefined;
+  }, [dispatch, latest, runOpen]);
+
+  const openMarkdownFile = useCallback(async (path: string, relativePath = "", approved = false, valid?: () => boolean) =>
+    isMarkdownPath(path) && openTextFile("markdown", path, relativePath, approved, valid), [openTextFile]);
+
+  const openDiagramFile = useCallback(async (path: string, relativePath = "", approved = false) =>
+    openTextFile("diagram", path, relativePath, approved), [openTextFile]);
 
   const chooseMarkdownFile = useCallback(async () => {
     if (!tauri.isAvailable) return;
@@ -182,7 +178,7 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
       const selectedPath = Array.isArray(selected) ? selected[0] : selected;
       if (selectedPath) await openMarkdownFile(selectedPath);
     } catch (error) {
-      dispatch({ type: "SET_STATUS", message: String(error) });
+      dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(error)}` });
     }
   }, [dispatch, openMarkdownFile]);
 
@@ -194,45 +190,24 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
       const selectedPath = Array.isArray(selected) ? selected[0] : selected;
       if (selectedPath) await openWorkspace(selectedPath);
     } catch (error) {
-      dispatch({ type: "SET_STATUS", message: String(error) });
+      dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(error)}` });
     }
   }, [dispatch]);
 
-  const openWorkspace = useCallback(async (path: string) => {
-    if (!(await leaveNote())) return;
-    try {
-      dispatch({ type: "SET_LOADING", isLoading: true });
-      dispatch({ type: "SET_STATUS", message: "Opening..." });
-      const start = latest.current;
-      const workspace = await tauri.openWorkspace(path);
-      if (!stillEditing(start)) return;
+  const loadVault = useCallback((path?: string) => runOpen(
+    () => path === undefined ? tauri.openDefaultVault() : tauri.openWorkspace(path),
+    workspace => {
       dispatch({ type: "OPEN_WORKSPACE", workspace });
-      dispatch({ type: "SET_STATUS", message: workspace.metadataCreated ? "Vault opened and .jtype metadata created." : "Vault opened." });
+      dispatch({ type: "SET_STATUS", message: path === undefined
+        ? (workspace.metadataCreated ? msg`Default vault created.` : msg`Default vault opened.`)
+        : (workspace.metadataCreated ? msg`Vault opened and .jtype metadata created.` : msg`Vault opened.`) });
       addRecent({ kind: "workspace", name: workspace.name, path: workspace.rootPath });
-    } catch (error) {
-      dispatch({ type: "SET_STATUS", message: String(error) });
-    } finally {
-      dispatch({ type: "SET_LOADING", isLoading: false });
-    }
-  }, [dispatch]);
-
+    },
+  ), [dispatch, runOpen]);
+  const openWorkspace = useCallback((path: string) => loadVault(path), [loadVault]);
   const openDefaultVault = useCallback(async () => {
-    if (!(await leaveNote())) return;
-    if (!tauri.isAvailable) return;
-    try {
-      dispatch({ type: "SET_LOADING", isLoading: true });
-      const start = latest.current;
-      const workspace = await tauri.openDefaultVault();
-      if (!stillEditing(start)) return;
-      dispatch({ type: "OPEN_WORKSPACE", workspace });
-      dispatch({ type: "SET_STATUS", message: workspace.metadataCreated ? "Default vault created." : "Default vault opened." });
-      addRecent({ kind: "workspace", name: workspace.name, path: workspace.rootPath });
-    } catch (error) {
-      dispatch({ type: "SET_STATUS", message: String(error) });
-    } finally {
-      dispatch({ type: "SET_LOADING", isLoading: false });
-    }
-  }, [dispatch]);
+    if (tauri.isAvailable) await loadVault();
+  }, [loadVault]);
 
   // Promote a draft into a file inside the current workspace. Mirrors
   // createDocument() but writes the draft's existing content and dispatches
@@ -252,31 +227,31 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
     const content = state.editorContent;
     try {
       dispatch({ type: "SET_LOADING", isLoading: true });
-      dispatch({ type: "SET_STATUS", message: t`Saving...` });
+      dispatch({ type: "SET_STATUS", message: msg`Saving...` });
       // createEntry writes an empty placeholder + guards against name collisions.
       const workspace = await tauri.createEntry(state.workspace.rootPath, trimmed, "markdown");
       const saved = await tauri.writeFile(`${workspace.rootPath}/${trimmed}`, content, "");
       if (latest.current.workspace?.rootPath !== workspace.rootPath) return;
       dispatch({ type: "UPDATE_WORKSPACE", workspace });
       if (saved === false || !latest.current.isDraft || latest.current.editorContent !== content) {
-        dispatch({ type: "SET_STATUS", message: saved === false ? t`File changed on disk` : t`Draft changed during save. Check the new file.` });
+        dispatch({ type: "SET_STATUS", message: saved === false ? msg`File changed on disk` : msg`Draft changed during save. Check the new file.` });
         return;
       }
       dispatch({ type: "COMMIT_DRAFT", path: `${workspace.rootPath}/${trimmed}`, relativePath: trimmed });
       addRecent({ kind: "file", name: basename(`${workspace.rootPath}/${trimmed}`), path: `${workspace.rootPath}/${trimmed}` });
-      dispatch({ type: "SET_STATUS", message: t`Saved ${trimmed}.` });
+      dispatch({ type: "SET_STATUS", message: msg`Saved ${trimmed}.` });
       // Notify cloud so web clients see the new document immediately.
       if (tauri.isAvailable && getCloudContext()) {
         try {
           await uploadCreation(trimmed, content);
         } catch (e) {
-          dispatch({ type: "SET_STATUS", message: String(e) });
+          dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(e)}` });
           return;
         }
       }
       await onAfterSaveRef.current?.(content);
     } catch (error) {
-      dispatch({ type: "SET_STATUS", message: String(error) });
+      dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(error)}` });
     } finally {
       dispatch({ type: "SET_LOADING", isLoading: false });
     }
@@ -293,7 +268,6 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
     }
     try {
       dispatch({ type: "SET_LOADING", isLoading: true });
-      dispatch({ type: "SET_STATUS", message: t`Saving...` });
       const selected = await save({
         defaultPath: "Untitled.md",
         filters: [{ name: "Markdown", extensions: ["md", "markdown", "mdown", "mkd"] }],
@@ -302,15 +276,16 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
         dispatch({ type: "SET_LOADING", isLoading: false });
         return;
       }
+      dispatch({ type: "SET_STATUS", message: msg`Saving...` });
       await tauri.writeFile(selected, state.editorContent);
       // No workspace is open in this branch (the workspace branch returns early
       // above), so the saved file is a standalone single file with no relative path.
       dispatch({ type: "COMMIT_DRAFT", path: selected, relativePath: "" });
       addRecent({ kind: "file", name: basename(selected), path: selected });
-      dispatch({ type: "SET_STATUS", message: t`Saved ${basename(selected)}.` });
+      dispatch({ type: "SET_STATUS", message: msg`Saved ${basename(selected)}.` });
       await onAfterSaveRef.current?.(state.editorContent);
     } catch (error) {
-      dispatch({ type: "SET_STATUS", message: String(error) });
+      dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(error)}` });
     } finally {
       dispatch({ type: "SET_LOADING", isLoading: false });
     }
@@ -329,13 +304,13 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
     const isEditableDiagram = state.currentKind === "diagram" && isEditableResourcePath(state.currentPath);
     if (!isMarkdownDoc && !isEditableDiagram) return;
     if (isCloudViewer) {
-      dispatch({ type: "SET_STATUS", message: "Viewer access is read-only." });
+      dispatch({ type: "SET_STATUS", message: msg`Viewer access is read-only.` });
       return;
     }
     const content = contentOverride ?? state.editorContent;
     try {
       dispatch({ type: "SET_LOADING", isLoading: true });
-      dispatch({ type: "SET_STATUS", message: "Saving..." });
+      dispatch({ type: "SET_STATUS", message: msg`Saving...` });
       // Sync the override into state first so SAVE_FILE clears the dirty flag
       // against the content we're actually writing to disk.
       if (contentOverride !== undefined && contentOverride !== state.editorContent) {
@@ -346,7 +321,7 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
         if (written === false) {
           const disk = await tauri.readFile(state.currentPath);
           dispatch({ type: "DISK_CONFLICT", conflict: { path: state.currentPath, disk } });
-          dispatch({ type: "SET_STATUS", message: t`File changed on disk` });
+          dispatch({ type: "SET_STATUS", message: msg`File changed on disk` });
           return false;
         }
         if (content !== state.originalContent) {
@@ -356,10 +331,10 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
         await tauri.writeDiagramFile(state.currentPath, content);
       }
       flushSync(() => dispatch({ type: "SAVE_FILE", path: state.currentPath, content, base: state.originalContent }));
-      dispatch({ type: "SET_STATUS", message: `Saved ${state.currentRelativePath || basename(state.currentPath)}.` });
+      dispatch({ type: "SET_STATUS", message: msg`Saved ${state.currentRelativePath || basename(state.currentPath)}.` });
       // Local success must not be undone by an offline cloud.
       void Promise.resolve(onAfterSaveRef.current?.(content)).catch(error => {
-        dispatch({ type: "SET_STATUS", message: String(error) });
+        dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(error)}` });
       });
       return true;
     } catch (error) {
@@ -367,7 +342,7 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
         const disk = await tauri.readFile(state.currentPath).catch(() => null);
         dispatch({ type: "DISK_CONFLICT", conflict: { path: state.currentPath, disk, error: String(error) } });
       }
-      dispatch({ type: "SET_STATUS", message: String(error) });
+      dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(error)}` });
       return false;
     } finally {
       dispatch({ type: "SET_LOADING", isLoading: false });
@@ -407,9 +382,9 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
       });
       if (!selected) return;
       await tauri.writeFile(selected, state.editorContent);
-      dispatch({ type: "SET_STATUS", message: `Exported Markdown to ${selected}.` });
+      dispatch({ type: "SET_STATUS", message: msg`Exported Markdown to ${selected}.` });
     } catch (error) {
-      dispatch({ type: "SET_STATUS", message: String(error) });
+      dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(error)}` });
     } finally {
       dispatch({ type: "SET_LOADING", isLoading: false });
     }
@@ -447,11 +422,11 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
           await uploadCreation(trimmed, content);
           console.log("[createDoc] /documents/save completed for:", trimmed);
         } catch (e) {
-          dispatch({ type: "SET_STATUS", message: String(e) });
+          dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(e)}` });
         }
       }
     } catch (error) {
-      dispatch({ type: "SET_STATUS", message: String(error) });
+      dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(error)}` });
     } finally {
       dispatch({ type: "SET_LOADING", isLoading: false });
     }
@@ -465,7 +440,7 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
   const createDiagram = useCallback(async (relativePath: string, starter = "", baseDir = "") => {
     if (!state.workspace) return;
     if (isCloudViewer) {
-      dispatch({ type: "SET_STATUS", message: "Viewer access is read-only." });
+      dispatch({ type: "SET_STATUS", message: msg`Viewer access is read-only.` });
       return;
     }
     let trimmed = relativePath.trim();
@@ -489,10 +464,10 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
         try {
           const content = await tauri.readDiagramFile(fullPath);
           await uploadCreation(trimmed, content);
-        } catch (error) { dispatch({ type: "SET_STATUS", message: String(error) }); }
+        } catch (error) { dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(error)}` }); }
       }
     } catch (error) {
-      dispatch({ type: "SET_STATUS", message: String(error) });
+      dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(error)}` });
     } finally {
       dispatch({ type: "SET_LOADING", isLoading: false });
     }
@@ -508,7 +483,7 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
     if (start.workspace?.rootPath !== state.workspace?.rootPath) return;
     if (!state.workspace) return;
     if (isCloudViewer) {
-      dispatch({ type: "SET_STATUS", message: "Viewer access is read-only." });
+      dispatch({ type: "SET_STATUS", message: msg`Viewer access is read-only.` });
       return;
     }
     const trimmed = name.trim();
@@ -522,9 +497,9 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
         title: trimmed,
         groupBy: "status",
         columns: [
-          { key: "todo", name: "To do" },
-          { key: "doing", name: "Doing" },
-          { key: "done", name: "Done" },
+          { key: "todo", name: t`To do` },
+          { key: "doing", name: t`Doing` },
+          { key: "done", name: t`Done` },
         ],
       };
       const relativePath = `${dir}${trimmed}.board`;
@@ -544,9 +519,9 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
         children: [],
       };
       dispatch({ type: "SELECT_TREE_NODE", node });
-      dispatch({ type: "SET_STATUS", message: `Created board ${trimmed}.` });
+      dispatch({ type: "SET_STATUS", message: msg`Created board ${trimmed}.` });
     } catch (error) {
-      dispatch({ type: "SET_STATUS", message: String(error) });
+      dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(error)}` });
     } finally {
       dispatch({ type: "SET_LOADING", isLoading: false });
     }
@@ -559,7 +534,7 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
   const importAsset = useCallback(async (targetFolder = "") => {
     if (!tauri.isAvailable || !state.workspace) return;
     if (isCloudViewer) {
-      dispatch({ type: "SET_STATUS", message: "Viewer access is read-only." });
+      dispatch({ type: "SET_STATUS", message: msg`Viewer access is read-only.` });
       return;
     }
     try {
@@ -568,7 +543,7 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
         directory: false,
         filters: [
           {
-            name: "Files",
+            name: t`Files`,
             extensions: [
               "png", "jpg", "jpeg", "gif", "webp", "svg", "pdf",
               "drawio", "excalidraw", "mmd", "mermaid", "json", "yaml", "yml",
@@ -587,7 +562,7 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
       // rather than copy an invisible orphan into the vault.
       const isDiagram = isDiagramTextPath(relativePath);
       if (!isDiagram && !isViewableAssetPath(relativePath)) {
-        dispatch({ type: "SET_STATUS", message: `Can not import ${fileName}: unsupported file type.` });
+        dispatch({ type: "SET_STATUS", message: msg`Can not import ${fileName}: unsupported file type.` });
         return;
       }
       dispatch({ type: "SET_LOADING", isLoading: true });
@@ -608,9 +583,9 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
         const node: FileTreeNode = { name: fileName, path: destPath, relativePath, kind: "asset", children: [] };
         dispatch({ type: "SELECT_TREE_NODE", node });
       }
-      dispatch({ type: "SET_STATUS", message: `Imported ${relativePath}.` });
+      dispatch({ type: "SET_STATUS", message: msg`Imported ${relativePath}.` });
     } catch (error) {
-      dispatch({ type: "SET_STATUS", message: String(error) });
+      dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(error)}` });
     } finally {
       dispatch({ type: "SET_LOADING", isLoading: false });
     }
@@ -668,7 +643,7 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
       await tauri.saveSyncBases(root, accepted.map(({ relativePath, content }) => ({ relativePath, content })));
       await tauri.deleteSyncBases(root, [from]);
     }
-    dispatch({ type: "SET_STATUS", message: t`Renamed` + " " + from + " → " + to });
+    dispatch({ type: "SET_STATUS", message: msg`Renamed ${from} → ${to}` });
     window.dispatchEvent(new CustomEvent("jtype:vault-folder-changed"));
   }), [dispatch, isCloudViewer, getCloudContext]);
 
@@ -681,7 +656,7 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
         ...e, relativePath: e.relativePath === from ? to : e.relativePath, before: e.after, after: e.before,
       })) }, true);
     } catch (error) {
-      dispatch({ type: "SET_STATUS", message: String(error) });
+      dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(error)}` });
     }
   }, [state.lastRename, isCloudViewer, flushNote, applyRename, dispatch]);
 
@@ -717,7 +692,7 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
       }
       await applyRename({ root, from, to, edits }, false);
     } catch (error) {
-      dispatch({ type: "SET_STATUS", message: String(error) });
+      dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(error)}` });
     } finally {
       dispatch({ type: "SET_LOADING", isLoading: false });
     }
@@ -734,10 +709,10 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
     if (!(await flushNote())) return;
     if (!state.workspace || !relativePath) return;
     if (isCloudViewer) {
-      dispatch({ type: "SET_STATUS", message: "Viewer access is read-only." });
+      dispatch({ type: "SET_STATUS", message: msg`Viewer access is read-only.` });
       return;
     }
-    const confirmed = await confirm(`Move ${relativePath} to trash?`, { title: "Move to trash" });
+    const confirmed = await confirm(t`Move ${relativePath} to trash?`, { title: t`Move to trash` });
     if (!confirmed) return;
     try {
       dispatch({ type: "SET_LOADING", isLoading: true });
@@ -747,10 +722,10 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
       if (state.currentRelativePath === relativePath || state.currentRelativePath.startsWith(`${relativePath}/`)) {
         dispatch({ type: "CLEAR_DOCUMENT" });
       }
-      dispatch({ type: "SET_STATUS", message: "Moved to trash." });
+      dispatch({ type: "SET_STATUS", message: msg`Moved to trash.` });
       window.dispatchEvent(new CustomEvent("jtype:vault-deleted", { detail: { relativePath } }));
     } catch (error) {
-      dispatch({ type: "SET_STATUS", message: String(error) });
+      dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(error)}` });
     } finally {
       dispatch({ type: "SET_LOADING", isLoading: false });
     }
@@ -766,7 +741,7 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
     try {
       return await tauri.listTrash(state.workspace.rootPath);
     } catch (error) {
-      dispatch({ type: "SET_STATUS", message: String(error) });
+      dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(error)}` });
       return [];
     }
   }, [dispatch, state.workspace]);
@@ -774,7 +749,7 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
   const restoreTrashItem = useCallback(async (trashId: string) => {
     if (!state.workspace) return;
     if (isCloudViewer) {
-      dispatch({ type: "SET_STATUS", message: "Viewer access is read-only." });
+      dispatch({ type: "SET_STATUS", message: msg`Viewer access is read-only.` });
       return;
     }
     try {
@@ -800,7 +775,7 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
       }
       const workspace = await tauri.restoreFromTrash(state.workspace.rootPath, trashId);
       dispatch({ type: "UPDATE_WORKSPACE", workspace });
-      dispatch({ type: "SET_STATUS", message: "Restored from trash." });
+      dispatch({ type: "SET_STATUS", message: msg`Restored from trash.` });
       // Notify cloud via REST for real-time sync across clients
       if (tauri.isAvailable && cloudTrashId) {
         try {
@@ -823,7 +798,7 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
       }
       window.dispatchEvent(new CustomEvent("jtype:vault-restored"));
     } catch (error) {
-      dispatch({ type: "SET_STATUS", message: String(error) });
+      dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(error)}` });
     } finally {
       dispatch({ type: "SET_LOADING", isLoading: false });
     }
@@ -832,15 +807,15 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
   const emptyTrash = useCallback(async () => {
     if (!state.workspace) return;
     if (isCloudViewer) {
-      dispatch({ type: "SET_STATUS", message: "Viewer access is read-only." });
+      dispatch({ type: "SET_STATUS", message: msg`Viewer access is read-only.` });
       return;
     }
-    const confirmed = await confirm("Empty trash permanently?", { title: "Empty trash", destructive: true });
+    const confirmed = await confirm(t`Empty trash permanently?`, { title: t`Empty trash`, destructive: true });
     if (!confirmed) return;
     try {
       dispatch({ type: "SET_LOADING", isLoading: true });
       await tauri.emptyTrash(state.workspace.rootPath);
-      dispatch({ type: "SET_STATUS", message: "Trash emptied." });
+      dispatch({ type: "SET_STATUS", message: msg`Trash emptied.` });
       // Notify cloud via REST for real-time sync across clients
       if (tauri.isAvailable) {
         try {
@@ -859,7 +834,7 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
         } catch { /* non-critical */ }
       }
     } catch (error) {
-      dispatch({ type: "SET_STATUS", message: String(error) });
+      dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(error)}` });
     } finally {
       dispatch({ type: "SET_LOADING", isLoading: false });
     }
@@ -868,7 +843,7 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
   const permanentDeleteTrash = useCallback(async (trashId: string) => {
     if (!state.workspace) return;
     if (isCloudViewer) {
-      dispatch({ type: "SET_STATUS", message: "Viewer access is read-only." });
+      dispatch({ type: "SET_STATUS", message: msg`Viewer access is read-only.` });
       return;
     }
     try {
@@ -892,7 +867,7 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
         } catch { /* ignore */ }
       }
       await tauri.permanentDeleteTrash(state.workspace.rootPath, trashId);
-      dispatch({ type: "SET_STATUS", message: "Item permanently deleted." });
+      dispatch({ type: "SET_STATUS", message: msg`Item permanently deleted.` });
       // Notify cloud via REST for real-time sync across clients
       if (tauri.isAvailable && cloudTrashId) {
         try {
@@ -916,7 +891,7 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
         } catch { /* non-critical */ }
       }
     } catch (error) {
-      dispatch({ type: "SET_STATUS", message: String(error) });
+      dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(error)}` });
     }
   }, [dispatch, isCloudViewer, state.workspace]);
 
@@ -926,21 +901,21 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
       dispatch({ type: "SET_LOADING", isLoading: true });
       const validation = await tauri.validateWorkspace(state.workspace.rootPath);
       if (validation.errors.length > 0) {
-        dispatch({ type: "SET_STATUS", message: `Export blocked: ${validation.errors[0]}` });
+        dispatch({ type: "SET_STATUS", message: msg`Export blocked: ${validation.errors[0]}` });
         return;
       }
       const result = await tauri.exportStaticSite(state.workspace.rootPath, ".jtype/dist");
-      const warningText = validation.warnings.length > 0 ? ` ${validation.warnings.length} warning(s).` : "";
-      dispatch({ type: "SET_STATUS", message: `Exported ${result.pages.length} page(s) to ${result.outputDir}.${warningText}` });
+      const warningText = validation.warnings.length > 0 ? [msg` ${validation.warnings.length} warning(s).`] : [];
+      dispatch({ type: "SET_STATUS", message: [msg`Exported ${result.pages.length} page(s) to ${result.outputDir}.`, ...warningText] });
       if (result.pages.length > 0) {
         try {
           await openPath(`${result.outputDir}/${result.pages[0]}`);
         } catch {
-          dispatch({ type: "SET_STATUS", message: `Exported to ${result.outputDir}. Could not auto-open preview.` });
+          dispatch({ type: "SET_STATUS", message: msg`Exported to ${result.outputDir}. Could not auto-open preview.` });
         }
       }
     } catch (error) {
-      dispatch({ type: "SET_STATUS", message: String(error) });
+      dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(error)}` });
     } finally {
       dispatch({ type: "SET_LOADING", isLoading: false });
     }
@@ -952,10 +927,10 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
       dispatch({ type: "SET_LOADING", isLoading: true });
       const validation = await tauri.validateWorkspace(state.workspace.rootPath);
       const issueCount = validation.errors.length + validation.warnings.length;
-      dispatch({ type: "SET_STATUS", message: issueCount > 0 ? `Publish checks found ${issueCount} issue(s).` : "Publish checks passed." });
+      dispatch({ type: "SET_STATUS", message: issueCount > 0 ? msg`Publish checks found ${issueCount} issue(s).` : msg`Publish checks passed.` });
       dispatch({ type: "SET_ACTIVITY", activity: "explorer" });
     } catch (error) {
-      dispatch({ type: "SET_STATUS", message: String(error) });
+      dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(error)}` });
     } finally {
       dispatch({ type: "SET_LOADING", isLoading: false });
     }
@@ -966,10 +941,10 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
     try {
       dispatch({ type: "SET_LOADING", isLoading: true });
       const result = await tauri.buildAiIndex(state.workspace.rootPath);
-      dispatch({ type: "SET_STATUS", message: `AI index: ${result.documents} docs, ${result.chunks} chunks, ${result.links} links.` });
+      dispatch({ type: "SET_STATUS", message: msg`AI index: ${result.documents} docs, ${result.chunks} chunks, ${result.links} links.` });
       dispatch({ type: "SET_ACTIVITY", activity: "explorer" });
     } catch (error) {
-      dispatch({ type: "SET_STATUS", message: String(error) });
+      dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(error)}` });
     } finally {
       dispatch({ type: "SET_LOADING", isLoading: false });
     }
@@ -982,9 +957,9 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
     const next = writeFrontmatter(current, { title });
     const proposal: AICommandProposal = {
       id: "proposal.titleFrontmatter",
-      name: "Propose title frontmatter",
+      name: t`Propose title frontmatter`,
       scope: "document",
-      explanation: `Use the document heading or filename to stage title metadata for ${state.currentRelativePath || basename(state.currentPath)}.`,
+      explanation: t`Use the document heading or filename to stage title metadata for ${state.currentRelativePath || basename(state.currentPath)}.`,
       proposedChanges: [{ path: state.currentPath, before: current, after: next }],
     };
     dispatch({ type: "SET_AI_PROPOSAL", proposal });
@@ -997,10 +972,12 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
    * the folder holding the open file, else the vault root.
    */
   const importDroppedPaths = useCallback(async (sourcePaths: string[]) => {
-    if (!(await flushNote())) return;
     if (!state.workspace || sourcePaths.length === 0) return;
+    if (!(await flushNote())) return;
+    const start = latest.current;
+    if (start.workspace?.rootPath !== state.workspace.rootPath) return;
     if (isCloudViewer) {
-      dispatch({ type: "SET_STATUS", message: "Viewer access is read-only." });
+      dispatch({ type: "SET_STATUS", message: msg`Viewer access is read-only.` });
       return;
     }
     const targetFolder = state.currentKind === "folder"
@@ -1013,16 +990,20 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
         sourcePaths,
         targetFolder,
       );
+      if (latest.current.workspace?.rootPath !== workspace.rootPath) return;
       dispatch({ type: "UPDATE_WORKSPACE", workspace });
+      // The import succeeded even when revealing the file would interrupt editing.
+      window.dispatchEvent(new CustomEvent("jtype:vault-folder-changed"));
+      if (!stillEditing(start) || latest.current.opening) return;
       const firstFile = imported.find(
         (rel) => isMarkdownPath(rel) || isDiagramTextPath(rel) || isViewableAssetPath(rel),
       );
-      if (firstFile) {
+      if (firstFile && !start.isDraft) {
         const fullPath = `${workspace.rootPath}/${firstFile}`;
         if (isMarkdownPath(firstFile)) {
-          await openMarkdownFile(fullPath, firstFile);
+          if (!await openMarkdownFile(fullPath, firstFile)) return;
         } else if (isDiagramTextPath(firstFile)) {
-          await openDiagramFile(fullPath, firstFile);
+          if (!await openDiagramFile(fullPath, firstFile)) return;
         } else {
           const node: FileTreeNode = { name: basename(firstFile), path: fullPath, relativePath: firstFile, kind: "asset", children: [] };
           dispatch({ type: "SELECT_TREE_NODE", node });
@@ -1030,16 +1011,16 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
       }
       dispatch({
         type: "SET_STATUS",
-        message: imported.length === 1 ? `Imported ${imported[0]}.` : `Imported ${imported.length} items.`,
+        message: imported.length === 1 ? msg`Imported ${imported[0]}.` : msg`Imported ${imported.length} items.`,
       });
-      // Push the new files to the cloud if this vault is synced.
-      window.dispatchEvent(new CustomEvent("jtype:vault-folder-changed"));
     } catch (error) {
-      dispatch({ type: "SET_STATUS", message: String(error) });
+      if (stillEditing(start) && !latest.current.opening) {
+        dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(error)}` });
+      }
     } finally {
       dispatch({ type: "SET_LOADING", isLoading: false });
     }
-  }, [dispatch, isCloudViewer, state.workspace, state.currentKind, state.currentRelativePath, openMarkdownFile, openDiagramFile]);
+  }, [dispatch, isCloudViewer, state.workspace, state.currentKind, state.currentRelativePath, openMarkdownFile, openDiagramFile, flushNote, latest]);
 
   // Latest-value ref so the once-registered OS drop listener (below) always uses
   // current state instead of the values captured at mount time.
@@ -1070,14 +1051,14 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
   const createFolder = useCallback(async (folderRelativePath: string) => {
     if (!state.workspace) return;
     if (isCloudViewer) {
-      dispatch({ type: "SET_STATUS", message: "Viewer access is read-only." });
+      dispatch({ type: "SET_STATUS", message: msg`Viewer access is read-only.` });
       return;
     }
     try {
       dispatch({ type: "SET_LOADING", isLoading: true });
       const workspace = await tauri.createFolder(state.workspace.rootPath, folderRelativePath);
       dispatch({ type: "UPDATE_WORKSPACE", workspace });
-      dispatch({ type: "SET_STATUS", message: `Created folder ${folderRelativePath}.` });
+      dispatch({ type: "SET_STATUS", message: msg`Created folder ${folderRelativePath}.` });
       // Notify cloud via REST so other clients refresh their folder list.
       if (tauri.isAvailable && getCloudContext()) {
         try {
@@ -1088,7 +1069,7 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
       window.dispatchEvent(new CustomEvent("jtype:vault-folder-changed"));
       return workspace;
     } catch (error) {
-      dispatch({ type: "SET_STATUS", message: String(error) });
+      dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(error)}` });
     } finally {
       dispatch({ type: "SET_LOADING", isLoading: false });
     }
@@ -1098,7 +1079,7 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
     if (!(await flushNote())) return;
     if (!state.workspace) return;
     if (isCloudViewer) {
-      dispatch({ type: "SET_STATUS", message: "Viewer access is read-only." });
+      dispatch({ type: "SET_STATUS", message: msg`Viewer access is read-only.` });
       return;
     }
     try {
@@ -1106,10 +1087,10 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
       const [workspace] = await tauri.renameFolder(state.workspace.rootPath, fromRelativePath, toRelativePath);
       dispatch({ type: "MOVE_OPEN_DOCUMENT", root: workspace.rootPath, from: fromRelativePath, to: toRelativePath });
       dispatch({ type: "UPDATE_WORKSPACE", workspace });
-      dispatch({ type: "SET_STATUS", message: `Renamed folder to ${toRelativePath}.` });
+      dispatch({ type: "SET_STATUS", message: msg`Renamed folder to ${toRelativePath}.` });
       window.dispatchEvent(new CustomEvent("jtype:vault-folder-changed"));
     } catch (error) {
-      dispatch({ type: "SET_STATUS", message: String(error) });
+      dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(error)}` });
     } finally {
       dispatch({ type: "SET_LOADING", isLoading: false });
     }
@@ -1119,7 +1100,7 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
     if (!(await flushNote())) return;
     if (!state.workspace) return;
     if (isCloudViewer) {
-      dispatch({ type: "SET_STATUS", message: "Viewer access is read-only." });
+      dispatch({ type: "SET_STATUS", message: msg`Viewer access is read-only.` });
       return;
     }
     try {
@@ -1127,10 +1108,10 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
       const [workspace] = await tauri.moveFolder(state.workspace.rootPath, fromRelativePath, toRelativePath);
       dispatch({ type: "MOVE_OPEN_DOCUMENT", root: workspace.rootPath, from: fromRelativePath, to: toRelativePath });
       dispatch({ type: "UPDATE_WORKSPACE", workspace });
-      dispatch({ type: "SET_STATUS", message: `Moved folder to ${toRelativePath}.` });
+      dispatch({ type: "SET_STATUS", message: msg`Moved folder to ${toRelativePath}.` });
       window.dispatchEvent(new CustomEvent("jtype:vault-folder-changed"));
     } catch (error) {
-      dispatch({ type: "SET_STATUS", message: String(error) });
+      dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(error)}` });
     } finally {
       dispatch({ type: "SET_LOADING", isLoading: false });
     }
@@ -1140,11 +1121,11 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
     if (!(await flushNote())) return;
     if (!state.workspace) return;
     if (isCloudViewer) {
-      dispatch({ type: "SET_STATUS", message: "Viewer access is read-only." });
+      dispatch({ type: "SET_STATUS", message: msg`Viewer access is read-only.` });
       return;
     }
     if (!skipConfirm) {
-      const confirmed = await confirm(`Delete folder "${folderRelativePath}" and move all documents to trash?`, { title: "Delete folder", destructive: true });
+      const confirmed = await confirm(t`Delete folder "${folderRelativePath}" and move all documents to trash?`, { title: t`Delete folder`, destructive: true });
       if (!confirmed) return;
     }
     try {
@@ -1154,12 +1135,12 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
       if (state.currentRelativePath.startsWith(`${folderRelativePath}/`)) {
         dispatch({ type: "CLEAR_DOCUMENT" });
       }
-      dispatch({ type: "SET_STATUS", message: `Deleted folder ${folderRelativePath}. ${impacted.length} document(s) moved to trash.` });
+      dispatch({ type: "SET_STATUS", message: msg`Deleted folder ${folderRelativePath}. ${impacted.length} document(s) moved to trash.` });
       // Trigger full sync push so the folder deletion reliably reaches the server.
       // The sync push includes deletedFolders which handles the folder deletion on the cloud.
       window.dispatchEvent(new CustomEvent("jtype:vault-folder-changed"));
     } catch (error) {
-      dispatch({ type: "SET_STATUS", message: String(error) });
+      dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(error)}` });
     } finally {
       dispatch({ type: "SET_LOADING", isLoading: false });
     }
@@ -1172,7 +1153,7 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
       const firstMarkdownPath = paths.find(isMarkdownPath);
       if (firstMarkdownPath) await openMarkdownFile(firstMarkdownPath);
     } catch (error) {
-      dispatch({ type: "SET_STATUS", message: String(error) });
+      dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(error)}` });
     }
   }, [dispatch, openMarkdownFile]);
 
@@ -1185,12 +1166,12 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
     const item = items.find((it) => normalizePath(it.path) === normalizePath(path));
     const name = item?.name ?? path.split("/").pop() ?? path;
     const binding = state.vaultBindings.find((it) => it.localVaultPath === path);
-    let warning = "";
+    const warnings: import("@lingui/core").MessageDescriptor[] = [];
     if (binding && tauri.isAvailable) {
       try {
         await tauri.unbindCloudWorkspace(binding.workspaceId, path);
       } catch (error) {
-        warning = t` (cloud unbind failed: ${String(error)})`;
+        warnings.push(msg` (cloud unbind failed: ${String(error)})`);
       }
       dispatch({
         type: "DISCONNECT_WORKSPACE",
@@ -1202,8 +1183,8 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
     dispatch({
       type: "SET_STATUS",
       message: binding
-        ? t`Removed "${name}" from the list and unbound cloud sync (local files kept).${warning}`
-        : t`Removed "${name}" from the list.`,
+        ? [msg`Removed "${name}" from the list and unbound cloud sync (local files kept).`, ...warnings]
+        : msg`Removed "${name}" from the list.`,
     });
   }, [dispatch, state.vaultBindings]);
   /** @deprecated use {@link removeRecentItem} — kept for clarity of intent. */

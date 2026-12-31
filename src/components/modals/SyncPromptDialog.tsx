@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { useStartVaultSync } from "../../hooks/useStartVaultSync";
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
 import { CloudArrowUpIcon } from "@heroicons/react/24/outline";
-import { t } from "@lingui/core/macro";
+import { msg, t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useAppDispatch, useAppState } from "../../app/AppState";
 import { useCloudSync } from "../../hooks";
@@ -17,7 +17,7 @@ export function SyncPromptDialog({ open }: SyncPromptDialogProps) {
   const dispatch = useAppDispatch();
   const sync = useCloudSync();
   const { pending: pendingStart, start: startSync } = useStartVaultSync(sync);
-  const vaultName = state.workspace?.name ?? "this vault";
+  const vaultName = state.workspace?.name ?? t`this vault`;
   const vaultPath = state.workspace?.rootPath ?? "";
 
   const laterSettings = useMemo<VaultSettings>(() => ({
@@ -26,13 +26,13 @@ export function SyncPromptDialog({ open }: SyncPromptDialogProps) {
     syncDisabledPermanently: false,
   }), []);
 
-  const saveSettings = async (settings: VaultSettings, message: string) => {
+  const saveSettings = async (settings: VaultSettings, message: import("@lingui/core").MessageDescriptor) => {
     await sync.saveCurrentVaultSettings(settings);
     dispatch({ type: "SET_STATUS", message });
   };
 
   return (
-    <Dialog open={open} onClose={() => saveSettings(laterSettings, t`Cloud sync reminder snoozed.`)} className="relative z-50">
+    <Dialog open={open} onClose={() => saveSettings(laterSettings, msg`Cloud sync reminder snoozed.`)} className="relative z-50">
       <div className="fixed inset-0 bg-stone-950/25 backdrop-blur-sm" aria-hidden="true" />
       <div className="fixed inset-0 flex items-center justify-center px-4 py-6 sm:p-8">
         <DialogPanel className="w-full max-w-xl rounded-xl border border-white/70 bg-[#fbfdfb] p-5 shadow-2xl shadow-stone-900/20 sm:p-6">
@@ -56,7 +56,7 @@ export function SyncPromptDialog({ open }: SyncPromptDialogProps) {
           )}
 
           <div className="mt-6 flex flex-col-reverse gap-2 sm:grid sm:grid-cols-[auto_auto_minmax(12rem,1fr)]">
-            <button className="toolbar-button justify-center" type="button" onClick={() => saveSettings(laterSettings, t`Cloud sync reminder snoozed.`)}>
+            <button className="toolbar-button justify-center" type="button" onClick={() => saveSettings(laterSettings, msg`Cloud sync reminder snoozed.`)}>
               <Trans>Later</Trans>
             </button>
             <button
@@ -66,7 +66,7 @@ export function SyncPromptDialog({ open }: SyncPromptDialogProps) {
                 cloudSyncEnabled: false,
                 syncPromptDismissedAt: null,
                 syncDisabledPermanently: true,
-              }, t`This vault is now local-only.`)}
+              }, msg`This vault is now local-only.`)}
             >
               <Trans>Local only</Trans>
             </button>

@@ -5,7 +5,7 @@
 //! [`Layout`] archetype, which selects the page skeleton and structural CSS.
 
 use super::spec::{Layout, ThemeSpec};
-use super::{escape_html, sanitize_footer, PageMeta, RenderContext, WorkspaceMeta};
+use super::{escape_html, sanitize_footer, PageMeta, RenderContext, SiteLanguage, WorkspaceMeta};
 
 const SVG_CHEVRON_RIGHT: &str = r#"<svg class="nav-chevron" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clip-rule="evenodd"/></svg>"#;
 const SVG_CHEVRON_DOWN: &str = r#"<svg class="nav-chevron" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg>"#;
@@ -14,7 +14,7 @@ const BRAND: &str = r#"<div class="brand"><span class="brand-bracket">[</span><s
 
 // ── Public entry points ───────────────────────────────────────────────────────
 
-pub fn render_page(spec: &ThemeSpec, ctx: &RenderContext<'_>) -> String {
+pub fn render_page(spec: &ThemeSpec, ctx: &RenderContext<'_>, lang: SiteLanguage) -> String {
     let body = prepare_mermaid(ctx.content_html);
     let footer = render_footer(ctx.footer_html);
     let head = head(spec, ctx.site_name);
@@ -28,7 +28,7 @@ pub fn render_page(spec: &ThemeSpec, ctx: &RenderContext<'_>) -> String {
             );
             format!(
                 "<aside>{sidebar_head}<nav class=\"sidebar-nav\">{nav}</nav></aside><main><article class=\"prose\">{body}</article></main>{footer}",
-                sidebar_head = sidebar_header(ctx.site_name, ctx.pages.len()),
+                sidebar_head = sidebar_header(ctx.site_name, ctx.pages.len(), lang),
                 nav = nav,
                 body = body,
                 footer = footer,
@@ -55,7 +55,7 @@ pub fn render_page(spec: &ThemeSpec, ctx: &RenderContext<'_>) -> String {
             )
         }
     };
-    wrap(spec, &head, &inner)
+    wrap(spec, &head, &inner, lang)
 }
 
 pub fn render_workspace_index(
@@ -64,21 +64,22 @@ pub fn render_workspace_index(
     footer_html: &str,
     username: &str,
     workspace_slug: &str,
-    _workspace_title: &str,
+    lang: SiteLanguage,
     pages: &[PageMeta],
 ) -> String {
     let footer = render_footer(footer_html);
     let head = head(spec, site_name);
     let intro = format!(
-        "<h1>{}</h1><p>Select a page to begin.</p>",
-        escape_html(site_name)
+        "<h1>{}</h1><p>{}</p>",
+        escape_html(site_name),
+        lang.select_page()
     );
     let inner = match spec.layout {
         Layout::Sidebar => {
             let nav = build_nav(pages, username, workspace_slug, "");
             format!(
                 "<aside>{sidebar_head}<nav class=\"sidebar-nav\">{nav}</nav></aside><main><article class=\"prose\">{intro}</article></main>{footer}",
-                sidebar_head = sidebar_header(site_name, pages.len()),
+                sidebar_head = sidebar_header(site_name, pages.len(), lang),
             )
         }
         Layout::Header => {
@@ -105,22 +106,26 @@ pub fn render_workspace_index(
             )
         }
     };
-    wrap(spec, &head, &inner)
+    wrap(spec, &head, &inner, lang)
 }
 
-pub fn render_user_index(spec: &ThemeSpec, username: &str, workspaces: &[WorkspaceMeta]) -> String {
+pub fn render_user_index(
+    spec: &ThemeSpec,
+    username: &str,
+    workspaces: &[WorkspaceMeta],
+    lang: SiteLanguage,
+) -> String {
     let cards = if workspaces.is_empty() {
-        "<p>No published workspaces yet.</p>".to_string()
+        format!("<p>{}</p>", lang.empty())
     } else {
         workspaces
             .iter()
             .map(|w| {
                 format!(
-                    r#"<a class="workspace-card" href="{href}"><strong>{title}</strong><span>{count} published page{pl}</span></a>"#,
+                    r#"<a class="workspace-card" href="{href}"><strong>{title}</strong><span>{count}</span></a>"#,
                     href = escape_html(&w.href),
                     title = escape_html(&w.title),
-                    count = w.page_count,
-                    pl = if w.page_count == 1 { "" } else { "s" },
+                    count = lang.pages(w.page_count, true),
                 )
             })
             .collect::<String>()
@@ -130,19 +135,20 @@ pub fn render_user_index(spec: &ThemeSpec, username: &str, workspaces: &[Workspa
         "<main class=\"workspace-index\">{BRAND}<h1>{u}</h1><div class=\"workspace-grid\">{cards}</div></main>",
         u = escape_html(username),
     );
-    wrap(spec, &head, &inner)
+    wrap(spec, &head, &inner, lang)
 }
 
 // ── HTML scaffolding ──────────────────────────────────────────────────────────
 
-fn wrap(spec: &ThemeSpec, head: &str, inner: &str) -> String {
+fn wrap(spec: &ThemeSpec, head: &str, inner: &str, lang: SiteLanguage) -> String {
     let layout_class = match spec.layout {
         Layout::Sidebar => "layout-sidebar",
         Layout::Header => "layout-header",
         Layout::Minimal => "layout-minimal",
     };
     format!(
-        "<!doctype html><html lang=\"en\" style=\"color-scheme:{scheme}\">{head}<body class=\"{class}\">{inner}</body></html>",
+        "<!doctype html><html lang=\"{language}\" style=\"color-scheme:{scheme}\">{head}<body class=\"{class}\">{inner}</body></html>",
+        language = lang.tag(),
         scheme = spec.color_scheme(),
         class = layout_class,
     )
@@ -165,12 +171,11 @@ fn mermaid_script(theme: &str) -> String {
     )
 }
 
-fn sidebar_header(site_name: &str, count: usize) -> String {
+fn sidebar_header(site_name: &str, count: usize, lang: SiteLanguage) -> String {
     format!(
-        "<div class=\"sidebar-header\">{BRAND}<div class=\"site-title\">{site}</div><span class=\"doc-count\">{count} page{pl}</span></div>",
+        "<div class=\"sidebar-header\">{BRAND}<div class=\"site-title\">{site}</div><span class=\"doc-count\">{count}</span></div>",
         site = escape_html(site_name),
-        count = count,
-        pl = if count == 1 { "" } else { "s" },
+        count = lang.pages(count as i64, false),
     )
 }
 
@@ -250,8 +255,13 @@ fn build_top_nav(pages: &[PageMeta], active: &str) -> String {
 // ── Nav tree (Sidebar layout) ─────────────────────────────────────────────────
 
 enum NavNode<'a> {
-    Folder { name: String, children: Vec<NavNode<'a>> },
-    Doc { page: &'a PageMeta },
+    Folder {
+        name: String,
+        children: Vec<NavNode<'a>>,
+    },
+    Doc {
+        page: &'a PageMeta,
+    },
 }
 
 fn build_nav(pages: &[PageMeta], username: &str, workspace_slug: &str, active: &str) -> String {
@@ -303,7 +313,11 @@ fn render_nodes(
             NavNode::Folder { name, children } => {
                 let prefix = folder_prefix(children);
                 let open = active.starts_with(&prefix);
-                let chevron = if open { SVG_CHEVRON_DOWN } else { SVG_CHEVRON_RIGHT };
+                let chevron = if open {
+                    SVG_CHEVRON_DOWN
+                } else {
+                    SVG_CHEVRON_RIGHT
+                };
                 html.push_str(&format!(
                     r#"<li class="nav-folder"><details{open}><summary class="nav-folder-name" style="padding-left:{indent}rem">{chevron}{name}</summary>{children}</details></li>"#,
                     open = if open { " open" } else { "" },

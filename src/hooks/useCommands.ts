@@ -1,4 +1,4 @@
-import { t } from "@lingui/core/macro";
+import { msg, t } from "@lingui/core/macro";
 import { commandCatalog } from "@shared/lib/commandCatalog";
 import { openPreferences } from "../components/DesktopSettings";
 import { useAppDispatch, useAppState } from "../app/AppState";
@@ -109,7 +109,7 @@ export function useCommands(fs: ReturnType<typeof import("./useFileSystem").useF
           ? favorites.filter((p) => p !== state.currentPath)
           : [state.currentPath, ...favorites];
         window.localStorage.setItem(key, JSON.stringify(next));
-        dispatch({ type: "SET_STATUS", message: next.includes(state.currentPath) ? "Added to favorites." : "Removed from favorites." });
+        dispatch({ type: "SET_STATUS", message: next.includes(state.currentPath) ? msg`Added to favorites.` : msg`Removed from favorites.` });
       },
     },
     {
@@ -130,28 +130,27 @@ export function useCommands(fs: ReturnType<typeof import("./useFileSystem").useF
       ...catalog["sync.workspace"],
       scope: ["publish", "workspace"],
       isEnabled: () => Boolean(state.workspace && state.syncToken && currentVaultBinding && currentVaultSettings?.cloudSyncEnabled !== false) && !state.isLoading,
-      disabledReason: () => currentVaultSettings?.cloudSyncEnabled === false ? "Enable cloud sync for this vault first" : "Bind this vault to a cloud workspace before syncing",
+      disabledReason: () => currentVaultSettings?.cloudSyncEnabled === false ? t`Enable cloud sync for this vault first` : t`Bind this vault to a cloud workspace before syncing`,
       run: () => sync.syncWorkspaceToWeb(),
     },
     {
       ...catalog["sync.verify"],
       scope: ["publish", "workspace"],
       isEnabled: () => Boolean(state.workspace && state.syncToken && currentVaultBinding && currentVaultSettings?.cloudSyncEnabled !== false) && !state.isLoading,
-      disabledReason: () => currentVaultSettings?.cloudSyncEnabled === false ? "Enable cloud sync for this vault first" : "Bind this vault to a cloud workspace before syncing",
+      disabledReason: () => currentVaultSettings?.cloudSyncEnabled === false ? t`Enable cloud sync for this vault first` : t`Bind this vault to a cloud workspace before syncing`,
       run: () => {
         if (!currentVaultBinding) return;
-        dispatch({ type: "SET_STATUS", message: "Verifying cloud sync…" });
+        dispatch({ type: "SET_STATUS", message: msg`Verifying cloud sync…` });
         void sync.reconcileDocuments(currentVaultBinding).then((result) => {
           if (!result) {
-            dispatch({ type: "SET_STATUS", message: "Could not verify cloud sync." });
+            dispatch({ type: "SET_STATUS", message: msg`Could not verify cloud sync.` });
             return;
           }
           const orphanNote = result.orphans > 0
-            ? ` · ${result.orphans} non-syncable server row${result.orphans === 1 ? "" : "s"} ignored (delete on web)`
-            : "";
+            ? [msg` · ${result.orphans} non-syncable server entries ignored (delete on web)`] : [];
           dispatch({
             type: "SET_STATUS",
-            message: `Cloud sync verified — ${result.inSync} in sync, ${result.repaired} repaired, ${result.localEdits} local edit${result.localEdits === 1 ? "" : "s"} kept.${orphanNote}`,
+            message: [msg`Cloud sync verified — ${result.inSync} in sync, ${result.repaired} repaired, ${result.localEdits} local changes kept.`, ...orphanNote],
           });
         });
       },
@@ -230,21 +229,21 @@ export function useCommands(fs: ReturnType<typeof import("./useFileSystem").useF
       scope: ["editor", "selection"],
       isEnabled: () => state.currentKind === "markdown" && state.editorMode !== "preview" && !isCloudViewer,
       disabledReason: () => isCloudViewer ? t`Viewer access is read-only` : t`Open a Markdown file`,
-      run: () => wrapSelection("**", "**", "bold text"),
+      run: () => wrapSelection("**", "**", t`bold text`),
     },
     {
       ...catalog["editor.italic"],
       scope: ["editor", "selection"],
       isEnabled: () => state.currentKind === "markdown" && state.editorMode !== "preview" && !isCloudViewer,
       disabledReason: () => isCloudViewer ? t`Viewer access is read-only` : t`Open a Markdown file`,
-      run: () => wrapSelection("_", "_", "italic text"),
+      run: () => wrapSelection("_", "_", t`italic text`),
     },
     {
       ...catalog["editor.link"],
       scope: ["editor", "selection"],
       isEnabled: () => state.currentKind === "markdown" && state.editorMode !== "preview" && !isCloudViewer,
       disabledReason: () => isCloudViewer ? t`Viewer access is read-only` : t`Open a Markdown file`,
-      run: () => wrapSelection("[", "](url)", "link text"),
+      run: () => wrapSelection("[", "](url)", t`link text`),
     },
     {
       ...catalog["editor.code"],
@@ -274,7 +273,7 @@ export function useCommands(fs: ReturnType<typeof import("./useFileSystem").useF
       ...catalog["insert.task"],
       scope: ["editor"],
       isEnabled: () => state.currentKind === "markdown" && state.editorMode !== "preview" && !isCloudViewer,
-      run: () => insertBlockAtSafeCursor("\n- [ ] Task\n"),
+      run: () => insertBlockAtSafeCursor(t`\n- [ ] Task\n`),
     },
   ];
 
@@ -482,7 +481,7 @@ export function addMarkdownTableColumn() {
     if (looksLikeSeparator(lines[i])) {
       cells.push("---");
     } else if (i === range.start) {
-      cells.push("New column");
+      cells.push(t`New column`);
     } else {
       cells.push("");
     }

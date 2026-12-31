@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useEffect, useRef } from "react";
 
 /**
@@ -138,7 +139,7 @@ export function OTPInput({
             autoComplete="one-time-code"
             maxLength={1}
             value={char}
-            aria-label={`Digit ${idx + 1} of ${length}`}
+            aria-label={t`Digit ${idx + 1} of ${length}`}
             onChange={(e) => handleInput(idx, e.target.value)}
             onKeyDown={(e) => handleKeyDown(idx, e)}
             onPaste={handlePaste}

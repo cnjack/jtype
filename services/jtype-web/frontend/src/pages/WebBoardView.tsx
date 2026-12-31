@@ -1,3 +1,5 @@
+import { displayError } from "@shared/i18n/labels";
+import { t } from "@lingui/core/macro";
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BoardSettingsDialog } from '../components/BoardSettingsDialog'
 import { useConfirm, usePrompt } from '@shared/components/PromptDialogContext'
@@ -129,7 +131,7 @@ export function WebBoardView({
   const readOnlyRef = useRef(readOnly)
   readOnlyRef.current = readOnly
   const assertWritable = useCallback(() => {
-    if (readOnlyRef.current) throw new Error('This board is read-only.')
+    if (readOnlyRef.current) throw new Error(t`This board is read-only.`)
   }, [])
 
   const load = useCallback(async () => {
@@ -159,7 +161,7 @@ export function WebBoardView({
       setCards(nextCards)
       setError('')
     } catch (e) {
-      setError(String(e))
+      setError(displayError(e))
     }
   }, [workspaceId, boardDocId, boardDir])
 
@@ -202,7 +204,7 @@ export function WebBoardView({
         await load()
       } catch (e) {
         await load().catch(() => undefined)
-        setError(String(e))
+        setError(displayError(e))
         if (throwOnError) throw e
       }
     },
@@ -252,7 +254,7 @@ export function WebBoardView({
           if (!collision || attempt === 4) throw error
         }
       }
-      throw new Error('Could not allocate a unique Card path.')
+      throw new Error(t`Could not allocate a unique Card path.`)
     },
     [assertWritable, workspaceId, boardDir],
   )
@@ -364,7 +366,7 @@ export function WebBoardView({
         } catch (versionError) {
           const first = activityError instanceof Error ? activityError.message : String(activityError)
           const fallback = versionError instanceof Error ? versionError.message : String(versionError)
-          throw new Error(`Could not load Activity (${first}; fallback: ${fallback})`)
+          throw new Error(t`Could not load Activity (${first}; fallback: ${fallback})`)
         }
       }
     },
@@ -383,7 +385,7 @@ export function WebBoardView({
   const addComment = useCallback(
     (cardId: string, body: string, parentId?: string): Promise<BoardComment> => {
       const meta = metaByPath.get(cardId)
-      if (!meta) return Promise.reject(new Error('card not found'))
+      if (!meta) return Promise.reject(new Error(t`card not found`))
       return api.createComment(workspaceId, meta.id, body, parentId)
     },
     [workspaceId, metaByPath],
@@ -500,7 +502,7 @@ export function WebBoardView({
           setError('')
         } catch (e) {
           await load()
-          setError(String(e))
+          setError(displayError(e))
           throw e
         }
       },
@@ -509,7 +511,7 @@ export function WebBoardView({
           const workingMeta = new Map(metaByPathRef.current)
           const missing = updates.find((update) => !workingMeta.has(update.cardId))
           if (missing) {
-            throw new Error(`Card metadata is missing for ${missing.cardId}. Refresh and try again.`)
+            throw new Error(t`Card metadata is missing for ${missing.cardId}. Refresh and try again.`)
           }
           let completed = 0
           for (const update of updates) {
@@ -538,7 +540,7 @@ export function WebBoardView({
           await load()
         } catch (e) {
           await load()
-          setError(String(e))
+          setError(displayError(e))
           throw e
         }
       },
@@ -575,25 +577,25 @@ export function WebBoardView({
           }
           await load()
         } catch (e) {
-          setError(String(e))
+          setError(displayError(e))
         }
       },
       deleteCard: async (card) => {
         const meta = metaByPathRef.current.get(card.id)
         if (!meta) return
-        if (!(await confirm(`Delete card "${card.title}"? It moves to the trash.`, { title: 'Delete card', destructive: true }))) return
+        if (!(await confirm(t`Delete card "${card.title}"? It moves to the trash.`, { title: t`Delete card`, destructive: true }))) return
         try {
           assertWritable()
           await api.deleteDocument(workspaceId, meta.id)
           await load()
         } catch (e) {
-          setError(String(e))
+          setError(displayError(e))
           throw e
         }
       },
       deleteCards: async (cardsToDelete) => {
         if (cardsToDelete.length === 0) return false
-        if (!(await confirm(`Delete ${cardsToDelete.length} cards? They move to the trash.`, { title: 'Delete cards', destructive: true }))) return false
+        if (!(await confirm(t`Delete ${cardsToDelete.length} cards? They move to the trash.`, { title: t`Delete cards`, destructive: true }))) return false
         try {
           for (const card of cardsToDelete) {
             assertWritable()
@@ -604,7 +606,7 @@ export function WebBoardView({
           return true
         } catch (e) {
           await load()
-          setError(String(e))
+          setError(displayError(e))
           throw e
         }
       },
@@ -618,7 +620,7 @@ export function WebBoardView({
           await createCardDoc(newTitle, { ...data, title: newTitle, position: String(pos) }, body)
           await load()
         } catch (e) {
-          setError(String(e))
+          setError(displayError(e))
         }
       },
       reorderColumns: async (fromKey, toKey) => {
@@ -645,7 +647,7 @@ export function WebBoardView({
         const initial = configRef.current
         if (!initial) return
         const col = initial.columns.find((c) => c.key === key)
-        const name = (await prompt('Rename column', col?.name))?.trim()
+        const name = (await prompt(t`Rename column`, col?.name))?.trim()
         if (!name) return
         const latest = configRef.current
         if (!latest?.columns.some((column) => column.key === key)) return
@@ -657,13 +659,13 @@ export function WebBoardView({
         const col = initial.columns.find((c) => c.key === key)
         const initialFallback = initial.columns.find((c) => c.key !== key)!
         const initialCards = cardsRef.current.filter((c) => c.columnKey === key)
-        const msg = initialCards.length > 0 ? `Delete column "${col?.name}"? Its ${initialCards.length} card(s) move to "${initialFallback.name}".` : `Delete column "${col?.name}"?`
-        if (!(await confirm(msg, { title: 'Delete column', destructive: true }))) return
+        const msg = initialCards.length > 0 ? t`Delete column "${col?.name ?? key}"? Its ${initialCards.length} card(s) move to "${initialFallback.name}".` : t`Delete column "${col?.name ?? key}"?`
+        if (!(await confirm(msg, { title: t`Delete column`, destructive: true }))) return
         try {
           const latest = configRef.current
           const fallback = latest?.columns.find((c) => c.key !== key)
           if (!latest?.columns.some((c) => c.key === key) || !fallback || fallback.key !== initialFallback.key) {
-            throw new Error('Board statuses changed while the confirmation was open. Try again.')
+            throw new Error(t`Board statuses changed while the confirmation was open. Try again.`)
           }
           const inCol = cardsRef.current.filter((c) => c.columnKey === key)
           for (const c of inCol) {
@@ -676,7 +678,7 @@ export function WebBoardView({
           assertWritable()
           await saveBoardConfig({ ...latest, columns: latest.columns.filter((c) => c.key !== key) })
         } catch (e) {
-          setError(String(e))
+          setError(displayError(e))
         }
       },
       setColumnColor: async (key, color) => {
@@ -688,7 +690,7 @@ export function WebBoardView({
         const initial = configRef.current
         if (!initial) return
         const col = initial.columns.find((c) => c.key === key)
-        const raw = await prompt('WIP limit (blank to clear)', col?.limit != null ? String(col.limit) : '')
+        const raw = await prompt(t`WIP limit (blank to clear)`, col?.limit != null ? String(col.limit) : '')
         if (raw === null) return
         const n = parseInt(raw.trim(), 10)
         const limit = raw.trim() === '' || Number.isNaN(n) || n <= 0 ? null : n

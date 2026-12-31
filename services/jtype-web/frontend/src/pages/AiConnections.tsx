@@ -1,3 +1,4 @@
+import { displayError } from "@shared/i18n/labels";
 import { useEffect, useState } from 'react'
 import { SparklesIcon, ClipboardDocumentIcon, TrashIcon, KeyIcon } from '@heroicons/react/24/outline'
 import { t } from '@lingui/core/macro'
@@ -21,7 +22,7 @@ export function AiConnections() {
       const r = await api.listTokens()
       setTokens(r.tokens)
     } catch (e) {
-      setError(e instanceof Error ? e.message : t`Request failed`)
+      setError(displayError(e, t`Request failed`))
     } finally {
       setLoading(false)
     }
@@ -37,7 +38,7 @@ export function AiConnections() {
       setLabel('')
       load()
     } catch (e) {
-      setError(e instanceof Error ? e.message : t`Request failed`)
+      setError(displayError(e, t`Request failed`))
     } finally {
       setCreating(false)
     }
@@ -49,7 +50,7 @@ export function AiConnections() {
       await api.revokeToken(token.id)
       load()
     } catch (e) {
-      setError(e instanceof Error ? e.message : t`Request failed`)
+      setError(displayError(e, t`Request failed`))
     }
   }
 
@@ -149,7 +150,8 @@ export function AiConnections() {
                 <tr key={token.id} className="border-t border-zinc-100">
                   <td className="py-2.5">
                     <span className={`rounded px-2 py-0.5 text-xs font-semibold ${token.scope === 'mcp' ? 'bg-[#e8f6f2] text-brand-dark' : 'bg-zinc-100 text-zinc-600'}`}>
-                      {token.scope}
+                      {token.scope === 'full' ? t`Full access` : token.scope === 'mcp_kanban_board'
+                        ? t`MCP · this board only` : token.scope === 'mcp' ? 'MCP' : token.scope}
                     </span>
                     {token.current && <span className="ml-2 text-xs text-zinc-400"><Trans>current</Trans></span>}
                   </td>

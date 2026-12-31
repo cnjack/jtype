@@ -1,3 +1,4 @@
+import { roleLabel, displayError } from "@shared/i18n/labels";
 import { useEffect, useState } from 'react'
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
@@ -43,7 +44,7 @@ export function InviteAccept() {
       const workspace = await api.acceptInvite(token)
       navigate(`/workspaces/${workspace.id}`, { replace: true })
     } catch (err) {
-      setErrorMessage(err instanceof Error ? err.message : t`Failed to accept invite.`)
+      setErrorMessage(displayError(err, t`Failed to accept invite.`))
       setState('error')
     } finally {
       setAccepting(false)
@@ -92,7 +93,7 @@ export function InviteAccept() {
                 to join{' '}
                 <strong className="text-zinc-950">{preview.workspaceName}</strong> as{' '}
                 <span className="inline-block rounded-md bg-[#eef7f4] px-1.5 py-0.5 text-xs font-semibold capitalize text-brand">
-                  {preview.role}
+                  {roleLabel(preview.role)}
                 </span>
                 .
               </Trans>

@@ -2,7 +2,8 @@
     extract::{Path, State},
     response::{Html, IntoResponse, Response},
 };
-use axum::http::header;
+use axum::http::{header, HeaderMap};
+use crate::themes::SiteLanguage;
 use sqlx::Row;
 
 use crate::error::AppError;
@@ -19,8 +20,13 @@ pub struct PageMeta {
 
 // ── Public route handlers ────────────────────────────────────────────────────
 
+fn published_html(html: String) -> Response {
+    ([(header::VARY, "Accept-Language")], Html(html)).into_response()
+}
+
 pub async fn user_site_index(
     State(state): State<AppState>,
+    headers: HeaderMap,
     Path(site_user): Path<String>,
 ) -> Result<Response, AppError> {
     let username = load_username(&state, &site_user).await?;
@@ -28,29 +34,32 @@ pub async fn user_site_index(
 
     // Use default theme for the cross-workspace user index.
     let spec = crate::themes::resolve("default", None);
-    let html = crate::themes::render_user_index(&spec, &username, &workspaces);
-    Ok(Html(html).into_response())
+    let html = crate::themes::render_user_index(&spec, &username, &workspaces, SiteLanguage::from_headers(&headers));
+    Ok(published_html(html))
 }
 
 pub async fn workspace_index(
     State(state): State<AppState>,
+    headers: HeaderMap,
     Path((site_user, workspace_slug)): Path<(String, String)>,
 ) -> Result<Response, AppError> {
-    render_workspace_site(state, site_user, workspace_slug, None, false).await
+    render_workspace_site(state, SiteLanguage::from_headers(&headers), site_user, workspace_slug, None, false).await
 }
 
 pub async fn workspace_page(
     State(state): State<AppState>,
+    headers: HeaderMap,
     Path((site_user, workspace_slug, page_path)): Path<(String, String, String)>,
 ) -> Result<Response, AppError> {
     let raw = page_path.ends_with(".md");
-    render_workspace_site(state, site_user, workspace_slug, Some(page_path), raw).await
+    render_workspace_site(state, SiteLanguage::from_headers(&headers), site_user, workspace_slug, Some(page_path), raw).await
 }
 
 // ── Core renderer ────────────────────────────────────────────────────────────
 
 async fn render_workspace_site(
     state: AppState,
+    lang: SiteLanguage,
     site_user: String,
     workspace_slug: String,
     page_path: Option<String>,
@@ -64,16 +73,15 @@ async fn render_workspace_site(
     let pages = load_published_pages(&state, &workspace_id, &username, &workspace_slug).await?;
 
     if pages.is_empty() {
-        return Ok(Html(crate::themes::render_workspace_index(
+        return Ok(published_html(crate::themes::render_workspace_index(
             &spec,
             &site_name,
             &footer_html,
             &username,
             &workspace_slug,
-            &workspace_title,
+            lang,
             &[],
-        ))
-        .into_response());
+        )));
     }
 
     let selected = select_page(&pages, page_path.as_deref()).ok_or(AppError::NotFound)?;
@@ -100,7 +108,7 @@ async fn render_workspace_site(
         current_page: selected,
         content_html: &content_html,
     };
-    Ok(Html(crate::themes::render_page(&spec, &ctx)).into_response())
+    Ok(published_html(crate::themes::render_page(&spec, &ctx, lang)))
 }
 
 // ── Data loaders ─────────────────────────────────────────────────────────────

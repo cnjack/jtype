@@ -1,3 +1,4 @@
+import { priorityLabel } from "@shared/i18n/labels";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Dialog, DialogBackdrop, DialogPanel, DialogTitle } from "@headlessui/react";
 import { t } from "@lingui/core/macro";
@@ -160,7 +161,7 @@ export function CardCreateDialog({
               <PropertyChip icon={<FlagIcon className="h-3.5 w-3.5" />}>
                 <ListboxSelect
                   value={priority}
-                  options={PRIORITIES.map((value) => ({ value, label: value }))}
+                  options={PRIORITIES.map((value) => ({ value, label: priorityLabel(value) }))}
                   onChange={setPriority}
                   portalClassName={portalClassName}
                 />

@@ -2055,11 +2055,19 @@ test("a missing reference PDF waits for retry even if its path is still listed",
   expect(listings).toBe(initialListings);
   await side.getByLabel("Close reference").click();
   await expect(side).toHaveCount(0);
+  const beforePrimary = reads;
+  await page.getByRole("button", { name: /receipt\.pdf/ }).first().click();
+  await expect(page.locator("#operation-log")).toContainText("Opened receipt.pdf.");
+  await expect(page.locator(".pdf-page-wrapper").first()).toContainText("Receipt 813");
+  expect([1, 2]).toContain(reads - beforePrimary);
+  const beforeDenied = reads;
+  await page.getByRole("button", { name: "intro.md", exact: true }).click();
+  await expect(page.locator("#operation-log")).toContainText("Opened intro.md.");
   status = 403;
   await open();
   await expect(page.getByText("Note access changed. Reload to check access.")).toBeVisible();
   await expect(side).toHaveCount(0);
-  expect([1, 2]).toContain(reads - initialReads - 1);
+  expect([1, 2]).toContain(reads - beforeDenied);
 });
 
 test("opening a missing PDF in the primary pane still refreshes the manifest", async ({ page }) => {
@@ -2080,4 +2088,149 @@ test("opening a missing PDF in the primary pane still refreshes the manifest", a
   await file.first().click();
   await expect.poll(() => relisted).toBe(true);
   await expect(file).toHaveCount(0);
+});
+
+test("web login language changes immediately, survives reload and explains authentication errors", async ({ page }) => {
+  await page.route("**/api/login", route => route.fulfill({ status: 401, json: { error: "unauthorized" } }));
+  await page.goto("/login");
+  for (const [label, name, title, submit, error] of [
+    ["Language", "简体中文", "欢迎回来", "登录", "用户名或密码错误"],
+    ["语言", "日本語", "おかえりなさい", "サインイン", "ユーザー名またはパスワードが正しくありません"],
+    ["言語", "한국어", "다시 오신 것을 환영합니다", "로그인", "사용자 이름 또는 비밀번호가 올바르지 않습니다"],
+  ]) {
+    await page.getByTitle(label, { exact: true }).click();
+    await page.getByRole("menuitem", { name }).click();
+    await expect(page.getByText(title, { exact: true })).toBeVisible();
+    const button = page.locator("form").getByRole("button", { name: submit, exact: true });
+    await expect(button).toBeVisible();
+    await page.reload();
+    await expect(button).toBeVisible();
+    await page.locator("form input").first().fill("tester");
+    await page.locator("form input[type=password]").fill("test-only");
+    await button.click();
+    await expect(page.getByText(error, { exact: true })).toBeVisible();
+  }
+});
+
+test("web changes language without replacing a note or translating board data", async ({ page }) => {
+  await mockApi(page);
+  await page.addInitScript(() => {
+    localStorage.setItem("jtype.token", "tok_test");
+    localStorage.setItem("jtype.username", "testuser");
+  });
+  await page.goto("/workspaces/ws-1");
+  await page.getByRole("button", { name: "intro.md", exact: true }).click();
+  const log = page.locator("#operation-log");
+  await expect(log).toContainText("Opened intro.md.");
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Settings" });
+  await dialog.getByRole("button", { name: "About", exact: true }).click();
+  await dialog.getByLabel("Language", { exact: true }).selectOption("zh");
+  await expect(log).toContainText("已打开 intro.md。");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#editor")).toHaveValue(/Hello from cloud/);
+  await page.reload();
+  await page.getByRole("button", { name: /infra-web\.board/ }).click();
+  await expect(page.getByText("Todo card")).toBeVisible();
+  await expect(page.getByText("高", { exact: true }).first()).toBeVisible();
+  await expect(log).toContainText("已打开 infra-web.board。");
+  await page.locator(".download-promo").getByRole("button", { name: "关闭" }).click();
+  await page.getByRole("button", { name: "看板设置" }).click();
+  await expect(page.getByRole("heading", { name: "Webhook 通知" })).toBeVisible();
+  await page.getByRole("button", { name: "拉取", exact: true }).click();
+  await expect(page.getByRole("button", { name: "拉取一次" })).toBeVisible();
+  await page.screenshot({ path: test.info().outputPath("web-board-zh.png") });
+});
+
+test("web ticket loading becomes a localized failure and clears on navigation", async ({ page }) => {
+  await mockApi(page);
+  await page.addInitScript(() => {
+    localStorage.setItem("jtype.token", "tok_test");
+    localStorage.setItem("jtype.username", "testuser");
+    localStorage.setItem("jtype-locale", "zh");
+  });
+  let release!: () => void;
+  const pending = new Promise<void>(done => { release = done; });
+  await page.route("**/api/v1/workspaces/ws-1/tickets/TEST-9", async route => {
+    await pending;
+    await route.fulfill({ status: 404, json: { error: "not found" } });
+  });
+  await page.goto("/workspaces/ws-1/tickets/TEST-9");
+  await expect(page.getByText("正在打开 TEST-9…")).toBeVisible();
+  release();
+  await expect(page.getByText("未找到工单 TEST-9。")).toBeVisible();
+  await expect(page.getByText("正在打开 TEST-9…")).toHaveCount(0);
+  await page.goto("/workspaces/ws-1");
+  await expect(page.getByRole("button", { name: "intro.md", exact: true })).toBeVisible();
+  await expect(page.getByText("未找到工单 TEST-9。")).toHaveCount(0);
+});
+
+test("a superseded ticket lookup cannot redirect away from the current ticket", async ({ page }) => {
+  await mockApi(page);
+  await loginAs(page);
+  let release!: () => void;
+  const pending = new Promise<void>(done => { release = done; });
+  await page.route("**/api/v1/workspaces/ws-1/tickets/TEST-9", async route => {
+    await pending;
+    await route.fulfill({ json: { documentId: "doc-1" } });
+  });
+  await page.route("**/api/v1/workspaces/ws-1/tickets/TEST-10", route =>
+    route.fulfill({ status: 404, json: { error: "not found" } }));
+  const requested = page.waitForRequest("**/api/v1/workspaces/ws-1/tickets/TEST-9");
+  await page.goto("/workspaces/ws-1/tickets/TEST-9");
+  await requested;
+  await expect(page.getByText("Opening TEST-9…")).toBeVisible();
+  await page.evaluate(() => {
+    history.pushState({}, "", "/workspaces/ws-1/tickets/TEST-10");
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  });
+  await expect(page.getByText("Ticket TEST-10 not found.")).toBeVisible();
+  const replied = page.waitForResponse("**/api/v1/workspaces/ws-1/tickets/TEST-9");
+  release();
+  await (await replied).finished();
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await expect(page).toHaveURL(/tickets\/TEST-10$/);
+  await expect(page.getByText("Ticket TEST-10 not found.")).toBeVisible();
+});
+
+test("web help finds localized article titles and marks the authored text language", async ({ page }) => {
+  for (const [locale, button, name, query, title, notice] of [
+    ["ja", "Language", "日本語", "保管庫を開く", "初めての保管庫を開く", "このガイドの本文は英語です。"],
+    ["ko", "言語", "한국어", "보관함 열기", "첫 보관함 열기", "이 가이드의 본문은 영어로 제공됩니다."],
+  ]) {
+    await page.goto("/help");
+    await page.getByRole("button", { name: button, exact: true }).click();
+    await page.getByRole("button", { name, exact: true }).click();
+    await expect(page.locator("html")).toHaveAttribute("lang", locale);
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("lang", locale);
+    await page.locator("main input").first().fill(query);
+    await page.locator("main button").filter({ hasText: title }).first().click();
+    await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
+    await expect(page.getByText(notice)).toBeVisible();
+    await expect(page.locator('main [lang="en"]')).toBeVisible();
+  }
+});
+
+test("the site preview sends the selected language and a localized sample", async ({ page }) => {
+  await mockApi(page);
+  await page.addInitScript(() => {
+    localStorage.setItem("jtype.token", "tok_test");
+    localStorage.setItem("jtype.username", "testuser");
+    localStorage.setItem("jtype-locale", "zh");
+  });
+  await page.route("**/api/themes", route => route.fulfill({ json: [] }));
+  await page.route("**/api/v1/workspaces/ws-1/site", route => route.fulfill({ json: { theme: "default" } }));
+  await page.route("**/api/v1/workspaces/ws-1/preview", route => route.fulfill({
+    contentType: "text/html", body: "<html lang='zh'><body>示例页面</body></html>",
+  }));
+  await page.goto("/workspaces/ws-1");
+  await page.getByRole("button", { name: /notes.*文档/i }).click();
+  await page.getByRole("menuitem", { name: /工作区设置/ }).click();
+  const preview = page.waitForRequest("**/api/v1/workspaces/ws-1/preview");
+  await page.getByRole("button", { name: /站点和主题/ }).click();
+  const request = await preview;
+  expect(request.headers()["accept-language"]).toBe("zh-Hans");
+  expect(request.postDataJSON().content).toContain("# 城市漫步");
+  await expect(page.frameLocator("iframe").getByText("示例页面")).toBeVisible();
 });

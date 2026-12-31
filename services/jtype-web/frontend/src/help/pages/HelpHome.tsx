@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro'
 import { Link } from 'react-router-dom'
 import { ArrowRightIcon, SparklesIcon } from '@heroicons/react/24/outline'
 import { Trans } from '@lingui/react/macro'
@@ -47,7 +48,7 @@ export function HelpHome() {
       <section className="mx-auto max-w-4xl px-4 sm:px-6">
         <HelpVideo
           videoId="intro"
-          caption={dl.locale === 'zh' ? '90 秒了解 JType 的工作方式' : 'See how JType works in 90 seconds'}
+          caption={t`See how JType works in 90 seconds`}
         />
       </section>
 

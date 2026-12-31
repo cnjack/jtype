@@ -68,7 +68,7 @@ export function WritingDialog({ tools: w }: Props) {
             {row && diff && <>
               <div className="flex items-center gap-2">
                 <select className={field} aria-label={t`Saved version`} value={w.selected} onChange={e => { w.select(Number(e.target.value)); w.notice(""); }}>
-                  {w.rows.map((r,i) => <option key={r.id} value={i}>{i+1} · {new Date(r.createdAt).toLocaleString()} {r.authorUsername}</option>)}
+                  {w.rows.map((r,i) => <option key={r.id} value={i}>{i+1} · {new Date(r.createdAt).toLocaleString(document.documentElement.lang || undefined)} {r.authorUsername}</option>)}
                 </select>
                 <button type="button" className={icon} title={t`Copy version`} aria-label={t`Copy version`} onClick={async () => {
                   try { await navigator.clipboard.writeText(row.content); w.notice(t`Copied`); }

@@ -1,3 +1,4 @@
+import { msg } from "@lingui/core/macro";
 import { useEffect, useRef } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { useAppDispatch, useAppState } from "../app/AppState";
@@ -132,7 +133,7 @@ export function useCloudEvents(pullOnly: PullOnly) {
                   d({ type: "UPDATE_WORKSPACE", workspace });
                   if (s.currentRelativePath === relativePath) {
                     d({ type: "CLEAR_DOCUMENT" });
-                    d({ type: "SET_STATUS", message: `${relativePath} was deleted remotely.` });
+                    d({ type: "SET_STATUS", message: msg`${relativePath} was deleted remotely.` });
                   }
                   console.log("[useCloudEvents] visible document removed for document:deleted");
                   return;
@@ -161,7 +162,7 @@ export function useCloudEvents(pullOnly: PullOnly) {
                 const workspace = await tauri.openWorkspace(s.workspace.rootPath);
                 d({ type: "UPDATE_WORKSPACE", workspace });
                 if (s.currentRelativePath === relativePath) {
-                  d({ type: "SET_STATUS", message: `${relativePath} was moved to trash remotely.` });
+                  d({ type: "SET_STATUS", message: msg`${relativePath} was moved to trash remotely.` });
                 }
                 console.log("[useCloudEvents] document moved to trash");
                 return; // Don't pull, we already handled it
@@ -174,7 +175,7 @@ export function useCloudEvents(pullOnly: PullOnly) {
             if (s.currentRelativePath === relativePath) {
               d({
                 type: "SET_STATUS",
-                message: `${relativePath} was ${action === "restored" ? "restored" : "trashed"} remotely. Syncing...`,
+                message: action === "restored" ? msg`${relativePath} was restored remotely. Syncing...` : msg`${relativePath} was trashed remotely. Syncing...`,
               });
             }
           }

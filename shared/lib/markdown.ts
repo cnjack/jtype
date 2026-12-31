@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import DOMPurify from "dompurify";
 import katex from "katex";
 import "katex/dist/katex.min.css";
@@ -122,7 +123,7 @@ async function renderPlantumlPreview(container: HTMLElement, version: number) {
 
       const image = document.createElement("img");
       image.src = src;
-      image.alt = plantumlTitle(source) || "PlantUML diagram";
+      image.alt = plantumlTitle(source) || t`PlantUML diagram`;
       image.loading = "lazy";
       image.referrerPolicy = "no-referrer";
       figure.append(image);
@@ -189,13 +190,17 @@ function renderBodyWithSourceLines(body: string): string {
   return html;
 }
 
+function emptyPreview() {
+  return `<h2>${escapeHtmlSimple(t`Empty document`)}</h2><p>${escapeHtmlSimple(t`Start typing Markdown to preview it here.`)}</p>`;
+}
+
 export async function renderMarkdownToHtml(content: string): Promise<string> {
   return sanitizedMarkdown(content);
 }
 
 function sanitizedMarkdown(content: string, taskKey?: string): string {
   if (!content.trim()) {
-    return '<h2>Empty document</h2><p>Start typing Markdown to preview it here.</p>';
+    return emptyPreview();
   }
   // Frontmatter (title/metadata) is not document content, so it is not rendered
   // into the preview body — the title belongs to the card/property UI, not here.
@@ -213,7 +218,7 @@ export async function renderToContainer(content: string, container: HTMLElement,
 
   if (isEmpty) {
     container.classList.add("empty");
-    container.innerHTML = '<h2>Empty document</h2><p>Start typing Markdown to preview it here.</p>';
+    container.innerHTML = emptyPreview();
     return false;
   }
 

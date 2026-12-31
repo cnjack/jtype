@@ -1,3 +1,4 @@
+import { displayError } from "@shared/i18n/labels";
 import { useState, useEffect } from 'react'
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
@@ -42,7 +43,7 @@ export function DeviceOAuth() {
       await api.approveDevice(userCode)
       setStatus(t`Access approved. You can return to the app that requested access.`)
     } catch (err) {
-      setError(err instanceof Error ? err.message : t`Authorization failed`)
+      setError(displayError(err, t`Authorization failed`))
     } finally {
       setLoading(false)
     }
@@ -65,7 +66,7 @@ export function DeviceOAuth() {
       (err) => {
         if (!cancelled) {
           setRequest(null)
-          setError(err instanceof Error ? err.message : t`Authorization request not found`)
+          setError(displayError(err, t`Authorization request not found`))
         }
       },
     )

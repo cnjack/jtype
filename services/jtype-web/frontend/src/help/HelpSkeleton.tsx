@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 // Eagerly-imported loading fallback for the lazily-loaded /help section.
 // Mirrors HelpLayout's header and HelpHome's hero + category grid so the route
 // shows a content-shaped skeleton instead of a blank screen while the (large)
@@ -10,7 +11,7 @@ export function HelpSkeleton() {
       className="min-h-screen bg-[#f5f8f6] text-[#0d0d0c]"
       role="status"
       aria-busy="true"
-      aria-label="Loading help center"
+      aria-label={t`Loading help center`}
     >
       {/* Header — matches HelpLayout's sticky brand bar */}
       <header className="sticky top-0 z-30 border-b border-black/[0.06] bg-white/80 backdrop-blur-xl">

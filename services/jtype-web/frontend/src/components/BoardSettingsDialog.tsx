@@ -1,3 +1,5 @@
+import { displayError } from "@shared/i18n/labels";
+import { t } from "@lingui/core/macro";
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Dialog, DialogPanel } from '@headlessui/react'
 import {
@@ -15,9 +17,9 @@ import { api, getStoredToken, type Webhook, type WebhookCreated } from '../api'
 
 type Section = 'webhooks' | 'mcp'
 
-const NAV: { id: Section; label: string; description: string; icon: typeof BoltIcon }[] = [
-  { id: 'webhooks', label: 'Webhooks', description: 'Push or resumable pull', icon: BoltIcon },
-  { id: 'mcp', label: 'MCP access', description: 'Agent access · this board only', icon: CommandLineIcon },
+const navigation = (): { id: Section; label: string; description: string; icon: typeof BoltIcon }[] => [
+  { id: 'webhooks', label: t`Webhooks`, description: t`Push or resumable pull`, icon: BoltIcon },
+  { id: 'mcp', label: t`MCP access`, description: t`Agent access · this board only`, icon: CommandLineIcon },
 ]
 
 /**
@@ -49,12 +51,12 @@ export function BoardSettingsDialog({
                 <Cog6ToothIcon className="h-3.5 w-3.5" />
               </span>
               <div className="min-w-0 leading-tight">
-                <div className="truncate text-[13px] font-medium text-zinc-800">{boardTitle || 'Board'}</div>
-                <div className="text-[11px] text-zinc-500">Board settings</div>
+                <div className="truncate text-[13px] font-medium text-zinc-800">{boardTitle || t`Board`}</div>
+                <div className="text-[11px] text-zinc-500">{t`Board settings`}</div>
               </div>
             </div>
             <nav className="space-y-1">
-              {NAV.map((item) => {
+              {navigation().map((item) => {
                 const Icon = item.icon
                 const active = section === item.id
                 return (
@@ -81,14 +83,14 @@ export function BoardSettingsDialog({
           <main className="min-h-0 overflow-y-auto p-6">
             <div className="mb-5 flex items-start justify-between gap-4">
               <div>
-                <h2 className="text-lg font-medium text-zinc-950">{NAV.find((n) => n.id === section)?.label}</h2>
+                <h2 className="text-lg font-medium text-zinc-950">{navigation().find((n) => n.id === section)?.label}</h2>
                 <p className="mt-0.5 text-xs text-zinc-500">
                   {section === 'webhooks'
-                    ? 'Notify external services when cards on this board change.'
-                    : 'Give an AI agent access to this board only.'}
+                    ? t`Notify external services when cards on this board change.`
+                    : t`Give an AI agent access to this board only.`}
                 </p>
               </div>
-              <button onClick={onClose} className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-100" aria-label="Close">
+              <button onClick={onClose} className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-100" aria-label={t`Close`}>
                 <XMarkIcon className="h-4 w-4" />
               </button>
             </div>
@@ -118,7 +120,7 @@ function CopyButton({ value, label }: { value: string; label?: string }) {
       className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 px-2.5 py-1.5 text-xs font-medium text-stone-600 hover:border-brand/40 hover:text-brand-dark"
     >
       {done ? <CheckIcon className="h-3.5 w-3.5 text-brand" /> : <ClipboardDocumentIcon className="h-3.5 w-3.5" />}
-      {label ?? (done ? 'Copied' : 'Copy')}
+      {label ?? (done ? t`Copied` : t`Copy`)}
     </button>
   )
 }
@@ -127,10 +129,10 @@ function CopyButton({ value, label }: { value: string; label?: string }) {
 // fires on every later edit (status/priority/assignee/due/content change) — the
 // two never fire for the same save (see fire_card_webhook in document.rs). `*`
 // subscribes to both plus anything the backend adds later.
-const WEBHOOK_EVENTS: { value: string; label: string }[] = [
-  { value: 'kanban:card-created', label: 'Card created' },
-  { value: 'kanban:card-updated', label: 'Card updated' },
-  { value: '*', label: 'All events (*)' },
+const webhookEvents = (): { value: string; label: string }[] => [
+  { value: 'kanban:card-created', label: t`Card created` },
+  { value: 'kanban:card-updated', label: t`Card updated` },
+  { value: '*', label: t`All events (*)` },
 ]
 
 function WebhooksPanel({ workspaceId, board }: { workspaceId: string; board: string | null }) {
@@ -138,8 +140,8 @@ function WebhooksPanel({ workspaceId, board }: { workspaceId: string; board: str
   return (
     <>
       <div className="mb-5 inline-flex gap-1 rounded-xl bg-stone-100 p-1">
-        <ModeTab active={mode === 'push'} onClick={() => setMode('push')} icon={PaperAirplaneIcon} label="Push (HTTP)" />
-        <ModeTab active={mode === 'pull'} onClick={() => setMode('pull')} icon={BoltIcon} label="Pull" />
+        <ModeTab active={mode === 'push'} onClick={() => setMode('push')} icon={PaperAirplaneIcon} label={t`Push (HTTP)`} />
+        <ModeTab active={mode === 'pull'} onClick={() => setMode('pull')} icon={BoltIcon} label={t`Pull`} />
       </div>
       {mode === 'push' ? <PushWebhooks workspaceId={workspaceId} board={board} /> : <PullStream workspaceId={workspaceId} board={board} />}
     </>
@@ -170,7 +172,7 @@ function PushWebhooks({ workspaceId, board }: { workspaceId: string; board: stri
   const [error, setError] = useState('')
 
   const load = useCallback(() => {
-    api.listWebhooks(workspaceId).then(setHooks).catch((e) => setError(String(e)))
+    api.listWebhooks(workspaceId).then(setHooks).catch((e) => setError(displayError(e)))
   }, [workspaceId])
   useEffect(() => { load() }, [load])
 
@@ -186,10 +188,10 @@ function PushWebhooks({ workspaceId, board }: { workspaceId: string; board: stri
         eventTypes: events,
       })
       setRevealed(created); setName(''); setUrl(''); setError(''); load()
-    } catch (e) { setError(String(e)) }
+    } catch (e) { setError(displayError(e)) }
   }
   const remove = async (id: string) => {
-    try { await api.deleteWebhook(workspaceId, id); load() } catch (e) { setError(String(e)) }
+    try { await api.deleteWebhook(workspaceId, id); load() } catch (e) { setError(displayError(e)) }
   }
 
   // Webhooks for this board only — this dialog is always opened from a specific
@@ -199,11 +201,11 @@ function PushWebhooks({ workspaceId, board }: { workspaceId: string; board: stri
 
   return (
     <>
-      <p className="mb-3 text-xs text-stone-500">POST a signed payload to your URL when a card on this board changes.</p>
+      <p className="mb-3 text-xs text-stone-500">{t`POST a signed payload to your URL when a card on this board changes.`}</p>
       {error && <p className="mb-2 text-xs text-red-600">{error}</p>}
       {revealed && (
         <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-800">
-          <div className="font-medium">Signing secret — shown once, copy it now:</div>
+          <div className="font-medium">{t`Signing secret — shown once, copy it now:`}</div>
           <code className="break-all">{revealed.secret}</code>
         </div>
       )}
@@ -214,33 +216,33 @@ function PushWebhooks({ workspaceId, board }: { workspaceId: string; board: stri
             <div className="min-w-0 flex-1">
               <div className="font-medium text-zinc-800">{h.name}</div>
               <div className="truncate text-zinc-500">{h.targetUrl}</div>
-              <div className="text-zinc-400">{h.eventTypes.join(', ')}{h.lastStatus ? ` · last: ${h.lastStatus}` : ''}</div>
+              <div className="text-zinc-400">{h.eventTypes.join(', ')}{h.lastStatus ? t` · last: ${h.lastStatus}` : ''}</div>
             </div>
-            <button onClick={() => remove(h.id)} className="rounded p-1 text-zinc-400 hover:text-red-600" title="Delete"><TrashIcon className="h-4 w-4" /></button>
+            <button onClick={() => remove(h.id)} className="rounded p-1 text-zinc-400 hover:text-red-600" title={t`Delete`}><TrashIcon className="h-4 w-4" /></button>
           </li>
         ))}
-        {boardHooks.length === 0 && <li className="rounded-lg border border-dashed border-stone-200 p-3 text-center text-xs text-zinc-400">No webhooks yet.</li>}
+        {boardHooks.length === 0 && <li className="rounded-lg border border-dashed border-stone-200 p-3 text-center text-xs text-zinc-400">{t`No webhooks yet.`}</li>}
       </ul>
       {board ? (
         <form onSubmit={(e) => { e.preventDefault(); void create() }} className="space-y-2 rounded-xl border border-dashed border-stone-200 bg-stone-50/60 p-3">
-          <div className="text-xs font-medium text-stone-600">Add webhook</div>
-          <input className="w-full rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-sm" placeholder="Name (e.g. CI notifier)" value={name} onChange={(e) => setName(e.target.value)} />
-          <input className="w-full rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-sm" placeholder="https://…  (HTTPS only)" value={url} onChange={(e) => setUrl(e.target.value)} />
+          <div className="text-xs font-medium text-stone-600">{t`Add webhook`}</div>
+          <input className="w-full rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-sm" placeholder={t`Name (e.g. CI notifier)`} value={name} onChange={(e) => setName(e.target.value)} />
+          <input className="w-full rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-sm" placeholder={t`https://…  (HTTPS only)`} value={url} onChange={(e) => setUrl(e.target.value)} />
           <div className="flex flex-wrap items-center gap-3 text-xs text-stone-600">
-            {WEBHOOK_EVENTS.map((ev) => (
+            {webhookEvents().map((ev) => (
               <label key={ev.value} className="inline-flex items-center gap-1.5">
                 <input type="checkbox" checked={events.includes(ev.value)} onChange={() => toggleEvent(ev.value)} className="accent-brand" /> {ev.label}
               </label>
             ))}
           </div>
           <div className="flex items-center justify-end">
-            <button type="submit" className="rounded-lg bg-brand px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-dark">Create</button>
+            <button type="submit" className="rounded-lg bg-brand px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-dark">{t`Create`}</button>
           </div>
         </form>
       ) : (
-        <p className="text-xs text-stone-500">This board has no id yet — open it once so a board config is saved, then webhooks become available.</p>
+        <p className="text-xs text-stone-500">{t`This board has no id yet — open it once so a board config is saved, then webhooks become available.`}</p>
       )}
-      <p className="mt-3 text-[11px] text-stone-400">Payloads are HMAC-SHA256 signed; the secret is shown once on create.</p>
+      <p className="mt-3 text-[11px] text-stone-400">{t`Payloads are HMAC-SHA256 signed; the secret is shown once on create.`}</p>
     </>
   )
 }
@@ -273,7 +275,7 @@ function PullStream({ workspaceId, board }: { workspaceId: string; board: string
     const es = new EventSource(`${path}?token=${encodeURIComponent(getStoredToken())}`)
     es.onopen = () => setConnected(true)
     es.onmessage = (e) => setLog((prev) => [e.data, ...prev].slice(0, 30))
-    es.onerror = () => { setError('Stream disconnected — the server closes idle streams; reconnect to resume.'); setConnected(false) }
+    es.onerror = () => { setError(t`Stream disconnected — the server closes idle streams; reconnect to resume.`); setConnected(false) }
     esRef.current = es
   }
 
@@ -290,64 +292,62 @@ function PullStream({ workspaceId, board }: { workspaceId: string; board: string
         setLog((prev) => [...lines, ...prev].slice(0, 30))
       }
     } catch (e) {
-      setError(String(e))
+      setError(displayError(e))
     } finally {
       setPulling(false)
     }
   }
 
   if (!board) {
-    return <p className="text-xs text-stone-500">This board has no id yet — open it once so a board config is saved, then the live stream becomes available.</p>
+    return <p className="text-xs text-stone-500">{t`This board has no id yet — open it once so a board config is saved, then the live stream becomes available.`}</p>
   }
 
   return (
     <>
-      <p className="mb-3 text-xs text-stone-500">For automations, poll by sequence and persist <code>nextSequence</code>. A failed run can retry from the same cursor without losing a card event.</p>
-      <div className="mb-1 text-[11px] text-stone-500">Sequence pull endpoint</div>
+      <p className="mb-3 text-xs text-stone-500">{t`Poll by sequence and save nextSequence. If a run fails, retry from that cursor to avoid missing events.`}</p>
+      <div className="mb-1 text-[11px] text-stone-500">{t`Sequence pull endpoint`}</div>
       <div className="mb-3 flex gap-2">
         <input readOnly value={pullUrl} className="min-w-0 flex-1 rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 font-mono text-xs text-stone-700" />
         <CopyButton value={pullUrl} />
       </div>
       <div className="mb-3 flex items-center gap-2">
-        <span className="text-[11px] text-stone-500">Auth</span>
-        <code className="flex-1 truncate rounded-lg bg-stone-100 px-2.5 py-1.5 text-[11px] text-stone-600">Authorization: Bearer &lt;login session&gt;</code>
+        <span className="text-[11px] text-stone-500">{t`Auth`}</span>
+        <code className="flex-1 truncate rounded-lg bg-stone-100 px-2.5 py-1.5 text-[11px] text-stone-600">{t`Authorization: Bearer <login session>`}</code>
       </div>
       <div className="mb-4 flex items-center gap-2">
         <button onClick={() => void pullOnce()} disabled={pulling} className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-dark disabled:opacity-60">
-          <BoltIcon className="h-3.5 w-3.5" /> {pulling ? 'Pulling…' : hasMore ? 'Pull next page' : 'Pull once'}
+          <BoltIcon className="h-3.5 w-3.5" /> {pulling ? t`Pulling…` : hasMore ? t`Pull next page` : t`Pull once`}
         </button>
-        <span className="text-[11px] text-stone-400">cursor: {cursor}{hasMore ? ' · more events available' : ''}</span>
+        <span className="text-[11px] text-stone-400">{t`cursor:`} {cursor}{hasMore ? t` · more events available` : ''}</span>
       </div>
 
       <div className="mb-3 border-t border-stone-100 pt-4">
-        <div className="mb-1 text-xs font-medium text-stone-600">Live SSE</div>
-        <p className="text-xs text-stone-500">Hold a connection open for low-latency updates. Each message includes the same sequence as its SSE event id.</p>
+        <div className="mb-1 text-xs font-medium text-stone-600">{t`Live SSE`}</div>
+        <p className="text-xs text-stone-500">{t`Hold a connection open for low-latency updates. Each message includes the same sequence as its SSE event id.`}</p>
       </div>
-      <div className="mb-1 text-[11px] text-stone-500">Stream endpoint</div>
+      <div className="mb-1 text-[11px] text-stone-500">{t`Stream endpoint`}</div>
       <div className="mb-3 flex gap-2">
         <input readOnly value={fullUrl} className="min-w-0 flex-1 rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 font-mono text-xs text-stone-700" />
         <CopyButton value={fullUrl} />
       </div>
       <div className="mb-3 flex items-center gap-2">
-        <span className="text-[11px] text-stone-500">Auth</span>
-        <code className="flex-1 truncate rounded-lg bg-stone-100 px-2.5 py-1.5 text-[11px] text-stone-600">?token=&lt;your session token&gt;  (EventSource can't set headers)</code>
+        <span className="text-[11px] text-stone-500">{t`Auth`}</span>
+        <code className="flex-1 truncate rounded-lg bg-stone-100 px-2.5 py-1.5 text-[11px] text-stone-600">{t`?token=<your session token> (EventSource can't set headers)`}</code>
       </div>
       <div className="mb-3 flex items-center gap-2">
         {connected ? (
           <button onClick={disconnect} className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 px-3 py-1.5 text-xs font-medium text-stone-600 hover:border-brand/40 hover:text-brand-dark">
-            <SignalIcon className="h-3.5 w-3.5 text-emerald-500" /> Connected — disconnect
-          </button>
+            <SignalIcon className="h-3.5 w-3.5 text-emerald-500" /> {t`Connected — disconnect`} </button>
         ) : (
           <button onClick={connect} className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-dark">
-            <BoltIcon className="h-3.5 w-3.5" /> Connect &amp; test
-          </button>
+            <BoltIcon className="h-3.5 w-3.5" /> {t`Connect & test`} </button>
         )}
-        <span className="text-[11px] text-stone-400">Streams kanban:card-created / kanban:card-updated for this board.</span>
+        <span className="text-[11px] text-stone-400">{t`Streams kanban:card-created / kanban:card-updated for this board.`}</span>
       </div>
       {error && <p className="mb-2 text-[11px] text-amber-600">{error}</p>}
       <div className="max-h-44 overflow-auto rounded-lg border border-stone-100 bg-[#0f1715] p-2.5 font-mono text-[11px] leading-relaxed text-emerald-100">
         {log.length === 0 ? (
-          <span className="text-stone-500">Waiting for events… edit a card on this board to see one arrive.</span>
+          <span className="text-stone-500">{t`Waiting for events… edit a card on this board to see one arrive.`}</span>
         ) : (
           log.map((line, i) => <div key={i} className="truncate">{line}</div>)
         )}
@@ -369,11 +369,11 @@ function McpPanel({ workspaceId, board }: { workspaceId: string; board: string |
   const generate = async () => {
     setMinting(true); setError('')
     if (!board) {
-      setError('This board has no id yet — open it once so its board config is saved.')
+      setError(t`This board has no id yet — open it once so its board config is saved.`)
       setMinting(false)
       return
     }
-    try { setToken((await api.mintMcpToken(workspaceId, board)).token) } catch (e) { setError(String(e)) } finally { setMinting(false) }
+    try { setToken((await api.mintMcpToken(workspaceId, board)).token) } catch (e) { setError(displayError(e)) } finally { setMinting(false) }
   }
 
   const config = JSON.stringify(
@@ -382,7 +382,7 @@ function McpPanel({ workspaceId, board }: { workspaceId: string; board: string |
         [`jtype-${board ?? 'board'}`]: {
           type: 'http',
           url: endpoint,
-          headers: { Authorization: `Bearer ${token || '<run “Generate token” first>'}` },
+          headers: { Authorization: `Bearer ${token || t`<generate a token first>`}` },
         },
       },
     },
@@ -392,33 +392,30 @@ function McpPanel({ workspaceId, board }: { workspaceId: string; board: string |
 
   return (
     <>
-      <div className="mb-1 text-[11px] text-stone-500">MCP endpoint</div>
+      <div className="mb-1 text-[11px] text-stone-500">{t`MCP endpoint`}</div>
       <div className="mb-3 flex gap-2">
         <input readOnly value={endpoint} className="min-w-0 flex-1 rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 font-mono text-xs text-stone-700" />
         <CopyButton value={endpoint} />
       </div>
       <div className="mb-4 flex flex-wrap gap-2">
-        <span className="rounded-md bg-brand-soft px-2 py-1 text-[11px] text-brand-dark">workspace {workspaceId.slice(0, 8)}…</span>
-        <span className="rounded-md bg-brand-soft px-2 py-1 text-[11px] text-brand-dark">board {board ?? '—'}</span>
-        <span className="rounded-md bg-amber-50 px-2 py-1 text-[11px] text-amber-700">scope: this board only · 90d</span>
+        <span className="rounded-md bg-brand-soft px-2 py-1 text-[11px] text-brand-dark">{t`workspace`} {workspaceId.slice(0, 8)}…</span>
+        <span className="rounded-md bg-brand-soft px-2 py-1 text-[11px] text-brand-dark">{t`board`} {board ?? '—'}</span>
+        <span className="rounded-md bg-amber-50 px-2 py-1 text-[11px] text-amber-700">{t`scope: this board only · 90d`}</span>
       </div>
       <div className="mb-1 flex items-center justify-between">
-        <span className="text-[11px] text-stone-500">Copy into your MCP client — workspace + board pre-pinned</span>
-        <CopyButton value={config} label="Copy config" />
+        <span className="text-[11px] text-stone-500">{t`Copy into your MCP client — workspace + board pre-pinned`}</span>
+        <CopyButton value={config} label={t`Copy config`} />
       </div>
       <pre className="mb-3 max-h-52 overflow-auto rounded-lg bg-[#0f1715] p-3 font-mono text-[11px] leading-relaxed text-emerald-100">{config}</pre>
       {error && <p className="mb-2 text-[11px] text-red-600">{error}</p>}
       <div className="flex items-center gap-2">
         <button onClick={() => void generate()} disabled={minting || !board} className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-dark disabled:opacity-60">
-          <CommandLineIcon className="h-3.5 w-3.5" /> {minting ? 'Generating…' : 'Generate MCP token'}
+          <CommandLineIcon className="h-3.5 w-3.5" /> {minting ? t`Generating…` : t`Generate MCP token`}
         </button>
-        {token && <span className="text-[11px] text-emerald-600">Token minted — copy the config above (shown once).</span>}
+        {token && <span className="text-[11px] text-emerald-600">{t`Token minted — copy the config above (shown once).`}</span>}
       </div>
       <p className="mt-3 text-[11px] text-stone-400">
-        This token is bound on the server to this board&apos;s immutable document id. It cannot be used against
-        another board or the ordinary REST API, and access is rechecked when your cloud workspace membership or
-        board changes. Treat the token like a password and revoke it when the client no longer needs access.
-      </p>
+        {t`This token is bound on the server to this board's immutable document id. It cannot be used against another board or the ordinary REST API, and access is rechecked when your cloud workspace membership or board changes. Treat the token like a password and revoke it when the client no longer needs access.`} </p>
     </>
   )
 }

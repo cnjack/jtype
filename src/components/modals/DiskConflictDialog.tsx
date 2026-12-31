@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
 import { DocumentDuplicateIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import { save } from "@tauri-apps/plugin-dialog";
-import { t } from "@lingui/core/macro";
+import { msg, t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useAppState, useAppDispatch } from "../../app/AppState";
 import { tauri } from "../../lib/tauri";
@@ -39,7 +39,7 @@ export function DiskConflictDialog() {
       } else {
         dispatch({ type: "RELOAD_AFTER_COPY", path: currentPath, copied: editorContent, disk });
       }
-      dispatch({ type: "SET_STATUS", message: t`Saved a separate copy.` + " " + path });
+      dispatch({ type: "SET_STATUS", message: msg`Saved a separate copy. ${path}` });
       if (workspace && path.startsWith(workspace.rootPath)) {
         const updated = await tauri.openWorkspace(workspace.rootPath);
         dispatch({ type: "UPDATE_WORKSPACE", workspace: updated });

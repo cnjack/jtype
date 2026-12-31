@@ -1,3 +1,4 @@
+import { displayError } from "@shared/i18n/labels";
 import { useState, useEffect, useCallback } from 'react'
 import { api, type SyncConflictItem } from '../api'
 import { ConflictResolver as SharedConflictResolver, type ConflictResolution } from '@shared/components/ConflictResolver'
@@ -33,7 +34,7 @@ export function ConflictResolver({ workspaceId, onResolved }: ConflictResolverPr
       await loadConflicts()
       onResolved?.()
     } catch (e) {
-      setError(String(e))
+      setError(displayError(e))
     } finally {
       setResolving(false)
     }

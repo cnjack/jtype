@@ -1,3 +1,4 @@
+import { displayError } from "@shared/i18n/labels";
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { t } from '@lingui/core/macro'
@@ -20,6 +21,11 @@ import {
 import { Menu, MenuButton, MenuItems, MenuItem } from '@headlessui/react'
 
 export function Login() {
+  const { i18n } = useLingui()
+  useEffect(() => {
+    setError('')
+    setOtpError('')
+  }, [i18n.locale])
   const [isRegister, setIsRegister] = useState(false)
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
@@ -75,7 +81,9 @@ export function Login() {
       }
       navigate(nextPath)
     } catch (err) {
-      setError(err instanceof Error ? err.message : t`Something went wrong`)
+      setError(!isRegister && err instanceof Error && err.message.toLowerCase() === 'unauthorized'
+        ? t`Invalid credentials`
+        : displayError(err, t`Something went wrong`))
     } finally {
       setSubmitting(false)
     }
@@ -105,7 +113,7 @@ export function Login() {
       await api.loginOtpSend(username)
       setOtpSent(true)
     } catch (err) {
-      setOtpError(err instanceof Error ? err.message : t`Failed to send code`)
+      setOtpError(displayError(err, t`Failed to send code`))
     } finally {
       setOtpSending(false)
     }
@@ -122,7 +130,7 @@ export function Login() {
       navigate(nextPath)
     } catch (err) {
       setOtpCode('')
-      setOtpError(err instanceof Error ? err.message : t`Verification failed`)
+      setOtpError(displayError(err, t`Verification failed`))
     } finally {
       setOtpVerifying(false)
     }

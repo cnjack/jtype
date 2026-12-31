@@ -118,6 +118,11 @@ jobs:
       - name: Install frontend dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Check localization and committed catalogs
+        run: |
+          npm run i18n:check
+          git diff --exit-code -- shared/i18n/locales src/i18n/locales services/jtype-web/frontend/src/i18n/locales
+
       # Compile the desktop app (Rust + frontend) WITHOUT producing installers.
       # tauri build runs beforeBuildCommand ("npm run build" = tsc && vite
       # build), so this covers the frontend typecheck + build too. Catches build

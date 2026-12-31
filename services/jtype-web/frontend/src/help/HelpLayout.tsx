@@ -26,7 +26,7 @@ function Wordmark() {
       to="/help"
       className="select-none rounded-lg px-1.5 py-1 transition hover:bg-[#e8f6f2]"
       style={{ fontFamily: "'Arial Black', 'Segoe UI', Arial, sans-serif", fontSize: 17, fontWeight: 900 }}
-      aria-label="JType Help"
+      aria-label={t`JType Help`}
     >
       <span className="text-[#8d939d]">[</span>
       <span className="text-brand">J</span>

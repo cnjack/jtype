@@ -1,11 +1,11 @@
-import { t } from "@lingui/core/macro";
+import { msg, t } from "@lingui/core/macro";
 import { ArrowUturnLeftIcon } from "@heroicons/react/24/outline";
 import { useLingui } from "@lingui/react";
 import { useAppearance, useDocumentZoom, adjustZoom, changeAppearance } from "@shared/hooks/useAppearance";
 import { ZoomControls } from "@shared/components/ZoomControls";
 import { openPreferences, useDesktopPreferences } from "../components/DesktopSettings";
 import React, { useReducer, useCallback, useEffect, useRef, useState, createContext, useContext } from "react";
-import { appReducer, initialState, restoreAppState, AppStateContext, AppDispatchContext } from "./AppState";
+import { LatestStateContext, appReducer, initialState, restoreAppState, AppStateContext, AppDispatchContext } from "./AppState";
 import { useFileSystem, useCloudSync, useKeyboardShortcuts, useCommands, useDraftCloseGuard } from "../hooks";
 import { usePeriodicSync } from "../hooks/usePeriodicSync";
 import { useCloudEvents } from "../hooks/useCloudEvents";
@@ -38,7 +38,7 @@ import { useReading } from "@shared/hooks/useReading";
 import { tauri as vaultFiles } from "../lib/tauri";
 import { PromptDialogProvider, usePrompt } from "@shared/components/PromptDialogContext";
 import { AppVersion } from "@shared/components";
-import { isTauriRuntime, relativePathFromWorkspace } from "../lib/utils";
+import { basename, isTauriRuntime, relativePathFromWorkspace } from "../lib/utils";
 import { isBinaryDocumentPath, isDiagramTextPath } from "@shared/lib/fileTypes";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
@@ -50,14 +50,19 @@ export function useCommandsList() {
 }
 
 export function App() {
-  const [state, dispatch] = useReducer(appReducer, initialState, restoreAppState);
+  const [model, dispatch] = useReducer(appReducer, initialState, restoreAppState);
+  const state = model.opening ? { ...model, isLoading: true } : model;
+  const latest = useRef(state);
+  React.useLayoutEffect(() => { latest.current = state; }, [state]);
 
   return (
     <AppStateContext.Provider value={state}>
       <AppDispatchContext.Provider value={dispatch}>
-        <PromptDialogProvider>
-          <AppContent />
-        </PromptDialogProvider>
+        <LatestStateContext.Provider value={latest}>
+          <PromptDialogProvider>
+            <AppContent />
+          </PromptDialogProvider>
+        </LatestStateContext.Provider>
       </AppDispatchContext.Provider>
     </AppStateContext.Provider>
   );
@@ -87,7 +92,7 @@ function SidebarResizeHandle({ width, onResize }: { width: number; onResize: (w:
       onMouseDown={onMouseDown}
       role="separator"
       aria-orientation="vertical"
-      aria-label="Resize sidebar"
+      aria-label={t`Resize sidebar`}
     >
       <div className="mx-auto h-full w-px bg-transparent transition-colors group-hover:bg-black/10" />
     </div>
@@ -96,11 +101,22 @@ function SidebarResizeHandle({ width, onResize }: { width: number; onResize: (w:
 
 function AppContent() {
   // Refresh macro-based labels when the separate preferences window changes language.
-  useLingui();
+  const { i18n } = useLingui();
+  useEffect(() => {
+    if (isTauriRuntime()) {
+      void invoke("update_settings_language", { label: t`Settings` }).catch(console.warn);
+    }
+  }, [i18n.locale]);
   const { state, dispatch } = useApp();
   const sync = useCloudSync();
   const active = useRef(state);
   active.current = state;
+  // Editing or closing a search invalidates its navigation before IPC settles.
+  useEffect(() => {
+    if (state.opening && !state.opening.valid()) {
+      dispatch({ type: "END_OPEN", id: state.opening.id });
+    }
+  });
   const autoSync = useCallback(async (base: string) => {
     const vaultSettings = state.workspace ? state.vaultSettings[state.workspace.rootPath] : undefined;
     const binding = state.vaultBindings.find((b) => b.localVaultPath === state.workspace?.rootPath);
@@ -117,7 +133,7 @@ function AppContent() {
         await tauri.saveSyncBases(state.workspace.rootPath, [{ relativePath: merged.relativePath, content: merged.content }]);
         if (!unchanged()) return;
         dispatch({ type: "OPEN_FILE", path: state.currentPath, relativePath: state.currentRelativePath, content: merged.content, kind: state.currentKind as import("../lib/types").EntryKind });
-        dispatch({ type: "SET_STATUS", message: `Saved & merged with cloud changes.` });
+        dispatch({ type: "SET_STATUS", message: msg`Saved & merged with cloud changes.` });
       }
     }
   }, [state.workspace, state.syncToken, state.vaultBindings, state.vaultSettings, state.currentRelativePath, state.currentPath, state.currentKind, state.isDirty, sync, dispatch]);
@@ -219,7 +235,7 @@ function AppContent() {
       if (!await protectedWrite(path, base, () => valid() ? vaultFiles.writeFile(path, next, base) : Promise.resolve(false)) || !valid()) return false;
       dispatch({ type: "SET_EDITOR_CONTENT", content: next, sync: true });
       dispatch({ type: "SAVE_FILE", path, content: next, base });
-      void autoSync(next).catch(error => dispatch({ type: "SET_STATUS", message: String(error) }));
+      void autoSync(next).catch(error => dispatch({ type: "SET_STATUS", message: msg`Operation failed: ${String(error)}` }));
       return true;
     },
   });
@@ -351,7 +367,7 @@ function AppContent() {
     sync.pullOnly({ full: true, reason: "open-vault" })
       .then(() => maybeReconcileRef.current())
       .catch((error) => {
-        dispatch({ type: "SET_STATUS", message: `Cloud update failed: ${String(error)}` });
+        dispatch({ type: "SET_STATUS", message: msg`Cloud update failed: ${String(error)}` });
       });
   }, [
     state.workspace?.rootPath,
@@ -466,7 +482,7 @@ function AppContent() {
           dispatch({ type: "DISCONNECT_WORKSPACE", workspaceId: goneWorkspaceId, vaultPath: workspaceRef.current.rootPath, settings });
         }
         await syncRef.current.loadVaultBindings();
-        dispatch({ type: "SET_STATUS", message: "Cloud workspace was deleted. Local files were kept and this vault is now local-only." });
+        dispatch({ type: "SET_STATUS", message: msg`Cloud workspace was deleted. Local files were kept and this vault is now local-only.` });
       } catch (err) {
         console.error("[cloud] failed to unbind gone workspace:", err);
       }
@@ -493,7 +509,7 @@ function AppContent() {
           dispatch({ type: "DISCONNECT_WORKSPACE", workspaceId: kickedWorkspaceId, vaultPath: workspaceRef.current.rootPath, settings });
         }
         await syncRef.current.loadVaultBindings();
-        dispatch({ type: "SET_STATUS", message: "You have been removed from this cloud workspace. Local files were kept." });
+        dispatch({ type: "SET_STATUS", message: msg`You have been removed from this cloud workspace. Local files were kept.` });
       } catch (err) {
         console.error("[cloud] failed to unbind after member removal:", err);
       }
@@ -551,12 +567,14 @@ function AppContent() {
           targetFile = paths.find((p: string) => /\.(md|markdown|mdown|mkd)$/i.test(p)) ?? null;
         } catch { /* no initial paths */ }
 
+        if (active.current.mode !== "empty" || active.current.opening) return;
         if (targetFile) {
           fs.openMarkdownFile(targetFile);
         } else if (state.lastWorkspacePath) {
-          await fs.openWorkspace(state.lastWorkspacePath);
-          if (state.lastFilePath) {
-            const relPath = relativePathFromWorkspace(state.lastFilePath, state.lastWorkspacePath);
+          const opened = await fs.openWorkspace(state.lastWorkspacePath);
+          if (opened && state.lastFilePath && active.current.workspace?.rootPath === opened.rootPath && !active.current.currentPath && !active.current.opening) {
+            const relPath = relativePathFromWorkspace(state.lastFilePath, opened.rootPath);
+            if (!relPath || relPath.split("/").includes("..")) return;
             if (isDiagramTextPath(state.lastFilePath)) fs.openDiagramFile(state.lastFilePath, relPath);
             else fs.openMarkdownFile(state.lastFilePath, relPath);
           }
@@ -567,9 +585,13 @@ function AppContent() {
         }
       })();
     } else {
-      dispatch({ type: "SET_STATUS", message: "Browser preview mode. Run `npm run tauri dev` for desktop file access." });
+      dispatch({ type: "SET_STATUS", message: msg`Browser preview mode. Run \`npm run tauri dev\` for desktop file access.` });
     }
   }, []);
+
+  const status = state.statusMessage;
+  const statusText = typeof status === "string" ? status :
+    Array.isArray(status) ? status.map(part => i18n._(part)).join("") : i18n._(status);
 
   const showWelcome = state.mode === "empty";
   const showVaultHome = state.mode === "workspace" && !state.currentPath;
@@ -608,7 +630,10 @@ function AppContent() {
             </div>
           </section>
           <div id="operation-log" className="flex items-center justify-between bg-transparent px-5 pb-1.5 pt-1 text-xs text-[#6b7773]">
-            <span className="min-w-0 truncate">{state.statusMessage}</span>
+            <span className="min-w-0 truncate">{state.opening ? t`Opening...` :
+              statusText ||
+              (state.currentPath ? t`Opened ${state.currentRelativePath || basename(state.currentPath)}.` :
+                state.workspace ? t`Vault opened.` : t`Local-first mode. Files remain on disk.`)}</span>
             <span className="flex shrink-0 items-center gap-3">
               {state.lastRename && state.lastRename.root === state.workspace?.rootPath && !fs.isCloudViewer && (
                 <button type="button" className="subtle-button" title={t`Undo rename`} aria-label={t`Undo rename`} onClick={() => void fs.undoRename()}>
@@ -621,14 +646,14 @@ function AppContent() {
               )}
               {isSyncEnabled && (
                 state.wsConnected ? (
-                  <span className="flex items-center gap-1.5 font-medium text-green-600" title="Connected">
+                  <span className="flex items-center gap-1.5 font-medium text-green-600" title={t`Connected`}>
                     <span className="w-2 h-2 rounded-full bg-green-500" />
-                    Connected
+                    {t`Connected`}
                   </span>
                 ) : (
-                  <span className="flex items-center gap-1.5 font-medium text-stone-500" title="Cloud workspace connection is offline">
+                  <span className="flex items-center gap-1.5 font-medium text-stone-500" title={t`Cloud workspace connection is offline`}>
                     <SignalSlashIcon className="h-3.5 w-3.5" />
-                    Offline
+                    {t`Offline`}
                   </span>
                 )
               )}

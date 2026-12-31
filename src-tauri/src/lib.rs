@@ -965,6 +965,8 @@ pub fn run() {
             #[cfg(desktop)]
             preferences::open_settings_window,
             #[cfg(desktop)]
+            preferences::update_settings_language,
+            #[cfg(desktop)]
             preferences::close_settings_window,
             #[cfg(desktop)]
             preferences::settings_account_request,

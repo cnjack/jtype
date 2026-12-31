@@ -145,8 +145,8 @@ test("editable package embed uses the shared card editor inside a bounded Cloud-
   const createStatusOptions = page.getByRole("listbox");
   await expect(createStatusOptions).toHaveClass(/jtb-scope/);
   await createStatusOptions.getByRole("option", { name: "Backlog", exact: true }).click();
-  await createDialog.getByRole("button", { name: "none", exact: true }).click();
-  await page.getByRole("listbox").getByRole("option", { name: "high", exact: true }).click();
+  await createDialog.getByRole("button", { name: "No priority", exact: true }).click();
+  await page.getByRole("listbox").getByRole("option", { name: "High", exact: true }).click();
   await createDialog.getByRole("button", { name: "Create card", exact: true }).click();
   await expect
     .poll(() =>

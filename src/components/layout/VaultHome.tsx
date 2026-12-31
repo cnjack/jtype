@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { Trans, Plural } from "@lingui/react/macro";
 import { useMemo } from "react";
 import { useAppDispatch, useAppState } from "../../app/AppState";
@@ -14,7 +15,7 @@ export function VaultHome() {
   const documents = useMemo(() => markdownNodes(state.workspace?.entries ?? []), [state.workspace]);
   const recentItems = useMemo(() => readRecentItems(), [state.currentPath]);
   const recentDocs = recentItems.filter((item) => item.kind === "file").slice(0, 4);
-  const vaultName = state.workspace?.name ?? "Vault";
+  const vaultName = state.workspace?.name ?? t`Vault`;
   const currentBinding = state.workspace
     ? state.vaultBindings.find((binding) => binding.localVaultPath === state.workspace?.rootPath)
     : null;

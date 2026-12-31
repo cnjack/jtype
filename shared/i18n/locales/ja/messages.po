@@ -20,2148 +20,1053 @@ msgstr ""
 
 #. placeholder {0}: counts.get(lane.key) ?? 0
 #. placeholder {0}: row.cardCount
-#: shared/components/board/SwimlaneConversionDialog.tsx
-#: shared/components/board/SwimlaneManagerDialog.tsx
+#: ../../../shared/components/board/SwimlaneConversionDialog.tsx
+#: ../../../shared/components/board/SwimlaneManagerDialog.tsx
 msgid "{0, plural, one {# card} other {# cards}}"
 msgstr "{0, plural, one {# 件のカード} other {# 件のカード}}"
 
 #. placeholder {0}: lane.name
 #. placeholder {1}: to + 1
 #. placeholder {2}: lanes.length
-#: shared/components/board/SwimlaneManagerDialog.tsx
+#: ../../../shared/components/board/SwimlaneManagerDialog.tsx
 msgid "{0} moved to position {1} of {2}."
 msgstr "{0}を{2}件中{1}番目に移動しました。"
 
 #. placeholder {0}: prog.done
 #. placeholder {1}: prog.total
-#: shared/components/board/BoardSurface.tsx
+#: ../../../shared/components/board/BoardSurface.tsx
 msgid "{0} of {1} sub-cards done"
-msgstr ""
+msgstr "子カード {1} 枚中 {0} 枚完了"
 
 #. placeholder {0}: multiSel.size
-#: shared/components/board/BoardSurface.tsx
+#: ../../../shared/components/board/BoardSurface.tsx
 msgid "{0} selected"
-msgstr ""
+msgstr "{0} 件選択中"
 
 #. placeholder {0}: bulkProgress.completed
 #. placeholder {1}: bulkProgress.total
-#: shared/components/board/BoardSurface.tsx
+#: ../../../shared/components/board/BoardSurface.tsx
 msgid "{0}/{1}"
-msgstr ""
+msgstr "{0}/{1}"
 
-#: shared/components/board/LaneDetailsPopover.tsx
+#: ../../../shared/components/board/LaneDetailsPopover.tsx
 msgid "{cardCount, plural, one {# card} other {# cards}}"
 msgstr "{cardCount, plural, one {# 件のカード} other {# 件のカード}}"
 
-#: shared/components/board/SwimlaneDeleteDialog.tsx
-#~ msgid "{cardCount} card(s) currently use this row."
-#~ msgstr ""
-
-#: shared/components/board/SwimlaneDeleteDialog.tsx
+#: ../../../shared/components/board/SwimlaneDeleteDialog.tsx
 msgid "{cardCount} card(s) currently use this swimlane."
 msgstr "現在{cardCount}枚のカードがこのスイムレーンを使用しています。"
 
-#: shared/components/board/SwimlaneManagerDialog.tsx
-#~ msgid "{danglingCount} card(s) refer to deleted rows."
-#~ msgstr ""
-
-#: shared/components/board/SwimlaneManagerDialog.tsx
+#: ../../../shared/components/board/SwimlaneManagerDialog.tsx
 msgid "{danglingCount} card(s) refer to deleted swimlanes."
 msgstr "{danglingCount}枚のカードが削除済みのスイムレーンを参照しています。"
 
-#: shared/components/board/BoardSwimlanes.tsx
-#~ msgid "{missingCount} card(s) refer to deleted rows."
-#~ msgstr ""
-
-#: shared/components/board/BoardSwimlanes.tsx
-#~ msgid "{missingCount} card(s) refer to deleted swimlanes."
-#~ msgstr "{missingCount}枚のカードが削除済みのスイムレーンを参照しています。"
-
-#: shared/components/board/BoardSwimlanes.tsx
-#~ msgid "{total, plural, one {# card} other {# cards}}"
-#~ msgstr "{total, plural, one {# 件のカード} other {# 件のカード}}"
-
-#: shared/components/board/BoardFilterPopover.tsx
+#: ../../../shared/components/board/BoardFilterPopover.tsx
 msgid "{visibleCount} of {totalCount} cards shown"
-msgstr ""
+msgstr "カード {totalCount} 枚中 {visibleCount} 枚を表示"
 
-#: shared/components/ConflictResolver.tsx
+#: ../../../shared/components/ConflictResolver.tsx
 msgid "← Back to list"
 msgstr "← リストに戻る"
 
-#: shared/components/board/BoardPeek.tsx
+#: ../../../shared/components/board/BoardPeek.tsx
 msgid "+ Add field"
-msgstr ""
+msgstr "+ フィールドを追加"
 
-#: shared/components/board/BoardPeek.tsx
+#: ../../../shared/components/board/BoardPeek.tsx
 msgid "+ Add sub-card"
-msgstr ""
+msgstr "+ 子カードを追加"
 
 #. placeholder {0}: conflicts.length
 #. placeholder {1}: conflicts.length > 1 ? "s" : ""
-#: shared/components/ConflictResolver.tsx
+#: ../../../shared/components/ConflictResolver.tsx
 msgid "⚠ {0} Conflict{1} to Resolve"
 msgstr "⚠ {0} 件の競合{1}を解決中"
 
-#: shared/components/SettingsPanel.tsx
+#: ../../../shared/components/SettingsPanel.tsx
 msgid "A short note in Markdown."
 msgstr "Markdown の短いノートです。"
 
-#: shared/components/SettingsPanel.tsx
+#: ../../../shared/components/SettingsPanel.tsx
 msgid "About"
 msgstr "概要"
 
-#: shared/components/ConflictResolver.tsx
+#: ../../../shared/components/ConflictResolver.tsx
 msgid "Accept cloud"
 msgstr "クラウドを採用"
 
-#: shared/components/ConflictResolver.tsx
+#: ../../../shared/components/ConflictResolver.tsx
 msgid "Accept local"
 msgstr "ローカルを採用"
 
-#: shared/components/SettingsPanel.tsx
+#: ../../../shared/components/SettingsPanel.tsx
 msgid "Account and tools"
 msgstr "アカウントとツール"
 
-#: shared/components/DraftNotice.tsx
+#: ../../../shared/components/DraftNotice.tsx
 msgid "Account changed. Saving paused. Copy your edits before reloading."
 msgstr "アカウントが変更されました。再読み込みの前に編集内容をコピーしてください。"
 
 #. placeholder {0}: column.name
 #. placeholder {0}: lane.name
-#: shared/components/board/StatusActionsMenu.tsx
-#: shared/components/board/SwimlaneManagerDialog.tsx
+#: ../../../shared/components/board/StatusActionsMenu.tsx
+#: ../../../shared/components/board/SwimlaneManagerDialog.tsx
 msgid "Actions for {0}"
 msgstr "{0}の操作"
 
-#: shared/components/board/BoardFilterPopover.tsx
-#: shared/components/board/BoardPeek.tsx
+#: ../../../shared/components/board/BoardFilterPopover.tsx
+#: ../../../shared/components/board/BoardPeek.tsx
+#: ../../../shared/i18n/labels.ts
 msgid "Active"
-msgstr ""
+msgstr "アクティブ"
 
-#: shared/components/board/BoardFilterPopover.tsx
+#: ../../../shared/components/board/BoardFilterPopover.tsx
 msgid "Active and archived"
-msgstr ""
+msgstr "使用中とアーカイブ済み"
 
-#: shared/components/board/BoardPeek.tsx
+#: ../../../shared/components/board/BoardPeek.tsx
 msgid "Activity"
-msgstr ""
+msgstr "アクティビティ"
 
-#: shared/components/board/StatusManagerDialog.tsx
-#: shared/components/board/SwimlaneManagerDialog.tsx
+#: ../../../shared/components/board/StatusManagerDialog.tsx
+#: ../../../shared/components/board/SwimlaneManagerDialog.tsx
 msgid "Add"
 msgstr "追加"
 
-#: shared/components/board/BoardPeek.tsx
-#~ msgid "Add a comment…"
-#~ msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
+#: ../../../shared/components/board/BoardPeek.tsx
 msgid "Add a comment… (Markdown supported)"
-msgstr ""
+msgstr "コメントを追加…（Markdown 対応）"
 
-#: shared/components/board/CardCreateDialog.tsx
+#: ../../../shared/components/board/CardCreateDialog.tsx
 msgid "Add a description…"
 msgstr "説明を追加…"
 
-#: shared/components/board/CardCreateDialog.tsx
-#~ msgid "Add attachment after creating the card"
-#~ msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-#~ msgid "Add column"
-#~ msgstr "列を追加"
-
-#: shared/components/board/BoardPeek.tsx
+#: ../../../shared/components/board/BoardPeek.tsx
 msgid "Add details..."
 msgstr "詳細を追加..."
 
-#: shared/components/board/BoardSurface.tsx
-#: shared/components/board/CardCreateDialog.tsx
-#: shared/components/board/controls.tsx
+#: ../../../shared/components/board/BoardSurface.tsx
+#: ../../../shared/components/board/CardCreateDialog.tsx
+#: ../../../shared/components/board/controls.tsx
 msgid "Add labels"
 msgstr "ラベルを追加"
 
-#: shared/components/board/BoardPeek.tsx
+#: ../../../shared/components/board/BoardPeek.tsx
 msgid "Add reaction"
-msgstr ""
+msgstr "リアクションを追加"
 
-#: shared/components/board/BoardPeek.tsx
+#: ../../../shared/components/board/BoardPeek.tsx
 msgid "Add relation"
-msgstr ""
+msgstr "関連を追加"
 
-#: shared/components/board/BoardSwimlanes.tsx
-#: shared/components/board/SwimlaneManagerDialog.tsx
-#~ msgid "Add row"
-#~ msgstr ""
-
-#: shared/components/board/BoardSwimlanes.tsx
-#~ msgid "Add stable horizontal groups that stay visible even when they have no "
-#~ "cards."
-#~ msgstr "カードがなくても表示され続ける横方向のグループを追加します。"
-
-#: shared/components/board/BoardSurface.tsx
-#: shared/components/board/StatusManagerDialog.tsx
+#: ../../../shared/components/board/BoardSurface.tsx
+#: ../../../shared/components/board/StatusManagerDialog.tsx
 msgid "Add status"
 msgstr "ステータスを追加"
 
-#: shared/components/board/BoardSurface.tsx
-#: shared/components/board/SwimlaneManagerDialog.tsx
+#: ../../../shared/components/board/BoardSurface.tsx
+#: ../../../shared/components/board/SwimlaneManagerDialog.tsx
 msgid "Add swimlane"
 msgstr "スイムレーンを追加"
 
-#: shared/components/board/BoardBacklog.tsx
-#: shared/components/board/BoardWorkScope.tsx
+#: ../../../shared/components/board/BoardBacklog.tsx
+#: ../../../shared/components/board/BoardWorkScope.tsx
 msgid "Add to selection"
-msgstr ""
+msgstr "選択に追加"
 
-#: shared/components/board/BoardPeek.tsx
+#: ../../../shared/components/board/BoardPeek.tsx
 msgid "Added comment"
-msgstr ""
+msgstr "コメントを追加しました"
 
-#: shared/components/board/BoardPeek.tsx
+#: ../../../shared/components/board/BoardPeek.tsx
 msgid "Additional information"
 msgstr "追加情報"
 
-#: shared/components/NoteProperties.tsx
+#: ../../../shared/i18n/labels.ts
+msgid "Admin"
+msgstr "管理"
+
+#: ../../../shared/components/NoteProperties.tsx
 msgid "Advanced"
 msgstr "詳細"
 
-#: shared/components/board/BoardCalendar.tsx
+#: ../../../shared/components/board/BoardCalendar.tsx
 msgid "Agenda"
-msgstr ""
+msgstr "予定一覧"
 
-#: shared/components/board/BoardFilterPopover.tsx
-#: shared/components/board/BoardSurface.tsx
+#: ../../../shared/components/PaletteModal.tsx
+msgid "Aliases unavailable. Search by filename."
+msgstr "別名を取得できません。ファイル名で検索してください。"
+
+#: ../../../shared/components/board/BoardFilterPopover.tsx
+#: ../../../shared/components/board/BoardSurface.tsx
 msgid "All"
-msgstr ""
+msgstr "すべて"
 
-#: shared/components/SettingsPanel.tsx
+#: ../../../shared/components/NoteRelations.tsx
+msgid "All files"
+msgstr "すべてのファイル"
+
+#: ../../../shared/hooks/useVaultSearch.ts
+msgid "All notes"
+msgstr "すべてのノート"
+
+#: ../../../shared/components/SettingsPanel.tsx
 msgid "Appearance"
 msgstr "外観"
-
-#: shared/components/board/BoardSurface.tsx
-msgid "Archive"
-msgstr ""
-
-#: shared/components/board/BoardFilterPopover.tsx
-msgid "Archive state"
-msgstr ""
-
-#: shared/components/board/BoardBacklog.tsx
-#: shared/components/board/BoardFilterPopover.tsx
-#: shared/components/board/BoardPeek.tsx
-msgid "Archived"
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Archived card"
-msgstr ""
-
-#: shared/components/board/BoardFilterPopover.tsx
-msgid "Archived cards"
-msgstr ""
-
-#: shared/components/board/BoardFilterPopover.tsx
-#: shared/components/board/BoardPeek.tsx
-#: shared/components/board/BoardTable.tsx
-#: shared/components/board/CardCreateDialog.tsx
-msgid "Assignee"
-msgstr "担当者"
-
-#. placeholder {0}: filters.assignees .map((assignee) => assignee || t`Unassigned`) .join(", ")
-#: shared/components/board/BoardFilterPopover.tsx
-msgid "Assignee: {0}"
-msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-msgid "Assignee…"
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Attachments"
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Back to previous card"
-msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-msgid "Backlog"
-msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-msgid "Blank card"
-msgstr "空のカード"
-
-#: shared/components/board/BoardBacklog.tsx
-#: shared/components/board/BoardFilterPopover.tsx
-#: shared/components/board/BoardWorkScope.tsx
-msgid "Blocked"
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Blocked by"
-msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-msgid "Blocked by {blockedCount} unfinished card(s)"
-msgstr ""
-
-#: shared/components/board/BoardFilterPopover.tsx
-msgid "Blocked cards"
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Blocks"
-msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-msgid "Board"
-msgstr "ボード"
-
-#: shared/components/board/BoardSurface.tsx
-msgid "Board settings"
-msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-msgid "Board view"
-msgstr ""
-
-#: shared/components/EditorToolbar.tsx
-msgid "Bold"
-msgstr "太字"
-
-#: shared/components/EditorToolbar.tsx
-msgid "Bold (Ctrl+B)"
-msgstr "太字 (Ctrl+B)"
-
-#: shared/components/board/BoardSurface.tsx
-msgid "Calendar"
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-#: shared/components/board/ProjectSettingsDialog.tsx
-#: shared/components/board/SwimlaneConversionDialog.tsx
-#: shared/components/board/SwimlaneDeleteDialog.tsx
-#: shared/components/board/SwimlaneManagerDialog.tsx
-#: shared/components/ConfirmDialog.tsx
-#: shared/components/PromptDialog.tsx
-msgid "Cancel"
-msgstr "キャンセル"
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Card"
-msgstr "カード"
-
-#. placeholder {0}: card.title
-#: shared/components/board/BoardSurface.tsx
-msgid "Card actions for {0}"
-msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-msgid "Card details"
-msgstr "カードの詳細"
-
-#: shared/components/board/BoardFilterPopover.tsx
-msgid "Card state"
-msgstr ""
-
-#: shared/components/board/CardCreateDialog.tsx
-msgid "Card title"
-msgstr "カードのタイトル"
-
-#: ../../../shared/components/board/BoardSurface.tsx
-#~ msgid "Card title (Enter to add, Esc to cancel)"
-#~ msgstr "カードのタイトル（Enter で追加、Esc でキャンセル）"
-
-#: shared/components/board/BoardSurface.tsx
-msgid "cards"
-msgstr "枚のカード"
-
-#: shared/components/board/BoardWorkScope.tsx
-msgid "Cards assigned to you across this project appear here."
-msgstr ""
-
-#: shared/components/board/BoardFilterPopover.tsx
-#~ msgid "Cards with a missing row"
-#~ msgstr ""
-
-#: shared/components/board/BoardFilterPopover.tsx
-msgid "Cards with a missing swimlane"
-msgstr ""
-
-#: shared/components/board/SwimlaneManagerDialog.tsx
-msgid "Change color"
-msgstr "色を変更"
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Changed assignee"
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Changed dependencies"
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Changed labels"
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Changed schedule"
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Changed status"
-msgstr ""
-
-#: shared/components/board/SwimlaneManagerDialog.tsx
-msgid "Changes save automatically."
-msgstr "変更は自動的に保存されます。"
-
-#: shared/components/NoteProperties.tsx
-msgid "Check the YAML header in the Markdown source before editing properties."
-msgstr "Markdown ソースの YAML ヘッダーを確認してからプロパティを編集してください。"
-
-#: shared/components/board/SwimlaneDeleteDialog.tsx
-#~ msgid "Choose another row, then update the cards first."
-#~ msgstr ""
-
-#: shared/components/board/SwimlaneDeleteDialog.tsx
-msgid "Choose another swimlane, then update the cards first."
-msgstr "別のスイムレーンを選び、先にカードを更新します。"
-
-#: shared/components/board/BoardFilterPopover.tsx
-msgid "Clear all"
-msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-msgid "Clear due date"
-msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-#~ msgid "Clear filter"
-#~ msgstr "フィルターをクリア"
-
-#: shared/components/board/BoardSurface.tsx
-msgid "Clear selection"
-msgstr ""
-
-#: shared/components/SettingsPanel.tsx
-msgid "Click the percentage in the status bar to open zoom settings."
-msgstr "ステータスバーの倍率をクリックして設定を開きます。"
-
-#: shared/components/board/BoardPeek.tsx
-#: shared/components/board/CardCreateDialog.tsx
-#: shared/components/board/ProjectSettingsDialog.tsx
-#: shared/components/board/StatusManagerDialog.tsx
-#: shared/components/board/SwimlaneManagerDialog.tsx
-#: shared/components/SettingsPanel.tsx
-msgid "Close"
-msgstr "閉じる"
-
-#: shared/components/ConflictResolver.tsx
-msgid "Cloud (remote)"
-msgstr "クラウド（リモート）"
-
-#: shared/components/EditorToolbar.tsx
-msgid "Code"
-msgstr "コード"
-
-#: shared/components/SettingsPanel.tsx
-msgid "Code blocks, inline code and source text."
-msgstr "コードブロック、インラインコード、ソースに使用します。"
-
-#: shared/components/board/BoardSurface.tsx
-msgid "Collapse column"
-msgstr "列を折りたたむ"
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Collapse resolved thread"
-msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-#: shared/components/board/StatusActionsMenu.tsx
-msgid "Color"
-msgstr "カラー"
-
-#: shared/components/board/BoardSurface.tsx
-msgid "Color columns"
-msgstr "色付き列"
-
-#: shared/components/board/BoardSurface.tsx
-#~ msgid "Column name"
-#~ msgstr "列名"
-
-#: shared/components/board/BoardSurface.tsx
-#~ msgid "Columns: Assignee"
-#~ msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-#~ msgid "Columns: Priority"
-#~ msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-#~ msgid "Columns: Status"
-#~ msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-msgid "comma, separated"
-msgstr "カンマ区切り"
-
-#: shared/components/PaletteModal.tsx
-msgid "Command palette"
-msgstr "コマンドパレット"
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Comment"
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Comments"
-msgstr ""
-
-#: shared/components/ConfirmDialog.tsx
-msgid "Confirm"
-msgstr "確認"
-
-#: shared/components/board/BoardSurface.tsx
-msgid "Conversion stopped because card updates did not persist. Refresh and try "
-"again."
-msgstr "カードの更新が保存されなかったため、変換を停止しました。更新して再試行してください。"
-
-#: shared/components/board/LaneDetailsPopover.tsx
-msgid "Copied"
-msgstr "コピーしました"
-
-#: shared/components/board/LaneDetailsPopover.tsx
-msgid "Copy"
-msgstr "コピー"
-
-#: shared/components/DraftNotice.tsx
-msgid "Copy draft"
-msgstr "下書きをコピー"
-
-#: shared/components/board/LaneDetailsPopover.tsx
-msgid "Copy failed."
-msgstr "コピーに失敗しました。"
-
-#: shared/components/board/LaneDetailsPopover.tsx
-#~ msgid "Copy lane ID"
-#~ msgstr "スイムレーン ID をコピー"
-
-#: shared/components/board/BoardSurface.tsx
-msgid "Copy link"
-msgstr "リンクをコピー"
-
-#: shared/components/board/LaneDetailsPopover.tsx
-#~ msgid "Copy row ID"
-#~ msgstr ""
-
-#: shared/components/board/LaneDetailsPopover.tsx
-msgid "Copy swimlane ID"
-msgstr ""
-
-#: shared/components/board/CardCreateDialog.tsx
-msgid "Could not create card. Try again."
-msgstr "カードを作成できませんでした。もう一度お試しください。"
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Could not create sub-card. Try again."
-msgstr "サブカードを作成できませんでした。もう一度お試しください。"
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Could not load activity."
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Could not load comments."
-msgstr ""
-
-#: shared/components/viewers/SwaggerView.tsx
-msgid "Could not render this API specification."
-msgstr "この API 仕様をレンダリングできませんでした。"
-
-#: shared/components/viewers/DrawioView.tsx
-msgid "Could not render this Draw.io diagram."
-msgstr "この Draw.io 図をレンダリングできませんでした。"
-
-#: shared/components/viewers/PdfView.tsx
-msgid "Could not render this PDF."
-msgstr "この PDF をレンダリングできませんでした。"
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Could not save changes."
-msgstr ""
-
-#: shared/components/board/ProjectSettingsDialog.tsx
-msgid "Could not save project settings."
-msgstr ""
-
-#: shared/components/board/CardCreateDialog.tsx
-msgid "Create card"
-msgstr "カードを作成"
-
-#: shared/components/board/SwimlaneConversionDialog.tsx
-#~ msgid "Create editable rows"
-#~ msgstr ""
-
-#: shared/components/board/SwimlaneConversionDialog.tsx
-msgid "Create editable swimlanes"
-msgstr "編集可能なスイムレーンを作成"
-
-#: shared/components/board/BoardSwimlanes.tsx
-#~ msgid "Create your first custom row"
-#~ msgstr ""
-
-#: shared/components/board/BoardSwimlanes.tsx
-#~ msgid "Create your first swimlane"
-#~ msgstr "最初のスイムレーンを作成"
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Created"
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Created card"
-msgstr ""
-
-#: shared/components/board/CardCreateDialog.tsx
-msgid "Creating…"
-msgstr "作成中…"
-
-#. placeholder {0}: temporary.value
-#: shared/components/SettingsPanel.tsx
-msgid "Currently {0}% for this document. The control sets the default."
-msgstr "現在の文書は一時的に {0}% です。ここでは既定値を変更します。"
-
-#: shared/components/board/BoardSwimlanes.tsx
-#~ msgid "Custom"
-#~ msgstr "カスタム"
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Custom fields"
-msgstr "カスタムフィールド"
-
-#: shared/components/board/SwimlaneManagerDialog.tsx
-#~ msgid "Custom rows"
-#~ msgstr ""
-
-#: shared/components/board/SwimlaneManagerDialog.tsx
-msgid "Custom swimlanes"
-msgstr ""
-
-#: shared/components/SettingsPanel.tsx
-msgid "Decrease"
-msgstr "小さくする"
-
-#: shared/components/board/BoardSurface.tsx
-#: shared/components/board/StatusActionsMenu.tsx
-#: shared/components/board/SwimlaneManagerDialog.tsx
-msgid "Delete"
-msgstr "削除"
-
-#. placeholder {0}: lane.name
-#: shared/components/board/SwimlaneDeleteDialog.tsx
-msgid "Delete \"{0}\"?"
-msgstr "「{0}」を削除しますか？"
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Delete card"
-msgstr "カードを削除"
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Delete comment"
-msgstr ""
-
-#: shared/components/board/SwimlaneDeleteDialog.tsx
-#~ msgid "Delete only the row. Card references remain recoverable."
-#~ msgstr ""
-
-#: shared/components/board/SwimlaneDeleteDialog.tsx
-msgid "Delete only the swimlane. Card references remain recoverable."
-msgstr "スイムレーンだけを削除します。カードの参照は復元できます。"
-
-#: shared/components/board/SwimlaneDeleteDialog.tsx
-#~ msgid "Delete row"
-#~ msgstr ""
-
-#: shared/components/board/SwimlaneDeleteDialog.tsx
-msgid "Delete swimlane"
-msgstr "スイムレーンを削除"
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Deleted card"
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Deleted comment"
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Dependencies"
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-#: shared/components/board/CardCreateDialog.tsx
-msgid "Description"
-msgstr "説明"
-
-#: shared/components/board/BoardSwimlanes.tsx
-#: shared/components/board/SwimlaneManagerDialog.tsx
-#~ msgid "Details"
-#~ msgstr "詳細"
-
-#: shared/components/viewers/MermaidView.tsx
-msgid "Diagram error"
-msgstr "図のエラー"
-
-#: shared/components/DraftNotice.tsx
-msgid "Discard draft"
-msgstr "下書きを破棄"
-
-#: shared/components/board/BoardWorkScope.tsx
-msgid "Dismiss"
-msgstr ""
-
-#. placeholder {0}: item.title
-#: shared/components/board/BoardWorkScope.tsx
-msgid "Dismiss {0}"
-msgstr ""
-
-#: shared/components/board/SwimlaneDeleteDialog.tsx
-msgid "Do not close this dialog."
-msgstr "このダイアログを閉じないでください。"
-
-#: shared/components/board/StatusManagerDialog.tsx
-#: shared/components/board/SwimlaneManagerDialog.tsx
-msgid "Done"
-msgstr "完了"
-
-#: shared/components/board/BoardSurface.tsx
-#: shared/components/board/StatusManagerDialog.tsx
-msgid "Done column"
-msgstr "完了列"
-
-#: shared/components/board/SwimlaneManagerDialog.tsx
-msgid "Drag to reorder"
-msgstr "ドラッグして並べ替え"
-
-#: ../../../shared/components/board/BoardSurface.tsx
-#~ msgid "Drag to resize"
-#~ msgstr "ドラッグしてサイズ変更"
-
-#: shared/components/viewers/DrawioView.tsx
-msgid "Draw.io diagram"
-msgstr "Draw.io 図"
-
-#: shared/components/board/BoardPeek.tsx
-#: shared/components/board/BoardTable.tsx
-#: shared/components/board/CardCreateDialog.tsx
-msgid "Due"
-msgstr "期限"
-
-#: shared/components/board/BoardFilterPopover.tsx
-#: shared/components/board/BoardPeek.tsx
-msgid "Due date"
-msgstr ""
-
-#: shared/components/board/BoardFilterPopover.tsx
-#: shared/components/board/BoardWorkScope.tsx
-msgid "Due today"
-msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-msgid "Duplicate"
-msgstr "複製"
-
-#: shared/components/board/SwimlaneManagerDialog.tsx
-#~ msgid "Duplicate lane ID \"{0}\". The first definition is used."
-#~ msgstr "スイムレーン ID「{0}」が重複しています。最初の定義を使用します。"
-
-#: shared/components/board/SwimlaneManagerDialog.tsx
-#~ msgid "Duplicate row ID \"{0}\". The first definition is used."
-#~ msgstr ""
-
-#: shared/components/board/SwimlaneManagerDialog.tsx
-#~ msgid "Duplicate row name \"{0}\". Names should be unique."
-#~ msgstr ""
-
-#. placeholder {0}: issue.key
-#: shared/components/board/SwimlaneManagerDialog.tsx
-msgid "Duplicate swimlane ID \"{0}\". The first definition is used."
-msgstr ""
-
-#. placeholder {0}: issue.name
-#: shared/components/board/SwimlaneManagerDialog.tsx
-msgid "Duplicate swimlane name \"{0}\". Names should be unique."
-msgstr "スイムレーン名「{0}」が重複しています。名前は一意にしてください。"
-
-#: shared/components/board/ProjectSettingsDialog.tsx
-msgid "e.g. JT"
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Edit comment"
-msgstr ""
-
-#: shared/components/NoteProperties.tsx
-msgid "Edit this value in the Markdown source."
-msgstr "この値は Markdown ソースで編集してください。"
-
-#: shared/components/board/BoardPeek.tsx
-msgid "edited"
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Edited comment"
-msgstr ""
-
-#: shared/components/SettingsPanel.tsx
-msgid "Editor"
-msgstr "エディター"
-
-#: shared/components/SettingsPanel.tsx
-msgid "Editor and preview. Keyboard changes last until you switch documents."
-msgstr "編集とプレビューに適用します。ショートカットの変更は文書を切り替えるまで有効です。"
-
-#: shared/components/NoteProperties.tsx
-msgid "Edits are written back to YAML frontmatter."
-msgstr "変更は YAML フロントマターに書き込まれます。"
-
-#: shared/components/board/BoardSurface.tsx
-msgid "Exit fullscreen"
-msgstr "全画面表示を終了"
-
-#: shared/components/board/BoardSurface.tsx
-msgid "Expand column"
-msgstr "列を展開"
-
-#: shared/components/board/BoardSurface.tsx
-#~ msgid "Filter"
-#~ msgstr "フィルター"
-
-#: shared/components/board/BoardFilterPopover.tsx
-msgid "Filter cards"
-msgstr ""
-
-#: shared/components/board/BoardFilterPopover.tsx
-msgid "Filters"
-msgstr ""
-
-#: shared/components/board/BoardFilterPopover.tsx
-msgid "Filters, {activeCount} active"
-msgstr ""
-
-#: shared/components/viewers/MermaidView.tsx
-msgid "flowchart TD\n"
-"  A[Start] --> B[End]"
-msgstr "flowchart TD\n"
-"  A[開始] --> B[終了]"
-
-#: shared/components/SettingsPanel.tsx
-msgid "Fonts"
-msgstr "フォント"
-
-#: shared/components/board/BoardSurface.tsx
-msgid "Fullscreen"
-msgstr "全画面表示"
-
-#: shared/components/board/BoardSurface.tsx
-msgid "Gantt"
-msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-#~ msgid "Group: Assignee"
-#~ msgstr "グループ：担当者"
-
-#: shared/components/board/BoardSurface.tsx
-#~ msgid "Group: Priority"
-#~ msgstr "グループ：優先度"
-
-#: shared/components/board/BoardSurface.tsx
-#~ msgid "Group: Status"
-#~ msgstr "グループ：ステータス"
-
-#: shared/components/board/SwimlaneManagerDialog.tsx
-#~ msgid "Horizontal groups for this board. Names can change; card mapping stays "
-#~ "attached."
-#~ msgstr "このボードの横方向グループです。名前を変更しても、カードの関連付けは維持されます。"
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Icon"
-msgstr "アイコン"
-
-#: shared/components/board/BoardSurface.tsx
-msgid "Inbox"
-msgstr ""
-
-#: shared/components/board/BoardWorkScope.tsx
-msgid "Inbox zero"
-msgstr ""
-
-#: shared/components/SettingsPanel.tsx
-msgid "Increase"
-msgstr "大きくする"
-
-#: shared/components/EditorToolbar.tsx
-msgid "Inline Code"
-msgstr "インラインコード"
-
-#: shared/components/SettingsPanel.tsx
-msgid "Interface"
-msgstr "インターフェース"
-
-#: shared/components/SettingsPanel.tsx
-msgid "Interface font"
-msgstr "インターフェースのフォント"
-
-#: shared/components/SettingsPanel.tsx
-msgid "Interface zoom"
-msgstr "インターフェースの倍率"
-
-#: shared/components/board/SwimlaneManagerDialog.tsx
-msgid "Issues"
-msgstr "問題"
-
-#: shared/components/EditorToolbar.tsx
-msgid "Italic"
-msgstr "イタリック"
-
-#: shared/components/EditorToolbar.tsx
-msgid "Italic (Ctrl+I)"
-msgstr "イタリック (Ctrl+I)"
-
-#: shared/components/board/SwimlaneConversionDialog.tsx
-#~ msgid "JType will create independent custom rows from the current assignee "
-#~ "groups. Card assignee values will stay unchanged."
-#~ msgstr ""
-
-#: shared/components/board/SwimlaneConversionDialog.tsx
-#~ msgid "JType will create independent custom rows from the current priority "
-#~ "groups. Card priority values will stay unchanged."
-#~ msgstr ""
-
-#: shared/components/board/SwimlaneConversionDialog.tsx
-msgid "JType will create independent custom swimlanes from the current assignee "
-"columns. Card assignee values will stay unchanged."
-msgstr ""
-
-#: shared/components/board/SwimlaneConversionDialog.tsx
-msgid "JType will create independent custom swimlanes from the current priority "
-"columns. Card priority values will stay unchanged."
-msgstr ""
-
-#: shared/components/board/SwimlaneConversionDialog.tsx
-#~ msgid "JType will create independent swimlanes from the current assignee rows. "
-#~ "Card assignee values will stay unchanged."
-#~ msgstr "JType は現在の担当者行から独立したスイムレーンを作成します。カードの担当者は変更されません。"
-
-#: shared/components/board/SwimlaneConversionDialog.tsx
-#~ msgid "JType will create independent swimlanes from the current priority rows. "
-#~ "Card priority values will stay unchanged."
-#~ msgstr "JType は現在の優先度行から独立したスイムレーンを作成します。カードの優先度は変更されません。"
-
-#: shared/components/board/SwimlaneConversionDialog.tsx
-#~ msgid "JType will reuse the existing lane IDs and continue unfinished card "
-#~ "updates."
-#~ msgstr "JType は既存のスイムレーン ID を再利用し、未完了のカード更新を続行します。"
-
-#: shared/components/board/SwimlaneConversionDialog.tsx
-#~ msgid "JType will reuse the existing row IDs and continue unfinished card "
-#~ "updates."
-#~ msgstr ""
-
-#: shared/components/board/SwimlaneConversionDialog.tsx
-msgid "JType will reuse the existing swimlane IDs and continue unfinished card "
-"updates."
-msgstr ""
-
-#: shared/components/board/SwimlaneDeleteDialog.tsx
-msgid "Keep cards in Unassigned"
-msgstr "カードを未割り当てに残す"
-
-#: shared/components/SettingsPanel.tsx
-msgid "Keep the text font in reading view."
-msgstr "プレビューは本文フォントのままです。"
-
-#: shared/components/SettingsPanel.tsx
-msgid "Keyboard shortcuts"
-msgstr "キーボードショートカット"
-
-#: shared/components/board/BoardFilterPopover.tsx
-#: shared/components/board/BoardPeek.tsx
-msgid "Labels"
-msgstr ""
-
-#. placeholder {0}: filters.tags.join(", ")
-#: shared/components/board/BoardFilterPopover.tsx
-msgid "Labels: {0}"
-msgstr ""
-
-#: shared/components/board/LaneDetailsPopover.tsx
-#~ msgid "Lane details"
-#~ msgstr "スイムレーンの詳細"
-
-#: shared/components/board/LaneDetailsPopover.tsx
-#~ msgid "Lane details for {0}"
-#~ msgstr "{0} のレーン詳細"
-
-#: shared/components/board/LaneDetailsPopover.tsx
-#~ msgid "Lane ID"
-#~ msgstr "スイムレーン ID"
-
-#: shared/components/SettingsPanel.tsx
-msgid "Language"
-msgstr "言語"
-
-#: shared/components/board/ProjectSettingsDialog.tsx
-msgid "Lightweight planning metadata shared by every board view."
-msgstr ""
-
-#: shared/components/SettingsPanel.tsx
-msgid "Line height"
-msgstr "行の高さ"
-
-#: shared/components/EditorToolbar.tsx
-msgid "Link"
-msgstr "リンク"
-
-#: shared/components/EditorToolbar.tsx
-msgid "Link (Ctrl+K)"
-msgstr "リンク (Ctrl+K)"
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Loading activity"
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Loading comments"
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Loading…"
-msgstr ""
-
-#: shared/components/ConflictResolver.tsx
-msgid "Local (yours)"
-msgstr "ローカル（自分の）"
-
-#: shared/components/board/SwimlaneConversionDialog.tsx
-#~ msgid "Make assignee rows editable?"
-#~ msgstr ""
-
-#: shared/components/board/SwimlaneConversionDialog.tsx
-msgid "Make assignee swimlanes editable?"
-msgstr "担当者スイムレーンを編集可能にしますか？"
-
-#: shared/components/board/SwimlaneConversionDialog.tsx
-#~ msgid "Make priority rows editable?"
-#~ msgstr ""
-
-#: shared/components/board/SwimlaneConversionDialog.tsx
-msgid "Make priority swimlanes editable?"
-msgstr "優先度スイムレーンを編集可能にしますか？"
-
-#: shared/components/board/BoardSurface.tsx
-#~ msgid "Make rows editable"
-#~ msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-msgid "Make swimlanes editable"
-msgstr "スイムレーンを編集可能にする"
-
-#: shared/components/board/BoardSurface.tsx
-#: shared/components/board/SwimlaneManagerDialog.tsx
-#~ msgid "Manage custom rows"
-#~ msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-#: shared/components/board/SwimlaneManagerDialog.tsx
-msgid "Manage custom swimlanes"
-msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-#: shared/components/board/StatusManagerDialog.tsx
-msgid "Manage statuses"
-msgstr "ステータスを管理"
-
-#: shared/components/board/BoardSurface.tsx
-#: shared/components/board/SwimlaneManagerDialog.tsx
-#~ msgid "Manage swimlanes"
-#~ msgstr "スイムレーンを管理"
-
-#: shared/components/SettingsPanel.tsx
-msgid "Markdown editing and reading."
-msgstr "Markdown の編集とプレビューに使用します。"
-
-#: shared/components/board/CardCreateDialog.tsx
-msgid "Markdown is supported"
-msgstr "Markdown に対応"
-
-#: shared/components/SettingsPanel.tsx
-msgid "Markdown zoom"
-msgstr "Markdown の倍率"
-
-#. placeholder {0}: currentUser?.trim() ?? ""
-#: shared/components/board/BoardWorkScope.tsx
-msgid "Mentioned @{0}"
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Mentioned someone"
-msgstr ""
-
-#: shared/components/viewers/MermaidView.tsx
-msgid "Mermaid diagram"
-msgstr "Mermaid 図"
-
-#: shared/components/viewers/MermaidView.tsx
-msgid "Mermaid source"
-msgstr "Mermaid ソース"
-
-#: shared/components/board/BoardGantt.tsx
-msgid "milestone"
-msgstr ""
-
-#: shared/components/board/BoardFilterPopover.tsx
-#~ msgid "Missing row"
-#~ msgstr ""
-
-#: shared/components/board/BoardFilterPopover.tsx
-msgid "Missing swimlane"
-msgstr ""
-
-#: shared/components/SettingsPanel.tsx
-msgid "Monospace font"
-msgstr "等幅フォント"
-
-#: shared/components/board/BoardCalendar.tsx
-msgid "Month"
-msgstr ""
-
-#: shared/components/board/SwimlaneDeleteDialog.tsx
-msgid "Move cards and delete"
-msgstr "カードを移動して削除"
-
-#: shared/components/board/SwimlaneDeleteDialog.tsx
-msgid "Move cards before deleting"
-msgstr "削除前にカードを移動"
-
-#: shared/components/board/StatusActionsMenu.tsx
-#: shared/components/board/SwimlaneManagerDialog.tsx
-msgid "Move down"
-msgstr "下へ移動"
-
-#: shared/components/board/StatusActionsMenu.tsx
-msgid "Move left"
-msgstr "左へ移動"
-
-#: shared/components/board/StatusActionsMenu.tsx
-msgid "Move right"
-msgstr "右へ移動"
-
-#: shared/components/board/StatusActionsMenu.tsx
-#: shared/components/board/SwimlaneManagerDialog.tsx
-msgid "Move up"
-msgstr "上へ移動"
-
-#: shared/components/board/SwimlaneDeleteDialog.tsx
-msgid "Moving cards…"
-msgstr "カードを移動中…"
-
-#: shared/components/board/BoardFilterPopover.tsx
-msgid "My cards"
-msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-msgid "My work"
-msgstr ""
-
-#: shared/components/board/BoardWorkScope.tsx
-msgid "My Work and Inbox use your identity to find assigned cards, mentions and "
-"reminders."
-msgstr ""
-
-#: shared/components/board/LaneDetailsPopover.tsx
-msgid "Name"
-msgstr "名前"
-
-#: shared/components/board/BoardSurface.tsx
-#: shared/components/board/CardCreateDialog.tsx
-msgid "New card"
-msgstr "新規カード"
-
-#: shared/components/board/BoardFilterPopover.tsx
-msgid "Next 7 days"
-msgstr ""
-
-#: shared/components/board/BoardCalendar.tsx
-msgid "Next month"
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-msgid "No activity yet"
-msgstr ""
-
-#: shared/components/board/SwimlaneConversionDialog.tsx
-msgid "No assigned values to convert."
-msgstr "変換できる割り当て済みの値がありません。"
-
-#: shared/components/board/BoardWorkScope.tsx
-msgid "No assigned work"
-msgstr ""
-
-#: shared/components/board/BoardCalendar.tsx
-#: shared/components/board/BoardPeek.tsx
-#: shared/components/board/BoardTable.tsx
-msgid "No cards"
-msgstr "カードなし"
-
-#: shared/components/board/BoardBacklog.tsx
-msgid "No cards in this status"
-msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-#: shared/components/board/StatusActionsMenu.tsx
-#: shared/components/board/SwimlaneManagerDialog.tsx
-msgid "No color"
-msgstr "色なし"
-
-#: shared/components/PaletteModal.tsx
-msgid "No commands found."
-msgstr "コマンドが見つかりません。"
-
-#: shared/components/board/BoardPeek.tsx
-msgid "No comments yet"
-msgstr ""
-
-#: shared/components/board/BoardFilterPopover.tsx
-msgid "No due date"
-msgstr ""
-
-#: shared/components/board/controls.tsx
-msgid "No icon"
-msgstr "アイコンなし"
-
-#: shared/components/board/BoardSurface.tsx
-#: shared/components/board/controls.tsx
-msgid "No labels"
-msgstr "ラベルなし"
-
-#: shared/components/SettingsPanel.tsx
-msgid "No matching settings."
-msgstr "一致する設定はありません。"
-
-#: shared/components/board/BoardFilterPopover.tsx
-msgid "No priority"
-msgstr ""
-
-#: shared/components/board/BoardGantt.tsx
-msgid "No scheduled cards yet"
-msgstr ""
-
-#: shared/components/SettingsPanel.tsx
-msgid "Note preview"
-msgstr "ノートのプレビュー"
-
-#: ../../../shared/components/board/BoardPeek.tsx
-#~ msgid "Notes"
-#~ msgstr "ノート"
-
-#: shared/components/ConfirmDialog.tsx
-#: shared/components/PromptDialog.tsx
-msgid "OK"
-msgstr "OK"
-
-#: shared/components/SettingsPanel.tsx
-msgid "Only affects the PDF reader."
-msgstr "PDF ビューアーにのみ適用します。"
-
-#: shared/components/SettingsPanel.tsx
-msgid "Open command palette"
-msgstr "コマンドパレットを開く"
-
-#: shared/components/board/BoardSurface.tsx
-msgid "Open in editor"
-msgstr "エディターで開く"
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Open in full editor"
-msgstr "フルエディターで開く"
-
-#: shared/components/SettingsPanel.tsx
-msgid "Open settings"
-msgstr "設定を開く"
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Open sub-card"
-msgstr ""
-
-#: shared/components/ZoomControls.tsx
-msgid "Open zoom settings"
-msgstr "ズーム設定を開く"
-
-#: shared/components/board/SwimlaneManagerDialog.tsx
-#~ msgid "Optional horizontal groups for this board. Names can change; cards stay "
-#~ "mapped by row ID."
-#~ msgstr ""
-
-#: shared/components/SettingsPanel.tsx
-msgid "Options"
-msgstr "オプション"
-
-#: shared/components/board/BoardGantt.tsx
-msgid "Outside timeline"
-msgstr ""
-
-#: shared/components/board/BoardFilterPopover.tsx
-#: shared/components/board/BoardWorkScope.tsx
-msgid "Overdue"
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Parent"
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Parent card"
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Paste a URL or path"
-msgstr ""
-
-#: shared/components/viewers/PdfView.tsx
-msgid "PDF document"
-msgstr "PDF ドキュメント"
-
-#: shared/components/SettingsPanel.tsx
-msgid "PDF zoom"
-msgstr "PDF の倍率"
-
-#: shared/components/PromptDialog.tsx
-msgid "Please enter a value."
-msgstr "値を入力してください。"
-
-#: shared/components/SettingsPanel.tsx
-msgid "Preferences could not be saved on this device."
-msgstr "このデバイスに設定を保存できませんでした。"
-
-#: shared/components/board/CardCreateDialog.tsx
-msgid "Press ⌘/Ctrl + Enter to create"
-msgstr "⌘/Ctrl + Enter で作成"
-
-#: shared/components/board/BoardPeek.tsx
-#: shared/components/ViewModeToggle.tsx
-msgid "Preview"
-msgstr "プレビュー"
-
-#: shared/components/board/BoardCalendar.tsx
-msgid "Previous month"
-msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-#~ msgid "Previous row missing"
-#~ msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-msgid "Previous swimlane missing"
-msgstr "以前のスイムレーンが見つかりません"
-
-#: shared/components/board/BoardFilterPopover.tsx
-#: shared/components/board/BoardPeek.tsx
-#: shared/components/board/BoardTable.tsx
-msgid "Priority"
-msgstr "優先度"
-
-#. placeholder {0}: priorities.join(", ")
-#: shared/components/board/BoardFilterPopover.tsx
-msgid "Priority: {0}"
-msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-msgid "Priority…"
-msgstr ""
-
-#: shared/components/board/ProjectSettingsDialog.tsx
-msgid "Project key"
-msgstr ""
-
-#: shared/components/board/ProjectSettingsDialog.tsx
-msgid "Project key can be at most 32 characters."
-msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-#: shared/components/board/ProjectSettingsDialog.tsx
-msgid "Project settings"
-msgstr ""
-
-#: shared/components/board/ProjectSettingsDialog.tsx
-msgid "Project summary can be at most 280 characters."
-msgstr ""
-
-#: shared/components/board/BoardGantt.tsx
-msgid "Project timeline"
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-#: shared/components/NoteProperties.tsx
-msgid "Properties"
-msgstr "プロパティ"
-
-#: shared/components/board/BoardPeek.tsx
-msgid "React"
-msgstr ""
-
-#: shared/components/board/SwimlaneDeleteDialog.tsx
-msgid "Recommended"
-msgstr "推奨"
-
-#: shared/components/DraftNotice.tsx
-msgid "Recovery storage is full or unavailable. Save before leaving this note."
-msgstr "復元データを保存できません。移動前に保存してください。"
-
-#: shared/components/board/BoardSurface.tsx
-msgid "Refresh"
-msgstr "更新"
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Related cards"
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Relates"
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Relations"
-msgstr "関連"
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Reminder"
-msgstr ""
-
-#: shared/components/board/BoardWorkScope.tsx
-msgid "Reminder due"
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Remove"
-msgstr ""
-
-#: shared/components/board/BoardFilterPopover.tsx
-msgid "Remove filter"
-msgstr ""
-
-#. placeholder {0}: chip.label
-#: shared/components/board/BoardFilterPopover.tsx
-msgid "Remove filter: {0}"
-msgstr ""
-
-#: shared/components/board/BoardBacklog.tsx
-#: shared/components/board/BoardWorkScope.tsx
-msgid "Remove from selection"
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Remove your reaction"
-msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-#: shared/components/board/StatusActionsMenu.tsx
-#: shared/components/board/SwimlaneManagerDialog.tsx
-msgid "Rename"
-msgstr "名前を変更"
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Reopened comment thread"
-msgstr ""
-
-#. placeholder {0}: lane.name
-#: shared/components/board/SwimlaneManagerDialog.tsx
-msgid "Reorder {0}"
-msgstr "{0}を並べ替え"
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Reply"
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Reply…"
-msgstr ""
-
-#: shared/components/SettingsPanel.tsx
-msgid "Reset"
-msgstr "既定値に戻す"
-
-#: shared/components/SettingsPanel.tsx
-msgid "Reset all to 100%"
-msgstr "すべて 100% に戻す"
-
-#: shared/components/SettingsPanel.tsx
-#: shared/components/ZoomControls.tsx
-msgid "Reset zoom"
-msgstr "ズームをリセット"
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Resolve thread"
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Resolved"
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Resolved comment thread"
-msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-msgid "Restore"
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Restored"
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Restored card"
-msgstr ""
-
-#: shared/components/ConflictResolver.tsx
-msgid "Result (editable)"
-msgstr "結果（編集可能）"
-
-#: shared/components/board/SwimlaneConversionDialog.tsx
-msgid "Resume conversion"
-msgstr "変換を再開"
-
-#: shared/components/board/SwimlaneConversionDialog.tsx
-#~ msgid "Resume row conversion?"
-#~ msgstr ""
-
-#: shared/components/board/SwimlaneConversionDialog.tsx
-msgid "Resume swimlane conversion?"
-msgstr "スイムレーンの変換を再開しますか？"
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Retry"
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-#~ msgid "Row"
-#~ msgstr ""
-
-#: shared/components/board/BoardSwimlanes.tsx
-#: shared/components/board/SwimlaneManagerDialog.tsx
-#~ msgid "Row actions"
-#~ msgstr ""
-
-#: shared/components/board/SwimlaneManagerDialog.tsx
-#~ msgid "Row color"
-#~ msgstr ""
-
-#: shared/components/board/LaneDetailsPopover.tsx
-#~ msgid "Row details"
-#~ msgstr ""
-
-#: shared/components/board/LaneDetailsPopover.tsx
-#~ msgid "Row details for {0}"
-#~ msgstr ""
-
-#: shared/components/board/LaneDetailsPopover.tsx
-#~ msgid "Row ID"
-#~ msgstr ""
-
-#: shared/components/board/SwimlaneManagerDialog.tsx
-#~ msgid "Row name"
-#~ msgstr ""
-
-#: shared/components/board/BoardSwimlanes.tsx
-#~ msgid "Rows"
-#~ msgstr ""
-
-#: shared/components/board/SwimlaneConversionDialog.tsx
-#~ msgid "Rows to create"
-#~ msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-#~ msgid "Rows: Assignee"
-#~ msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-#~ msgid "Rows: Custom"
-#~ msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-#~ msgid "Rows: None"
-#~ msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-#~ msgid "Rows: Priority"
-#~ msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-#~ msgid "Rows: Status"
-#~ msgstr ""
-
-#: shared/components/SettingsPanel.tsx
-msgid "Same as interface"
-msgstr "インターフェースと同じ"
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Save"
-msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-msgid "Save as template"
-msgstr "テンプレートとして保存"
-
-#: shared/components/ConflictResolver.tsx
-msgid "Save merged result"
-msgstr "マージ結果を保存"
-
-#: shared/components/board/ProjectSettingsDialog.tsx
-msgid "Save project"
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Saving changes…"
-msgstr ""
-
-#: shared/components/board/ProjectSettingsDialog.tsx
-#: shared/components/board/SwimlaneManagerDialog.tsx
-#: shared/components/ConflictResolver.tsx
-msgid "Saving…"
-msgstr "保存中…"
-
-#: shared/components/board/BoardSurface.tsx
-msgid "Search cards"
-msgstr "カードを検索"
-
-#: shared/components/PaletteModal.tsx
-msgid "Search commands"
-msgstr "コマンドを検索"
-
-#: shared/components/PaletteModal.tsx
-msgid "Search commands..."
-msgstr "コマンドを検索..."
-
-#: shared/components/SettingsPanel.tsx
-msgid "Search settings"
-msgstr "設定を検索"
-
-#: shared/components/SettingsPanel.tsx
-msgid "Search shortcuts"
-msgstr "ショートカットを検索"
-
-#: shared/components/SettingsPanel.tsx
-msgid "Serif"
-msgstr "明朝体"
-
-#: shared/components/board/BoardSurface.tsx
-#: shared/components/board/StatusActionsMenu.tsx
-msgid "Set as done column"
-msgstr "完了列に設定"
-
-#: shared/components/board/BoardSurface.tsx
-msgid "Set assignee"
-msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-msgid "Set due date"
-msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-msgid "Set priority"
-msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-msgid "Set status"
-msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-#: shared/components/board/StatusActionsMenu.tsx
-msgid "Set WIP limit"
-msgstr "WIP 制限を設定"
-
-#: shared/components/SettingsPanel.tsx
-#: shared/components/ZoomControls.tsx
-msgid "Settings"
-msgstr "設定"
-
-#: shared/components/SettingsPanel.tsx
-msgid "Shared by the editor and preview."
-msgstr "編集とプレビューで共通です。"
-
-#: shared/components/board/SwimlaneManagerDialog.tsx
-msgid "Show affected cards"
-msgstr "影響を受けるカードを表示"
-
-#: shared/components/board/BoardSwimlanes.tsx
-#~ msgid "Show cards with missing rows"
-#~ msgstr ""
-
-#: shared/components/board/BoardSwimlanes.tsx
-#~ msgid "Show cards with missing swimlanes"
-#~ msgstr "スイムレーンが見つからないカードを表示"
-
-#: shared/components/SettingsPanel.tsx
-msgid "Show current zoom"
-msgstr "現在の倍率を表示"
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Show resolved thread"
-msgstr ""
-
-#: shared/components/SettingsPanel.tsx
-msgid "Show sidebar"
-msgstr "サイドバーを表示"
-
-#: shared/components/SettingsPanel.tsx
-msgid "Show the file tree next to your document."
-msgstr "文書の横にファイルツリーを表示します。"
-
-#: shared/components/SettingsPanel.tsx
-msgid "Sidebars, menus and settings."
-msgstr "サイドバー、メニュー、設定に使用します。"
-
-#: shared/components/SettingsPanel.tsx
-msgid "Sidebars, toolbars and settings only."
-msgstr "サイドバー、ツールバー、設定に適用します。"
-
-#: shared/components/board/BoardWorkScope.tsx
-msgid "Sign in to see personal work"
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Someone"
-msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-msgid "Sort: Due"
-msgstr "並べ替え：期限"
-
-#: shared/components/board/BoardSurface.tsx
-msgid "Sort: Manual"
-msgstr "並べ替え：手動"
-
-#: shared/components/board/BoardSurface.tsx
-msgid "Sort: Priority"
-msgstr "並べ替え：優先度"
-
-#: shared/components/board/BoardSurface.tsx
-msgid "Sort: Title"
-msgstr "並べ替え：タイトル"
-
-#: shared/components/ViewModeToggle.tsx
-msgid "Split"
-msgstr "分割"
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Start"
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-#: shared/components/board/ProjectSettingsDialog.tsx
-msgid "Start date"
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-msgid "State"
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-#: shared/components/board/BoardTable.tsx
-msgid "Status"
-msgstr "ステータス"
-
-#: shared/components/board/StatusActionsMenu.tsx
-msgid "Status actions"
-msgstr "ステータスの操作"
-
-#: shared/components/board/StatusManagerDialog.tsx
-#~ msgid "Status columns stay available when they are used as columns or "
-#~ "swimlanes."
-#~ msgstr "ステータス列は、列またはスイムレーンとして使用中でも管理できます。"
-
-#: shared/components/board/StatusManagerDialog.tsx
-msgid "Status ID"
-msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-#: shared/components/board/StatusManagerDialog.tsx
-msgid "Status name"
-msgstr "ステータス名"
-
-#: shared/components/board/BoardSurface.tsx
-msgid "Status…"
-msgstr ""
-
-#: shared/components/board/StatusManagerDialog.tsx
-msgid "Statuses"
-msgstr "ステータス"
-
-#: shared/components/board/StatusManagerDialog.tsx
-msgid "Statuses define the card workflow. Rename or reorder them freely; cards "
-"stay mapped by status ID."
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Sub-cards"
-msgstr ""
-
-#: shared/components/board/ProjectSettingsDialog.tsx
-msgid "Summary"
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Swimlane"
-msgstr "スイムレーン"
-
-#: shared/components/board/SwimlaneManagerDialog.tsx
-msgid "Swimlane actions"
-msgstr "スイムレーンの操作"
-
-#: shared/components/board/SwimlaneManagerDialog.tsx
-msgid "Swimlane color"
-msgstr "スイムレーンの色"
-
-#: shared/components/board/LaneDetailsPopover.tsx
-msgid "Swimlane details"
-msgstr ""
-
-#. placeholder {0}: lane.name
-#: shared/components/board/LaneDetailsPopover.tsx
-msgid "Swimlane details for {0}"
-msgstr ""
-
-#: shared/components/board/LaneDetailsPopover.tsx
-msgid "Swimlane ID"
-msgstr ""
-
-#: shared/components/board/SwimlaneManagerDialog.tsx
-msgid "Swimlane name"
-msgstr "スイムレーン名"
-
-#: shared/components/board/BoardSurface.tsx
-#~ msgid "Swimlane: Assignee"
-#~ msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-#~ msgid "Swimlane: Custom"
-#~ msgstr "スイムレーン：カスタム"
-
-#: shared/components/board/BoardSurface.tsx
-#~ msgid "Swimlane: Missing"
-#~ msgstr "スイムレーン：不明"
-
-#: shared/components/board/BoardSurface.tsx
-#~ msgid "Swimlane: None"
-#~ msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-#~ msgid "Swimlane: Priority"
-#~ msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-#~ msgid "Swimlane: Status"
-#~ msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-msgid "Swimlanes"
-msgstr "スイムレーン"
-
-#: shared/components/board/SwimlaneConversionDialog.tsx
-msgid "Swimlanes to create"
-msgstr "作成するスイムレーン"
-
-#: shared/components/board/BoardSurface.tsx
-msgid "Swimlanes: Assignee"
-msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-msgid "Swimlanes: Custom"
-msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-msgid "Swimlanes: Priority"
-msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-msgid "Swimlanes: Status"
-msgstr ""
-
-#: shared/components/SettingsPanel.tsx
-msgid "System default"
-msgstr "システム既定"
-
-#: shared/components/SettingsPanel.tsx
-msgid "System monospace"
-msgstr "システム等幅"
-
-#: shared/components/board/BoardSurface.tsx
-#: shared/components/EditorToolbar.tsx
-msgid "Table"
-msgstr "表"
-
-#: shared/components/board/BoardPeek.tsx
-#: shared/components/board/BoardTable.tsx
-#: shared/components/board/CardCreateDialog.tsx
-msgid "Tags"
-msgstr "タグ"
-
-#: shared/components/board/ProjectSettingsDialog.tsx
-msgid "Target date"
-msgstr ""
-
-#: shared/components/board/ProjectSettingsDialog.tsx
-msgid "Target date must be on or after the start date."
-msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-msgid "Templates"
-msgstr "テンプレート"
-
-#: shared/components/SettingsPanel.tsx
-msgid "Text font"
-msgstr "本文フォント"
-
-#: shared/components/SettingsPanel.tsx
-msgid "Text size"
-msgstr "本文サイズ"
-
-#: shared/components/DraftNotice.tsx
-msgid "The saved note has changed. Copy any text you need before dismissing "
-"this draft."
-msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-msgid "This board is read-only."
-msgstr ""
-
-#: shared/components/board/SwimlaneDeleteDialog.tsx
-#~ msgid "This empty row will be removed from the board."
-#~ msgstr ""
-
-#: shared/components/board/SwimlaneDeleteDialog.tsx
-msgid "This empty swimlane will be removed from the board."
-msgstr "この空のスイムレーンをボードから削除します。"
-
-#: shared/components/viewers/DiagramView.tsx
-msgid "This file type can not be previewed yet."
-msgstr "このファイル形式はまだプレビューできません。"
-
-#: shared/components/board/BoardPeek.tsx
-#: shared/components/board/BoardTable.tsx
-msgid "Title"
-msgstr "タイトル"
-
-#: shared/components/board/BoardGantt.tsx
-msgid "to"
-msgstr ""
-
-#: shared/components/board/BoardCalendar.tsx
-msgid "Today"
-msgstr ""
-
-#: shared/components/board/BoardFilterPopover.tsx
-#: shared/components/board/BoardPeek.tsx
-#: shared/components/board/BoardSurface.tsx
-#: shared/components/board/CardCreateDialog.tsx
-#: shared/components/board/SwimlaneManagerDialog.tsx
-msgid "Unassigned"
-msgstr "未割り当て"
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Unknown actor"
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Unresolve thread"
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-msgid "unsafe"
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Unsafe link blocked: {url}"
-msgstr ""
-
-#: shared/components/DraftNotice.tsx
-msgid "Unsaved draft from another revision"
-msgstr "別のバージョンの未保存の下書き"
-
-#: shared/components/board/BoardCalendar.tsx
-#: shared/components/board/BoardGantt.tsx
-msgid "Unscheduled"
-msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-#: shared/components/board/StatusActionsMenu.tsx
-msgid "Unset done column"
-msgstr "完了列を解除"
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Untitled card"
-msgstr "無題のカード"
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Updated"
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Updated card"
-msgstr ""
-
-#: shared/components/board/SwimlaneConversionDialog.tsx
-msgid "Updating cards…"
-msgstr "カードを更新中…"
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Upload"
-msgstr ""
-
-#: shared/components/board/BoardPeek.tsx
-msgid "Uploading…"
-msgstr ""
-
-#: shared/components/SettingsPanel.tsx
-msgid "Use monospace in the editor"
-msgstr "編集に等幅フォントを使用"
-
-#: shared/components/ConflictResolver.tsx
-msgid "Use this"
-msgstr "これを使用"
-
-#: shared/components/board/LaneDetailsPopover.tsx
-msgid "Used by"
-msgstr "使用状況"
-
-#: shared/components/board/SwimlaneManagerDialog.tsx
-msgid "Vertical columns for this board. Names can change; cards stay mapped by "
-"swimlane ID."
-msgstr ""
-
-#: shared/components/board/ProjectSettingsDialog.tsx
-msgid "What outcome is this project driving?"
-msgstr ""
-
-#. placeholder {0}: column.limit
-#: shared/components/board/StatusManagerDialog.tsx
-msgid "WIP {0}"
-msgstr "WIP {0}"
-
-#. placeholder {0}: col.limit
-#: shared/components/board/BoardSurface.tsx
-msgid "WIP limit {0}"
-msgstr "WIP 制限 {0}"
-
-#: shared/components/board/BoardWorkScope.tsx
-msgid "Work is blocked"
-msgstr ""
-
-#: shared/components/board/BoardSurface.tsx
-msgid "Work scope"
-msgstr ""
-
-#: shared/components/board/SwimlaneConversionDialog.tsx
-#: shared/components/board/SwimlaneDeleteDialog.tsx
-msgid "Working…"
-msgstr "処理中…"
-
-#: shared/components/board/BoardPeek.tsx
-#: shared/components/ViewModeToggle.tsx
-msgid "Write"
-msgstr "記述"
-
-#: shared/components/viewers/MermaidView.tsx
-msgid "Write Mermaid syntax to see the diagram."
-msgstr "Mermaid 構文を書くと図が表示されます。"
-
-#: shared/components/board/BoardWorkScope.tsx
-msgid "You're caught up. New mentions, reminders, due work and blockers appear "
-"here."
-msgstr ""
-
-#: shared/components/SettingsPanel.tsx
-msgid "Zoom"
-msgstr "ズーム"
-
-#: shared/components/SettingsPanel.tsx
-#: shared/components/ZoomControls.tsx
-msgid "Zoom in"
-msgstr "拡大"
-
-#: shared/components/SettingsPanel.tsx
-#: shared/components/ZoomControls.tsx
-msgid "Zoom out"
-msgstr "縮小"
 
 #: ../../../shared/components/FontOrder.tsx
 msgid "Apply"
 msgstr "適用"
 
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "Archive"
+msgstr "アーカイブ"
+
+#: ../../../shared/components/board/BoardFilterPopover.tsx
+msgid "Archive state"
+msgstr "アーカイブ状態"
+
+#: ../../../shared/components/board/BoardBacklog.tsx
+#: ../../../shared/components/board/BoardFilterPopover.tsx
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Archived"
+msgstr "アーカイブ済み"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Archived card"
+msgstr "アーカイブ済みカード"
+
+#: ../../../shared/components/board/BoardFilterPopover.tsx
+msgid "Archived cards"
+msgstr "アーカイブ済みカード"
+
+#: ../../../shared/components/board/BoardFilterPopover.tsx
+#: ../../../shared/components/board/BoardPeek.tsx
+#: ../../../shared/components/board/BoardTable.tsx
+#: ../../../shared/components/board/CardCreateDialog.tsx
+msgid "Assignee"
+msgstr "担当者"
+
+#. placeholder {0}: filters.assignees .map((assignee) => assignee || t`Unassigned`) .join(", ")
+#: ../../../shared/components/board/BoardFilterPopover.tsx
+msgid "Assignee: {0}"
+msgstr "担当者 {0}"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "Assignee…"
+msgstr "担当者…"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Attachments"
+msgstr "添付ファイル"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Back to previous card"
+msgstr "前のカードに戻る"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "Backlinks"
+msgstr "バックリンク"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "Backlog"
+msgstr "バックログ"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "Blank card"
+msgstr "空のカード"
+
+#: ../../../shared/components/board/BoardBacklog.tsx
+#: ../../../shared/components/board/BoardFilterPopover.tsx
+#: ../../../shared/components/board/BoardWorkScope.tsx
+msgid "Blocked"
+msgstr "ブロック中"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Blocked by"
+msgstr "ブロック元"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "Blocked by {blockedCount} unfinished card(s)"
+msgstr "未完了のカード {blockedCount} 件によりブロック中"
+
+#: ../../../shared/components/board/BoardFilterPopover.tsx
+msgid "Blocked cards"
+msgstr "ブロック中のカード"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Blocks"
+msgstr "ブロック先"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+#: ../../../shared/components/WritingTools.tsx
+msgid "Board"
+msgstr "ボード"
+
+#: ../../../shared/i18n/labels.ts
+msgid "Board configuration has an invalid swimlane migration."
+msgstr "ボード設定のスイムレーン移行が無効です。"
+
+#: ../../../shared/i18n/labels.ts
+msgid "Board configuration has invalid project metadata."
+msgstr "ボード設定のプロジェクト情報が無効です。"
+
+#: ../../../shared/i18n/labels.ts
+msgid "Board configuration is missing a non-empty id."
+msgstr "ボード設定に空でない ID が必要です。"
+
+#: ../../../shared/i18n/labels.ts
+msgid "Board configuration must be a JSON object."
+msgstr "ボード設定は JSON オブジェクトで指定してください。"
+
+#: ../../../shared/i18n/labels.ts
+msgid "Board configuration must contain columns with string key and name values."
+msgstr "ボード設定には key と name が文字列の列が必要です。"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "Board settings"
+msgstr "ボード設定"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "Board view"
+msgstr "ボード表示"
+
+#: ../../../shared/components/EditorToolbar.tsx
+msgid "Bold"
+msgstr "太字"
+
+#: ../../../shared/components/EditorToolbar.tsx
+msgid "Bold (Ctrl+B)"
+msgstr "太字 (Ctrl+B)"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Bold selection"
+msgstr "選択範囲を太字にする"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Bookmark heading"
+msgstr "見出しをブックマーク"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Build AI index"
+msgstr "AI インデックスを作成"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "Calendar"
+msgstr "カレンダー"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+#: ../../../shared/components/board/ProjectSettingsDialog.tsx
+#: ../../../shared/components/board/SwimlaneConversionDialog.tsx
+#: ../../../shared/components/board/SwimlaneDeleteDialog.tsx
+#: ../../../shared/components/board/SwimlaneManagerDialog.tsx
+#: ../../../shared/components/ConfirmDialog.tsx
+#: ../../../shared/components/FontOrder.tsx
+#: ../../../shared/components/PromptDialog.tsx
+msgid "Cancel"
+msgstr "キャンセル"
+
+#: ../../../shared/hooks/useWritingTools.ts
+msgid "Cannot load history"
+msgstr "履歴を取得できません"
+
+#: ../../../shared/hooks/useWritingTools.ts
+msgid "Cannot open this day. Check the path and access."
+msgstr "この日を開けません。パスと権限を確認してください。"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Cannot open this reference"
+msgstr "参照ファイルを開けません"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Card"
+msgstr "カード"
+
+#. placeholder {0}: card.title
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "Card actions for {0}"
+msgstr "{0} のカード操作"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "Card details"
+msgstr "カードの詳細"
+
+#: ../../../shared/components/board/BoardFilterPopover.tsx
+msgid "Card state"
+msgstr "カードの状態"
+
+#: ../../../shared/components/board/CardCreateDialog.tsx
+msgid "Card title"
+msgstr "カードのタイトル"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Card view"
+msgstr "カード表示"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "cards"
+msgstr "枚のカード"
+
+#: ../../../shared/components/board/BoardWorkScope.tsx
+msgid "Cards assigned to you across this project appear here."
+msgstr "このプロジェクトで自分が担当するカードがここに表示されます。"
+
+#: ../../../shared/components/board/BoardFilterPopover.tsx
+msgid "Cards with a missing swimlane"
+msgstr "スイムレーンが見つからないカード"
+
+#: ../../../shared/components/board/SwimlaneManagerDialog.tsx
+msgid "Change color"
+msgstr "色を変更"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Changed assignee"
+msgstr "担当者を変更しました"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Changed dependencies"
+msgstr "依存関係を変更しました"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Changed labels"
+msgstr "ラベルを変更しました"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Changed range from line {line}"
+msgstr "{line} 行目からの変更"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Changed schedule"
+msgstr "予定を変更しました"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Changed status"
+msgstr "ステータスを変更しました"
+
+#: ../../../shared/components/board/SwimlaneManagerDialog.tsx
+msgid "Changes save automatically."
+msgstr "変更は自動的に保存されます。"
+
+#: ../../../shared/hooks/useWritingTools.ts
+msgid "Check the destination and select complete text with resolvable links."
+msgstr "作成先と選択したリンクを確認してください。"
+
+#: ../../../shared/components/NoteProperties.tsx
+msgid "Check the YAML header in the Markdown source before editing properties."
+msgstr "Markdown ソースの YAML ヘッダーを確認してからプロパティを編集してください。"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Choose a different Markdown path"
+msgstr "別の Markdown パスを指定してください"
+
+#: ../../../shared/hooks/useVaultSearch.ts
+msgid "Choose a different name."
+msgstr "別の名前を選んでください。"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "Choose a link destination"
+msgstr "リンク先を選択"
+
+#: ../../../shared/components/board/SwimlaneDeleteDialog.tsx
+msgid "Choose another swimlane, then update the cards first."
+msgstr "別のスイムレーンを選び、先にカードを更新します。"
+
+#: ../../../shared/components/board/BoardFilterPopover.tsx
+msgid "Clear all"
+msgstr "すべてクリア"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "Clear due date"
+msgstr "期限を解除"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "Clear selection"
+msgstr "選択を解除"
+
+#: ../../../shared/components/SettingsPanel.tsx
+msgid "Click the percentage in the status bar to open zoom settings."
+msgstr "ステータスバーの倍率をクリックして設定を開きます。"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+#: ../../../shared/components/board/CardCreateDialog.tsx
+#: ../../../shared/components/board/ProjectSettingsDialog.tsx
+#: ../../../shared/components/board/StatusManagerDialog.tsx
+#: ../../../shared/components/board/SwimlaneManagerDialog.tsx
+#: ../../../shared/components/FontOrder.tsx
+#: ../../../shared/components/Reading.tsx
+#: ../../../shared/components/SettingsPanel.tsx
+#: ../../../shared/components/WritingTools.tsx
+msgid "Close"
+msgstr "閉じる"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "Close graph"
+msgstr "グラフを閉じる"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Close reference"
+msgstr "参照を閉じる"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Close search"
+msgstr "検索を閉じる"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Close tab"
+msgstr "タブを閉じる"
+
+#: ../../../shared/components/ConflictResolver.tsx
+msgid "Cloud (remote)"
+msgstr "クラウド（リモート）"
+
+#: ../../../shared/components/EditorToolbar.tsx
+msgid "Code"
+msgstr "コード"
+
+#: ../../../shared/components/SettingsPanel.tsx
+msgid "Code blocks, inline code and source text."
+msgstr "コードブロック、インラインコード、ソースに使用します。"
+
+#: ../../../shared/i18n/labels.ts
+msgid "Code invalid or expired. Request a new code."
+msgstr "確認コードが無効か期限切れです。新しいコードを取得してください。"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "Collapse column"
+msgstr "列を折りたたむ"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Collapse resolved thread"
+msgstr "解決済みのスレッドを折りたたむ"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+#: ../../../shared/components/board/StatusActionsMenu.tsx
+msgid "Color"
+msgstr "カラー"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "Color columns"
+msgstr "色付き列"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "comma, separated"
+msgstr "カンマ区切り"
+
+#: ../../../shared/components/PaletteModal.tsx
+msgid "Command palette"
+msgstr "コマンドパレット"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Comment"
+msgstr "コメント"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Comments"
+msgstr "コメント"
+
+#: ../../../shared/components/ConfirmDialog.tsx
+msgid "Confirm"
+msgstr "確認"
+
+#: ../../../shared/i18n/labels.ts
+msgid "Connection failed. Check your network and try again."
+msgstr "接続できません。ネットワークを確認して再試行してください。"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "Conversion stopped because card updates did not persist. Refresh and try again."
+msgstr "カードの更新が保存されなかったため、変換を停止しました。更新して再試行してください。"
+
+#: ../../../shared/components/board/LaneDetailsPopover.tsx
+#: ../../../shared/components/WritingTools.tsx
+#: ../../../shared/lib/previewEnhancements.ts
+msgid "Copied"
+msgstr "コピーしました"
+
+#: ../../../shared/components/board/LaneDetailsPopover.tsx
+#: ../../../shared/lib/previewEnhancements.ts
+msgid "Copy"
+msgstr "コピー"
+
+#: ../../../shared/lib/previewEnhancements.ts
+msgid "Copy code"
+msgstr "コードをコピー"
+
+#: ../../../shared/components/DraftNotice.tsx
+msgid "Copy draft"
+msgstr "下書きをコピー"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Copy failed"
+msgstr "コピーに失敗しました"
+
+#: ../../../shared/components/board/LaneDetailsPopover.tsx
+msgid "Copy failed."
+msgstr "コピーに失敗しました。"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "Copy link"
+msgstr "リンクをコピー"
+
+#: ../../../shared/components/board/LaneDetailsPopover.tsx
+msgid "Copy swimlane ID"
+msgstr "スイムレーン ID をコピー"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Copy version"
+msgstr "この版をコピー"
+
+#: ../../../shared/components/board/CardCreateDialog.tsx
+msgid "Could not create card. Try again."
+msgstr "カードを作成できませんでした。もう一度お試しください。"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Could not create sub-card. Try again."
+msgstr "サブカードを作成できませんでした。もう一度お試しください。"
+
+#: ../../../shared/i18n/labels.ts
+msgid "Could not decompress the diagram data."
+msgstr "図のデータを展開できません。"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Could not load activity."
+msgstr "アクティビティを読み込めませんでした。"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Could not load comments."
+msgstr "コメントを読み込めませんでした。"
+
+#: ../../../shared/hooks/useVaultSearch.ts
+msgid "Could not open the note. Check pending changes."
+msgstr "ノートを開けません。未保存の変更を確認してください。"
+
+#: ../../../shared/i18n/labels.ts
+msgid "Could not parse the diagram XML."
+msgstr "図の XML を解析できません。"
+
+#: ../../../shared/components/viewers/SwaggerView.tsx
+msgid "Could not render this API specification."
+msgstr "この API 仕様をレンダリングできませんでした。"
+
+#: ../../../shared/components/viewers/DrawioView.tsx
+msgid "Could not render this Draw.io diagram."
+msgstr "この Draw.io 図をレンダリングできませんでした。"
+
+#: ../../../shared/components/viewers/PdfView.tsx
+msgid "Could not render this PDF."
+msgstr "この PDF をレンダリングできませんでした。"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Could not save changes."
+msgstr "変更を保存できませんでした。"
+
+#: ../../../shared/components/board/ProjectSettingsDialog.tsx
+msgid "Could not save project settings."
+msgstr "プロジェクト設定を保存できませんでした。"
+
+#: ../../../shared/hooks/useVaultSearch.ts
+msgid "Could not save this view on this device."
+msgstr "この端末にビューを保存できません。"
+
+#: ../../../shared/components/PaletteModal.tsx
+msgid "Create"
+msgstr "作成"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Create a board first"
+msgstr "先にボードを作成してください"
+
+#: ../../../shared/components/board/CardCreateDialog.tsx
+msgid "Create card"
+msgstr "カードを作成"
+
+#: ../../../shared/components/board/SwimlaneConversionDialog.tsx
+msgid "Create editable swimlanes"
+msgstr "編集可能なスイムレーンを作成"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Create new document"
+msgstr "文書を新規作成"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Created"
+msgstr "作成済み"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Created card"
+msgstr "カードを作成しました"
+
+#: ../../../shared/components/board/CardCreateDialog.tsx
+msgid "Creating…"
+msgstr "作成中…"
+
+#. placeholder {0}: temporary.value
+#: ../../../shared/components/SettingsPanel.tsx
+msgid "Currently {0}% for this document. The control sets the default."
+msgstr "現在の文書は一時的に {0}% です。ここでは既定値を変更します。"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Custom fields"
+msgstr "カスタムフィールド"
+
+#: ../../../shared/components/board/SwimlaneManagerDialog.tsx
+msgid "Custom swimlanes"
+msgstr "カスタムスイムレーン"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Daily folder"
+msgstr "デイリーフォルダ"
+
+#: ../../../shared/components/WritingTools.tsx
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Daily note"
+msgstr "デイリーノート"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Date"
+msgstr "日付"
+
+#: ../../../shared/components/SettingsPanel.tsx
+msgid "Decrease"
+msgstr "小さくする"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+#: ../../../shared/components/board/StatusActionsMenu.tsx
+#: ../../../shared/components/board/SwimlaneManagerDialog.tsx
+msgid "Delete"
+msgstr "削除"
+
+#. placeholder {0}: lane.name
+#: ../../../shared/components/board/SwimlaneDeleteDialog.tsx
+msgid "Delete \"{0}\"?"
+msgstr "「{0}」を削除しますか？"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Delete card"
+msgstr "カードを削除"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Delete comment"
+msgstr "コメントを削除"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Delete current entry"
+msgstr "現在の項目を削除"
+
+#: ../../../shared/components/board/SwimlaneDeleteDialog.tsx
+msgid "Delete only the swimlane. Card references remain recoverable."
+msgstr "スイムレーンだけを削除します。カードの参照は復元できます。"
+
+#: ../../../shared/components/board/SwimlaneDeleteDialog.tsx
+msgid "Delete swimlane"
+msgstr "スイムレーンを削除"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Deleted card"
+msgstr "カードを削除しました"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Deleted comment"
+msgstr "コメントを削除しました"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Dependencies"
+msgstr "依存関係"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "Depth"
+msgstr "深さ"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+#: ../../../shared/components/board/CardCreateDialog.tsx
+msgid "Description"
+msgstr "説明"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Desktop"
+msgstr "デスクトップ"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Destination name"
+msgstr "作成先の名前"
+
+#: ../../../shared/components/viewers/MermaidView.tsx
+msgid "Diagram error"
+msgstr "図のエラー"
+
+#. placeholder {0}: idx + 1
+#: ../../../shared/components/OTPInput.tsx
+msgid "Digit {0} of {length}"
+msgstr "{length} 桁中 {0} 桁目"
+
+#: ../../../shared/i18n/labels.ts
+msgid "Disabled"
+msgstr "無効"
+
+#: ../../../shared/components/DraftNotice.tsx
+msgid "Discard draft"
+msgstr "下書きを破棄"
+
+#: ../../../shared/components/board/BoardWorkScope.tsx
+#: ../../../shared/components/NoteRelations.tsx
+msgid "Dismiss"
+msgstr "閉じる"
+
+#. placeholder {0}: item.title
+#: ../../../shared/components/board/BoardWorkScope.tsx
+msgid "Dismiss {0}"
+msgstr "{0} を閉じる"
+
+#: ../../../shared/components/board/SwimlaneDeleteDialog.tsx
+msgid "Do not close this dialog."
+msgstr "このダイアログを閉じないでください。"
+
+#: ../../../shared/components/board/StatusManagerDialog.tsx
+#: ../../../shared/components/board/SwimlaneManagerDialog.tsx
+msgid "Done"
+msgstr "完了"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+#: ../../../shared/components/board/StatusManagerDialog.tsx
+msgid "Done column"
+msgstr "完了列"
+
+#: ../../../shared/components/board/SwimlaneManagerDialog.tsx
+msgid "Drag to reorder"
+msgstr "ドラッグして並べ替え"
+
+#: ../../../shared/components/viewers/DrawioView.tsx
+msgid "Draw.io diagram"
+msgstr "Draw.io 図"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+#: ../../../shared/components/board/BoardTable.tsx
+#: ../../../shared/components/board/CardCreateDialog.tsx
+msgid "Due"
+msgstr "期限"
+
+#: ../../../shared/components/board/BoardFilterPopover.tsx
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Due date"
+msgstr "期限"
+
+#: ../../../shared/components/board/BoardFilterPopover.tsx
+#: ../../../shared/components/board/BoardWorkScope.tsx
+msgid "Due today"
+msgstr "今日期限"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "Duplicate"
+msgstr "複製"
+
+#. placeholder {0}: issue.key
+#: ../../../shared/components/board/SwimlaneManagerDialog.tsx
+msgid "Duplicate swimlane ID \"{0}\". The first definition is used."
+msgstr "スイムレーン ID「{0}」が重複しています。最初の定義を使用します。"
+
+#. placeholder {0}: issue.name
+#: ../../../shared/components/board/SwimlaneManagerDialog.tsx
+msgid "Duplicate swimlane name \"{0}\". Names should be unique."
+msgstr "スイムレーン名「{0}」が重複しています。名前は一意にしてください。"
+
+#: ../../../shared/components/board/ProjectSettingsDialog.tsx
+msgid "e.g. JT"
+msgstr "例：JT"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Edit comment"
+msgstr "コメントを編集"
+
+#: ../../../shared/components/NoteProperties.tsx
+msgid "Edit this value in the Markdown source."
+msgstr "この値は Markdown ソースで編集してください。"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "edited"
+msgstr "編集済み"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Edited comment"
+msgstr "コメントを編集しました"
+
+#: ../../../shared/components/SettingsPanel.tsx
+#: ../../../shared/i18n/labels.ts
+msgid "Editor"
+msgstr "エディター"
+
+#: ../../../shared/components/SettingsPanel.tsx
+msgid "Editor and preview. Keyboard changes last until you switch documents."
+msgstr "編集とプレビューに適用します。ショートカットの変更は文書を切り替えるまで有効です。"
+
+#: ../../../shared/components/NoteProperties.tsx
+msgid "Edits are written back to YAML frontmatter."
+msgstr "変更は YAML フロントマターに書き込まれます。"
+
+#: ../../../shared/i18n/labels.ts
+msgid "Email already in use"
+msgstr "このメールアドレスは使用されています"
+
+#: ../../../shared/i18n/labels.ts
+msgid "Empty diagram."
+msgstr "図が空です。"
+
+#: ../../../shared/lib/markdown.ts
+msgid "Empty document"
+msgstr "空の文書"
+
+#: ../../../shared/components/viewers/SwaggerView.tsx
+msgid "Empty specification."
+msgstr "仕様が空です。"
+
+#: ../../../shared/i18n/labels.ts
+msgid "Enabled"
+msgstr "有効"
+
+#: ../../../shared/i18n/labels.ts
+msgid "Error"
+msgstr "エラー"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Exit focus mode"
+msgstr "集中モードを終了"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "Exit fullscreen"
+msgstr "全画面表示を終了"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "Expand column"
+msgstr "列を展開"
+
+#: ../../../shared/i18n/labels.ts
+msgid "Expired"
+msgstr "期限切れ"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Export static site"
+msgstr "静的サイトを出力"
+
+#: ../../../shared/components/WritingTools.tsx
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Extract to board card"
+msgstr "ボードカードに抽出"
+
+#: ../../../shared/components/WritingTools.tsx
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Extract to note"
+msgstr "ノートに抽出"
+
+#: ../../../shared/i18n/labels.ts
+msgid "Failed"
+msgstr "失敗"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "File"
+msgstr "ファイル"
+
+#: ../../../shared/components/board/BoardFilterPopover.tsx
+msgid "Filter cards"
+msgstr "カードを絞り込む"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "Filter paths"
+msgstr "パスを絞り込む"
+
+#: ../../../shared/components/board/BoardFilterPopover.tsx
+msgid "Filters"
+msgstr "フィルター"
+
+#: ../../../shared/components/board/BoardFilterPopover.tsx
+msgid "Filters, {activeCount} active"
+msgstr "フィルター（{activeCount} 件を適用中）"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Find a note or PDF"
+msgstr "ノートまたは PDF を検索"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Find in document"
+msgstr "文書内を検索"
+
 #: ../../../shared/components/FontOrder.tsx
 msgid "Find or enter a font"
 msgstr "フォント名を検索または入力"
+
+#: ../../../shared/components/viewers/MermaidView.tsx
+msgid ""
+"flowchart TD\n"
+"  A[Start] --> B[End]"
+msgstr ""
+"flowchart TD\n"
+"  A[開始] --> B[終了]"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Focus mode"
+msgstr "集中モード"
 
 #: ../../../shared/components/FontOrder.tsx
 #: ../../../shared/components/SettingsPanel.tsx
 msgid "Font order"
 msgstr "フォントの順序"
 
+#: ../../../shared/components/SettingsPanel.tsx
+msgid "Fonts"
+msgstr "フォント"
+
 #: ../../../shared/components/FontOrder.tsx
 msgid "Fonts are tried in order, then the preset. Missing fonts are skipped."
 msgstr "上から順に適用し、使えない場合はプリセットに戻ります。"
 
-#: ../../../shared/components/FontOrder.tsx
-msgid "No new font to add"
-msgstr "追加できるフォントがありません"
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "Fullscreen"
+msgstr "全画面表示"
 
-#: ../../../shared/components/UndoTask.tsx
-msgid "Undo task change"
-msgstr "タスクの変更を取り消す"
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "Gantt"
+msgstr "ガントチャート"
 
-#: ../../../shared/components/FontOrder.tsx
-msgid "Up to 10 fonts"
-msgstr "最大10個のフォント"
+#: ../../../shared/i18n/labels.ts
+msgid "High"
+msgstr "高"
 
-#: ../../../shared/components/PaletteModal.tsx
-msgid "Aliases unavailable. Search by filename."
-msgstr "別名を取得できません。ファイル名で検索してください。"
+#: ../../../shared/lib/previewEnhancements.ts
+msgid "HTML preview"
+msgstr "HTML プレビュー"
 
-#: ../../../shared/lib/commandCatalog.ts
-msgid "Bold selection"
-msgstr "選択範囲を太字にする"
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Icon"
+msgstr "アイコン"
 
-#: ../../../shared/lib/commandCatalog.ts
-msgid "Build AI index"
-msgstr "AI インデックスを作成"
+#: ../../../shared/lib/previewEnhancements.ts
+msgid "Image preview"
+msgstr "画像プレビュー"
 
-#: ../../../shared/components/PaletteModal.tsx
-msgid "Create"
-msgstr "作成"
+#: ../../../shared/i18n/labels.ts
+msgid "Inactive"
+msgstr "非アクティブ"
 
-#: ../../../shared/lib/commandCatalog.ts
-msgid "Create new document"
-msgstr "文書を新規作成"
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "Inbox"
+msgstr "受信トレイ"
 
-#: ../../../shared/lib/commandCatalog.ts
-msgid "Delete current entry"
-msgstr "現在の項目を削除"
+#: ../../../shared/components/board/BoardWorkScope.tsx
+msgid "Inbox zero"
+msgstr "受信トレイは空です"
 
-#: ../../../shared/lib/commandCatalog.ts
-msgid "Export static site"
-msgstr "静的サイトを出力"
+#: ../../../shared/components/NoteRelations.tsx
+msgid "Include tags"
+msgstr "タグを表示"
 
-#: ../../../shared/lib/commandCatalog.ts
-msgid "Find in document"
-msgstr "文書内を検索"
+#: ../../../shared/components/SettingsPanel.tsx
+msgid "Increase"
+msgstr "大きくする"
 
 #: ../../../shared/lib/commandCatalog.ts
 msgid "Inline code"
+msgstr "インラインコード"
+
+#: ../../../shared/components/EditorToolbar.tsx
+msgid "Inline Code"
 msgstr "インラインコード"
 
 #: ../../../shared/lib/commandCatalog.ts
@@ -2184,21 +1089,435 @@ msgstr "表の挿入または整形"
 msgid "Insert task list"
 msgstr "タスクリストを挿入"
 
+#: ../../../shared/components/SettingsPanel.tsx
+msgid "Interface"
+msgstr "インターフェース"
+
+#: ../../../shared/components/SettingsPanel.tsx
+msgid "Interface font"
+msgstr "インターフェースのフォント"
+
+#: ../../../shared/components/SettingsPanel.tsx
+msgid "Interface zoom"
+msgstr "インターフェースの倍率"
+
+#: ../../../shared/i18n/labels.ts
+msgid "Invalid credentials"
+msgstr "ユーザー名またはパスワードが正しくありません"
+
+#: ../../../shared/i18n/labels.ts
+msgid "Invalid verification code"
+msgstr "確認コードが無効です"
+
+#: ../../../shared/i18n/labels.ts
+msgid "Issued"
+msgstr "発行済み"
+
+#: ../../../shared/components/board/SwimlaneManagerDialog.tsx
+msgid "Issues"
+msgstr "問題"
+
+#: ../../../shared/components/EditorToolbar.tsx
+msgid "Italic"
+msgstr "イタリック"
+
+#: ../../../shared/components/EditorToolbar.tsx
+msgid "Italic (Ctrl+I)"
+msgstr "イタリック (Ctrl+I)"
+
 #: ../../../shared/lib/commandCatalog.ts
 msgid "Italic selection"
 msgstr "選択範囲を斜体にする"
+
+#: ../../../shared/components/board/SwimlaneConversionDialog.tsx
+msgid "JType will create independent custom swimlanes from the current assignee columns. Card assignee values will stay unchanged."
+msgstr "現在の担当者列から独立したカスタムスイムレーンを作成します。カードの担当者は変わりません。"
+
+#: ../../../shared/components/board/SwimlaneConversionDialog.tsx
+msgid "JType will create independent custom swimlanes from the current priority columns. Card priority values will stay unchanged."
+msgstr "現在の優先度列から独立したカスタムスイムレーンを作成します。カードの優先度は変わりません。"
+
+#: ../../../shared/components/board/SwimlaneConversionDialog.tsx
+msgid "JType will reuse the existing swimlane IDs and continue unfinished card updates."
+msgstr "既存のスイムレーン ID を再利用して、未完了のカード更新を再開します。"
+
+#: ../../../shared/components/board/SwimlaneDeleteDialog.tsx
+msgid "Keep cards in Unassigned"
+msgstr "カードを未割り当てに残す"
+
+#: ../../../shared/components/SettingsPanel.tsx
+msgid "Keep the text font in reading view."
+msgstr "プレビューは本文フォントのままです。"
+
+#: ../../../shared/components/SettingsPanel.tsx
+msgid "Keyboard shortcuts"
+msgstr "キーボードショートカット"
+
+#: ../../../shared/components/board/BoardFilterPopover.tsx
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Labels"
+msgstr "ラベル"
+
+#. placeholder {0}: filters.tags.join(", ")
+#: ../../../shared/components/board/BoardFilterPopover.tsx
+msgid "Labels: {0}"
+msgstr "ラベル {0}"
+
+#: ../../../shared/components/LanguageSwitcher.tsx
+#: ../../../shared/components/SettingsPanel.tsx
+msgid "Language"
+msgstr "言語"
+
+#: ../../../shared/components/board/ProjectSettingsDialog.tsx
+msgid "Lightweight planning metadata shared by every board view."
+msgstr "すべてのボード表示で共有する基本の計画情報です。"
+
+#: ../../../shared/components/SettingsPanel.tsx
+msgid "Line height"
+msgstr "行の高さ"
+
+#: ../../../shared/components/EditorToolbar.tsx
+msgid "Link"
+msgstr "リンク"
+
+#: ../../../shared/components/EditorToolbar.tsx
+msgid "Link (Ctrl+K)"
+msgstr "リンク (Ctrl+K)"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "Link suggestions"
+msgstr "リンク候補"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "Linked notes"
+msgstr "関連ノート"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Loading activity"
+msgstr "アクティビティを読み込み中"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Loading comments"
+msgstr "コメントを読み込み中"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+#: ../../../shared/components/Reading.tsx
+msgid "Loading…"
+msgstr "読み込み中…"
+
+#: ../../../shared/components/ConflictResolver.tsx
+msgid "Local (yours)"
+msgstr "ローカル（自分の）"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "Local graph"
+msgstr "ローカルグラフ"
+
+#: ../../../shared/i18n/labels.ts
+msgid "Low"
+msgstr "低"
+
+#: ../../../shared/components/board/SwimlaneConversionDialog.tsx
+msgid "Make assignee swimlanes editable?"
+msgstr "担当者スイムレーンを編集可能にしますか？"
+
+#: ../../../shared/components/board/SwimlaneConversionDialog.tsx
+msgid "Make priority swimlanes editable?"
+msgstr "優先度スイムレーンを編集可能にしますか？"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "Make swimlanes editable"
+msgstr "スイムレーンを編集可能にする"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+#: ../../../shared/components/board/SwimlaneManagerDialog.tsx
+msgid "Manage custom swimlanes"
+msgstr "カスタムスイムレーンを管理"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+#: ../../../shared/components/board/StatusManagerDialog.tsx
+msgid "Manage statuses"
+msgstr "ステータスを管理"
+
+#: ../../../shared/components/SettingsPanel.tsx
+msgid "Markdown editing and reading."
+msgstr "Markdown の編集とプレビューに使用します。"
+
+#: ../../../shared/components/board/CardCreateDialog.tsx
+msgid "Markdown is supported"
+msgstr "Markdown に対応"
+
+#: ../../../shared/components/SettingsPanel.tsx
+msgid "Markdown zoom"
+msgstr "Markdown の倍率"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "matches"
+msgstr "件の一致"
+
+#: ../../../shared/i18n/labels.ts
+msgid "Medium"
+msgstr "中"
+
+#: ../../../shared/i18n/labels.ts
+msgid "Member"
+msgstr "メンバー"
+
+#. placeholder {0}: currentUser?.trim() ?? ""
+#: ../../../shared/components/board/BoardWorkScope.tsx
+msgid "Mentioned @{0}"
+msgstr "@{0} にメンション"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Mentioned someone"
+msgstr "メンションしました"
+
+#: ../../../shared/components/viewers/MermaidView.tsx
+msgid "Mermaid diagram"
+msgstr "Mermaid 図"
+
+#: ../../../shared/components/viewers/MermaidView.tsx
+msgid "Mermaid source"
+msgstr "Mermaid ソース"
+
+#: ../../../shared/components/board/BoardGantt.tsx
+msgid "milestone"
+msgstr "マイルストーン"
+
+#: ../../../shared/components/board/BoardFilterPopover.tsx
+msgid "Missing swimlane"
+msgstr "スイムレーンが見つかりません"
+
+#: ../../../shared/components/SettingsPanel.tsx
+msgid "Monospace font"
+msgstr "等幅フォント"
+
+#: ../../../shared/components/board/BoardCalendar.tsx
+msgid "Month"
+msgstr "月"
+
+#: ../../../shared/components/board/SwimlaneDeleteDialog.tsx
+msgid "Move cards and delete"
+msgstr "カードを移動して削除"
+
+#: ../../../shared/components/board/SwimlaneDeleteDialog.tsx
+msgid "Move cards before deleting"
+msgstr "削除前にカードを移動"
+
+#: ../../../shared/components/board/StatusActionsMenu.tsx
+#: ../../../shared/components/board/SwimlaneManagerDialog.tsx
+#: ../../../shared/components/FontOrder.tsx
+msgid "Move down"
+msgstr "下へ移動"
+
+#: ../../../shared/components/board/StatusActionsMenu.tsx
+msgid "Move left"
+msgstr "左へ移動"
+
+#: ../../../shared/components/board/StatusActionsMenu.tsx
+msgid "Move right"
+msgstr "右へ移動"
+
+#: ../../../shared/components/board/StatusActionsMenu.tsx
+#: ../../../shared/components/board/SwimlaneManagerDialog.tsx
+#: ../../../shared/components/FontOrder.tsx
+msgid "Move up"
+msgstr "上へ移動"
+
+#: ../../../shared/components/board/SwimlaneDeleteDialog.tsx
+msgid "Moving cards…"
+msgstr "カードを移動中…"
+
+#: ../../../shared/components/board/BoardFilterPopover.tsx
+msgid "My cards"
+msgstr "自分のカード"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "My work"
+msgstr "自分の作業"
+
+#: ../../../shared/components/board/BoardWorkScope.tsx
+msgid "My Work and Inbox use your identity to find assigned cards, mentions and reminders."
+msgstr "「自分の作業」と「受信トレイ」ではアカウント情報を使い、担当カード、メンション、リマインダーを表示します。"
+
+#: ../../../shared/components/board/LaneDetailsPopover.tsx
+msgid "Name"
+msgstr "名前"
+
+#: ../../../shared/hooks/useVaultSearch.ts
+msgid "Name this view"
+msgstr "ビューの名前"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+#: ../../../shared/components/board/CardCreateDialog.tsx
+msgid "New card"
+msgstr "新規カード"
 
 #: ../../../shared/lib/commandCatalog.ts
 msgid "New untitled document"
 msgstr "無題の文書を新規作成"
 
+#: ../../../shared/components/board/BoardFilterPopover.tsx
+msgid "Next 7 days"
+msgstr "今後 7 日間"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Next day"
+msgstr "翌日"
+
+#: ../../../shared/components/board/BoardCalendar.tsx
+msgid "Next month"
+msgstr "翌月"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Next note"
+msgstr "次のノート"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Next page"
+msgstr "次のページ"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Next reference"
+msgstr "次の参照"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "No activity yet"
+msgstr "アクティビティはまだありません"
+
+#: ../../../shared/components/board/SwimlaneConversionDialog.tsx
+msgid "No assigned values to convert."
+msgstr "変換できる割り当て済みの値がありません。"
+
+#: ../../../shared/components/board/BoardWorkScope.tsx
+msgid "No assigned work"
+msgstr "担当している作業はありません"
+
+#: ../../../shared/components/board/BoardCalendar.tsx
+#: ../../../shared/components/board/BoardPeek.tsx
+#: ../../../shared/components/board/BoardTable.tsx
+msgid "No cards"
+msgstr "カードなし"
+
+#: ../../../shared/components/board/BoardBacklog.tsx
+msgid "No cards in this status"
+msgstr "このステータスのカードはありません"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+#: ../../../shared/components/board/StatusActionsMenu.tsx
+#: ../../../shared/components/board/SwimlaneManagerDialog.tsx
+msgid "No color"
+msgstr "色なし"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "No comments yet"
+msgstr "コメントはまだありません"
+
+#: ../../../shared/i18n/labels.ts
+msgid "No diagram content found in this file."
+msgstr "このファイルに図はありません。"
+
+#: ../../../shared/components/board/BoardFilterPopover.tsx
+msgid "No due date"
+msgstr "期限なし"
+
+#: ../../../shared/components/board/controls.tsx
+msgid "No icon"
+msgstr "アイコンなし"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+#: ../../../shared/components/board/controls.tsx
+msgid "No labels"
+msgstr "ラベルなし"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "No linked notes yet"
+msgstr "関連ノートはまだありません"
+
 #: ../../../shared/components/PaletteModal.tsx
+#: ../../../shared/components/Reading.tsx
+#: ../../../shared/components/VaultSearch.tsx
 msgid "No matches"
 msgstr "一致する項目がありません"
+
+#: ../../../shared/components/SettingsPanel.tsx
+msgid "No matching settings."
+msgstr "一致する設定はありません。"
+
+#: ../../../shared/components/FontOrder.tsx
+msgid "No new font to add"
+msgstr "追加できるフォントがありません"
+
+#: ../../../shared/i18n/labels.ts
+msgid "No priority"
+msgstr "優先度なし"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "No saved versions yet"
+msgstr "保存済みの版はありません"
+
+#: ../../../shared/components/board/BoardGantt.tsx
+msgid "No scheduled cards yet"
+msgstr "予定のあるカードはまだありません"
+
+#: ../../../shared/i18n/labels.ts
+msgid "Not found"
+msgstr "見つかりません"
+
+#: ../../../shared/hooks/useWritingTools.ts
+msgid "Note changed or unavailable. Reopen and retry."
+msgstr "ノートが変更されたか利用できません。開き直してください。"
+
+#: ../../../shared/components/NoteRelations.tsx
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Note graph"
+msgstr "ノートグラフ"
+
+#: ../../../shared/components/SettingsPanel.tsx
+msgid "Note preview"
+msgstr "ノートのプレビュー"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "notes"
+msgstr "件のノート"
+
+#: ../../../shared/components/ConfirmDialog.tsx
+#: ../../../shared/components/PromptDialog.tsx
+msgid "OK"
+msgstr "OK"
+
+#: ../../../shared/components/SettingsPanel.tsx
+msgid "Only affects the PDF reader."
+msgstr "PDF ビューアーにのみ適用します。"
+
+#: ../../../shared/components/Reading.tsx
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Open beside"
+msgstr "横に開く"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Open command palette"
+msgstr "コマンドパレットを開く"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Open daily note"
+msgstr "デイリーノートを開く"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "Open in editor"
+msgstr "エディターで開く"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Open in full editor"
+msgstr "フルエディターで開く"
 
 #: ../../../shared/lib/commandCatalog.ts
 msgid "Open Markdown file"
 msgstr "Markdown ファイルを開く"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Open notes"
+msgstr "開いているノート"
 
 #: ../../../shared/components/PaletteModal.tsx
 msgid "Open or create Document"
@@ -2209,32 +1528,778 @@ msgid "Open quick switcher"
 msgstr "クイックスイッチャーを開く"
 
 #: ../../../shared/lib/commandCatalog.ts
+msgid "Open settings"
+msgstr "設定を開く"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Open sub-card"
+msgstr "子カードを開く"
+
+#: ../../../shared/lib/commandCatalog.ts
 msgid "Open vault folder"
 msgstr "保管庫フォルダーを開く"
+
+#: ../../../shared/components/ZoomControls.tsx
+msgid "Open zoom settings"
+msgstr "ズーム設定を開く"
+
+#: ../../../shared/components/SettingsPanel.tsx
+msgid "Options"
+msgstr "オプション"
+
+#: ../../../shared/components/board/BoardGantt.tsx
+msgid "Outside timeline"
+msgstr "タイムライン外"
+
+#: ../../../shared/components/board/BoardFilterPopover.tsx
+#: ../../../shared/components/board/BoardWorkScope.tsx
+msgid "Overdue"
+msgstr "期限超過"
+
+#: ../../../shared/i18n/labels.ts
+msgid "Owner"
+msgstr "オーナー"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Parent"
+msgstr "親"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Parent card"
+msgstr "親カード"
+
+#: ../../../shared/i18n/labels.ts
+msgid "Password must be at least 6 characters"
+msgstr "パスワードは 6 文字以上必要です"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Paste a URL or path"
+msgstr "URL またはパスを貼り付け"
+
+#: ../../../shared/components/viewers/PdfView.tsx
+msgid "PDF document"
+msgstr "PDF ドキュメント"
+
+#: ../../../shared/components/SettingsPanel.tsx
+msgid "PDF zoom"
+msgstr "PDF の倍率"
+
+#: ../../../shared/i18n/labels.ts
+msgid "Pending"
+msgstr "保留中"
+
+#: ../../../shared/i18n/labels.ts
+msgid "Permission denied"
+msgstr "アクセスが拒否されました"
+
+#: ../../../shared/lib/markdown.ts
+msgid "PlantUML diagram"
+msgstr "PlantUML 図"
+
+#: ../../../shared/components/PromptDialog.tsx
+msgid "Please enter a value."
+msgstr "値を入力してください。"
+
+#: ../../../shared/components/SettingsPanel.tsx
+msgid "Preferences could not be saved on this device."
+msgstr "このデバイスに設定を保存できませんでした。"
+
+#: ../../../shared/components/board/CardCreateDialog.tsx
+msgid "Press ⌘/Ctrl + Enter to create"
+msgstr "⌘/Ctrl + Enter で作成"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+#: ../../../shared/components/ViewModeToggle.tsx
+#: ../../../shared/lib/previewEnhancements.ts
+msgid "Preview"
+msgstr "プレビュー"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Previous day"
+msgstr "前日"
+
+#: ../../../shared/components/board/BoardCalendar.tsx
+msgid "Previous month"
+msgstr "前月"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Previous note"
+msgstr "前のノート"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Previous page"
+msgstr "前のページ"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Previous reference"
+msgstr "前の参照"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "Previous swimlane missing"
+msgstr "以前のスイムレーンが見つかりません"
+
+#: ../../../shared/components/board/BoardFilterPopover.tsx
+#: ../../../shared/components/board/BoardPeek.tsx
+#: ../../../shared/components/board/BoardTable.tsx
+msgid "Priority"
+msgstr "優先度"
+
+#. placeholder {0}: priorities.join(", ")
+#: ../../../shared/components/board/BoardFilterPopover.tsx
+msgid "Priority: {0}"
+msgstr "優先度 {0}"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "Priority…"
+msgstr "優先度…"
+
+#: ../../../shared/components/board/ProjectSettingsDialog.tsx
+msgid "Project key"
+msgstr "プロジェクトキー"
+
+#: ../../../shared/components/board/ProjectSettingsDialog.tsx
+msgid "Project key can be at most 32 characters."
+msgstr "プロジェクトキーは 32 文字以内で入力してください。"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+#: ../../../shared/components/board/ProjectSettingsDialog.tsx
+msgid "Project settings"
+msgstr "プロジェクト設定"
+
+#: ../../../shared/components/board/ProjectSettingsDialog.tsx
+msgid "Project summary can be at most 280 characters."
+msgstr "プロジェクトの概要は 280 文字以内で入力してください。"
+
+#: ../../../shared/components/board/BoardGantt.tsx
+msgid "Project timeline"
+msgstr "プロジェクトのタイムライン"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+#: ../../../shared/components/NoteProperties.tsx
+msgid "Properties"
+msgstr "プロパティ"
 
 #: ../../../shared/components/PaletteModal.tsx
 msgid "Quick switcher"
 msgstr "クイックスイッチャー"
 
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "React"
+msgstr "リアクション"
+
+#: ../../../shared/components/board/SwimlaneDeleteDialog.tsx
+msgid "Recommended"
+msgstr "推奨"
+
+#: ../../../shared/components/DraftNotice.tsx
+msgid "Recovery storage is full or unavailable. Save before leaving this note."
+msgstr "復元データを保存できません。移動前に保存してください。"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Reference"
+msgstr "参照"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Reference text"
+msgstr "参照テキスト"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+#: ../../../shared/components/Reading.tsx
+msgid "Refresh"
+msgstr "更新"
+
+#: ../../../shared/components/NoteRelations.tsx
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Refresh results"
+msgstr "結果を更新"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Related cards"
+msgstr "関連カード"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Relates"
+msgstr "関連"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Relations"
+msgstr "関連"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Reminder"
+msgstr "リマインダー"
+
+#: ../../../shared/components/board/BoardWorkScope.tsx
+msgid "Reminder due"
+msgstr "リマインダーの時刻です"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+#: ../../../shared/components/FontOrder.tsx
+msgid "Remove"
+msgstr "削除"
+
+#: ../../../shared/components/board/BoardFilterPopover.tsx
+msgid "Remove filter"
+msgstr "フィルターを解除"
+
+#. placeholder {0}: chip.label
+#: ../../../shared/components/board/BoardFilterPopover.tsx
+msgid "Remove filter: {0}"
+msgstr "フィルターを解除（{0}）"
+
+#: ../../../shared/components/board/BoardBacklog.tsx
+#: ../../../shared/components/board/BoardWorkScope.tsx
+msgid "Remove from selection"
+msgstr "選択から除外"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Remove saved view"
+msgstr "保存したビューを削除"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Remove your reaction"
+msgstr "自分のリアクションを削除"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+#: ../../../shared/components/board/StatusActionsMenu.tsx
+#: ../../../shared/components/board/SwimlaneManagerDialog.tsx
+msgid "Rename"
+msgstr "名前を変更"
+
 #: ../../../shared/lib/commandCatalog.ts
 msgid "Rename current entry"
 msgstr "現在の項目の名前を変更"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Reopened comment thread"
+msgstr "コメントスレッドを再開しました"
+
+#. placeholder {0}: lane.name
+#: ../../../shared/components/board/SwimlaneManagerDialog.tsx
+msgid "Reorder {0}"
+msgstr "{0}を並べ替え"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Reply"
+msgstr "返信"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Reply…"
+msgstr "返信…"
+
+#: ../../../shared/i18n/labels.ts
+msgid "Request a login code first."
+msgstr "先にログインコードを取得してください。"
+
+#: ../../../shared/i18n/labels.ts
+msgid "Request failed"
+msgstr "リクエストに失敗しました"
+
+#: ../../../shared/components/FontOrder.tsx
+#: ../../../shared/components/SettingsPanel.tsx
+msgid "Reset"
+msgstr "既定値に戻す"
+
+#: ../../../shared/components/SettingsPanel.tsx
+msgid "Reset all to 100%"
+msgstr "すべて 100% に戻す"
+
+#: ../../../shared/components/SettingsPanel.tsx
+#: ../../../shared/components/ZoomControls.tsx
+msgid "Reset zoom"
+msgstr "ズームをリセット"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Resolve thread"
+msgstr "スレッドを解決"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Resolved"
+msgstr "解決済み"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Resolved comment thread"
+msgstr "コメントスレッドを解決しました"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "Restore"
+msgstr "復元"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Restore the passage and keep the new file."
+msgstr "元の段落を復元し新しいファイルを残します。"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Restore this version"
+msgstr "この版に復元"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Restored"
+msgstr "復元済み"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Restored card"
+msgstr "カードを復元しました"
+
+#: ../../../shared/components/ConflictResolver.tsx
+msgid "Result (editable)"
+msgstr "結果（編集可能）"
+
+#: ../../../shared/components/board/SwimlaneConversionDialog.tsx
+msgid "Resume conversion"
+msgstr "変換を再開"
+
+#: ../../../shared/components/board/SwimlaneConversionDialog.tsx
+msgid "Resume swimlane conversion?"
+msgstr "スイムレーンの変換を再開しますか？"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+#: ../../../shared/components/Reading.tsx
+msgid "Retry"
+msgstr "再試行"
 
 #: ../../../shared/lib/commandCatalog.ts
 msgid "Run publish checks"
 msgstr "公開前チェックを実行"
 
+#: ../../../shared/components/WritingTools.tsx
+msgid "Same as current note"
+msgstr "現在のノートと同じ"
+
+#: ../../../shared/components/SettingsPanel.tsx
+msgid "Same as interface"
+msgstr "インターフェースと同じ"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Save"
+msgstr "保存"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Save and sync current edits first"
+msgstr "先に変更を保存し同期してください"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "Save as template"
+msgstr "テンプレートとして保存"
+
 #: ../../../shared/lib/commandCatalog.ts
 msgid "Save current file"
 msgstr "現在のファイルを保存"
+
+#: ../../../shared/components/ConflictResolver.tsx
+msgid "Save merged result"
+msgstr "マージ結果を保存"
+
+#: ../../../shared/components/board/ProjectSettingsDialog.tsx
+msgid "Save project"
+msgstr "プロジェクトを保存"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Save view"
+msgstr "ビューを保存"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Saved version"
+msgstr "保存済みの版"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Saved views"
+msgstr "保存したビュー"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Saving changes…"
+msgstr "変更を保存中…"
+
+#: ../../../shared/components/board/ProjectSettingsDialog.tsx
+#: ../../../shared/components/board/SwimlaneManagerDialog.tsx
+#: ../../../shared/components/ConflictResolver.tsx
+msgid "Saving…"
+msgstr "保存中…"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "Search cards"
+msgstr "カードを検索"
+
+#: ../../../shared/components/PaletteModal.tsx
+msgid "Search commands"
+msgstr "コマンドを検索"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Search note contents"
+msgstr "ノートの内容を検索"
+
+#: ../../../shared/components/VaultSearch.tsx
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Search notes"
+msgstr "ノートを検索"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Search results"
+msgstr "検索結果"
+
+#: ../../../shared/components/SettingsPanel.tsx
+msgid "Search settings"
+msgstr "設定を検索"
+
+#: ../../../shared/components/SettingsPanel.tsx
+msgid "Search shortcuts"
+msgstr "ショートカットを検索"
+
+#: ../../../shared/components/NoteRelations.tsx
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Search unavailable. Refresh to retry."
+msgstr "検索できません。更新して再試行してください。"
 
 #: ../../../shared/components/PaletteModal.tsx
 msgid "Searching aliases…"
 msgstr "別名を検索中…"
 
+#: ../../../shared/components/NoteRelations.tsx
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Searching…"
+msgstr "検索中…"
+
+#: ../../../shared/hooks/useWritingTools.ts
+msgid "Select a passage in the saved note body first"
+msgstr "保存済みのノート本文を選択してください"
+
+#: ../../../shared/components/SettingsPanel.tsx
+msgid "Serif"
+msgstr "明朝体"
+
+#: ../../../shared/i18n/labels.ts
+msgid "Set an email address in your profile first."
+msgstr "先にプロフィールでメールアドレスを設定してください。"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+#: ../../../shared/components/board/StatusActionsMenu.tsx
+msgid "Set as done column"
+msgstr "完了列に設定"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "Set assignee"
+msgstr "担当者を設定"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "Set due date"
+msgstr "期限を設定"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "Set priority"
+msgstr "優先度を設定"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "Set status"
+msgstr "ステータスを設定"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+#: ../../../shared/components/board/StatusActionsMenu.tsx
+msgid "Set WIP limit"
+msgstr "WIP 制限を設定"
+
+#: ../../../shared/components/SettingsPanel.tsx
+#: ../../../shared/components/ZoomControls.tsx
+msgid "Settings"
+msgstr "設定"
+
+#: ../../../shared/components/SettingsPanel.tsx
+msgid "Shared by the editor and preview."
+msgstr "編集とプレビューで共通です。"
+
+#: ../../../shared/components/board/SwimlaneManagerDialog.tsx
+msgid "Show affected cards"
+msgstr "影響を受けるカードを表示"
+
+#: ../../../shared/components/SettingsPanel.tsx
+msgid "Show current zoom"
+msgstr "現在の倍率を表示"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Show editor"
+msgstr "エディターを表示"
+
+#: ../../../shared/components/NoteRelations.tsx
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Show more"
+msgstr "さらに表示"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Show reference"
+msgstr "参照を表示"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Show resolved thread"
+msgstr "解決済みのスレッドを表示"
+
+#: ../../../shared/components/SettingsPanel.tsx
+msgid "Show sidebar"
+msgstr "サイドバーを表示"
+
+#: ../../../shared/components/SettingsPanel.tsx
+msgid "Show the file tree next to your document."
+msgstr "文書の横にファイルツリーを表示します。"
+
+#: ../../../shared/components/SettingsPanel.tsx
+msgid "Sidebars, menus and settings."
+msgstr "サイドバー、メニュー、設定に使用します。"
+
+#: ../../../shared/components/SettingsPanel.tsx
+msgid "Sidebars, toolbars and settings only."
+msgstr "サイドバー、ツールバー、設定に適用します。"
+
+#: ../../../shared/i18n/labels.ts
+msgid "Sign in again to continue."
+msgstr "続けるには再度ログインしてください。"
+
+#: ../../../shared/components/board/BoardWorkScope.tsx
+msgid "Sign in to see personal work"
+msgstr "ログインして自分の作業を表示"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Someone"
+msgstr "誰か"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "Sort: Due"
+msgstr "並べ替え：期限"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "Sort: Manual"
+msgstr "並べ替え：手動"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "Sort: Priority"
+msgstr "並べ替え：優先度"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "Sort: Title"
+msgstr "並べ替え：タイトル"
+
+#: ../../../shared/components/ViewModeToggle.tsx
+msgid "Split"
+msgstr "分割"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Start"
+msgstr "開始"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+#: ../../../shared/components/board/ProjectSettingsDialog.tsx
+msgid "Start date"
+msgstr "開始日"
+
+#: ../../../shared/lib/markdown.ts
+msgid "Start typing Markdown to preview it here."
+msgstr "Markdown を入力するとここにプレビューが表示されます。"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "State"
+msgstr "状態"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+#: ../../../shared/components/board/BoardTable.tsx
+msgid "Status"
+msgstr "ステータス"
+
+#: ../../../shared/components/board/StatusActionsMenu.tsx
+msgid "Status actions"
+msgstr "ステータスの操作"
+
+#: ../../../shared/components/board/StatusManagerDialog.tsx
+msgid "Status ID"
+msgstr "ステータス ID"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+#: ../../../shared/components/board/StatusManagerDialog.tsx
+msgid "Status name"
+msgstr "ステータス名"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "Status…"
+msgstr "ステータス…"
+
+#: ../../../shared/components/board/StatusManagerDialog.tsx
+msgid "Statuses"
+msgstr "ステータス"
+
+#: ../../../shared/components/board/StatusManagerDialog.tsx
+msgid "Statuses define the card workflow. Rename or reorder them freely; cards stay mapped by status ID."
+msgstr "ステータスはカードの作業の流れを表します。名前や順序を変えても、カードはステータス ID で紐付けられたままです。"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Sub-cards"
+msgstr "子カード"
+
+#: ../../../shared/components/board/ProjectSettingsDialog.tsx
+msgid "Summary"
+msgstr "概要"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Swimlane"
+msgstr "スイムレーン"
+
+#: ../../../shared/components/board/SwimlaneManagerDialog.tsx
+msgid "Swimlane actions"
+msgstr "スイムレーンの操作"
+
+#: ../../../shared/components/board/SwimlaneManagerDialog.tsx
+msgid "Swimlane color"
+msgstr "スイムレーンの色"
+
+#: ../../../shared/components/board/LaneDetailsPopover.tsx
+msgid "Swimlane details"
+msgstr "スイムレーンの詳細"
+
+#. placeholder {0}: lane.name
+#: ../../../shared/components/board/LaneDetailsPopover.tsx
+msgid "Swimlane details for {0}"
+msgstr "{0} のスイムレーン詳細"
+
+#: ../../../shared/components/board/LaneDetailsPopover.tsx
+msgid "Swimlane ID"
+msgstr "スイムレーン ID"
+
+#: ../../../shared/components/board/SwimlaneManagerDialog.tsx
+msgid "Swimlane name"
+msgstr "スイムレーン名"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "Swimlanes"
+msgstr "スイムレーン"
+
+#: ../../../shared/components/board/SwimlaneConversionDialog.tsx
+msgid "Swimlanes to create"
+msgstr "作成するスイムレーン"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "Swimlanes: Assignee"
+msgstr "スイムレーン・担当者"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "Swimlanes: Custom"
+msgstr "スイムレーン・カスタム"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "Swimlanes: Priority"
+msgstr "スイムレーン・優先度"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "Swimlanes: Status"
+msgstr "スイムレーン・ステータス"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Switch note"
+msgstr "ノートを切り替え"
+
 #: ../../../shared/lib/commandCatalog.ts
 msgid "Sync vault to cloud workspace"
 msgstr "保管庫をクラウドワークスペースと同期"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "System"
+msgstr "システム"
+
+#: ../../../shared/components/SettingsPanel.tsx
+msgid "System default"
+msgstr "システム既定"
+
+#: ../../../shared/components/SettingsPanel.tsx
+msgid "System monospace"
+msgstr "システム等幅"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+#: ../../../shared/components/EditorToolbar.tsx
+msgid "Table"
+msgstr "表"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Table view"
+msgstr "表形式"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+#: ../../../shared/components/board/BoardTable.tsx
+#: ../../../shared/components/board/CardCreateDialog.tsx
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Tags"
+msgstr "タグ"
+
+#: ../../../shared/components/board/ProjectSettingsDialog.tsx
+msgid "Target date"
+msgstr "目標日"
+
+#: ../../../shared/components/board/ProjectSettingsDialog.tsx
+msgid "Target date must be on or after the start date."
+msgstr "目標日は開始日以降に設定してください。"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Template for new days"
+msgstr "新規作成時のテンプレート"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "Templates"
+msgstr "テンプレート"
+
+#: ../../../shared/components/SettingsPanel.tsx
+msgid "Text font"
+msgstr "本文フォント"
+
+#: ../../../shared/components/SettingsPanel.tsx
+msgid "Text size"
+msgstr "本文サイズ"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Text, tag or property"
+msgstr "テキスト、タグ、プロパティ"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "The original passage will become a link. Undo keeps the new file."
+msgstr "元の段落をリンクに置き換えます。元に戻しても新しいファイルは残ります。"
+
+#: ../../../shared/i18n/labels.ts
+msgid "The reset link is invalid or expired."
+msgstr "再設定リンクが無効か期限切れです。"
+
+#: ../../../shared/components/DraftNotice.tsx
+msgid "The saved note has changed. Copy any text you need before dismissing this draft."
+msgstr "保存済みのノートが変更されました。下書きを破棄する前に必要なテキストをコピーしてください。"
+
+#: ../../../shared/i18n/labels.ts
+msgid "The verification link is invalid or expired."
+msgstr "確認リンクが無効か期限切れです。"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "This board is read-only."
+msgstr "このボードは読み取り専用です。"
+
+#: ../../../shared/components/board/SwimlaneDeleteDialog.tsx
+msgid "This empty swimlane will be removed from the board."
+msgstr "この空のスイムレーンをボードから削除します。"
+
+#: ../../../shared/components/viewers/DiagramView.tsx
+msgid "This file type can not be previewed yet."
+msgstr "このファイル形式はまだプレビューできません。"
+
+#: ../../../shared/i18n/labels.ts
+msgid "This link no longer matches your current email."
+msgstr "現在のメールアドレスとリンクが一致しません。"
+
+#: ../../../shared/hooks/useVaultSearch.ts
+msgid "This note changed. Refresh and select a result again."
+msgstr "ノートが変わりました。更新して選び直してください。"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+#: ../../../shared/components/board/BoardTable.tsx
+msgid "Title"
+msgstr "タイトル"
+
+#: ../../../shared/components/board/BoardGantt.tsx
+msgid "to"
+msgstr "〜"
+
+#: ../../../shared/components/board/BoardCalendar.tsx
+#: ../../../shared/components/WritingTools.tsx
+msgid "Today"
+msgstr "今日"
 
 #: ../../../shared/lib/commandCatalog.ts
 msgid "Toggle document info"
@@ -2256,361 +2321,209 @@ msgstr "集中モードを切り替え"
 msgid "Toggle preview mode"
 msgstr "プレビューモードを切り替え"
 
-#: ../../../shared/lib/commandCatalog.ts
-msgid "Undo rename"
-msgstr "名前の変更を元に戻す"
-
-#: ../../../shared/lib/commandCatalog.ts
-msgid "Verify and repair cloud sync"
-msgstr "クラウド同期を検証して修復"
-
-#: ../../../shared/hooks/useVaultSearch.ts
-msgid "All notes"
-msgstr "すべてのノート"
-
-#: ../../../shared/components/VaultSearch.tsx
-msgid "Bookmark heading"
-msgstr "見出しをブックマーク"
-
-#: ../../../shared/components/VaultSearch.tsx
-msgid "Card view"
-msgstr "カード表示"
-
-#: ../../../shared/hooks/useVaultSearch.ts
-msgid "Choose a different name."
-msgstr "別の名前を選んでください。"
-
-#: ../../../shared/components/VaultSearch.tsx
-msgid "Close search"
-msgstr "検索を閉じる"
-
-#: ../../../shared/hooks/useVaultSearch.ts
-msgid "Could not open the note. Check pending changes."
-msgstr "ノートを開けません。未保存の変更を確認してください。"
-
-#: ../../../shared/hooks/useVaultSearch.ts
-msgid "Could not save this view on this device."
-msgstr "この端末にビューを保存できません。"
-
-#: ../../../shared/components/VaultSearch.tsx
-msgid "File"
-msgstr "ファイル"
-
-#: ../../../shared/components/VaultSearch.tsx
-msgid "matches"
-msgstr "件の一致"
-
-#: ../../../shared/hooks/useVaultSearch.ts
-msgid "Name this view"
-msgstr "ビューの名前"
-
-#: ../../../shared/components/VaultSearch.tsx
-msgid "notes"
-msgstr "件のノート"
-
-#: ../../../shared/components/VaultSearch.tsx
-msgid "Refresh results"
-msgstr "結果を更新"
-
-#: ../../../shared/components/VaultSearch.tsx
-msgid "Remove saved view"
-msgstr "保存したビューを削除"
-
-#: ../../../shared/components/VaultSearch.tsx
-msgid "Save view"
-msgstr "ビューを保存"
-
-#: ../../../shared/components/VaultSearch.tsx
-msgid "Saved views"
-msgstr "保存したビュー"
-
-#: ../../../shared/components/VaultSearch.tsx
-msgid "Search note contents"
-msgstr "ノートの内容を検索"
-
-#: ../../../shared/components/VaultSearch.tsx
-#: ../../../shared/lib/commandCatalog.ts
-msgid "Search notes"
-msgstr "ノートを検索"
-
-#: ../../../shared/components/VaultSearch.tsx
-msgid "Search results"
-msgstr "検索結果"
-
-#: ../../../shared/components/VaultSearch.tsx
-msgid "Search unavailable. Refresh to retry."
-msgstr "検索できません。更新して再試行してください。"
-
-#: ../../../shared/components/VaultSearch.tsx
-msgid "Searching…"
-msgstr "検索中…"
-
-#: ../../../shared/components/VaultSearch.tsx
-msgid "Show more"
-msgstr "さらに表示"
-
-#: ../../../shared/components/VaultSearch.tsx
-msgid "Table view"
-msgstr "表形式"
-
-#: ../../../shared/components/VaultSearch.tsx
-msgid "Text, tag or property"
-msgstr "テキスト、タグ、プロパティ"
-
-#: ../../../shared/hooks/useVaultSearch.ts
-msgid "This note changed. Refresh and select a result again."
-msgstr "ノートが変わりました。更新して選び直してください。"
+#: ../../../shared/i18n/labels.ts
+msgid "Too many attempts. Request a new code."
+msgstr "試行回数が上限に達しました。コードを再取得してください。"
 
 #: ../../../shared/components/VaultSearch.tsx
 msgid "Try a filter"
 msgstr "絞り込みを試す"
 
-#: ../../../shared/components/VaultSearch.tsx
-msgid "View existing notes"
-msgstr "既存のノートからビューを作成"
-
-#: ../../../shared/components/NoteRelations.tsx
-msgid "All files"
-msgstr "すべてのファイル"
-
-#: ../../../shared/components/NoteRelations.tsx
-msgid "Backlinks"
-msgstr "バックリンク"
-
-#: ../../../shared/components/NoteRelations.tsx
-msgid "Choose a link destination"
-msgstr "リンク先を選択"
-
-#: ../../../shared/components/NoteRelations.tsx
-msgid "Close graph"
-msgstr "グラフを閉じる"
-
-#: ../../../shared/components/NoteRelations.tsx
-msgid "Depth"
-msgstr "深さ"
-
-#: ../../../shared/components/NoteRelations.tsx
-msgid "Filter paths"
-msgstr "パスを絞り込む"
-
-#: ../../../shared/components/NoteRelations.tsx
-msgid "Include tags"
-msgstr "タグを表示"
-
-#: ../../../shared/components/NoteRelations.tsx
-msgid "Link suggestions"
-msgstr "リンク候補"
-
-#: ../../../shared/components/NoteRelations.tsx
-msgid "Linked notes"
-msgstr "関連ノート"
-
-#: ../../../shared/components/NoteRelations.tsx
-msgid "Local graph"
-msgstr "ローカルグラフ"
-
-#: ../../../shared/components/NoteRelations.tsx
-msgid "No linked notes yet"
-msgstr "関連ノートはまだありません"
-
-#: ../../../shared/components/NoteRelations.tsx
-#: ../../../shared/components/VaultSearch.tsx
-msgid "Note graph"
-msgstr "ノートグラフ"
-
-#: ../../../shared/hooks/useWritingTools.ts
-msgid "Cannot load history"
-msgstr "履歴を取得できません"
-
-#: ../../../shared/hooks/useWritingTools.ts
-msgid "Cannot open this day. Check the path and access."
-msgstr "この日を開けません。パスと権限を確認してください。"
-
-#: ../../../shared/components/WritingTools.tsx
-msgid "Changed range from line {line}"
-msgstr "{line} 行目からの変更"
-
-#: ../../../shared/hooks/useWritingTools.ts
-msgid "Check the destination and select complete text with resolvable links."
-msgstr "作成先と選択したリンクを確認してください。"
-
-#: ../../../shared/components/WritingTools.tsx
-msgid "Choose a different Markdown path"
-msgstr "別の Markdown パスを指定してください"
-
-#: ../../../shared/components/WritingTools.tsx
-msgid "Copy failed"
-msgstr "コピーに失敗しました"
-
-#: ../../../shared/components/WritingTools.tsx
-msgid "Copy version"
-msgstr "この版をコピー"
-
-#: ../../../shared/components/WritingTools.tsx
-msgid "Create a board first"
-msgstr "先にボードを作成してください"
-
-#: ../../../shared/components/WritingTools.tsx
-msgid "Daily folder"
-msgstr "デイリーフォルダ"
-
-#: ../../../shared/components/WritingTools.tsx
-#: ../../../shared/lib/commandCatalog.ts
-msgid "Daily note"
-msgstr "デイリーノート"
-
-#: ../../../shared/components/WritingTools.tsx
-msgid "Date"
-msgstr "日付"
-
-#: ../../../shared/components/WritingTools.tsx
-msgid "Destination name"
-msgstr "作成先の名前"
-
-#: ../../../shared/components/WritingTools.tsx
-#: ../../../shared/lib/commandCatalog.ts
-msgid "Extract to board card"
-msgstr "ボードカードに抽出"
-
-#: ../../../shared/components/WritingTools.tsx
-#: ../../../shared/lib/commandCatalog.ts
-msgid "Extract to note"
-msgstr "ノートに抽出"
-
-#: ../../../shared/components/WritingTools.tsx
-msgid "Next day"
-msgstr "翌日"
-
-#: ../../../shared/components/WritingTools.tsx
-msgid "No saved versions yet"
-msgstr "保存済みの版はありません"
-
-#: ../../../shared/hooks/useWritingTools.ts
-msgid "Note changed or unavailable. Reopen and retry."
-msgstr "ノートが変更されたか利用できません。開き直してください。"
-
-#: ../../../shared/components/WritingTools.tsx
-msgid "Open daily note"
-msgstr "デイリーノートを開く"
-
-#: ../../../shared/components/WritingTools.tsx
-msgid "Previous day"
-msgstr "前日"
-
-#: ../../../shared/components/WritingTools.tsx
-msgid "Restore the passage and keep the new file."
-msgstr "元の段落を復元し新しいファイルを残します。"
-
-#: ../../../shared/components/WritingTools.tsx
-msgid "Restore this version"
-msgstr "この版に復元"
-
-#: ../../../shared/components/WritingTools.tsx
-msgid "Same as current note"
-msgstr "現在のノートと同じ"
-
-#: ../../../shared/components/WritingTools.tsx
-msgid "Save and sync current edits first"
-msgstr "先に変更を保存し同期してください"
-
-#: ../../../shared/components/WritingTools.tsx
-msgid "Saved version"
-msgstr "保存済みの版"
-
-#: ../../../shared/hooks/useWritingTools.ts
-msgid "Select a passage in the saved note body first"
-msgstr "保存済みのノート本文を選択してください"
-
-#: ../../../shared/components/WritingTools.tsx
-msgid "Template for new days"
-msgstr "新規作成時のテンプレート"
-
-#: ../../../shared/components/WritingTools.tsx
-msgid "The original passage will become a link. Undo keeps the new file."
-msgstr "元の段落をリンクに置き換えます。元に戻しても新しいファイルは残ります。"
+#: ../../../shared/components/board/BoardBacklog.tsx
+#: ../../../shared/components/board/BoardFilterPopover.tsx
+#: ../../../shared/components/board/BoardPeek.tsx
+#: ../../../shared/components/board/BoardSurface.tsx
+#: ../../../shared/components/board/CardCreateDialog.tsx
+#: ../../../shared/components/board/SwimlaneManagerDialog.tsx
+msgid "Unassigned"
+msgstr "未割り当て"
 
 #: ../../../shared/components/WritingTools.tsx
 msgid "Undo extraction"
 msgstr "抽出を元に戻す"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Undo rename"
+msgstr "名前の変更を元に戻す"
+
+#: ../../../shared/components/UndoTask.tsx
+msgid "Undo task change"
+msgstr "タスクの変更を取り消す"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Unknown actor"
+msgstr "不明なユーザー"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Unresolve thread"
+msgstr "スレッドを未解決に戻す"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "unsafe"
+msgstr "安全ではありません"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Unsafe link blocked: {url}"
+msgstr "安全でないリンクをブロックしました（{url}）"
+
+#: ../../../shared/components/DraftNotice.tsx
+msgid "Unsaved draft from another revision"
+msgstr "別のバージョンの未保存の下書き"
+
+#: ../../../shared/components/board/BoardCalendar.tsx
+#: ../../../shared/components/board/BoardGantt.tsx
+msgid "Unscheduled"
+msgstr "予定なし"
+
+#: ../../../shared/components/board/BoardSurface.tsx
+#: ../../../shared/components/board/StatusActionsMenu.tsx
+msgid "Unset done column"
+msgstr "完了列を解除"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Untitled card"
+msgstr "無題のカード"
+
+#: ../../../shared/i18n/labels.ts
+msgid "Unverified"
+msgstr "未確認"
+
+#: ../../../shared/components/FontOrder.tsx
+msgid "Up to 10 fonts"
+msgstr "最大10個のフォント"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Updated"
+msgstr "更新済み"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Updated card"
+msgstr "カードを更新しました"
+
+#: ../../../shared/components/board/SwimlaneConversionDialog.tsx
+msgid "Updating cards…"
+msgstr "カードを更新中…"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Upload"
+msgstr "アップロード"
+
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Uploading…"
+msgstr "アップロード中…"
+
+#: ../../../shared/i18n/labels.ts
+msgid "Urgent"
+msgstr "緊急"
+
+#: ../../../shared/i18n/labels.ts
+msgid "Use 1–160 characters for the workspace name."
+msgstr "ワークスペース名は 1～160 文字で入力してください。"
+
+#: ../../../shared/i18n/labels.ts
+msgid "Use 3–80 letters, digits, hyphens or underscores for your username."
+msgstr "ユーザー名は半角英数字、ハイフン、下線で 3～80 文字にしてください。"
+
+#: ../../../shared/components/SettingsPanel.tsx
+msgid "Use monospace in the editor"
+msgstr "編集に等幅フォントを使用"
+
+#: ../../../shared/components/ConflictResolver.tsx
+msgid "Use this"
+msgstr "これを使用"
+
+#: ../../../shared/components/board/LaneDetailsPopover.tsx
+msgid "Used by"
+msgstr "使用状況"
+
+#: ../../../shared/i18n/labels.ts
+msgid "User"
+msgstr "ユーザー"
+
+#: ../../../shared/i18n/labels.ts
+msgid "Username already exists"
+msgstr "このユーザー名は既に使われています"
+
+#: ../../../shared/i18n/labels.ts
+msgid "Verified"
+msgstr "確認済み"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Verify and repair cloud sync"
+msgstr "クラウド同期を検証して修復"
 
 #: ../../../shared/components/WritingTools.tsx
 #: ../../../shared/lib/commandCatalog.ts
 msgid "Version history"
 msgstr "バージョン履歴"
 
-#: ../../../shared/components/Reading.tsx
-msgid "Cannot open this reference"
-msgstr "参照ファイルを開けません"
+#: ../../../shared/components/board/SwimlaneManagerDialog.tsx
+msgid "Vertical columns for this board. Names can change; cards stay mapped by swimlane ID."
+msgstr "このボードの縦列です。名前を変えてもカードはスイムレーン ID に紐付けられたままです。"
 
-#: ../../../shared/components/Reading.tsx
-msgid "Close reference"
-msgstr "参照を閉じる"
+#: ../../../shared/components/VaultSearch.tsx
+msgid "View existing notes"
+msgstr "既存のノートからビューを作成"
 
-#: ../../../shared/components/Reading.tsx
-msgid "Close tab"
-msgstr "タブを閉じる"
+#: ../../../shared/i18n/labels.ts
+msgid "Viewer"
+msgstr "閲覧者"
 
-#: ../../../shared/components/Reading.tsx
-msgid "Exit focus mode"
-msgstr "集中モードを終了"
+#: ../../../shared/components/board/BoardPeek.tsx
+msgid "Web"
+msgstr "ウェブ"
 
-#: ../../../shared/components/Reading.tsx
-msgid "Find a note or PDF"
-msgstr "ノートまたは PDF を検索"
+#: ../../../shared/components/board/ProjectSettingsDialog.tsx
+msgid "What outcome is this project driving?"
+msgstr "このプロジェクトの目標は何ですか？"
 
-#: ../../../shared/components/Reading.tsx
-msgid "Focus mode"
-msgstr "集中モード"
+#. placeholder {0}: column.limit
+#: ../../../shared/components/board/StatusManagerDialog.tsx
+msgid "WIP {0}"
+msgstr "WIP {0}"
 
-#: ../../../shared/components/Reading.tsx
-msgid "Next note"
-msgstr "次のノート"
+#. placeholder {0}: col.limit
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "WIP limit {0}"
+msgstr "WIP 制限 {0}"
 
-#: ../../../shared/components/Reading.tsx
-msgid "Next page"
-msgstr "次のページ"
+#: ../../../shared/components/board/BoardWorkScope.tsx
+msgid "Work is blocked"
+msgstr "作業がブロックされています"
 
-#: ../../../shared/components/Reading.tsx
-msgid "Next reference"
-msgstr "次の参照"
+#: ../../../shared/components/board/BoardSurface.tsx
+msgid "Work scope"
+msgstr "作業範囲"
 
-#: ../../../shared/components/Reading.tsx
-#: ../../../shared/lib/commandCatalog.ts
-msgid "Open beside"
-msgstr "横に開く"
+#: ../../../shared/components/board/SwimlaneConversionDialog.tsx
+#: ../../../shared/components/board/SwimlaneDeleteDialog.tsx
+#: ../../../shared/components/WritingTools.tsx
+msgid "Working…"
+msgstr "処理中…"
 
-#: ../../../shared/components/Reading.tsx
-msgid "Open notes"
-msgstr "開いているノート"
+#: ../../../shared/components/board/BoardPeek.tsx
+#: ../../../shared/components/ViewModeToggle.tsx
+msgid "Write"
+msgstr "記述"
 
-#: ../../../shared/components/Reading.tsx
-msgid "Previous note"
-msgstr "前のノート"
+#: ../../../shared/components/viewers/MermaidView.tsx
+msgid "Write Mermaid syntax to see the diagram."
+msgstr "Mermaid 構文を書くと図が表示されます。"
 
-#: ../../../shared/components/Reading.tsx
-msgid "Previous page"
-msgstr "前のページ"
+#: ../../../shared/components/board/BoardWorkScope.tsx
+msgid "You're caught up. New mentions, reminders, due work and blockers appear here."
+msgstr "すべて確認済みです。新しいメンション、リマインダー、期限のある作業やブロックがここに表示されます。"
 
-#: ../../../shared/components/Reading.tsx
-msgid "Previous reference"
-msgstr "前の参照"
+#: ../../../shared/components/SettingsPanel.tsx
+msgid "Zoom"
+msgstr "ズーム"
 
-#: ../../../shared/components/Reading.tsx
-msgid "Reference"
-msgstr "参照"
+#: ../../../shared/components/SettingsPanel.tsx
+#: ../../../shared/components/ZoomControls.tsx
+msgid "Zoom in"
+msgstr "拡大"
 
-#: ../../../shared/components/Reading.tsx
-msgid "Reference text"
-msgstr "参照テキスト"
-
-#: ../../../shared/components/Reading.tsx
-msgid "Show editor"
-msgstr "エディターを表示"
-
-#: ../../../shared/components/Reading.tsx
-msgid "Show reference"
-msgstr "参照を表示"
-
-#: ../../../shared/components/Reading.tsx
-msgid "Switch note"
-msgstr "ノートを切り替え"
+#: ../../../shared/components/SettingsPanel.tsx
+#: ../../../shared/components/ZoomControls.tsx
+msgid "Zoom out"
+msgstr "縮小"

@@ -1,3 +1,4 @@
+import { roleLabel, displayError } from "@shared/i18n/labels";
 import { commandCatalog, shortcutCommand, shortcutRows, webKeys } from '@shared/lib/commandCatalog'
 import { CommandPalette, type PaletteItem } from '@shared/components/PaletteModal'
 import { usePaletteQuery } from '@shared/hooks/usePaletteQuery'
@@ -76,15 +77,6 @@ export function Layout() {
     }
   }, [loading, navigate, user])
 
-  useEffect(() => {
-    if (!user) return
-    void loadWorkspaces()
-  }, [user])
-
-  async function loadWorkspaces() {
-    await api.listWorkspaces()
-  }
-
   function handleLogout() {
     logout()
     navigate('/login')
@@ -129,7 +121,7 @@ export function Layout() {
           <MenuItems className="absolute right-0 top-12 z-[100] w-56 overflow-hidden rounded-xl border border-black/[0.06] bg-[#fbfdfb] p-1 shadow-2xl shadow-stone-900/15 focus:outline-none">
             <div className="px-3 py-2">
               <p className="truncate text-sm font-semibold text-zinc-950">{user?.username}</p>
-              <p className="text-xs text-zinc-500">{user?.role}</p>
+              <p className="text-xs text-zinc-500">{roleLabel(user?.role)}</p>
             </div>
             <MenuItem>
               <button className="menu-row" type="button" onClick={openPreferences}>
@@ -196,7 +188,7 @@ export function Layout() {
       </header>
 
       <main className="relative z-0 min-h-0 overflow-hidden">
-        <Outlet context={{ refreshWorkspaces: loadWorkspaces, openPreferences, setWorkspaceCommands }} />
+        <Outlet context={{ openPreferences, setWorkspaceCommands }} />
       </main>
 
       {paletteOpen && <CommandPalette {...palette} onClose={() => setPaletteOpen(false)} items={[
@@ -273,7 +265,7 @@ function UserSettingsDialog({ settingsTab, onSelect, onClose }: {
           : t`Email saved. Send a verification email to confirm it.`,
       })
     } catch (err) {
-      setEmailMessage({ kind: 'err', text: String(err instanceof Error ? err.message : err) })
+      setEmailMessage({ kind: 'err', text: displayError(err) })
     } finally {
       setEmailSaving(false)
     }
@@ -286,7 +278,7 @@ function UserSettingsDialog({ settingsTab, onSelect, onClose }: {
       await api.sendEmailVerification()
       setEmailMessage({ kind: 'ok', text: t`Verification email sent. Check your inbox.` })
     } catch (err) {
-      setEmailMessage({ kind: 'err', text: String(err instanceof Error ? err.message : err) })
+      setEmailMessage({ kind: 'err', text: displayError(err) })
     } finally {
       setVerifySending(false)
     }
@@ -480,7 +472,7 @@ function formatDeviceUpdatedAt(value: string): string {
 
   if (Number.isNaN(date.getTime())) return t`Last seen recently`
 
-  return date.toLocaleDateString(undefined, {
+  return date.toLocaleDateString(document.documentElement.lang || undefined, {
     month: 'short',
     day: 'numeric',
     year: 'numeric',

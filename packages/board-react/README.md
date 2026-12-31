@@ -51,7 +51,7 @@ The wrapper fills its container — **give the parent element a height.**
 | `onCardOpen` | `(card: BoardViewCard) => void` | — | Intercept Card opens; replaces the built-in editable/read-only detail. |
 | `renderCardSupplement` | `(card: BoardViewCard) => ReactNode` | — | Add host-owned content after native Card fields in the built-in editable or read-only detail. It is not rendered for intercepted opens. |
 | `onConnectionChange` | `(s: 'live' \| 'polling' \| 'error') => void` | — | Observe transport state transitions. |
-| `locale` | `'en' \| 'zh' \| 'ja' \| 'ko'` | `'en'` | Board chrome language. The lingui instance is bundle-wide, so multiple boards on one page share the last-set locale. |
+| `locale` | `'en' \| 'zh' \| 'ja' \| 'ko'` | `'en'` | Board chrome language. Priority labels follow this locale. Stored priority IDs, lane names and card text stay unchanged. The lingui instance is bundle-wide, so multiple boards on one page share the last-set locale. |
 | `className`, `style` | | — | Extra class/style for the wrapper element. |
 
 ### Card discovery boundaries

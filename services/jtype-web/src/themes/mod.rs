@@ -7,6 +7,8 @@
 
 use crate::handlers::site::PageMeta;
 
+mod language;
+pub use language::SiteLanguage;
 mod presets;
 mod render;
 pub mod spec;
@@ -97,34 +99,7 @@ pub fn builtin_spec(id: &str) -> Option<ThemeSpec> {
     presets::builtin(id)
 }
 
-pub fn render_page(spec: &ThemeSpec, ctx: &RenderContext<'_>) -> String {
-    render::render_page(spec, ctx)
-}
-
-#[allow(clippy::too_many_arguments)]
-pub fn render_workspace_index(
-    spec: &ThemeSpec,
-    site_name: &str,
-    footer_html: &str,
-    username: &str,
-    workspace_slug: &str,
-    workspace_title: &str,
-    pages: &[PageMeta],
-) -> String {
-    render::render_workspace_index(
-        spec,
-        site_name,
-        footer_html,
-        username,
-        workspace_slug,
-        workspace_title,
-        pages,
-    )
-}
-
-pub fn render_user_index(spec: &ThemeSpec, username: &str, workspaces: &[WorkspaceMeta]) -> String {
-    render::render_user_index(spec, username, workspaces)
-}
+pub use render::{render_page, render_user_index, render_workspace_index};
 
 /// Info for all built-in themes, in display order.
 pub fn list_themes() -> Vec<ThemeInfo> {

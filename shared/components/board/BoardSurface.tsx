@@ -1,3 +1,5 @@
+import { displayError, priorityLabel } from "@shared/i18n/labels";
+import { useLingui } from "@lingui/react";
 import { Fragment, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
@@ -290,12 +292,14 @@ export function BoardSurface({
     return () => window.removeEventListener("keydown", onKey);
   }, [multiSel.size]);
 
+  const { i18n } = useLingui();
   const columns = useMemo(
     () =>
       groupKey === "custom"
         ? effectiveSwimlanes(effectiveConfig, cards, groupKey, t`Unassigned`)
-        : effectiveColumns(effectiveConfig, cards, groupKey, t`Unassigned`),
-    [effectiveConfig, cards, groupKey],
+        : effectiveColumns(effectiveConfig, cards, groupKey, t`Unassigned`).map(column =>
+            groupKey === "priority" && column.key !== "none" ? { ...column, name: priorityLabel(column.key) } : column),
+    [effectiveConfig, cards, groupKey, i18n.locale],
   );
   // Blocker counts resolve against ALL cards (a blocker may be filtered out of view).
   const blockerCardIds = useMemo(() => blockingCardIds(cards, config.doneColumn), [cards, config.doneColumn]);
@@ -443,7 +447,7 @@ export function BoardSurface({
       try {
         await actions.setConfig({ swimlanes: definitions, swimlaneMigration: marker });
       } catch (error) {
-        setConversionError(error instanceof Error ? error.message : String(error));
+        setConversionError(displayError(error));
         return;
       }
     }
@@ -548,7 +552,7 @@ export function BoardSurface({
         setConversionProgress(null);
         setConversionOpen(false);
       } catch (error) {
-        setConversionError(error instanceof Error ? error.message : String(error));
+        setConversionError(displayError(error));
         setConversionProgress(null);
         setConversionRequested(false);
       } finally {
@@ -743,7 +747,7 @@ export function BoardSurface({
       await updateManyCards(updates, (completed, total) => setBulkProgress({ completed, total }));
       setMultiSel(new Set());
     } catch (error) {
-      setBulkError(error instanceof Error ? error.message : String(error));
+      setBulkError(displayError(error));
     } finally {
       setBulkProgress(null);
     }
@@ -759,7 +763,7 @@ export function BoardSurface({
       const deleted = await actions.deleteCards(targets);
       if (deleted !== false) setMultiSel(new Set());
     } catch (error) {
-      setBulkError(error instanceof Error ? error.message : String(error));
+      setBulkError(displayError(error));
     } finally {
       setBulkProgress(null);
     }
@@ -1395,7 +1399,7 @@ export function BoardSurface({
                                   </span>
                                 )}
                                 {card.priority && card.priority !== "none" && (
-                                  <span className={`rounded px-1.5 py-0.5 text-[11px] font-medium ${PRIORITY_STYLE[card.priority] ?? "bg-stone-100 text-stone-500"}`}>{card.priority}</span>
+                                  <span className={`rounded px-1.5 py-0.5 text-[11px] font-medium ${PRIORITY_STYLE[card.priority] ?? "bg-stone-100 text-stone-500"}`}>{priorityLabel(card.priority)}</span>
                                 )}
                                 {(card.taskTotal ?? 0) > 0 && (
                                   <span className={`inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[11px] font-medium ${card.taskDone === card.taskTotal ? "bg-emerald-50 text-emerald-600" : "bg-stone-100 text-stone-500"}`}>
@@ -1566,7 +1570,7 @@ export function BoardSurface({
           </select>
           <select disabled={!!bulkProgress} className={ctrlCls} value="" aria-label={t`Set priority`} onChange={(e) => { if (e.target.value) void applyBulk({ priority: e.target.value }); e.target.value = ""; }}>
             <option value="" disabled>{t`Priority…`}</option>
-            {PRIORITY_ORDER.map((p) => <option key={p} value={p}>{p}</option>)}
+            {PRIORITY_ORDER.map((p) => <option key={p} value={p}>{priorityLabel(p)}</option>)}
           </select>
           <select disabled={!!bulkProgress} className={ctrlCls} value="" aria-label={t`Set assignee`} onChange={(e) => { if (e.target.value !== "") void applyBulk({ assignee: e.target.value === "__none__" ? null : e.target.value }); e.target.value = ""; }}>
             <option value="" disabled>{t`Assignee…`}</option>

@@ -14,10 +14,44 @@ msgstr ""
 "Plural-Forms: \n"
 "X-Generator: @lingui/cli\n"
 
+#: src/hooks/useCommands.ts
+msgid ""
+"\n"
+"- [ ] Task\n"
+""
+msgstr ""
+"\n"
+"- [ ] 任务\n"
+""
+
+#. placeholder {0}: result.orphans
+#: src/hooks/useCommands.ts
+msgid " · {0} non-syncable server entries ignored (delete on web)"
+msgstr " · 已跳过 {0} 条无法同步的服务端记录，请在网页端删除"
+
 #. placeholder {0}: String(error)
 #: src/hooks/useFileSystem.ts
 msgid " (cloud unbind failed: {0})"
 msgstr "（云端解绑失败：{0}）"
+
+#. placeholder {0}: validation.warnings.length
+#: src/hooks/useFileSystem.ts
+msgid " {0} warning(s)."
+msgstr " 有 {0} 条警告。"
+
+#: src/hooks/useCloudSync.ts
+msgid " {deleteCount} moved to cloud trash."
+msgstr " 已将 {deleteCount} 项移至云端回收站。"
+
+#. placeholder {0}: String(error)
+#: src/hooks/useCloudSync.ts
+msgid " Local binding persistence failed: {0}"
+msgstr " 本地绑定保存失败，{0}"
+
+#. placeholder {0}: String(error)
+#: src/hooks/useCloudSync.ts
+msgid " Local sync settings persistence failed: {0}"
+msgstr " 本地同步设置保存失败，{0}"
 
 #. placeholder {0}: documents.length
 #: src/components/layout/VaultHome.tsx
@@ -48,7 +82,7 @@ msgstr "{0} 副本"
 
 #. placeholder {0}: ws.documentCount ?? 0
 #. placeholder {1}: formatBytes(ws.storageBudgetBytes)
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "{0} documents - {1} budget"
 msgstr "{0} 个文档 - {1} 预算"
 
@@ -59,6 +93,22 @@ msgstr "{docCount} 个文档"
 #: src/components/editor/ResourceViewer.tsx
 msgid "{label} files can not be previewed in JType yet."
 msgstr "{label} 文件暂时无法在 JType 中预览。"
+
+#: src/hooks/useCloudEvents.ts
+msgid "{relativePath} was deleted remotely."
+msgstr "云端已删除 {relativePath}。"
+
+#: src/hooks/useCloudEvents.ts
+msgid "{relativePath} was moved to trash remotely."
+msgstr "云端已将 {relativePath} 移至回收站。"
+
+#: src/hooks/useCloudEvents.ts
+msgid "{relativePath} was restored remotely. Syncing..."
+msgstr "云端已恢复 {relativePath}，正在同步…"
+
+#: src/hooks/useCloudEvents.ts
+msgid "{relativePath} was trashed remotely. Syncing..."
+msgstr "云端已将 {relativePath} 移至回收站，正在同步…"
 
 #: src/components/modals/MoveFolderDialog.tsx
 msgid "/ (root)"
@@ -80,6 +130,10 @@ msgstr "📄 {0} 个文档{1}"
 msgid "A browser opened to the authorization page. Enter the code below to "
 "finish signing in."
 msgstr "授权页面已在浏览器中打开。输入下方代码以完成登录。"
+
+#: src/hooks/useCloudSync.ts
+msgid "A different cloud document now uses this path: "
+msgstr "其他云端文档已占用此路径 "
 
 #: src/components/modals/NewResourceDialog.tsx
 msgid "A hand-drawn style whiteboard canvas"
@@ -114,19 +168,9 @@ msgid "A vault is a local folder for notes, sync, and publishing. A single file 
 "opens JType as a focused Markdown editor."
 msgstr "库是用于笔记、同步和发布的本地文件夹。单个文件会以专注的 Markdown 编辑器模式打开 JType。"
 
-#: src/components/modals/AccountDialog.tsx
-#~ msgid "Account"
-#~ msgstr "账户"
-
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Account service URL"
 msgstr "账户服务 URL"
-
-#~ msgid "Add column"
-#~ msgstr "添加列"
-
-#~ msgid "Add details..."
-#~ msgstr "添加详情…"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Add table column right"
@@ -141,21 +185,26 @@ msgid "Add to favorites"
 msgstr "添加到收藏"
 
 #: src/components/editor/EditorShell.tsx
+#: src/hooks/useCommands.ts
 msgid "Added to favorites."
 msgstr "已添加到收藏。"
 
-#: src/components/editor/EditorShell.tsx
-#~ msgid "Advanced"
-#~ msgstr "高级"
+#. placeholder {0}: result.documents
+#. placeholder {1}: result.chunks
+#. placeholder {2}: result.links
+#: src/hooks/useFileSystem.ts
+msgid "AI index: {0} docs, {1} chunks, {2} links."
+msgstr "AI 索引包含 {0} 篇文档、{1} 个分块、{2} 个链接。"
 
 #: src/components/editor/FindBar.tsx
 msgid "All"
 msgstr "全部"
 
-#~ msgid "Assignee"
-#~ msgstr "负责人"
+#: src/hooks/useCloudSync.ts
+msgid "Authorization failed: {reason}"
+msgstr "授权失败，{reason}"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Available in the desktop app."
 msgstr "仅在桌面应用中可用。"
 
@@ -172,15 +221,13 @@ msgid "Back up this local vault to a cloud workspace, keep devices in sync, and 
 "open the same notes from the web."
 msgstr "将此本地库备份到云工作区，保持设备同步，并可在网页端访问相同的笔记。"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Bind the current local vault to one cloud workspace."
 msgstr "将当前本地库绑定到一个云工作区。"
 
-#~ msgid "Blank card"
-#~ msgstr "空白卡片"
-
-#~ msgid "Board"
-#~ msgstr "看板"
+#: src/hooks/useCommands.ts
+msgid "Bind this vault to a cloud workspace before syncing"
+msgstr "请先将此库绑定到云工作区再同步"
 
 #: src/components/editor/SlashMenu.tsx
 msgid "Board embed"
@@ -190,9 +237,17 @@ msgstr "看板嵌入"
 msgid "Board name"
 msgstr "看板名称"
 
+#: src/components/editor/EditorShell.tsx
+msgid "Board not found: {ref}"
+msgstr "找不到看板 {ref}"
+
 #: src/components/BoardView.tsx
 msgid "Board statuses changed while the confirmation was open. Try again."
 msgstr "确认窗口打开期间看板状态已发生变化，请重试。"
+
+#: src/components/BoardView.tsx
+msgid "Board view is available in the desktop app."
+msgstr "请在桌面应用中查看看板。"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Bold"
@@ -202,25 +257,41 @@ msgstr "粗体"
 msgid "Bold - Ctrl+B"
 msgstr "粗体 - Ctrl+B"
 
+#: src/hooks/useCommands.ts
+msgid "bold text"
+msgstr "粗体文字"
+
 #: src/components/modals/DiskConflictDialog.tsx
 msgid "Both versions are intact. Save your edits to a new file to reload the "
 "disk version, or close to keep editing."
-msgstr ""
+msgstr "两个版本均保留。将修改另存为新文件后可重新加载磁盘版本，或关闭此窗口继续编辑。"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Bound"
 msgstr "已绑定"
 
+#: src/hooks/useCloudSync.ts
+msgid "Bound \"{workspaceName}\" to current vault."
+msgstr "已将「{workspaceName}」绑定到当前库。"
+
 #. placeholder {0}: activeVaultBinding.workspaceName
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Bound to {0}. Sync will push and pull this vault."
 msgstr "已绑定到 {0}。同步将推送和拉取此库。"
+
+#: src/components/layout/Breadcrumb.tsx
+msgid "Breadcrumb"
+msgstr "导航路径"
 
 #: src/components/modals/NewResourceDialog.tsx
 msgid "Bring in an image or PDF from your computer"
 msgstr "从电脑导入图片或 PDF"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/hooks/useCloudSync.ts
+msgid "Browser authorization canceled."
+msgstr "已取消浏览器授权。"
+
+#: src/components/SettingsTools.tsx
 msgid "Browser authorization is open. Sync will continue after sign-in "
 "completes."
 msgstr "浏览器授权页面已打开。登录完成后同步将继续。"
@@ -230,13 +301,26 @@ msgid "Browser authorization is open. This sync will continue after sign-in "
 "completes."
 msgstr "浏览器授权页面已打开。登录完成后同步将继续。"
 
+#. placeholder {0}: start.userCode
+#: src/hooks/useCloudSync.ts
+msgid "Browser authorization opened. Use code {0}."
+msgstr "已打开浏览器授权页面，请输入代码 {0}。"
+
 #: src/components/modals/DeviceAuthWaiting.tsx
 msgid "Browser opened"
 msgstr "浏览器已打开"
 
+#: src/app/App.tsx
+msgid "Browser preview mode. Run `npm run tauri dev` for desktop file access."
+msgstr "浏览器预览模式。运行 `npm run tauri dev` 可访问本地文件。"
+
 #: src/components/editor/SlashMenu.tsx
 msgid "Bullet list"
 msgstr "无序列表"
+
+#: src/hooks/useFileSystem.ts
+msgid "Can not import {fileName}: unsupported file type."
+msgstr "无法导入 {fileName}，不支持此文件类型。"
 
 #: src/components/modals/CreateFolderDialog.tsx
 #: src/components/modals/DeleteFolderDialog.tsx
@@ -254,14 +338,13 @@ msgstr "无法将文件夹移动到自身内。"
 msgid "Card"
 msgstr "卡片"
 
-#~ msgid "Card title — Enter to add, Esc to cancel"
-#~ msgstr ""
+#: src/components/BoardView.tsx
+msgid "card not found"
+msgstr "找不到卡片"
 
-#~ msgid "Card title (Enter to add, Esc to cancel)"
-#~ msgstr "卡片标题（回车添加，Esc 取消）"
-
-#~ msgid "cards"
-#~ msgstr "张卡片"
+#: src/components/BoardView.tsx
+msgid "card not synced to cloud yet"
+msgstr "卡片尚未同步到云端"
 
 #: src/components/sidebar/Sidebar.tsx
 msgid "Choose a local folder"
@@ -275,9 +358,6 @@ msgstr "选择一篇笔记或新建。此库位于 <0>{0}</0>。"
 #: src/components/modals/NewResourceDialog.tsx
 msgid "Choose what you want to create."
 msgstr "选择要创建的内容。"
-
-#~ msgid "Clear filter"
-#~ msgstr "清除筛选"
 
 #: src/components/modals/DeviceAuthWaiting.tsx
 msgid "Click code to copy"
@@ -311,7 +391,21 @@ msgstr "关闭库"
 msgid "Cloud document not found."
 msgstr "未找到云端文档。"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/BoardView.tsx
+msgid "cloud not connected"
+msgstr "未连接云端"
+
+#. placeholder {0}: String(error)
+#: src/hooks/useCloudSync.ts
+msgid "Cloud profile unavailable: {0}"
+msgstr "无法获取云端账户信息，{0}"
+
+#: src/components/SettingsTools.tsx
+#: src/hooks/useFileSystem.ts
+msgid "Cloud request failed"
+msgstr "云端请求未成功"
+
+#: src/components/SettingsTools.tsx
 msgid "Cloud sync"
 msgstr "云同步"
 
@@ -319,16 +413,43 @@ msgstr "云同步"
 msgid "Cloud sync reminder snoozed."
 msgstr "云同步提醒已推迟。"
 
+#. placeholder {0}: result.inSync
+#. placeholder {1}: result.repaired
+#. placeholder {2}: result.localEdits
+#: src/hooks/useCommands.ts
+msgid "Cloud sync verified — {0} in sync, {1} repaired, {2} local changes kept."
+msgstr "云同步检查完成，{0} 项一致，已修复 {1} 项，保留 {2} 项本地修改。"
+
+#. placeholder {0}: String(error)
+#: src/app/App.tsx
+msgid "Cloud update failed: {0}"
+msgstr "云端更新失败，{0}"
+
 #: src/components/layout/Header.tsx
 msgid "Cloud workspace"
 msgstr "云工作区"
+
+#: src/app/App.tsx
+msgid "Cloud workspace connection is offline"
+msgstr "云工作区连接已断开"
+
+#. placeholder {0}: push.status
+#: src/hooks/useCloudSync.ts
+msgid "Cloud workspace sync failed ({0})."
+msgstr "云工作区同步失败（{0}）。"
+
+#: src/app/App.tsx
+#: src/hooks/useCloudSync.ts
+msgid "Cloud workspace was deleted. Local files were kept and this vault is now "
+"local-only."
+msgstr "云工作区已删除。已保留本地文件，此库已切换为仅本地模式。"
 
 #. placeholder {0}: currentBinding?.workspaceName ?? ""
 #: src/components/layout/Header.tsx
 msgid "Cloud workspace: {0}"
 msgstr "云工作区：{0}"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Cloud workspaces"
 msgstr "云工作区"
 
@@ -344,62 +465,47 @@ msgstr "代码 10 分钟后过期。请重新生成以继续。"
 msgid "Collapse all"
 msgstr "全部折叠"
 
-#~ msgid "Collapse column"
-#~ msgstr "折叠列"
-
-#~ msgid "Color"
-#~ msgstr "颜色"
-
-#~ msgid "Color columns"
-#~ msgstr "彩色列"
-
-#~ msgid "comma, separated"
-#~ msgstr "用逗号分隔"
-
 #: src/components/DesktopSettings.tsx
 msgid "Command line"
 msgstr "命令行"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Command line (jtype)"
 msgstr "命令行 (jtype)"
 
-#: src/components/modals/CommandPalette.tsx
-#~ msgid "Command palette"
-#~ msgstr "命令面板"
+#: src/components/SettingsTools.tsx
+msgid "Command line setup failed"
+msgstr "命令行工具设置失败"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Connect desktop sync through the browser and choose the service "
 "endpoint."
 msgstr "通过浏览器连接桌面同步并选择服务端点。"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Connect in browser"
 msgstr "在浏览器中连接"
-
-#: src/components/modals/AccountDialog.tsx
-#~ msgid "Connect in the browser. Desktop never asks for your password."
-#~ msgstr "在浏览器中连接。桌面端不会要求输入密码。"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Connect this vault to a cloud workspace before publishing."
 msgstr "发布前请先将此库连接到云工作区。"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Connect to load workspaces."
 msgstr "连接以加载工作区。"
 
-#. placeholder {0}: state.syncUsername || t`your account`
-#: src/components/modals/AccountDialog.tsx
-#~ msgid "Connected as {0}. Sync vaults with cloud workspaces."
-#~ msgstr "已以 {0} 身份连接。将库与云工作区同步。"
+#: src/app/App.tsx
+msgid "Connected"
+msgstr "已连接"
+
+#. placeholder {0}: auth.username
+#: src/hooks/useCloudSync.ts
+msgid "Connected as {0}."
+msgstr "已以 {0} 身份连接。"
 
 #: src/components/modals/DeviceAuthWaiting.tsx
 msgid "Copied"
 msgstr "已复制"
-
-#~ msgid "Copy link"
-#~ msgstr "复制链接"
 
 #: src/components/sidebar/Sidebar.tsx
 msgid "Copy path"
@@ -408,6 +514,11 @@ msgstr "复制路径"
 #: src/components/editor/ResourceViewer.tsx
 msgid "Could not open this file."
 msgstr "无法打开此文件。"
+
+#. placeholder {0}: String(error)
+#: src/hooks/useFileSystem.ts
+msgid "Could not open: {0}"
+msgstr "打开失败，{0}"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Could not prepare PDF export."
@@ -421,14 +532,14 @@ msgstr "无法准备 PDF 页面。"
 msgid "Could not save"
 msgstr "未能保存"
 
+#: src/hooks/useCommands.ts
+msgid "Could not verify cloud sync."
+msgstr "无法验证云同步。"
+
 #: src/components/modals/CreateFolderDialog.tsx
 #: src/components/modals/NewResourceDialog.tsx
 msgid "Create"
 msgstr "创建"
-
-#: src/components/modals/QuickSwitcher.tsx
-msgid "Create \"{query}.md\""
-msgstr "新建 \"{query}.md\""
 
 #: src/components/layout/WelcomeScreen.tsx
 msgid "Create a vault or edit one Markdown file."
@@ -442,18 +553,38 @@ msgstr "创建第一篇 Markdown 笔记，或将文件拖入此库。"
 msgid "Create your first Markdown note."
 msgstr "创建第一篇 Markdown 笔记。"
 
+#: src/hooks/useFileSystem.ts
+msgid "Created board {trimmed}."
+msgstr "已创建看板 {trimmed}。"
+
 #. placeholder {0}: name.trim()
 #: src/components/sidebar/Sidebar.tsx
 msgid "Created folder {0}."
 msgstr "已创建文件夹 {0}。"
 
+#: src/hooks/useFileSystem.ts
+msgid "Created folder {folderRelativePath}."
+msgstr "已创建文件夹 {folderRelativePath}。"
+
 #: src/components/modals/NewResourceDialog.tsx
 msgid "Creates in"
 msgstr "创建于"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/hooks/useCloudSync.ts
+msgid "Creating cloud workspace..."
+msgstr "正在创建云工作区…"
+
+#: src/components/SettingsTools.tsx
 msgid "Current vault"
 msgstr "当前库"
+
+#: src/hooks/useFileSystem.ts
+msgid "Default vault created."
+msgstr "已创建默认库。"
+
+#: src/hooks/useFileSystem.ts
+msgid "Default vault opened."
+msgstr "已打开默认库。"
 
 #: src/components/layout/WelcomeScreen.tsx
 msgid "Default vault path: <0>{defaultVaultPath}</0>"
@@ -468,19 +599,10 @@ msgstr "删除"
 msgid "Delete {0} cards? They move to the trash."
 msgstr "删除 {0} 张卡片？它们会移入回收站。"
 
-#~ msgid "Delete card"
-#~ msgstr "删除卡片"
-
 #. placeholder {0}: card.title
 #: src/components/BoardView.tsx
 msgid "Delete card \"{0}\"? It moves to the trash."
 msgstr "删除卡片“{0}”？它将被移至回收站。"
-
-#~ msgid "Delete column \"{0}\"?"
-#~ msgstr "删除列“{0}”？"
-
-#~ msgid "Delete column \"{0}\"? Its {1} card(s) move to \"{2}\"."
-#~ msgstr "删除列“{0}”？其中 {1} 张卡片将移动到“{2}”。"
 
 #: src/components/BoardView.tsx
 msgid "Delete column \"{colName}\"?"
@@ -493,12 +615,17 @@ msgid "Delete column \"{colName}\"? Its {0} card(s) move to \"{1}\"."
 msgstr "删除列 \"{colName}\"？其中的 {0} 张卡片将移动到 \"{1}\"。"
 
 #: src/components/sidebar/Sidebar.tsx
+#: src/hooks/useFileSystem.ts
 msgid "Delete folder"
 msgstr "删除文件夹"
 
 #: src/components/modals/DeleteFolderDialog.tsx
 msgid "Delete Folder"
 msgstr "删除文件夹"
+
+#: src/hooks/useFileSystem.ts
+msgid "Delete folder \"{folderRelativePath}\" and move all documents to trash?"
+msgstr "要删除文件夹「{folderRelativePath}」并将所有文档移至回收站吗？"
 
 #: src/components/modals/DeleteFolderDialog.tsx
 msgid "Delete folder and contents (move to trash)"
@@ -512,6 +639,11 @@ msgstr "仅删除文件夹（保留文档到上级目录）"
 msgid "Deleted"
 msgstr "已删除"
 
+#. placeholder {0}: impacted.length
+#: src/hooks/useFileSystem.ts
+msgid "Deleted folder {folderRelativePath}. {0} document(s) moved to trash."
+msgstr "已删除文件夹 {folderRelativePath}，{0} 篇文档已移至回收站。"
+
 #: src/components/modals/MoveFolderDialog.tsx
 msgid "Destination: <0>{destPath}</0>"
 msgstr "目标位置：<0>{destPath}</0>"
@@ -519,6 +651,11 @@ msgstr "目标位置：<0>{destPath}</0>"
 #: src/components/modals/NewResourceDialog.tsx
 msgid "Diagram name"
 msgstr "图表名称"
+
+#: src/hooks/useCloudSync.ts
+msgid "Different local and cloud files share this name. Rename the local file "
+"before syncing."
+msgstr "本地和云端存在同名但内容不同的文件。请先重命名本地文件再同步。"
 
 #: src/components/layout/Header.tsx
 #: src/hooks/useFileSystem.ts
@@ -537,12 +674,12 @@ msgstr "放弃这个未命名文档？"
 msgid "Discard unsaved changes and return to home?"
 msgstr "放弃未保存的更改并返回主页？"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Disconnect"
 msgstr "断开连接"
 
-#. placeholder {0}: currentVaultBinding.workspaceName
-#: src/components/modals/AccountDialog.tsx
+#. placeholder {0}: activeVaultBinding.workspaceName
+#: src/components/SettingsTools.tsx
 msgid "Disconnect \"{0}\" from this vault?\n"
 "\n"
 "Local files will stay on disk. Cloud data and workspace membership are not "
@@ -551,13 +688,21 @@ msgstr "将\"{0}\"从此库断开连接？\n"
 "\n"
 "本地文件将保留在磁盘上。云端数据和工作区成员资格不会改变。"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Disconnect cloud sync"
 msgstr "断开云同步"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Disconnect workspace"
 msgstr "断开工作区"
+
+#: src/hooks/useCloudSync.ts
+msgid "Disconnected cloud sync. Local files were kept."
+msgstr "已断开云同步，本地文件已保留。"
+
+#: src/hooks/useCloudSync.ts
+msgid "Disconnected from cloud account."
+msgstr "已断开云端账户连接。"
 
 #: src/components/layout/UpdateBanner.tsx
 msgid "Dismiss"
@@ -591,23 +736,26 @@ msgstr "文档已取消发布。"
 msgid "Documents"
 msgstr "文档"
 
+#: src/hooks/useFileSystem.ts
+msgid "Doing"
+msgstr "进行中"
+
 #: src/components/modals/DeviceAuthWaiting.tsx
+#: src/hooks/useFileSystem.ts
 msgid "Done"
 msgstr "完成"
-
-#~ msgid "Done column"
-#~ msgstr "完成列"
 
 #: src/components/layout/UpdateBanner.tsx
 msgid "Downloading update…"
 msgstr "正在下载更新…"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Downloads"
 msgstr "下载"
 
-#~ msgid "Drag to resize"
-#~ msgstr "拖动调整宽度"
+#: src/hooks/useFileSystem.ts
+msgid "Draft changed during save. Check the new file."
+msgstr "保存时草稿已更改，请检查新文件。"
 
 #: src/components/modals/NewResourceDialog.tsx
 msgid "Drawing name"
@@ -617,29 +765,25 @@ msgstr "绘图名称"
 msgid "Drop a folder here to open it as a vault."
 msgstr "将文件夹拖到此处以作为库打开。"
 
-#~ msgid "Due"
-#~ msgstr "截止日期"
-
-#~ msgid "Duplicate"
-#~ msgstr "复制卡片"
-
 #: src/components/editor/CardPropertyStrip.tsx
 msgid "Edit properties in the board"
 msgstr "在看板中编辑属性"
 
-#: src/components/editor/EditorShell.tsx
-#~ msgid "Edits are written back to YAML frontmatter."
-#~ msgstr "编辑内容将写回 YAML frontmatter。"
-
 #: src/components/sidebar/Sidebar.tsx
+#: src/hooks/useFileSystem.ts
 msgid "Empty trash"
 msgstr "清空回收站"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/hooks/useFileSystem.ts
+msgid "Empty trash permanently?"
+msgstr "要永久清空回收站吗？"
+
+#: src/components/SettingsTools.tsx
 msgid "Enable cloud sync"
 msgstr "启用云同步"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
+#: src/hooks/useCommands.ts
 msgid "Enable cloud sync for this vault first"
 msgstr "请先为此库启用云同步"
 
@@ -655,9 +799,6 @@ msgstr "Excalidraw 绘图"
 msgid "Expand all"
 msgstr "全部展开"
 
-#~ msgid "Expand column"
-#~ msgstr "展开列"
-
 #: src/components/modals/DeviceAuthWaiting.tsx
 msgid "Expired"
 msgstr "已过期"
@@ -666,9 +807,29 @@ msgstr "已过期"
 msgid "Export"
 msgstr "导出"
 
+#. placeholder {0}: validation.errors[0]
+#: src/hooks/useFileSystem.ts
+msgid "Export blocked: {0}"
+msgstr "导出已中止，{0}"
+
+#. placeholder {0}: result.pages.length
+#. placeholder {1}: result.outputDir
+#: src/hooks/useFileSystem.ts
+msgid "Exported {0} page(s) to {1}."
+msgstr "已将 {0} 个页面导出至 {1}。"
+
+#: src/hooks/useFileSystem.ts
+msgid "Exported Markdown to {selected}."
+msgstr "Markdown 已导出至 {selected}。"
+
 #: src/components/editor/EditorShell.tsx
 msgid "Exported PDF to {outputPath}."
 msgstr "PDF 已导出到 {outputPath}。"
+
+#. placeholder {0}: result.outputDir
+#: src/hooks/useFileSystem.ts
+msgid "Exported to {0}. Could not auto-open preview."
+msgstr "已导出至 {0}，无法自动打开预览。"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Exporting PDF..."
@@ -687,10 +848,14 @@ msgstr "收藏"
 msgid "File changed on disk"
 msgstr "磁盘上的文件已更改"
 
-#~ msgid "Filter"
-#~ msgstr "筛选"
+#: src/hooks/useFileSystem.ts
+msgid "Files"
+msgstr "文件"
 
-#: src/components/DesktopSettings.tsx
+#: src/components/modals/NewResourceDialog.tsx
+msgid "Filter existing notes without changing them"
+msgstr "按条件筛选已有笔记，保留原文件"
+
 #: src/components/editor/FindBar.tsx
 msgid "Find"
 msgstr "查找"
@@ -698,10 +863,6 @@ msgstr "查找"
 #: src/components/editor/FindBar.tsx
 msgid "Find in document"
 msgstr "在文档中查找"
-
-#: src/components/editor/EditorShell.tsx
-msgid "Focus mode"
-msgstr "专注模式"
 
 #: src/components/modals/DeleteFolderDialog.tsx
 msgid "Folder <0>\"{folderName}\"</0>"
@@ -716,18 +877,9 @@ msgid "Format table"
 msgstr "格式化表格"
 
 #: src/components/DesktopSettings.tsx
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "General"
 msgstr "通用"
-
-#~ msgid "Group: Assignee"
-#~ msgstr "分组：负责人"
-
-#~ msgid "Group: Priority"
-#~ msgstr "分组：优先级"
-
-#~ msgid "Group: Status"
-#~ msgstr "分组：状态"
 
 #: src/components/editor/SlashMenu.tsx
 msgid "Heading 1"
@@ -749,9 +901,6 @@ msgstr "隐藏"
 msgid "Hide replace"
 msgstr "隐藏替换"
 
-#~ msgid "Icon"
-#~ msgstr "图标"
-
 #: src/components/editor/EditorShell.tsx
 msgid "Image saved to {relAssetPath}."
 msgstr "图片已保存到 {relAssetPath}。"
@@ -760,9 +909,27 @@ msgstr "图片已保存到 {relAssetPath}。"
 msgid "Import file"
 msgstr "导入文件"
 
+#. placeholder {0}: imported.length
+#: src/hooks/useFileSystem.ts
+msgid "Imported {0} items."
+msgstr "已导入 {0} 项。"
+
+#. placeholder {0}: imported[0]
+#: src/hooks/useFileSystem.ts
+msgid "Imported {0}."
+msgstr "已导入 {0}。"
+
+#: src/hooks/useFileSystem.ts
+msgid "Imported {relativePath}."
+msgstr "已导入 {relativePath}。"
+
 #: src/components/modals/CreateFolderDialog.tsx
 msgid "in {parentPath}/"
 msgstr "位于 {parentPath}/"
+
+#: src/hooks/useCloudSync.ts
+msgid "Incomplete cloud rename. Sync again."
+msgstr "云端重命名未完成，请重新同步。"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Inline code"
@@ -796,26 +963,34 @@ msgstr "插入或编辑表格 - Ctrl+Shift+T"
 msgid "Insert or format table"
 msgstr "插入或格式化表格"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Install jtype CLI"
 msgstr "安装 jtype 命令行工具"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Install jtype to your PATH"
 msgstr "将 jtype 安装到 PATH"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Install the jtype CLI to manage notes and kanban from your terminal and "
 "connect AI agents over MCP."
 msgstr "安装 jtype 命令行工具，即可在终端管理笔记和看板，并通过 MCP 连接 AI 智能体。"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Installed"
 msgstr "已安装"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Italic - Ctrl+I"
 msgstr "斜体 - Ctrl+I"
+
+#: src/hooks/useCommands.ts
+msgid "italic text"
+msgstr "斜体文字"
+
+#: src/hooks/useFileSystem.ts
+msgid "Item permanently deleted."
+msgstr "已永久删除此项。"
 
 #: src/components/modals/NewResourceDialog.tsx
 msgid "Kanban board"
@@ -843,6 +1018,10 @@ msgstr "第 {0} 行"
 msgid "Link - Ctrl+K"
 msgstr "链接 - Ctrl+K"
 
+#: src/hooks/useCommands.ts
+msgid "link text"
+msgstr "链接文字"
+
 #: src/hooks/useFileSystem.ts
 msgid "Links: {count} · Files: {files}"
 msgstr "{files} 个文件中的 {count} 条链接"
@@ -851,14 +1030,19 @@ msgstr "{files} 个文件中的 {count} 条链接"
 msgid "Loading preview"
 msgstr "正在加载预览"
 
-#~ msgid "Loading…"
-#~ msgstr "加载中…"
-
 #: src/components/editor/ResourceViewer.tsx
 msgid "Local"
 msgstr "本地"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/hooks/useCloudSync.ts
+msgid "Local changes conflict with a cloud rename: "
+msgstr "本地修改与云端重命名冲突，涉及路径 "
+
+#: src/hooks/useCloudSync.ts
+msgid "Local file occupies the renamed path: "
+msgstr "重命名后的路径已被本地文件占用 "
+
+#: src/components/SettingsTools.tsx
 msgid "Local mode"
 msgstr "本地模式"
 
@@ -870,9 +1054,17 @@ msgstr "仅本地"
 msgid "Local vault mode"
 msgstr "本地库模式"
 
+#: src/app/App.tsx
+msgid "Local-first mode. Files remain on disk."
+msgstr "本地优先，文件保存在磁盘上。"
+
 #: src/components/layout/Header.tsx
 msgid "Log out"
 msgstr "退出登录"
+
+#: src/hooks/useCloudSync.ts
+msgid "Login or register before syncing."
+msgstr "请先登录或注册再同步。"
 
 #: src/components/editor/EditorShell.tsx
 #: src/components/layout/VaultHome.tsx
@@ -911,6 +1103,10 @@ msgid "Move"
 msgstr "移动"
 
 #: src/hooks/useFileSystem.ts
+msgid "Move {relativePath} to trash?"
+msgstr "要将 {relativePath} 移至回收站吗？"
+
+#: src/hooks/useFileSystem.ts
 msgid "Move or rename path"
 msgstr "移动或重命名路径"
 
@@ -920,6 +1116,7 @@ msgstr "移动到文件夹"
 
 #: src/components/editor/EditorShell.tsx
 #: src/components/sidebar/Sidebar.tsx
+#: src/hooks/useFileSystem.ts
 msgid "Move to trash"
 msgstr "移入回收站"
 
@@ -927,15 +1124,21 @@ msgstr "移入回收站"
 msgid "Move to..."
 msgstr "移动到…"
 
+#: src/hooks/useFileSystem.ts
+msgid "Moved folder to {toRelativePath}."
+msgstr "文件夹已移至 {toRelativePath}。"
+
+#: src/hooks/useFileSystem.ts
+msgid "Moved to trash."
+msgstr "已移至回收站。"
+
 #: src/components/modals/NewResourceDialog.tsx
 msgid "New board"
 msgstr "新建看板"
 
-#~ msgid "New card"
-#~ msgstr "新建卡片"
-
-#~ msgid "New column name"
-#~ msgstr "新列名称"
+#: src/hooks/useCommands.ts
+msgid "New column"
+msgstr "新列"
 
 #: src/components/modals/NewResourceDialog.tsx
 #: src/components/sidebar/Sidebar.tsx
@@ -946,10 +1149,6 @@ msgstr "新建文档"
 #: src/components/sidebar/Sidebar.tsx
 msgid "New Document"
 msgstr "新建文档"
-
-#: src/components/sidebar/Sidebar.tsx
-#~ msgid "New document name (e.g. note.md):"
-#~ msgstr "新文档名称（如 note.md）："
 
 #: src/components/modals/NewResourceDialog.tsx
 msgid "New Excalidraw drawing"
@@ -979,19 +1178,13 @@ msgstr "新建资源"
 msgid "Next match"
 msgstr "下一个匹配"
 
-#~ msgid "No cards"
-#~ msgstr "暂无卡片"
+#: src/hooks/useCloudSync.ts
+msgid "No cloud workspace bound. Open Account to connect a workspace first."
+msgstr "尚未绑定云工作区。请先前往账户设置连接工作区。"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "No cloud workspaces yet. Sync this vault to create one."
 msgstr "暂无云工作区。同步此库以创建一个。"
-
-#~ msgid "No color"
-#~ msgstr "无颜色"
-
-#: src/components/modals/CommandPalette.tsx
-#~ msgid "No commands found."
-#~ msgstr "未找到命令。"
 
 #: src/components/sidebar/Sidebar.tsx
 msgid "No deleted notes."
@@ -1001,6 +1194,14 @@ msgstr "没有已删除的笔记。"
 msgid "No documents yet."
 msgstr "暂无文档。"
 
+#: src/hooks/useCommands.ts
+msgid "No entry selected"
+msgstr "未选中文件"
+
+#: src/hooks/useCommands.ts
+msgid "No file open"
+msgstr "未打开文件"
+
 #: src/components/editor/EditorShell.tsx
 msgid "No file selected"
 msgstr "未选择文件"
@@ -1008,9 +1209,6 @@ msgstr "未选择文件"
 #: src/components/editor/EditorShell.tsx
 msgid "No headings found."
 msgstr "未找到标题。"
-
-#~ msgid "No icon"
-#~ msgstr "无图标"
 
 #: src/components/sidebar/Sidebar.tsx
 msgid "No matches."
@@ -1037,6 +1235,7 @@ msgid "No results"
 msgstr "无结果"
 
 #: src/components/editor/EditorShell.tsx
+#: src/hooks/useCommands.ts
 msgid "No unsaved changes"
 msgstr "无未保存的更改"
 
@@ -1044,24 +1243,22 @@ msgstr "无未保存的更改"
 msgid "No vault"
 msgstr "无库"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Not bound to a cloud workspace yet. Binding starts bidirectional sync "
 "for this vault."
 msgstr "尚未绑定到云工作区。绑定后将开始此库的双向同步。"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Not installed"
 msgstr "未安装"
-
-#~ msgid "Note name..."
-#~ msgstr "笔记名称…"
-
-#~ msgid "Notes"
-#~ msgstr "备注"
 
 #: src/components/editor/SlashMenu.tsx
 msgid "Numbered list"
 msgstr "有序列表"
+
+#: src/app/App.tsx
+msgid "Offline"
+msgstr "离线"
 
 #: src/components/modals/DiskConflictDialog.tsx
 msgid "On disk"
@@ -1071,10 +1268,13 @@ msgstr "磁盘版本"
 msgid "Only web, email, and phone links can be opened from preview."
 msgstr "预览中只能打开网页、邮件和电话链接。"
 
-#: src/components/modals/QuickSwitcher.tsx
 #: src/components/sidebar/Sidebar.tsx
 msgid "Open"
 msgstr "打开"
+
+#: src/hooks/useCommands.ts
+msgid "Open a Markdown file"
+msgstr "请打开 Markdown 文件"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Open a Markdown file to edit frontmatter properties."
@@ -1092,31 +1292,29 @@ msgstr "打开 Markdown 文件以查看大纲。"
 msgid "Open a note and it will appear here."
 msgstr "打开一篇笔记，它将显示在这里。"
 
+#: src/hooks/useCloudSync.ts
+msgid "Open a vault before binding a cloud workspace."
+msgstr "请先打开一个库，再绑定云工作区。"
+
+#: src/hooks/useCloudSync.ts
+msgid "Open a vault before syncing."
+msgstr "请先打开一个库再同步。"
+
+#: src/hooks/useCommands.ts
+msgid "Open a vault first"
+msgstr "请先打开库"
+
 #: src/components/sidebar/Sidebar.tsx
 msgid "Open a vault or Markdown file."
 msgstr "打开一个库或 Markdown 文件。"
-
-#: src/components/modals/QuickSwitcher.tsx
-msgid "Open a vault to quick switch files."
-msgstr "打开一个库以快速切换文件。"
 
 #: src/components/sidebar/Sidebar.tsx
 msgid "Open another vault"
 msgstr "打开其他库"
 
-#: src/components/DesktopSettings.tsx
-#~ msgid "Open command palette"
-#~ msgstr "打开命令面板"
-
 #: src/components/layout/Header.tsx
 msgid "Open file"
 msgstr "打开文件"
-
-#~ msgid "Open in editor"
-#~ msgstr "在编辑器中打开"
-
-#~ msgid "Open in full editor"
-#~ msgstr "在完整编辑器中打开"
 
 #: src/components/editor/ResourceViewer.tsx
 msgid "Open in system app"
@@ -1126,29 +1324,38 @@ msgstr "用系统应用打开"
 msgid "Open Markdown file"
 msgstr "打开 Markdown 文件"
 
-#: src/components/modals/QuickSwitcher.tsx
-msgid "Open or create Document"
-msgstr "打开或新建文档"
-
-#: src/components/modals/QuickSwitcher.tsx
-msgid "Open or create Document..."
-msgstr "打开或新建文档…"
-
 #: src/components/editor/EditorShell.tsx
 msgid "Open or drop a Markdown file to start editing."
 msgstr "打开或拖入 Markdown 文件以开始编辑。"
 
-#: src/hooks/useCommands.ts
-msgid "Open settings"
-msgstr "打开设置"
-
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Open site: {displaySiteUrl}"
 msgstr "打开站点：{displaySiteUrl}"
 
 #: src/components/layout/WelcomeScreen.tsx
 msgid "Open vault"
 msgstr "打开库"
+
+#. placeholder {0}: state.currentRelativePath || basename(state.currentPath)
+#: src/app/App.tsx
+msgid "Opened {0}."
+msgstr "已打开 {0}。"
+
+#: src/app/App.tsx
+msgid "Opening..."
+msgstr "正在打开…"
+
+#. placeholder {0}: String(e)
+#. placeholder {0}: String(error)
+#: src/app/App.tsx
+#: src/components/editor/EditorShell.tsx
+#: src/components/modals/MoveFolderDialog.tsx
+#: src/components/sidebar/Sidebar.tsx
+#: src/hooks/useCloudSync.ts
+#: src/hooks/useFileSystem.ts
+#: src/hooks/useSettingsAccount.ts
+msgid "Operation failed: {0}"
+msgstr "操作失败，{0}"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Outgoing links"
@@ -1162,6 +1369,10 @@ msgstr "路径已复制到剪贴板。"
 msgid "PDF"
 msgstr "PDF"
 
+#: src/components/editor/EditorShell.tsx
+msgid "PDF export"
+msgstr "导出 PDF"
+
 #: src/components/sidebar/Sidebar.tsx
 msgid "Permanent delete queued. Will sync on next push."
 msgstr "永久删除已排队。下次推送时同步。"
@@ -1174,9 +1385,6 @@ msgstr "永久删除"
 msgid "Preparing PDF export..."
 msgstr "正在准备 PDF 导出…"
 
-#~ msgid "Preview"
-#~ msgstr "预览"
-
 #: src/components/editor/ResourceViewer.tsx
 msgid "Preview is available in the desktop app."
 msgstr "预览功能仅在桌面应用中可用。"
@@ -1185,22 +1393,19 @@ msgstr "预览功能仅在桌面应用中可用。"
 msgid "Previous match"
 msgstr "上一个匹配"
 
-#~ msgid "Priority"
-#~ msgstr "优先级"
-
 #: src/components/DesktopSettings.tsx
 #: src/components/layout/Header.tsx
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Profile"
 msgstr "个人资料"
 
 #: src/components/editor/EditorShell.tsx
-#~ msgid "Properties"
-#~ msgstr "属性"
-
-#: src/components/editor/EditorShell.tsx
 msgid "Properties, outline, links, and publish."
 msgstr "属性、大纲、链接和发布。"
+
+#: src/hooks/useFileSystem.ts
+msgid "Propose title frontmatter"
+msgstr "建议在文档元数据中添加标题"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Public URL"
@@ -1210,7 +1415,15 @@ msgstr "公开链接"
 msgid "Publish"
 msgstr "发布"
 
-#. placeholder {0}: new Date(publishState.publishedAt).toLocaleString()
+#: src/hooks/useFileSystem.ts
+msgid "Publish checks found {issueCount} issue(s)."
+msgstr "发布检查发现 {issueCount} 个问题。"
+
+#: src/hooks/useFileSystem.ts
+msgid "Publish checks passed."
+msgstr "发布检查已通过。"
+
+#. placeholder {0}: new Date(publishState.publishedAt).toLocaleString(document.documentElement.lang || undefined)
 #: src/components/editor/EditorShell.tsx
 msgid "Published {0}"
 msgstr "发布于 {0}"
@@ -1220,15 +1433,15 @@ msgid "Publishing uses a cloud snapshot; frontmatter status is treated as user "
 "metadata."
 msgstr "发布使用云端快照；frontmatter 状态被视为用户元数据。"
 
-#: src/components/DesktopSettings.tsx
+#. placeholder {0}: binding.workspaceName
+#: src/hooks/useCloudSync.ts
+msgid "Pulled cloud workspace {0}. Viewer access is read-only."
+msgstr "已拉取云工作区 {0}，当前只有查看权限。"
+
 #: src/components/layout/Header.tsx
 #: src/components/layout/VaultHome.tsx
 msgid "Quick open"
 msgstr "快速打开"
-
-#: src/components/modals/QuickSwitcher.tsx
-msgid "Quick switcher"
-msgstr "快速切换"
 
 #: src/components/editor/SlashMenu.tsx
 msgid "Quote"
@@ -1282,18 +1495,18 @@ msgstr "移除 vault"
 
 #: src/hooks/useFileSystem.ts
 msgid "Removed \"{name}\" from the list and unbound cloud sync (local files "
-"kept).{warning}"
-msgstr "已从列表移除「{name}」并解绑云端同步（本地文件已保留）。{warning}"
+"kept)."
+msgstr "已从列表移除「{name}」并解除云同步绑定，本地文件已保留。"
 
 #: src/hooks/useFileSystem.ts
 msgid "Removed \"{name}\" from the list."
 msgstr "已从列表移除「{name}」。"
 
 #: src/components/editor/EditorShell.tsx
+#: src/hooks/useCommands.ts
 msgid "Removed from favorites."
 msgstr "已从收藏中移除。"
 
-#: src/components/DesktopSettings.tsx
 #: src/components/sidebar/Sidebar.tsx
 msgid "Rename"
 msgstr "重命名"
@@ -1315,8 +1528,12 @@ msgid "Rename to:"
 msgstr "重命名为："
 
 #: src/hooks/useFileSystem.ts
-msgid "Renamed"
-msgstr "已重命名"
+msgid "Renamed {from} → {to}"
+msgstr "已重命名 {from} → {to}"
+
+#: src/hooks/useFileSystem.ts
+msgid "Renamed folder to {toRelativePath}."
+msgstr "文件夹已重命名为 {toRelativePath}。"
 
 #: src/components/modals/DeviceAuthWaiting.tsx
 msgid "Reopen browser"
@@ -1334,11 +1551,16 @@ msgstr "替换为"
 msgid "Republish"
 msgstr "重新发布"
 
-#: src/components/editor/ZoomIndicator.tsx
-#~ msgid "Reset zoom"
-#~ msgstr "重设缩放"
+#: src/app/App.tsx
+msgid "Resize sidebar"
+msgstr "调整侧栏宽度"
 
-#: src/components/modals/AccountDialog.tsx
+#. placeholder {0}: document.relativePath
+#: src/hooks/useCloudSync.ts
+msgid "Resolved conflict in {0}."
+msgstr "已解决 {0} 的冲突。"
+
+#: src/components/SettingsTools.tsx
 msgid "Restart your terminal to pick up the updated PATH."
 msgstr "重启终端以使更新后的 PATH 生效。"
 
@@ -1354,6 +1576,10 @@ msgstr "恢复"
 msgid "Restore queued. Will sync on next push."
 msgstr "恢复已排队。下次推送时同步。"
 
+#: src/hooks/useFileSystem.ts
+msgid "Restored from trash."
+msgstr "已从回收站恢复。"
+
 #: src/components/layout/UpdateBanner.tsx
 msgid "Retry"
 msgstr "重试"
@@ -1362,7 +1588,6 @@ msgstr "重试"
 msgid "Review linked notes"
 msgstr "确认受影响的笔记"
 
-#: src/components/DesktopSettings.tsx
 #: src/components/editor/EditorShell.tsx
 msgid "Save"
 msgstr "保存"
@@ -1374,9 +1599,6 @@ msgstr "另存副本"
 #: src/components/modals/DiskConflictDialog.tsx
 msgid "Save a copy and reload"
 msgstr "另存副本并重新加载"
-
-#~ msgid "Save as template"
-#~ msgstr "存为模板"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Save as…"
@@ -1391,6 +1613,7 @@ msgid "Save your untitled document into the vault"
 msgstr "将未命名文档保存到知识库"
 
 #. placeholder {0}: basename(selected)
+#. placeholder {0}: state.currentRelativePath || basename(state.currentPath)
 #: src/hooks/useFileSystem.ts
 msgid "Saved {0}."
 msgstr "已保存 {0}。"
@@ -1399,24 +1622,17 @@ msgstr "已保存 {0}。"
 msgid "Saved {trimmed}."
 msgstr "已保存 {trimmed}。"
 
+#: src/app/App.tsx
+msgid "Saved & merged with cloud changes."
+msgstr "已保存，并合并了云端修改。"
+
 #: src/components/modals/DiskConflictDialog.tsx
-msgid "Saved a separate copy."
-msgstr "已另存副本。"
+msgid "Saved a separate copy. {path}"
+msgstr "已另存副本至 {path}。"
 
 #: src/hooks/useFileSystem.ts
 msgid "Saving..."
 msgstr "保存中…"
-
-#~ msgid "Search cards"
-#~ msgstr "搜索卡片"
-
-#: src/components/modals/CommandPalette.tsx
-#~ msgid "Search commands"
-#~ msgstr "搜索命令"
-
-#: src/components/modals/CommandPalette.tsx
-#~ msgid "Search commands..."
-#~ msgstr "搜索命令…"
 
 #: src/components/sidebar/Sidebar.tsx
 msgid "Search files..."
@@ -1430,12 +1646,7 @@ msgstr "选择 Markdown 文件"
 msgid "Select destination for \"{sourceName}\""
 msgstr "为\"{sourceName}\"选择目标位置"
 
-#~ msgid "Set as done column"
-#~ msgstr "设为完成列"
-
-#~ msgid "Set WIP limit"
-#~ msgstr "设置 WIP 限制"
-
+#: src/app/App.tsx
 #: src/components/DesktopSettings.tsx
 #: src/components/layout/Header.tsx
 #: src/components/sidebar/Sidebar.tsx
@@ -1454,33 +1665,18 @@ msgstr "显示替换"
 msgid "Sign in"
 msgstr "登录"
 
-#~ msgid "Sort: Due"
-#~ msgstr "排序：截止"
-
-#~ msgid "Sort: Manual"
-#~ msgstr "排序：手动"
-
-#~ msgid "Sort: Priority"
-#~ msgstr "排序：优先级"
-
-#~ msgid "Sort: Title"
-#~ msgstr "排序：标题"
-
 #: src/components/modals/DeviceAuthWaiting.tsx
 msgid "Start again"
 msgstr "重新开始"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Start cloud sync"
 msgstr "开始云同步"
 
-#: src/components/modals/AccountDialog.tsx
 #: src/components/modals/SyncPromptDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Start sync"
 msgstr "开始同步"
-
-#~ msgid "Status"
-#~ msgstr "状态"
 
 #: src/components/modals/SyncPromptDialog.tsx
 msgid "Sync \"{vaultName}\" to cloud?"
@@ -1495,17 +1691,37 @@ msgstr "请先同步改动，再重命名这篇笔记。"
 msgid "Sync Conflicts ({0})"
 msgstr "同步冲突（{0}）"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Sync current vault"
 msgstr "同步当前库"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Sync now"
 msgstr "立即同步"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Sync this document before publishing."
 msgstr "发布前请先同步此文档。"
+
+#: src/hooks/useCloudSync.ts
+msgid "Sync this vault before switching cloud workspaces."
+msgstr "切换云工作区前，请先同步此库。"
+
+#. placeholder {0}: state.workspace.name
+#. placeholder {1}: workspace.name
+#: src/hooks/useCloudSync.ts
+msgid "Synced \"{0}\" to cloud workspace {1}."
+msgstr "已将「{0}」同步到云工作区 {1}。"
+
+#. placeholder {0}: pushData.accepted
+#. placeholder {1}: binding.workspaceName
+#: src/hooks/useCloudSync.ts
+msgid "Synced {0} change(s) with cloud workspace {1}."
+msgstr "已与云工作区 {1} 同步 {0} 项修改。"
+
+#: src/hooks/useCloudSync.ts
+msgid "Syncing vault..."
+msgstr "正在同步库…"
 
 #. placeholder {0}: activeCloudBinding.workspaceName
 #: src/components/sidebar/Sidebar.tsx
@@ -1516,9 +1732,6 @@ msgstr "正在与 {0} 同步。"
 msgid "Table"
 msgstr "表格"
 
-#~ msgid "Tags"
-#~ msgstr "标签"
-
 #: src/components/editor/EditorShell.tsx
 #: src/components/editor/SlashMenu.tsx
 msgid "Task list"
@@ -1527,9 +1740,6 @@ msgstr "任务列表"
 #: src/components/BoardView.tsx
 msgid "Template name"
 msgstr "模板名称"
-
-#~ msgid "Templates"
-#~ msgstr "模板"
 
 #: src/components/BoardView.tsx
 msgid "The latest board snapshot could not be loaded. Editing is disabled until "
@@ -1540,7 +1750,7 @@ msgstr "无法加载最新的看板快照。在刷新成功前，编辑功能已
 msgid "The public snapshot is behind the current document."
 msgstr "公开快照落后于当前文档。"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Then run `jtype login` to sign in."
 msgstr "然后运行 `jtype login` 登录。"
 
@@ -1552,29 +1762,34 @@ msgstr "此看板为只读。"
 msgid "This folder is empty."
 msgstr "此文件夹为空。"
 
-#: src/components/editor/ResourceViewer.tsx
-#~ msgid "This PDF can not be previewed inline."
-#~ msgstr "无法在应用内预览此 PDF。"
+#: src/components/modals/SyncPromptDialog.tsx
+msgid "this vault"
+msgstr "此库"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/hooks/useCloudSync.ts
+msgid "This vault is in local mode. Enable cloud sync from Settings to sync."
+msgstr "此库处于本地模式。请在设置中启用云同步。"
+
+#: src/components/SettingsTools.tsx
 msgid "This vault is local-only. You can keep working without cloud sync or "
 "enable it below."
 msgstr "此库仅在本地。您可以在不使用云同步的情况下继续工作，或在下方启用云同步。"
+
+#: src/hooks/useCloudSync.ts
+msgid "This vault is now in local mode."
+msgstr "此库已切换为本地模式。"
 
 #: src/components/modals/SyncPromptDialog.tsx
 msgid "This vault is now local-only."
 msgstr "此库现在仅在本地。"
 
-#~ msgid "Title"
-#~ msgstr "标题"
+#: src/hooks/useFileSystem.ts
+msgid "To do"
+msgstr "待办"
 
 #: src/components/sidebar/Sidebar.tsx
 msgid "Toggle favorite"
 msgstr "切换收藏"
-
-#: src/components/modals/AccountDialog.tsx
-#~ msgid "Tools"
-#~ msgstr "工具"
 
 #: src/components/modals/NewResourceDialog.tsx
 msgid "Track work in columns and cards"
@@ -1584,19 +1799,19 @@ msgstr "用列和卡片管理工作"
 msgid "Trash"
 msgstr "回收站"
 
-#~ msgid "Unassigned"
-#~ msgstr "未分配"
+#: src/hooks/useFileSystem.ts
+msgid "Trash emptied."
+msgstr "回收站已清空。"
 
 #: src/components/modals/CommandPalette.tsx
 msgid "Unavailable"
 msgstr "不可用"
 
 #: src/app/App.tsx
-#: src/hooks/useCommands.ts
 msgid "Undo rename"
 msgstr "撤回重命名"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Uninstall jtype CLI"
 msgstr "卸载 jtype 命令行工具"
 
@@ -1610,7 +1825,7 @@ msgstr "未保存"
 
 #: src/components/editor/EditorShell.tsx
 #: src/components/layout/Header.tsx
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Unsaved changes"
 msgstr "有未保存的更改"
 
@@ -1618,18 +1833,13 @@ msgstr "有未保存的更改"
 msgid "Unsaved draft"
 msgstr "未保存的草稿"
 
-#~ msgid "Unset done column"
-#~ msgstr "取消完成列"
-
 #: src/components/editor/EditorShell.tsx
 #: src/components/layout/Header.tsx
 msgid "Untitled"
 msgstr "未命名"
 
-#~ msgid "Untitled card"
-#~ msgstr "无标题卡片"
-
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
+#: src/hooks/useCloudSync.ts
 msgid "Untitled workspace"
 msgstr "未命名工作区"
 
@@ -1645,13 +1855,37 @@ msgstr "更新到 {newVersion}"
 msgid "Use default vault"
 msgstr "使用默认库"
 
+#. placeholder {0}: state.currentRelativePath || basename(state.currentPath)
+#: src/hooks/useFileSystem.ts
+msgid "Use the document heading or filename to stage title metadata for {0}."
+msgstr "用文档标题或文件名为 {0} 生成标题元数据草案。"
+
 #: src/components/editor/EditorShell.tsx
 msgid "Use the print dialog to save as PDF."
 msgstr "使用打印对话框另存为 PDF。"
 
+#: src/components/layout/VaultHome.tsx
 #: src/components/layout/WelcomeScreen.tsx
 msgid "Vault"
 msgstr "库"
+
+#. placeholder {0}: String(error)
+#: src/hooks/useCloudSync.ts
+msgid "Vault bindings unavailable: {0}"
+msgstr "无法获取库的绑定信息，{0}"
+
+#: src/hooks/useCloudSync.ts
+msgid "Vault changed during sync"
+msgstr "同步期间切换了库"
+
+#: src/hooks/useFileSystem.ts
+msgid "Vault opened and .jtype metadata created."
+msgstr "已打开库并创建 .jtype 元数据。"
+
+#: src/app/App.tsx
+#: src/hooks/useFileSystem.ts
+msgid "Vault opened."
+msgstr "已打开库。"
 
 #: src/components/layout/VaultHome.tsx
 msgid "Vault ready"
@@ -1665,18 +1899,28 @@ msgstr "库根目录"
 msgid "Verification code expired"
 msgstr "验证码已过期"
 
+#: src/hooks/useCommands.ts
+msgid "Verifying cloud sync…"
+msgstr "正在验证云同步…"
+
+#: src/components/modals/NewResourceDialog.tsx
+msgid "View existing notes"
+msgstr "从已有笔记创建视图"
+
 #: src/components/editor/EditorShell.tsx
 msgid "View published page"
 msgstr "查看已发布页面"
 
+#: src/hooks/useCommands.ts
+msgid "Viewer access is read-only"
+msgstr "查看者仅可阅读"
+
+#: src/app/App.tsx
+#: src/components/SettingsTools.tsx
 #: src/components/sidebar/Sidebar.tsx
+#: src/hooks/useFileSystem.ts
 msgid "Viewer access is read-only."
 msgstr "查看者权限为只读。"
-
-#. placeholder {0}: state.oauthUserCode
-#: src/components/modals/AccountDialog.tsx
-#~ msgid "Waiting for browser authorization (code {0})..."
-#~ msgstr "等待浏览器授权（代码 {0}）…"
 
 #: src/components/modals/DeviceAuthWaiting.tsx
 msgid "Waiting for web confirmation"
@@ -1690,10 +1934,7 @@ msgstr "网页确认"
 msgid "WIP limit (blank to clear)"
 msgstr "WIP 限制（留空清除）"
 
-#~ msgid "WIP limit {0}"
-#~ msgstr "WIP 限制 {0}"
-
-#: src/components/modals/AccountDialog.tsx
+#: src/components/SettingsTools.tsx
 msgid "Working…"
 msgstr "处理中…"
 
@@ -1701,14 +1942,15 @@ msgstr "处理中…"
 msgid "Workspace files"
 msgstr "工作区文件"
 
-#~ msgid "Write"
-#~ msgstr "编辑"
-
 #: src/hooks/useDraftCloseGuard.ts
 msgid "You have an unsaved draft. Discard it and close?"
 msgstr "您有未保存的草稿。放弃并关闭？"
 
-#: src/components/modals/AccountDialog.tsx
+#: src/app/App.tsx
+msgid "You have been removed from this cloud workspace. Local files were kept."
+msgstr "你已被移出此云工作区，本地文件已保留。"
+
+#: src/components/SettingsTools.tsx
 msgid "You have unsaved changes. Switching cloud workspace before saving may cause "
 "conflicts.\n"
 "\n"
@@ -1717,9 +1959,10 @@ msgstr "您有未保存的更改。在保存前切换云工作区可能导致冲
 "\n"
 "仍要继续吗？"
 
-#: src/components/modals/AccountDialog.tsx
-#~ msgid "your account"
-#~ msgstr "您的账户"
+#: src/hooks/useCloudSync.ts
+msgid "You no longer have access to this cloud workspace. Local files were "
+"kept."
+msgstr "你已无权访问此云工作区，本地文件已保留。"
 
 #: src/components/modals/DiskConflictDialog.tsx
 msgid "Your edits"
@@ -1728,61 +1971,3 @@ msgstr "你的编辑"
 #: src/components/editor/EditorShell.tsx
 msgid "Your rendered document will appear here."
 msgstr "渲染后的文档将显示在此处。"
-
-#: src/components/editor/ZoomIndicator.tsx
-#~ msgid "Zoom in"
-#~ msgstr "放大"
-
-#: src/components/editor/ZoomIndicator.tsx
-#~ msgid "Zoom out"
-#~ msgstr "缩小"
-
-#. placeholder {0}: item.name
-#: src/components/layout/WelcomeScreen.tsx
-#~ msgid "从列表移除「{0}」?"
-#~ msgstr ""
-
-#: src/components/layout/WelcomeScreen.tsx
-#~ msgid "移除 vault"
-#~ msgstr ""
-
-#: src/hooks/useFileSystem.ts
-msgid "Cloud request failed"
-msgstr "云端请求未成功"
-
-#: src/hooks/useCloudSync.ts
-msgid "Different local and cloud files share this name. Rename the local file "
-"before syncing."
-msgstr ""
-
-#: src/hooks/useFileSystem.ts
-msgid "Draft changed during save. Check the new file."
-msgstr "保存时草稿已更改，请检查新文件。"
-
-#: src/hooks/useCommands.ts
-msgid "No entry selected"
-msgstr "未选中文件"
-
-#: src/hooks/useCommands.ts
-msgid "No file open"
-msgstr "未打开文件"
-
-#: src/hooks/useCommands.ts
-msgid "Open a Markdown file"
-msgstr "请打开 Markdown 文件"
-
-#: src/hooks/useCommands.ts
-msgid "Open a vault first"
-msgstr "请先打开库"
-
-#: src/hooks/useCommands.ts
-msgid "Viewer access is read-only"
-msgstr "查看者仅可阅读"
-
-#: src/components/modals/NewResourceDialog.tsx
-msgid "Filter existing notes without changing them"
-msgstr "按条件筛选已有笔记，保留原文件"
-
-#: src/components/modals/NewResourceDialog.tsx
-msgid "View existing notes"
-msgstr "从已有笔记创建视图"

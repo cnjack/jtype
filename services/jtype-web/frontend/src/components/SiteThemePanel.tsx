@@ -1,3 +1,4 @@
+import { displayError } from "@shared/i18n/labels";
 import { useEffect, useMemo, useState, useCallback } from 'react'
 import { Menu, MenuButton, MenuItems, MenuItem } from '@headlessui/react'
 import {
@@ -12,26 +13,29 @@ import {
 import { ArrowTopRightOnSquareIcon, ChevronDownIcon, SwatchIcon } from '@heroicons/react/24/outline'
 import { t, plural } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
+import { useLingui } from '@lingui/react'
 
-const SAMPLE_MD = `# The quick brown fox
+function sampleMarkdown() {
+  return `# ${t`A walk through the city`}
 
-A short paragraph with a [link](#), some **bold** and _italic_ text, and \`inline code\`.
+${t`A paragraph with a [link](#), **bold** and _italic_ text, and \`inline code\`.`}
 
-## A second heading
+## ${t`Places to visit`}
 
-- First list item
-- Second list item with more text
+- ${t`Library`}
+- ${t`Botanical garden`}
 
-> A block quote to show the accent color.
+> ${t`A quotation in the accent color.`}
 
 \`\`\`js
 function hello() { return 'world' }
 \`\`\`
 
-| Column A | Column B |
+| ${t`Place`} | ${t`Time`} |
 |----------|----------|
-| one      | two      |
+| ${t`Library`} | 10:00 |
 `
+}
 
 /** A self-contained panel for site identity + theme selection + custom theme. */
 export function SiteThemePanel({
@@ -41,6 +45,7 @@ export function SiteThemePanel({
   workspace: WorkspaceSummary
   publicUrl?: string
 }) {
+  const { i18n } = useLingui()
   const [loading, setLoading] = useState(true)
   const [themes, setThemes] = useState<ThemeInfo[]>([])
   const [siteName, setSiteName] = useState('')
@@ -63,7 +68,7 @@ export function SiteThemePanel({
         setSelected(site.theme || 'default')
         setCustomSpec(site.customTheme || null)
       })
-      .catch(err => !cancelled && setMessage(String(err?.message || err)))
+      .catch(err => !cancelled && setMessage(displayError(err)))
       .finally(() => !cancelled && setLoading(false))
     return () => {
       cancelled = true
@@ -81,7 +86,7 @@ export function SiteThemePanel({
     const handle = setTimeout(() => {
       api
         .previewSite(workspace.id, {
-          content: SAMPLE_MD,
+          content: sampleMarkdown(),
           theme: selected,
           customTheme: selected === 'custom' ? customSpec : null,
         })
@@ -92,7 +97,7 @@ export function SiteThemePanel({
       cancelled = true
       clearTimeout(handle)
     }
-  }, [previewKey, loading, workspace.id, selected, customSpec])
+  }, [previewKey, loading, workspace.id, selected, customSpec, i18n.locale])
 
   const applyBuiltin = useCallback(
     async (id: string) => {
@@ -103,7 +108,7 @@ export function SiteThemePanel({
         await api.updateSiteSettings(workspace.id, { theme: id })
         setMessage(t`Theme applied.`)
       } catch (err) {
-        setMessage(String((err as Error)?.message || err))
+        setMessage(displayError(err))
       } finally {
         setSaving(false)
       }
@@ -118,7 +123,7 @@ export function SiteThemePanel({
     const base = themes.find(t => t.id === selected)?.id || 'default'
     try {
       const spec = await api.getTheme(base === 'custom' ? 'default' : base)
-      setCustomSpec({ ...spec, id: 'custom', name: spec.name + ' (custom)' })
+      setCustomSpec({ ...spec, id: 'custom', name: spec.name + ' ' + t`(custom)` })
     } catch {
       /* ignore */
     }
@@ -127,9 +132,9 @@ export function SiteThemePanel({
   const seedFromPreset = useCallback(async (id: string) => {
     try {
       const spec = await api.getTheme(id)
-      setCustomSpec({ ...spec, id: 'custom', name: spec.name + ' (custom)' })
+      setCustomSpec({ ...spec, id: 'custom', name: spec.name + ' ' + t`(custom)` })
     } catch (err) {
-      setMessage(String((err as Error)?.message || err))
+      setMessage(displayError(err))
     }
   }, [])
 
@@ -145,7 +150,7 @@ export function SiteThemePanel({
       if (next.customTheme) setCustomSpec(next.customTheme)
       setMessage(t`Saved.`)
     } catch (err) {
-      setMessage(String((err as Error)?.message || err))
+      setMessage(displayError(err))
     } finally {
       setSaving(false)
     }
@@ -241,6 +246,24 @@ export function SiteThemePanel({
 
 // ── Theme cards ────────────────────────────────────────────────────────────────
 
+function themeDescription(theme: ThemeInfo) {
+  switch (theme.id) {
+    case 'default': return t`Clean green-tinted tech theme with sidebar navigation.`
+    case 'academic': return t`Serif body, narrow column, top navigation — a journal-paper feel.`
+    case 'terminal': return t`Monospace, dark, green-on-black hacker aesthetic with scanlines.`
+    case 'paper': return t`Minimal white page, serif headings, wide margins — print-friendly.`
+    case 'tokyo': return t`Deep indigo background with soft violet-blue accents.`
+    case 'dracula': return t`The classic dark palette with pink and purple highlights.`
+    case 'nord': return t`Arctic, north-bluish palette — calm and low-contrast.`
+    case 'solarized': return t`The famous warm beige Solarized Light with cyan accents.`
+    case 'forest': return t`Warm earthy greens with serif headings — organic and grounded.`
+    case 'sepia': return t`Warm sepia reading theme, easy on the eyes for long-form prose.`
+    case 'newsprint': return t`High-contrast black-and-white editorial with a column rule.`
+    case 'midnight': return t`Pure black-grey surfaces with a cool blue accent — modern dark.`
+    default: return theme.description
+  }
+}
+
 function ThemeCard({ theme, selected, onSelect }: { theme: ThemeInfo; selected: boolean; onSelect: () => void }) {
   const s = theme.swatch
   return (
@@ -248,7 +271,7 @@ function ThemeCard({ theme, selected, onSelect }: { theme: ThemeInfo; selected: 
       type="button"
       onClick={onSelect}
       className={`group flex flex-col overflow-hidden rounded-xl border text-left transition ${selected ? 'border-brand ring-2 ring-brand/30' : 'border-black/10 hover:border-brand/40'}`}
-      title={theme.description}
+      title={themeDescription(theme)}
     >
       <span className="flex h-14 items-stretch" style={{ background: s.bg }}>
         <span className="m-2 flex flex-1 flex-col justify-between rounded-md p-1.5" style={{ background: s.surface }}>
@@ -258,7 +281,7 @@ function ThemeCard({ theme, selected, onSelect }: { theme: ThemeInfo; selected: 
       </span>
       <span className="flex items-center justify-between px-2.5 py-1.5">
         <span className="truncate text-xs font-medium text-zinc-900">{theme.name}</span>
-        <span className="ml-1 rounded px-1 text-[10px] uppercase tracking-wide text-zinc-400">{theme.appearance}</span>
+        <span className="ml-1 rounded px-1 text-[10px] uppercase tracking-wide text-zinc-400">{theme.appearance === 'dark' ? t`Dark` : t`Light`}</span>
       </span>
     </button>
   )
@@ -284,11 +307,11 @@ function CustomCard({ selected, spec, onSelect }: { selected: boolean; spec: The
 
 // ── Custom theme editor ────────────────────────────────────────────────────────
 
-const FONT_PRESETS: { label: string; value: string }[] = [
-  { label: 'Sans (Inter)', value: "Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" },
-  { label: 'Serif (Georgia)', value: "Georgia,'Iowan Old Style','Times New Roman',Times,serif" },
-  { label: 'Mono', value: "ui-monospace,SFMono-Regular,'JetBrains Mono',Consolas,monospace" },
-  { label: 'System', value: "ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif" },
+const fontPresets = (): { label: string; value: string }[] => [
+  { label: t`Sans (Inter)`, value: "Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" },
+  { label: t`Serif (Georgia)`, value: "Georgia,'Iowan Old Style','Times New Roman',Times,serif" },
+  { label: t`Mono`, value: "ui-monospace,SFMono-Regular,'JetBrains Mono',Consolas,monospace" },
+  { label: t`System`, value: "ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif" },
 ]
 
 function CustomThemeEditor({
@@ -440,11 +463,11 @@ function FontRow({ label, value, onChange }: { label: string; value: string; onC
       <span className="flex gap-1.5">
         <select
           className="rounded-lg border border-black/10 bg-white px-1.5 py-1.5 text-xs outline-none focus:border-brand"
-          value={FONT_PRESETS.find(f => f.value === value)?.value || ''}
+          value={fontPresets().find(f => f.value === value)?.value || ''}
           onChange={e => e.target.value && onChange(e.target.value)}
         >
           <option value="">{t`Preset…`}</option>
-          {FONT_PRESETS.map(f => <option key={f.label} value={f.value}>{f.label}</option>)}
+          {fontPresets().map(f => <option key={f.label} value={f.value}>{f.label}</option>)}
         </select>
         <input className="w-full min-w-0 rounded-lg border border-black/10 bg-white px-2.5 py-1.5 font-mono text-[11px] outline-none focus:border-brand" value={value} onChange={e => onChange(e.target.value)} />
       </span>

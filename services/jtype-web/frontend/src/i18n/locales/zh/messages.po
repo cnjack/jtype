@@ -15,12 +15,51 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 
 #: src/pages/Workspace.tsx
+msgid ""
+"\n"
+"- [ ] Task\n"
+""
+msgstr ""
+"\n"
+"- [ ] 任务\n"
+""
+
+#. placeholder {0}: h.lastStatus
+#: src/components/BoardSettingsDialog.tsx
+msgid " · last: {0}"
+msgstr " · 上次结果为 {0}"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid " · more events available"
+msgstr " · 还有更多事件"
+
+#: src/pages/Landing.tsx
+msgid "- cloud workspace sync"
+msgstr "- 云工作区同步"
+
+#: src/pages/Landing.tsx
+msgid "- local-first writing"
+msgstr "- 优先在本地写作"
+
+#: src/pages/Landing.tsx
+msgid "- published read-only site"
+msgstr "- 发布只读站点"
+
+#: src/pages/Workspace.tsx
 msgid "-----BEGIN CERTIFICATE-----"
 msgstr "-----BEGIN CERTIFICATE-----"
 
 #: src/pages/Workspace.tsx
 msgid "-----BEGIN PRIVATE KEY-----"
 msgstr "-----BEGIN PRIVATE KEY-----"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "?token=<your session token> (EventSource can't set headers)"
+msgstr "?token=<会话令牌>（EventSource 无法设置请求头）"
+
+#: src/components/SiteThemePanel.tsx
+msgid "(custom)"
+msgstr "（自定义）"
 
 #: src/pages/Workspace.tsx
 msgid "(you)"
@@ -57,6 +96,11 @@ msgstr "{0} 个文档已取消发布。"
 msgid "{0} live"
 msgstr "{0} 项已发布"
 
+#. placeholder {0}: result.pushed
+#: src/pages/Workspace.tsx
+msgid "{0} offline change(s) synced."
+msgstr "已同步 {0} 项离线修改。"
+
 #. placeholder {0}: formatBytes(storage.totalBudgetBytes)
 #: src/components/Layout.tsx
 msgid "{0} total"
@@ -80,30 +124,30 @@ msgstr "•••••••• — 留空则保持当前值"
 msgid "© {0} JType"
 msgstr "© {0} JType"
 
-#: src/pages/Login.tsx
-#~ msgid "← Back to password sign in"
-#~ msgstr "← 返回密码登录"
-
 #. placeholder {0}: preview.invitedByUsername
 #. placeholder {1}: preview.workspaceName
-#. placeholder {2}: preview.role
+#. placeholder {2}: roleLabel(preview.role)
 #: src/pages/InviteAccept.tsx
 msgid "<0>{0}</0> has invited you to join <1>{1}</1> as <2>{2}</2>."
 msgstr "<0>{0}</0> 邀请您以 <2>{2}</2> 身份加入 <1>{1}</1>。"
 
-#. placeholder {0}: staleWarning.editedBy
-#. placeholder {1}: staleWarning.wasDirty ? '. You have unsaved changes.' : ''
+#: src/components/BoardSettingsDialog.tsx
+msgid "<generate a token first>"
+msgstr "<请先生成令牌>"
+
+#. placeholder {0}: staleWarning.editedBy || t`another user`
 #: src/pages/Workspace.tsx
-msgid "⚠ Modified by {0}{1}"
-msgstr "⚠ 由 {0} 修改{1}"
+msgid "⚠ Modified by {0}"
+msgstr "⚠ {0} 修改了此文档"
+
+#. placeholder {0}: staleWarning.editedBy || t`another user`
+#: src/pages/Workspace.tsx
+msgid "⚠ Modified by {0}. You have unsaved changes."
+msgstr "⚠ {0} 修改了此文档。你有未保存的修改。"
 
 #: src/pages/Admin.tsx
 msgid "587 (STARTTLS) · 465 (TLS) · 25 (none)"
 msgstr "587 (STARTTLS) · 465 (TLS) · 25 (无)"
-
-#: src/pages/Login.tsx
-#~ msgid "A 6-digit code was sent to {otpEmail}."
-#~ msgstr "6 位验证码已发送至 {otpEmail}。"
 
 #: src/components/NewResourceDialog.tsx
 msgid "A hand-drawn style whiteboard canvas"
@@ -121,6 +165,26 @@ msgstr "基于笔记的看板视图"
 msgid "A Markdown document you write and preview"
 msgstr "可编辑、可预览的 Markdown 文档"
 
+#: src/pages/Workspace.tsx
+msgid "A note already exists at this path."
+msgstr "该位置已有同名笔记。"
+
+#: src/components/SiteThemePanel.tsx
+msgid "A paragraph with a [link](#), **bold** and _italic_ text, and `inline code`."
+msgstr "这段文字包含[链接](#)、**粗体**、_斜体_ 和 `行内代码`。"
+
+#: src/pages/Landing.tsx
+msgid "A quieter editor, faster preview, and a public site that"
+msgstr "更简洁的编辑器、更快的预览，公开站点"
+
+#: src/pages/Landing.tsx
+msgid "A quieter editor, faster preview, and a public site that stays in sync with the vault on your machine."
+msgstr "编辑器更简洁，预览更快，公开站点会随本地库同步更新。"
+
+#: src/components/SiteThemePanel.tsx
+msgid "A quotation in the accent color."
+msgstr "用主题色突出显示的引文。"
+
 #: src/components/NewResourceDialog.tsx
 msgid "A text document you write and preview"
 msgstr "可编辑、可预览的文本文档"
@@ -128,6 +192,10 @@ msgstr "可编辑、可预览的文本文档"
 #: src/components/NewResourceDialog.tsx
 msgid "A text-based diagram with a live preview"
 msgstr "带实时预览的文本图表"
+
+#: src/components/SiteThemePanel.tsx
+msgid "A walk through the city"
+msgstr "城市漫步"
 
 #: src/pages/Admin.tsx
 msgid "About / Version"
@@ -152,10 +220,6 @@ msgstr "访问密钥（Access Key）"
 #: src/pages/AiConnections.tsx
 msgid "Access token"
 msgstr "访问令牌"
-
-#: src/components/Layout.tsx
-msgid "Account"
-msgstr "账户"
 
 #: src/pages/Login.tsx
 msgid "Account email"
@@ -198,14 +262,26 @@ msgstr "添加到收藏"
 msgid "Add TXT record <0>{0}</0>, then verify DNS."
 msgstr "添加 TXT 记录 <0>{0}</0>，然后验证 DNS。"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "Add webhook"
+msgstr "添加 Webhook"
+
 #: src/components/Layout.tsx
 #: src/pages/Admin.tsx
 msgid "Admin"
 msgstr "管理"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "Agent access · this board only"
+msgstr "智能体只能访问此看板"
+
 #: src/pages/Landing.tsx
 msgid "AI"
 msgstr "AI"
+
+#: src/help/components/HelpVideo.tsx
+msgid "AI & MCP"
+msgstr "AI 与 MCP"
 
 #: src/components/Layout.tsx
 #: src/pages/AiConnections.tsx
@@ -224,6 +300,10 @@ msgstr "AI 就绪"
 msgid "All case studies"
 msgstr "全部案例"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "All events (*)"
+msgstr "全部事件 (*)"
+
 #: src/pages/DeviceOAuth.tsx
 msgid "Allow access"
 msgstr "允许访问"
@@ -240,6 +320,10 @@ msgstr "已接受"
 msgid "Already have an account?"
 msgstr "已有账户？"
 
+#: src/pages/Workspace.tsx
+msgid "another user"
+msgstr "其他用户"
+
 #: src/components/SiteThemePanel.tsx
 msgid "Appearance"
 msgstr "外观"
@@ -247,6 +331,10 @@ msgstr "外观"
 #: src/components/SiteThemePanel.tsx
 msgid "Appended last. Tags and @import are stripped for safety."
 msgstr "追加在最后。出于安全考虑会移除标签和 @import。"
+
+#: src/components/SiteThemePanel.tsx
+msgid "Arctic, north-bluish palette — calm and low-contrast."
+msgstr "低对比度的北欧冷蓝色调。"
 
 #: src/help/pages/CategoryLanding.tsx
 msgid "Articles"
@@ -260,9 +348,9 @@ msgstr "该主题的文章即将上线。"
 msgid "At least 8 characters"
 msgstr "至少 8 个字符"
 
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Authentication failed"
-#~ msgstr "认证失败"
+#: src/components/BoardSettingsDialog.tsx
+msgid "Auth"
+msgstr "身份验证"
 
 #: src/pages/DeviceOAuth.tsx
 msgid "Authorization failed"
@@ -272,17 +360,13 @@ msgstr "授权失败"
 msgid "Authorization request not found"
 msgstr "找不到授权请求"
 
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Authorize Desktop"
-#~ msgstr "授权桌面端"
+#: src/components/BoardSettingsDialog.tsx
+msgid "Authorization: Bearer <login session>"
+msgstr "Authorization: Bearer <登录会话>"
 
 #: src/pages/DeviceOAuth.tsx
 msgid "Authorize device"
 msgstr "授权设备"
-
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Authorize Device"
-#~ msgstr "授权设备"
 
 #: src/pages/DeviceOAuth.tsx
 msgid "Authorizing..."
@@ -324,9 +408,25 @@ msgstr "在此绑定"
 msgid "Bind to a cloud workspace"
 msgstr "绑定到云工作区"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "board"
+msgstr "看板"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Board"
+msgstr "看板"
+
 #: src/components/NewResourceDialog.tsx
 msgid "Board name"
 msgstr "看板名称"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Board settings"
+msgstr "看板设置"
+
+#: src/pages/WebBoardView.tsx
+msgid "Board statuses changed while the confirmation was open. Try again."
+msgstr "确认窗口打开期间看板状态已发生变化，请重试。"
 
 #: src/components/SiteThemePanel.tsx
 msgid "Body font"
@@ -340,6 +440,10 @@ msgstr "粗体"
 msgid "Bold (Ctrl+B)"
 msgstr "粗体 (Ctrl+B)"
 
+#: src/pages/Workspace.tsx
+msgid "bold text"
+msgstr "粗体文字"
+
 #: src/components/SiteThemePanel.tsx
 msgid "Border"
 msgstr "边框"
@@ -347,6 +451,10 @@ msgstr "边框"
 #: src/components/SiteThemePanel.tsx
 msgid "Border width"
 msgstr "边框宽度"
+
+#: src/components/SiteThemePanel.tsx
+msgid "Botanical garden"
+msgstr "植物园"
 
 #: src/pages/Workspace.tsx
 msgid "bound"
@@ -386,6 +494,23 @@ msgstr "平静的桌面写作、工作区范围同步和公开 Markdown 发布�
 msgid "Cancel"
 msgstr "取消"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "Card created"
+msgstr "卡片已创建"
+
+#. placeholder {0}: missing.cardId
+#: src/pages/WebBoardView.tsx
+msgid "Card metadata is missing for {0}. Refresh and try again."
+msgstr "缺少 {0} 的卡片元数据。请刷新后重试。"
+
+#: src/pages/WebBoardView.tsx
+msgid "card not found"
+msgstr "找不到卡片"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Card updated"
+msgstr "卡片已更新"
+
 #: src/help/HelpLayout.tsx
 #: src/help/pages/CasesIndex.tsx
 #: src/help/pages/CaseStudy.tsx
@@ -416,6 +541,10 @@ msgstr "检查会话中"
 msgid "Choose a cloud workspace"
 msgstr "选择云工作区"
 
+#: src/pages/Workspace.tsx
+msgid "Choose a different Markdown path"
+msgstr "请更换 Markdown 文件路径"
+
 #: src/pages/ResetPassword.tsx
 msgid "Choose a new password"
 msgstr "设置新密码"
@@ -432,6 +561,10 @@ msgstr "选择主题、自定义设计，并设置站点页脚。"
 msgid "Choose what you want to create."
 msgstr "选择要创建的内容。"
 
+#: src/components/SiteThemePanel.tsx
+msgid "Clean green-tinted tech theme with sidebar navigation."
+msgstr "简洁的浅绿主题，带侧栏导航。"
+
 #: src/pages/Landing.tsx
 msgid "Clean read-only output for notes, docs, releases, and guides."
 msgstr "为笔记、文档、发布说明和指南提供整洁的只读输出。"
@@ -444,7 +577,8 @@ msgstr "CLI + stdio"
 msgid "Click “Save site settings” below to publish this theme."
 msgstr "点击下方“保存站点设置”以发布该主题。"
 
-#: src/components/Layout.tsx
+#: src/components/BoardSettingsDialog.tsx
+#: src/components/DownloadPromo.tsx
 #: src/pages/Admin.tsx
 #: src/pages/Workspace.tsx
 msgid "Close"
@@ -478,6 +612,10 @@ msgstr "云工作区设置"
 #: src/pages/Admin.tsx
 msgid "Cloud workspaces"
 msgstr "云工作区"
+
+#: src/pages/Workspace.tsx
+msgid "code"
+msgstr "代码"
 
 #: src/components/SiteThemePanel.tsx
 msgid "Code bg"
@@ -523,6 +661,10 @@ msgstr "确认密码"
 msgid "Confirming your email address."
 msgstr "正在确认你的邮箱地址。"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "Connect & test"
+msgstr "连接并测试"
+
 #: src/pages/AiConnections.tsx
 msgid "Connect Claude, Cursor, Cline, or jcode to your notes & kanban through the built-in MCP server."
 msgstr "通过内置 MCP 服务器，将 Claude、Cursor、Cline 或 jcode 连接到你的笔记和看板。"
@@ -534,6 +676,10 @@ msgstr "连接你的 AI"
 #: src/pages/Workspace.tsx
 msgid "Connected"
 msgstr "已连接"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Connected — disconnect"
+msgstr "已连接，点击断开"
 
 #: src/components/Layout.tsx
 msgid "Connected devices"
@@ -551,11 +697,13 @@ msgstr "内容宽度"
 msgid "Continue"
 msgstr "继续"
 
+#: src/components/BoardSettingsDialog.tsx
 #: src/pages/Admin.tsx
 #: src/pages/DeviceOAuth.tsx
 msgid "Copied"
 msgstr "已复制"
 
+#: src/components/BoardSettingsDialog.tsx
 #: src/pages/Admin.tsx
 #: src/pages/AiConnections.tsx
 msgid "Copy"
@@ -564,6 +712,14 @@ msgstr "复制"
 #: src/pages/DeviceOAuth.tsx
 msgid "Copy code"
 msgstr "复制代码"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Copy config"
+msgstr "复制配置"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Copy into your MCP client — workspace + board pre-pinned"
+msgstr "复制到 MCP 客户端，已指定工作区和看板"
 
 #: src/pages/AiConnections.tsx
 msgid "Copy it now — it won't be shown again."
@@ -581,6 +737,14 @@ msgstr "复制路径"
 msgid "Corner radius"
 msgstr "圆角"
 
+#: src/pages/WebBoardView.tsx
+msgid "Could not allocate a unique Card path."
+msgstr "无法分配唯一的卡片路径。"
+
+#: src/pages/WebBoardView.tsx
+msgid "Could not load Activity ({first}; fallback: {fallback})"
+msgstr "无法加载动态（{first}，备用请求也失败了，{fallback}）"
+
 #: src/pages/Workspace.tsx
 msgid "Could not load this PDF."
 msgstr "无法加载此 PDF。"
@@ -594,9 +758,15 @@ msgstr "无法从 GitHub 获取最新版本（{0}）。显示上次已知的值�
 msgid "Cozy"
 msgstr "适中"
 
+#: src/components/BoardSettingsDialog.tsx
 #: src/components/NewResourceDialog.tsx
+#: src/main.tsx
 msgid "Create"
 msgstr "创建"
+
+#: src/main.tsx
+msgid "Create a cloud workspace"
+msgstr "创建云工作区"
 
 #: src/pages/Landing.tsx
 msgid "Create a workspace for sync, publishing, and account settings. Local vault copy stays precise: folders are vaults, server-side collaboration is a cloud workspace."
@@ -614,6 +784,7 @@ msgstr "创建第一篇 Markdown 笔记。"
 msgid "Creates in"
 msgstr "创建于"
 
+#: src/main.tsx
 #: src/pages/Login.tsx
 msgid "Creating..."
 msgstr "创建中…"
@@ -621,6 +792,10 @@ msgstr "创建中…"
 #: src/pages/AiConnections.tsx
 msgid "current"
 msgstr "当前"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "cursor:"
+msgstr "游标 "
 
 #: src/components/SiteThemePanel.tsx
 msgid "Custom"
@@ -651,12 +826,51 @@ msgid "Dark"
 msgstr "深色"
 
 #: src/components/SiteThemePanel.tsx
+msgid "Deep indigo background with soft violet-blue accents."
+msgstr "深靛蓝背景，配柔和的蓝紫色点缀。"
+
+#: src/components/SiteThemePanel.tsx
 msgid "Define your own theme"
 msgstr "自定义你的主题"
 
+#: src/components/BoardSettingsDialog.tsx
 #: src/pages/Workspace.tsx
 msgid "Delete"
 msgstr "删除"
+
+#. placeholder {0}: cardsToDelete.length
+#: src/pages/WebBoardView.tsx
+msgid "Delete {0} cards? They move to the trash."
+msgstr "删除 {0} 张卡片？它们会移入回收站。"
+
+#: src/pages/WebBoardView.tsx
+msgid "Delete card"
+msgstr "删除卡片"
+
+#. placeholder {0}: card.title
+#: src/pages/WebBoardView.tsx
+msgid "Delete card \"{0}\"? It moves to the trash."
+msgstr "删除卡片“{0}”？它将被移至回收站。"
+
+#: src/pages/WebBoardView.tsx
+msgid "Delete cards"
+msgstr "删除卡片"
+
+#: src/pages/WebBoardView.tsx
+msgid "Delete column"
+msgstr "删除列"
+
+#. placeholder {0}: col?.name ?? key
+#: src/pages/WebBoardView.tsx
+msgid "Delete column \"{0}\"?"
+msgstr "要删除「{0}」列吗？"
+
+#. placeholder {0}: col?.name ?? key
+#. placeholder {1}: initialCards.length
+#. placeholder {2}: initialFallback.name
+#: src/pages/WebBoardView.tsx
+msgid "Delete column \"{0}\"? Its {1} card(s) move to \"{2}\"."
+msgstr "要删除「{0}」列吗？其中的 {1} 张卡片会移至「{2}」。"
 
 #: src/pages/Workspace.tsx
 msgid "Delete folder"
@@ -682,6 +896,10 @@ msgstr "删除工作区"
 msgid "Delete workspace?"
 msgstr "删除工作区？"
 
+#: src/pages/Workspace.tsx
+msgid "Deleted"
+msgstr "已删除"
+
 #. placeholder {0}: formatDateTime(item.deletedAt)
 #. placeholder {1}: formatDateTime(item.expiresAt)
 #: src/pages/Workspace.tsx
@@ -705,16 +923,12 @@ msgid "Detected save, queued push."
 msgstr "检测到保存，已排队推送。"
 
 #: src/pages/DeviceOAuth.tsx
-#~ msgid "Device authorized! You can return to the JType desktop app."
-#~ msgstr "设备已授权！您可以返回 JType 桌面应用。"
-
-#: src/pages/DeviceOAuth.tsx
 msgid "Device code"
 msgstr "设备代码"
 
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Device Code"
-#~ msgstr "设备代码"
+#: src/pages/Landing.tsx
+msgid "device cursor advanced"
+msgstr "设备游标已更新"
 
 #: src/components/NewResourceDialog.tsx
 msgid "Diagram name"
@@ -773,6 +987,10 @@ msgstr "文档已取消发布。"
 msgid "Documents"
 msgstr "文档"
 
+#: src/pages/Workspace.tsx
+msgid "Doing"
+msgstr "进行中"
+
 #: src/pages/Admin.tsx
 msgid "Domain"
 msgstr "域名"
@@ -794,6 +1012,10 @@ msgstr "没有账户？<0>注册</0>"
 msgid "Don't show this again"
 msgstr "不再显示"
 
+#: src/pages/Workspace.tsx
+msgid "Done"
+msgstr "完成"
+
 #: src/components/DownloadPromo.tsx
 msgid "Download for {osLabel}"
 msgstr "下载 {osLabel} 版"
@@ -809,14 +1031,6 @@ msgstr "仅草稿"
 #: src/components/NewResourceDialog.tsx
 msgid "Drawing name"
 msgstr "绘图名称"
-
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "e.g. 456478"
-#~ msgstr "例如 456478"
-
-#: src/pages/Workspace.tsx
-msgid "Edits are written back to YAML frontmatter."
-msgstr "编辑内容将写回 YAML frontmatter。"
 
 #: src/components/Layout.tsx
 #: src/pages/Admin.tsx
@@ -877,18 +1091,6 @@ msgid "Enter the 6-digit code"
 msgstr "输入 6 位验证码"
 
 #: src/pages/Login.tsx
-#~ msgid "Enter the code"
-#~ msgstr "输入验证码"
-
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Enter the code shown in your JType desktop app"
-#~ msgstr "输入 JType 桌面应用中显示的代码"
-
-#: src/pages/Login.tsx
-#~ msgid "Enter the code to sign in."
-#~ msgstr "输入验证码以登录。"
-
-#: src/pages/Login.tsx
 msgid "Enter your password"
 msgstr "输入密码"
 
@@ -903,10 +1105,6 @@ msgstr "在本地优先的仓库中写作、同步到云端、运行看板、发
 #: src/components/NewResourceDialog.tsx
 msgid "Excalidraw drawing"
 msgstr "Excalidraw 绘图"
-
-#: src/pages/Workspace.tsx
-msgid "Exit focus mode"
-msgstr "退出专注模式"
 
 #: src/pages/Workspace.tsx
 msgid "Expand all"
@@ -948,17 +1146,21 @@ msgstr "收藏"
 msgid "Favorites"
 msgstr "收藏"
 
+#: src/pages/Landing.tsx
+msgid "Field guide"
+msgstr "实用指南"
+
 #: src/pages/Workspace.tsx
 msgid "Files"
 msgstr "文件"
 
+#: src/components/NewResourceDialog.tsx
+msgid "Filter existing notes without changing them"
+msgstr "按条件筛选已有笔记，保留原文件"
+
 #: src/pages/Landing.tsx
 msgid "Flow"
 msgstr "流程"
-
-#: src/pages/Workspace.tsx
-msgid "Focus mode"
-msgstr "专注模式"
 
 #: src/components/SiteThemePanel.tsx
 msgid "Footer HTML"
@@ -980,6 +1182,10 @@ msgstr "发件地址"
 msgid "from env"
 msgstr "来自环境变量"
 
+#: src/pages/AiConnections.tsx
+msgid "Full access"
+msgstr "完全访问权限"
+
 #: src/pages/DeviceOAuth.tsx
 msgid "Full account access"
 msgstr "完整账户访问权限"
@@ -988,10 +1194,15 @@ msgstr "完整账户访问权限"
 msgid "General"
 msgstr "通用"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "Generate MCP token"
+msgstr "生成 MCP 令牌"
+
 #: src/pages/AiConnections.tsx
 msgid "Generate token"
 msgstr "生成令牌"
 
+#: src/components/BoardSettingsDialog.tsx
 #: src/pages/AiConnections.tsx
 msgid "Generating…"
 msgstr "生成中…"
@@ -1003,6 +1214,10 @@ msgstr "获取桌面应用——以及用于终端和 AI 智能体的 jtype 命�
 #: src/pages/Landing.tsx
 msgid "GitHub"
 msgstr "GitHub"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Give an AI agent access to this board only."
+msgstr "只允许 AI 智能体访问此看板。"
 
 #: src/pages/InviteAccept.tsx
 msgid "Go to home"
@@ -1042,6 +1257,14 @@ msgstr "帮助中心"
 msgid "Hide"
 msgstr "隐藏"
 
+#: src/components/SiteThemePanel.tsx
+msgid "High-contrast black-and-white editorial with a column rule."
+msgstr "高对比度黑白报刊风格，带分栏线。"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Hold a connection open for low-latency updates. Each message includes the same sequence as its SSE event id."
+msgstr "保持连接以便及时接收更新。每条消息的序号与其 SSE 事件 ID 一致。"
+
 #: src/help/pages/HelpHome.tsx
 msgid "How can we help?"
 msgstr "需要什么帮助？"
@@ -1049,6 +1272,10 @@ msgstr "需要什么帮助？"
 #: src/pages/Admin.tsx
 msgid "How to update"
 msgstr "如何更新"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "https://…  (HTTPS only)"
+msgstr "https://…（仅支持 HTTPS）"
 
 #: src/pages/Admin.tsx
 msgid "https://s3.example.com — leave blank to use local files"
@@ -1062,9 +1289,10 @@ msgstr "若该邮箱对应账户存在，重置链接已发出。"
 msgid "Image upload failed"
 msgstr "图片上传失败"
 
+#. placeholder {0}: String(err)
 #: src/pages/Workspace.tsx
-msgid "Import failed"
-msgstr "导入失败"
+msgid "Import failed: {0}"
+msgstr "导入失败，{0}"
 
 #: src/components/NewResourceDialog.tsx
 msgid "Import file"
@@ -1106,6 +1334,14 @@ msgstr "插入表格 (Ctrl+Shift+T)"
 msgid "Inspect cloud workspace ownership and document counts."
 msgstr "查看云工作区所有权和文档数量。"
 
+#: src/pages/Login.tsx
+msgid "Invalid credentials"
+msgstr "用户名或密码错误"
+
+#: src/pages/Workspace.tsx
+msgid "Invalid document name"
+msgstr "文档名称无效"
+
 #: src/pages/InviteAccept.tsx
 msgid "Invalid invite"
 msgstr "无效邀请"
@@ -1134,6 +1370,10 @@ msgstr "斜体"
 msgid "Italic (Ctrl+I)"
 msgstr "斜体 (Ctrl+I)"
 
+#: src/pages/Workspace.tsx
+msgid "italic text"
+msgstr "斜体文字"
+
 #: src/pages/InviteAccept.tsx
 msgid "Joining…"
 msgstr "加入中…"
@@ -1142,11 +1382,20 @@ msgstr "加入中…"
 msgid "JType <noreply@example.com>"
 msgstr "JType <noreply@example.com>"
 
+#: src/help/components/HelpVideo.tsx
+msgid "JType CLI"
+msgstr "JType 命令行"
+
+#: src/help/HelpLayout.tsx
+msgid "JType Help"
+msgstr "JType 帮助"
+
 #: src/pages/Landing.tsx
 msgid "JType ships a built-in MCP server. Connect Claude, Cursor, or any MCP client over a secure OAuth flow, then ask it to search your notes, draft a doc, or triage your board. Tokens are scoped, expiring, and revocable — and admin always stays off-limits."
 msgstr "JType 内置 MCP 服务器。通过安全的 OAuth 流程连接 Claude、Cursor 或任意 MCP 客户端，即可让它搜索笔记、起草文档或整理看板。令牌均为限定范围、自动过期、可随时撤销，且始终无法触及管理员权限。"
 
 #: src/components/NewResourceDialog.tsx
+#: src/help/components/HelpVideo.tsx
 msgid "Kanban board"
 msgstr "看板"
 
@@ -1211,6 +1460,10 @@ msgid "Leave workspace?"
 msgstr "离开工作区？"
 
 #: src/components/SiteThemePanel.tsx
+msgid "Library"
+msgstr "地点"
+
+#: src/components/SiteThemePanel.tsx
 msgid "Light"
 msgstr "浅色"
 
@@ -1226,6 +1479,14 @@ msgstr "链接 (Ctrl+K)"
 msgid "Link copied!"
 msgstr "链接已复制！"
 
+#: src/pages/Workspace.tsx
+msgid "link text"
+msgstr "链接文字"
+
+#: src/pages/Workspace.tsx
+msgid "Links: {count} · Files: {files}"
+msgstr "{files} 个文件中的 {count} 条链接"
+
 #: src/pages/Landing.tsx
 msgid "List, create, update, and move cards across columns."
 msgstr "列出、创建、更新卡片，并在列之间移动。"
@@ -1234,6 +1495,14 @@ msgstr "列出、创建、更新卡片，并在列之间移动。"
 #: src/pages/Landing.tsx
 msgid "Live preview"
 msgstr "实时预览"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Live SSE"
+msgstr "实时 SSE"
+
+#: src/help/HelpSkeleton.tsx
+msgid "Loading help center"
+msgstr "正在加载帮助中心"
 
 #: src/pages/InviteAccept.tsx
 msgid "Loading invite…"
@@ -1259,10 +1528,19 @@ msgstr "正在加载查看器…"
 msgid "Loading..."
 msgstr "加载中…"
 
+#: src/main.tsx
 #: src/pages/Admin.tsx
 #: src/pages/AiConnections.tsx
 msgid "Loading…"
 msgstr "加载中…"
+
+#: src/help/components/HelpVideo.tsx
+msgid "Local ⇄ Cloud sync"
+msgstr "本地与云端同步"
+
+#: src/pages/Landing.tsx
+msgid "Local by default. Cloud when the team needs it."
+msgstr "默认保存在本地，团队需要时再启用云端。"
 
 #: src/pages/Admin.tsx
 msgid "Local directory"
@@ -1316,10 +1594,6 @@ msgstr "管理团队成员、邀请和访问权限。"
 msgid "Manage users, cloud workspaces, domains, and service activity."
 msgstr "管理用户、云工作区、域名和服务活动。"
 
-#: src/components/Layout.tsx
-msgid "Manage your JType Cloud account and connected devices."
-msgstr "管理您的 JType Cloud 账户和已连接设备。"
-
 #: src/pages/Workspace.tsx
 msgid "Markdown"
 msgstr "Markdown"
@@ -1331,6 +1605,18 @@ msgstr "Markdown 文档"
 #: src/pages/Workspace.tsx
 msgid "Markdown editor"
 msgstr "Markdown 编辑器"
+
+#: src/pages/AiConnections.tsx
+msgid "MCP · this board only"
+msgstr "MCP · 仅限此看板"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "MCP access"
+msgstr "MCP 访问"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "MCP endpoint"
+msgstr "MCP 端点"
 
 #: src/pages/AiConnections.tsx
 msgid "MCP token"
@@ -1366,6 +1652,18 @@ msgstr "Mermaid 图表"
 msgid "Minimal"
 msgstr "极简"
 
+#: src/components/SiteThemePanel.tsx
+msgid "Minimal white page, serif headings, wide margins — print-friendly."
+msgstr "极简白底、衬线标题和宽页边距，适合打印。"
+
+#: src/components/SiteThemePanel.tsx
+msgid "Mono"
+msgstr "等宽"
+
+#: src/components/SiteThemePanel.tsx
+msgid "Monospace, dark, green-on-black hacker aesthetic with scanlines."
+msgstr "黑底绿字的等宽字体主题，带扫描线效果。"
+
 #: src/help/pages/CaseStudy.tsx
 msgid "More case studies"
 msgstr "更多案例"
@@ -1381,6 +1679,10 @@ msgstr "次要"
 #: src/pages/Admin.tsx
 msgid "Name"
 msgstr "名称"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Name (e.g. CI notifier)"
+msgstr "名称（如 CI 通知）"
 
 #: src/pages/Workspace.tsx
 msgid "Name, publishing identity, and storage"
@@ -1499,6 +1801,10 @@ msgstr "没有结果，换个关键词试试。"
 msgid "No unsaved changes"
 msgstr "无未保存的更改"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "No webhooks yet."
+msgstr "还没有 Webhook。"
+
 #: src/pages/Admin.tsx
 msgid "None (port 25, not recommended)"
 msgstr "无 (端口 25，不推荐)"
@@ -1511,9 +1817,21 @@ msgstr "未发布"
 msgid "Not verified — email-code sign in is disabled until verified."
 msgstr "未验证 — 验证前邮箱验证码登录不可用。"
 
+#: src/pages/Workspace.tsx
+msgid "Note access changed. Reload to check access."
+msgstr "笔记访问权限有变，请重新加载确认。"
+
+#: src/pages/Workspace.tsx
+msgid "Note changed or unavailable. Reopen and retry."
+msgstr "笔记已更改或不可用，请重新打开后再试。"
+
 #: src/pages/Landing.tsx
 msgid "Notes tools"
 msgstr "笔记工具"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Notify external services when cards on this board change."
+msgstr "此看板的卡片有变化时通知外部服务。"
 
 #: src/pages/Landing.tsx
 msgid "OAuth + PKCE"
@@ -1555,6 +1873,10 @@ msgstr "打开"
 msgid "Open a local Markdown vault, keep normal folders, and edit without turning notes into remote-only data."
 msgstr "打开本地 Markdown 库，保持普通文件夹结构，编辑笔记而不将其变为仅远程数据。"
 
+#: src/pages/Workspace.tsx
+msgid "Open a Markdown file in edit mode"
+msgstr "请用编辑模式打开 Markdown 文件"
+
 #: src/help/HelpLayout.tsx
 msgid "Open app"
 msgstr "打开应用"
@@ -1590,6 +1912,14 @@ msgstr "打开侧栏"
 #: src/help/pages/CaseStudy.tsx
 msgid "Open the example vault in JType and follow along. It lives in the repo at:"
 msgstr "在 JType 中打开示例仓库，跟着一起操作。它就在代码仓库的："
+
+#: src/pages/Workspace.tsx
+msgid "Opened {openedPath}."
+msgstr "已打开 {openedPath}。"
+
+#: src/main.tsx
+msgid "Opening {ticket}…"
+msgstr "正在打开 {ticket}…"
 
 #: src/pages/Login.tsx
 msgid "optional"
@@ -1632,6 +1962,10 @@ msgstr "密码至少需要 8 个字符"
 msgid "Password reset"
 msgstr "密码已重置"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "Payloads are HMAC-SHA256 signed; the secret is shown once on create."
+msgstr "请求内容使用 HMAC-SHA256 签名，密钥仅在创建时显示一次。"
+
 #: src/pages/Workspace.tsx
 msgid "Pending invites"
 msgstr "待处理邀请"
@@ -1652,13 +1986,21 @@ msgstr "永久删除此项目？"
 msgid "Permanently remove this workspace and all documents."
 msgstr "永久删除此工作区及所有文档。"
 
+#: src/components/SiteThemePanel.tsx
+msgid "Place"
+msgstr "想去的地方"
+
+#: src/components/SiteThemePanel.tsx
+msgid "Places to visit"
+msgstr "图书馆"
+
 #: src/help/components/HelpVideo.tsx
 msgid "Play the explainer video"
 msgstr "播放讲解视频"
 
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Please wait..."
-#~ msgstr "请稍候…"
+#: src/components/BoardSettingsDialog.tsx
+msgid "Poll by sequence and save nextSequence. If a run fails, retry from that cursor to avoid missing events."
+msgstr "按序号轮询并保存 nextSequence。如果执行失败，可从该位置重试，避免遗漏事件。"
 
 #: src/help/pages/HelpHome.tsx
 msgid "Popular articles"
@@ -1667,6 +2009,10 @@ msgstr "热门文章"
 #: src/pages/Admin.tsx
 msgid "Port"
 msgstr "端口"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "POST a signed payload to your URL when a card on this board changes."
+msgstr "此看板的卡片有变化时，向指定 URL 发送带签名的 POST 请求。"
 
 #: src/components/SiteThemePanel.tsx
 msgid "Preset…"
@@ -1697,10 +2043,6 @@ msgstr "资料已更新"
 msgid "Promote a member to admin first before transferring ownership."
 msgstr "转让所有权前，请先将成员提升为管理员。"
 
-#: src/pages/Workspace.tsx
-msgid "Properties"
-msgstr "属性"
-
 #: src/pages/Landing.tsx
 msgid "Public site"
 msgstr "公开站点"
@@ -1709,6 +2051,10 @@ msgstr "公开站点"
 #: src/pages/Workspace.tsx
 msgid "Publish"
 msgstr "发布"
+
+#: src/pages/Landing.tsx
+msgid "publish check passed"
+msgstr "发布检查通过"
 
 #: src/pages/Workspace.tsx
 msgid "Publish drafts"
@@ -1723,7 +2069,7 @@ msgstr "发布标题"
 msgid "Published"
 msgstr "已发布"
 
-#. placeholder {0}: new Date(publishState.publishedAt).toLocaleString()
+#. placeholder {0}: new Date(publishState.publishedAt).toLocaleString(document.documentElement.lang || undefined)
 #: src/pages/Workspace.tsx
 msgid "Published {0}"
 msgstr "发布于 {0}"
@@ -1732,6 +2078,7 @@ msgstr "发布于 {0}"
 msgid "Published pages"
 msgstr "已发布页面"
 
+#: src/help/components/HelpVideo.tsx
 #: src/pages/Workspace.tsx
 msgid "Publishing"
 msgstr "发布"
@@ -1744,13 +2091,41 @@ msgstr "发布详情已保存"
 msgid "Publishing uses a server snapshot; frontmatter status is treated as user metadata."
 msgstr "发布使用服务器快照；frontmatter 状态被视为用户元数据。"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "Pull"
+msgstr "拉取"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Pull next page"
+msgstr "拉取下一页"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Pull once"
+msgstr "拉取一次"
+
 #: src/pages/Admin.tsx
 msgid "Pull the new image and restart your deployment (docker compose / helm)."
 msgstr "拉取新镜像并重启你的部署（docker compose / helm）。"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "Pulling…"
+msgstr "正在拉取…"
+
+#: src/components/SiteThemePanel.tsx
+msgid "Pure black-grey surfaces with a cool blue accent — modern dark."
+msgstr "现代深色主题，黑灰底色配冷蓝色点缀。"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Push (HTTP)"
+msgstr "推送 (HTTP)"
+
 #: src/pages/Landing.tsx
 msgid "Push and pull versions, resolve conflicts, and keep collaboration scoped to the workspace you choose."
 msgstr "推送和拉取版本、解决冲突，并将协作范围限定在您选择的工作区内。"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Push or resumable pull"
+msgstr "推送或断点续拉"
 
 #: src/pages/Workspace.tsx
 msgid "Quick open"
@@ -1796,18 +2171,13 @@ msgstr "区域"
 msgid "Register"
 msgstr "注册"
 
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Register & authorize"
-#~ msgstr "注册并授权"
-
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Register & Authorize"
-#~ msgstr "注册并授权"
-
-#. placeholder {0}: staleWarning.wasDirty ? ' (discard)' : ''
 #: src/pages/Workspace.tsx
-msgid "Reload{0}"
-msgstr "重新加载{0}"
+msgid "Reload"
+msgstr "重新加载"
+
+#: src/pages/Workspace.tsx
+msgid "Reload (discard)"
+msgstr "重新加载并丢弃修改"
 
 #: src/pages/Login.tsx
 msgid "Remember me"
@@ -1844,8 +2214,25 @@ msgid "Rename"
 msgstr "重命名"
 
 #: src/pages/Workspace.tsx
+msgid "Rename and update links"
+msgstr "重命名并更新链接"
+
+#: src/pages/WebBoardView.tsx
+msgid "Rename column"
+msgstr "重命名列"
+
+#. placeholder {0}: String(err)
+#: src/pages/Workspace.tsx
+msgid "Rename failed. Refresh and check both paths. {0}"
+msgstr "重命名失败，请刷新并检查两个路径。{0}"
+
+#: src/pages/Workspace.tsx
 msgid "Rename to:"
 msgstr "重命名为："
+
+#: src/pages/Workspace.tsx
+msgid "Renamed {from} → {to}"
+msgstr "已重命名 {from} → {to}"
 
 #: src/pages/Workspace.tsx
 msgid "Republish"
@@ -1895,6 +2282,10 @@ msgstr "恢复已删除文档或永久删除。"
 msgid "Restore or delete cloud documents"
 msgstr "恢复或删除云文档"
 
+#: src/main.tsx
+msgid "Retry"
+msgstr "重试"
+
 #: src/pages/Admin.tsx
 msgid "Review accounts, roles, and enabled status."
 msgstr "查看账户、角色和启用状态。"
@@ -1902,6 +2293,10 @@ msgstr "查看账户、角色和启用状态。"
 #: src/pages/DeviceOAuth.tsx
 msgid "Review and approve an app requesting access to JType"
 msgstr "查看并批准请求访问 JType 的应用"
+
+#: src/pages/Workspace.tsx
+msgid "Review linked notes"
+msgstr "确认受影响的笔记"
 
 #: src/pages/Admin.tsx
 msgid "Review published custom domains and SSL state."
@@ -1935,6 +2330,10 @@ msgstr "S3 端点"
 msgid "S3-compatible"
 msgstr "S3 兼容"
 
+#: src/components/SiteThemePanel.tsx
+msgid "Sans (Inter)"
+msgstr "无衬线 (Inter)"
+
 #: src/pages/Workspace.tsx
 msgid "Save"
 msgstr "保存"
@@ -1967,6 +2366,10 @@ msgstr "已离线保存。重新连接后将同步。"
 msgid "Saved."
 msgstr "已保存。"
 
+#: src/pages/Workspace.tsx
+msgid "Saving"
+msgstr "正在保存"
+
 #: src/pages/Admin.tsx
 msgid "Saving verifies the connection before applying."
 msgstr "保存时会先验证连接再应用。"
@@ -1989,6 +2392,10 @@ msgstr "保存中…"
 msgid "Scope"
 msgstr "范围"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "scope: this board only · 90d"
+msgstr "仅限此看板 · 90 天"
+
 #: src/pages/Workspace.tsx
 msgid "Search files..."
 msgstr "搜索文件…"
@@ -2004,6 +2411,10 @@ msgstr "搜索、读取、创建、更新和追加文档。"
 #: src/pages/Admin.tsx
 msgid "Secret key"
 msgstr "私有密钥（Secret Key）"
+
+#: src/help/pages/HelpHome.tsx
+msgid "See how JType works in 90 seconds"
+msgstr "90 秒了解 JType 的工作方式"
 
 #: src/help/pages/HelpHome.tsx
 msgid "See it in action"
@@ -2026,10 +2437,6 @@ msgid "Select a Markdown file"
 msgstr "选择 Markdown 文件"
 
 #: src/pages/Login.tsx
-#~ msgid "Self-service reset isn't available yet. Ask an admin to reset your password."
-#~ msgstr "暂不支持自助重置。请联系管理员重置你的密码。"
-
-#: src/pages/Login.tsx
 msgid "Send"
 msgstr "发送"
 
@@ -2048,6 +2455,22 @@ msgstr "发送中…"
 #: src/pages/Login.tsx
 msgid "Sending…"
 msgstr "发送中…"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Sequence pull endpoint"
+msgstr "按序号拉取的端点"
+
+#: src/components/SiteThemePanel.tsx
+msgid "Serif (Georgia)"
+msgstr "衬线 (Georgia)"
+
+#: src/components/SiteThemePanel.tsx
+msgid "Serif body, narrow column, top navigation — a journal-paper feel."
+msgstr "衬线正文、窄版面、顶部导航，类似学术期刊。"
+
+#: src/pages/Workspace.tsx
+msgid "Session changed"
+msgstr "会话已变更"
 
 #: src/components/Layout.tsx
 msgid "Settings"
@@ -2077,18 +2500,6 @@ msgstr "侧栏宽度"
 #: src/pages/Login.tsx
 msgid "Sign in"
 msgstr "登录"
-
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Sign in & authorize"
-#~ msgstr "登录并授权"
-
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Sign in & Authorize"
-#~ msgstr "登录并授权"
-
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Sign in to approve this device"
-#~ msgstr "登录以批准此设备"
 
 #: src/pages/DeviceOAuth.tsx
 msgid "Sign in to JType to continue authorizing this device."
@@ -2121,17 +2532,13 @@ msgstr "已以 {0} 身份登录"
 msgid "Signed in as <0>{0}</0>"
 msgstr "已以 <0>{0}</0> 身份登录"
 
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Signed in as <0>{loggedInName}</0>"
-#~ msgstr "已登录为 <0>{loggedInName}</0>"
-
-#: src/pages/DeviceOAuth.tsx
-#~ msgid "Signed in. Ready to authorize device."
-#~ msgstr "已登录。准备授权设备。"
-
 #: src/pages/Login.tsx
 msgid "Signing in..."
 msgstr "登录中…"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Signing secret — shown once, copy it now:"
+msgstr "签名密钥只显示一次，请立即复制"
 
 #: src/pages/Workspace.tsx
 msgid "Site & theme"
@@ -2166,12 +2573,16 @@ msgstr "出现错误"
 msgid "Split"
 msgstr "分栏"
 
+#: src/pages/Landing.tsx
+msgid "Spring release notes"
+msgstr "春季版本说明"
+
 #: src/pages/Admin.tsx
 #: src/pages/Workspace.tsx
 msgid "SSL"
 msgstr "SSL"
 
-#. placeholder {0}: domain.sslStatus
+#. placeholder {0}: statusLabel(domain.sslStatus)
 #: src/pages/Workspace.tsx
 msgid "SSL {0}"
 msgstr "SSL {0}"
@@ -2192,6 +2603,10 @@ msgstr "SSL 未配置"
 #: src/components/SiteThemePanel.tsx
 msgid "Start from preset"
 msgstr "从预设开始"
+
+#: src/main.tsx
+msgid "Start with a private cloud workspace for web editing, sync, publishing, and collaboration."
+msgstr "创建私有云工作区，在网页上编辑、同步、发布并与他人协作。"
 
 #: src/pages/Landing.tsx
 msgid "Start with a private cloud workspace."
@@ -2217,6 +2632,10 @@ msgstr "STARTTLS (推荐，端口 587)"
 msgid "Status"
 msgstr "状态"
 
+#: src/pages/Landing.tsx
+msgid "stays in sync with the vault on your machine."
+msgstr "会随本地库同步更新。"
+
 #: src/components/Layout.tsx
 #: src/pages/Admin.tsx
 msgid "Storage"
@@ -2230,6 +2649,18 @@ msgstr "存储设置已保存并生效。"
 msgid "Storage used"
 msgstr "已用存储"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "Stream disconnected — the server closes idle streams; reconnect to resume."
+msgstr "事件流已断开。服务器会关闭空闲连接，重新连接即可继续。"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Stream endpoint"
+msgstr "事件流端点"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Streams kanban:card-created / kanban:card-updated for this board."
+msgstr "接收此看板的 kanban:card-created 和 kanban:card-updated 事件。"
+
 #: src/components/SiteThemePanel.tsx
 msgid "Surface"
 msgstr "表层"
@@ -2242,6 +2673,14 @@ msgstr "界面"
 msgid "Sync"
 msgstr "同步"
 
+#: src/pages/Workspace.tsx
+msgid "Sync changes before renaming this note."
+msgstr "请先同步改动，再重命名这篇笔记。"
+
+#: src/pages/Workspace.tsx
+msgid "Sync conflict. You have unsaved changes."
+msgstr "发生同步冲突。你有未保存的修改。"
+
 #: src/pages/Landing.tsx
 msgid "Synced"
 msgstr "已同步"
@@ -2249,6 +2688,10 @@ msgstr "已同步"
 #: src/pages/Workspace.tsx
 msgid "Syncing..."
 msgstr "同步中…"
+
+#: src/components/SiteThemePanel.tsx
+msgid "System"
+msgstr "系统"
 
 #: src/pages/Workspace.tsx
 msgid "Task list"
@@ -2270,6 +2713,14 @@ msgstr "文字"
 msgid "Thanks for the feedback!"
 msgstr "感谢你的反馈！"
 
+#: src/components/SiteThemePanel.tsx
+msgid "The classic dark palette with pink and purple highlights."
+msgstr "经典深色配色，粉色和紫色高亮。"
+
+#: src/components/SiteThemePanel.tsx
+msgid "The famous warm beige Solarized Light with cyan accents."
+msgstr "Solarized Light 暖米色主题，配青色点缀。"
+
 #: src/pages/Landing.tsx
 msgid "The landing story follows the real JType loop."
 msgstr "落地页故事遵循真实的 JType 循环。"
@@ -2281,6 +2732,10 @@ msgstr "两次输入的密码不一致"
 #: src/pages/Workspace.tsx
 msgid "The public snapshot is behind the current document."
 msgstr "公开快照落后于当前文档。"
+
+#: src/help/components/HelpVideo.tsx
+msgid "The Vault"
+msgstr "本地库"
 
 #: src/components/SiteThemePanel.tsx
 msgid "Theme"
@@ -2302,9 +2757,30 @@ msgstr "主题预览"
 msgid "Theme, custom design, and footer"
 msgstr "主题、自定义设计与页脚"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "This board has no id yet — open it once so a board config is saved, then the live stream becomes available."
+msgstr "此看板暂无 ID。请先打开一次以保存看板配置，然后即可使用实时事件流。"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "This board has no id yet — open it once so a board config is saved, then webhooks become available."
+msgstr "此看板暂无 ID。请先打开一次以保存看板配置，然后即可使用 Webhook。"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "This board has no id yet — open it once so its board config is saved."
+msgstr "此看板暂无 ID。请先打开一次以保存看板配置。"
+
+#: src/pages/WebBoardView.tsx
+msgid "This board is read-only."
+msgstr "此看板为只读。"
+
 #: src/pages/Workspace.tsx
 msgid "This document was deleted by another user."
 msgstr "此文档已被另一个用户删除。"
+
+#: src/help/pages/Article.tsx
+#: src/help/pages/CaseStudy.tsx
+msgid "This guide is in English."
+msgstr "本指南正文为英文。"
 
 #: src/pages/InviteAccept.tsx
 msgid "This invite has already been accepted. You can go to your workspaces."
@@ -2322,6 +2798,10 @@ msgstr "此邀请链接无效或已过期。"
 msgid "This reset link is missing its token."
 msgstr "此重置链接缺少令牌。"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "This token is bound on the server to this board's immutable document id. It cannot be used against another board or the ordinary REST API, and access is rechecked when your cloud workspace membership or board changes. Treat the token like a password and revoke it when the client no longer needs access."
+msgstr "服务器将此令牌绑定到看板固定的文档 ID。它无法访问其他看板或常规 REST API。云工作区成员资格或看板有变动时，服务器会重新检查权限。请像保管密码一样保管令牌，客户端不再需要访问时请撤销令牌。"
+
 #: src/pages/VerifyEmail.tsx
 msgid "This verification link is missing its token."
 msgstr "此验证链接缺少令牌。"
@@ -2331,13 +2811,29 @@ msgstr "此验证链接缺少令牌。"
 msgid "This will permanently delete <0>{0}</0> and all its documents. This cannot be undone."
 msgstr "这将永久删除 <0>{0}</0> 及其所有文档。此操作无法撤销。"
 
+#: src/main.tsx
+msgid "Ticket {ticket} not found."
+msgstr "未找到工单 {ticket}。"
+
+#: src/components/SiteThemePanel.tsx
+msgid "Time"
+msgstr "时间"
+
 #: src/pages/Admin.tsx
 msgid "TLS / SSL (port 465)"
 msgstr "TLS / SSL (端口 465)"
 
 #: src/pages/Workspace.tsx
+msgid "To do"
+msgstr "待办"
+
+#: src/pages/Workspace.tsx
 msgid "Toggle favorite"
 msgstr "切换收藏"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "Token minted — copy the config above (shown once)."
+msgstr "令牌已生成。请复制上方配置，仅显示一次。"
 
 #: src/components/SiteThemePanel.tsx
 msgid "Top header"
@@ -2399,6 +2895,10 @@ msgstr "解除绑定"
 #: src/pages/Workspace.tsx
 msgid "Unbound"
 msgstr "未绑定"
+
+#: src/pages/Workspace.tsx
+msgid "Unknown"
+msgstr "未知"
 
 #: src/pages/Workspace.tsx
 msgid "Unpublish"
@@ -2516,9 +3016,17 @@ msgstr "验证 DNS"
 msgid "Verifying…"
 msgstr "验证中…"
 
+#: src/pages/Landing.tsx
+msgid "version saved"
+msgstr "版本已保存"
+
 #: src/pages/DeviceOAuth.tsx
 msgid "View and manage all cloud workspaces you can access"
 msgstr "查看并管理你有权访问的所有云端工作区"
+
+#: src/components/NewResourceDialog.tsx
+msgid "View existing notes"
+msgstr "从已有笔记创建视图"
 
 #: src/pages/Admin.tsx
 msgid "View latest release notes →"
@@ -2540,6 +3048,18 @@ msgstr "查看发布说明 →"
 msgid "Viewer access is read-only."
 msgstr "查看者权限为只读。"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "Waiting for events… edit a card on this board to see one arrive."
+msgstr "正在等待事件…编辑此看板上的任意卡片即可查看事件。"
+
+#: src/components/SiteThemePanel.tsx
+msgid "Warm earthy greens with serif headings — organic and grounded."
+msgstr "自然的暖绿色调，搭配衬线标题。"
+
+#: src/components/SiteThemePanel.tsx
+msgid "Warm sepia reading theme, easy on the eyes for long-form prose."
+msgstr "暖棕色阅读主题，适合长文。"
+
 #: src/help/pages/Article.tsx
 msgid "Was this helpful?"
 msgstr "这篇文章有帮助吗？"
@@ -2553,10 +3073,6 @@ msgid "Watch the flow"
 msgstr "查看流程"
 
 #: src/pages/Login.tsx
-#~ msgid "We'll send a 6-digit code to your verified email."
-#~ msgstr "我们会向你的已验证邮箱发送 6 位验证码。"
-
-#: src/pages/Login.tsx
 msgid "We'll send a 6-digit sign-in code to this email."
 msgstr "我们会向此邮箱发送 6 位登录验证码。"
 
@@ -2564,9 +3080,25 @@ msgstr "我们会向此邮箱发送 6 位登录验证码。"
 msgid "Web dashboard"
 msgstr "网页仪表板"
 
+#: src/components/BoardSettingsDialog.tsx
+msgid "Webhooks"
+msgstr "Webhook 通知"
+
 #: src/pages/Login.tsx
 msgid "Welcome back"
 msgstr "欢迎回来"
+
+#: src/help/components/HelpVideo.tsx
+msgid "What is JType"
+msgstr "JType 是什么"
+
+#: src/pages/WebBoardView.tsx
+msgid "WIP limit (blank to clear)"
+msgstr "WIP 限制（留空清除）"
+
+#: src/components/BoardSettingsDialog.tsx
+msgid "workspace"
+msgstr "工作区"
 
 #: src/pages/Workspace.tsx
 msgid "Workspace files"
@@ -2576,6 +3108,7 @@ msgstr "工作区文件"
 msgid "Workspace identity"
 msgstr "工作区标识"
 
+#: src/main.tsx
 #: src/pages/Workspace.tsx
 msgid "Workspace name"
 msgstr "工作区名称"
@@ -2644,67 +3177,3 @@ msgstr "渲染后的文档将显示在此处。"
 #: src/components/SiteThemePanel.tsx
 msgid "Your theme"
 msgstr "你的主题"
-
-#: src/pages/Workspace.tsx
-msgid "A note already exists at this path."
-msgstr "该位置已有同名笔记。"
-
-#: src/pages/Workspace.tsx
-msgid "Links: {count} · Files: {files}"
-msgstr "{files} 个文件中的 {count} 条链接"
-
-#: src/components/Layout.tsx
-msgid "Open settings"
-msgstr "打开设置"
-
-#: src/pages/Workspace.tsx
-msgid "Rename and update links"
-msgstr "重命名并更新链接"
-
-#: src/pages/Workspace.tsx
-msgid "Rename failed. Refresh and check both paths."
-msgstr "重命名失败。请刷新并核对原路径和目标路径。"
-
-#: src/pages/Workspace.tsx
-msgid "Renamed"
-msgstr "已重命名"
-
-#: src/pages/Workspace.tsx
-msgid "Review linked notes"
-msgstr "确认受影响的笔记"
-
-#: src/pages/Workspace.tsx
-msgid "Sync changes before renaming this note."
-msgstr "请先同步改动，再重命名这篇笔记。"
-
-#: src/pages/Workspace.tsx
-msgid "Invalid document name"
-msgstr "文档名称无效"
-
-#: src/pages/Workspace.tsx
-msgid "Open a Markdown file in edit mode"
-msgstr "请用编辑模式打开 Markdown 文件"
-
-#: src/pages/Workspace.tsx
-msgid "Saving"
-msgstr "正在保存"
-
-#: src/components/NewResourceDialog.tsx
-msgid "Filter existing notes without changing them"
-msgstr "按条件筛选已有笔记，保留原文件"
-
-#: src/pages/Workspace.tsx
-msgid "Note access changed. Reload to check access."
-msgstr "笔记访问权限有变，请重新加载确认。"
-
-#: src/components/NewResourceDialog.tsx
-msgid "View existing notes"
-msgstr "从已有笔记创建视图"
-
-#: src/pages/Workspace.tsx
-msgid "Choose a different Markdown path"
-msgstr "请更换 Markdown 文件路径"
-
-#: src/pages/Workspace.tsx
-msgid "Note changed or unavailable. Reopen and retry."
-msgstr "笔记已更改或不可用，请重新打开后再试。"
