@@ -2688,3 +2688,15 @@ msgstr "編集モードで Markdown を開いてください"
 #: src/pages/Workspace.tsx
 msgid "Saving"
 msgstr "保存中"
+
+#: src/components/NewResourceDialog.tsx
+msgid "Filter existing notes without changing them"
+msgstr "既存のノートを変更せずに絞り込む"
+
+#: src/pages/Workspace.tsx
+msgid "Note access changed. Reload to check access."
+msgstr "ノートの権限が変わりました。再読み込みして確認してください。"
+
+#: src/components/NewResourceDialog.tsx
+msgid "View existing notes"
+msgstr "既存のノートからビューを作成"

@@ -1778,3 +1778,11 @@ msgstr "先に保管庫を開いてください"
 #: src/hooks/useCommands.ts
 msgid "Viewer access is read-only"
 msgstr "閲覧者は読み取り専用です"
+
+#: src/components/modals/NewResourceDialog.tsx
+msgid "Filter existing notes without changing them"
+msgstr "既存のノートを変更せずに絞り込む"
+
+#: src/components/modals/NewResourceDialog.tsx
+msgid "View existing notes"
+msgstr "既存のノートからビューを作成"

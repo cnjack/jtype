@@ -16,7 +16,7 @@ export interface CommandDef {
   run: () => void;
 }
 
-export function useCommands(fs: ReturnType<typeof import("./useFileSystem").useFileSystem>, sync: ReturnType<typeof import("./useCloudSync").useCloudSync>) {
+export function useCommands(fs: ReturnType<typeof import("./useFileSystem").useFileSystem>, sync: ReturnType<typeof import("./useCloudSync").useCloudSync>, showSearch: () => void) {
   const state = useAppState();
   const dispatch = useAppDispatch();
   const currentVaultSettings = state.workspace ? state.vaultSettings[state.workspace.rootPath] : undefined;
@@ -170,6 +170,13 @@ export function useCommands(fs: ReturnType<typeof import("./useFileSystem").useF
       scope: ["global"],
       isEnabled: () => true,
       run: () => dispatch({ type: "SET_COMMAND_PALETTE", open: true }),
+    },
+    {
+      ...catalog["view.searchNotes"],
+      scope: ["workspace"],
+      isEnabled: () => Boolean(state.workspace),
+      disabledReason: () => t`Open a vault first`,
+      run: showSearch,
     },
     {
       ...catalog["view.quickSwitcher"],

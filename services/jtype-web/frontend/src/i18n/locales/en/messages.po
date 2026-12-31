@@ -2687,3 +2687,15 @@ msgstr "Open a Markdown file in edit mode"
 #: src/pages/Workspace.tsx
 msgid "Saving"
 msgstr "Saving"
+
+#: src/components/NewResourceDialog.tsx
+msgid "Filter existing notes without changing them"
+msgstr "Filter existing notes without changing them"
+
+#: src/pages/Workspace.tsx
+msgid "Note access changed. Reload to check access."
+msgstr "Note access changed. Reload to check access."
+
+#: src/components/NewResourceDialog.tsx
+msgid "View existing notes"
+msgstr "View existing notes"

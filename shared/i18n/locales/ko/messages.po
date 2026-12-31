@@ -2263,3 +2263,108 @@ msgstr "이름 변경 실행 취소"
 #: ../../../shared/lib/commandCatalog.ts
 msgid "Verify and repair cloud sync"
 msgstr "클라우드 동기화 확인 및 복구"
+
+#: ../../../shared/hooks/useVaultSearch.ts
+msgid "All notes"
+msgstr "모든 노트"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Bookmark heading"
+msgstr "제목 북마크"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Card view"
+msgstr "카드 보기"
+
+#: ../../../shared/hooks/useVaultSearch.ts
+msgid "Choose a different name."
+msgstr "다른 이름을 선택하세요."
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Close search"
+msgstr "검색 닫기"
+
+#: ../../../shared/hooks/useVaultSearch.ts
+msgid "Could not open the note. Check pending changes."
+msgstr "노트를 열 수 없습니다. 저장하지 않은 변경 사항을 확인하세요."
+
+#: ../../../shared/hooks/useVaultSearch.ts
+msgid "Could not save this view on this device."
+msgstr "이 기기에 보기를 저장할 수 없습니다."
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "File"
+msgstr "파일"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "matches"
+msgstr "개 일치"
+
+#: ../../../shared/hooks/useVaultSearch.ts
+msgid "Name this view"
+msgstr "보기 이름"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "notes"
+msgstr "개 노트"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Refresh results"
+msgstr "결과 새로 고침"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Remove saved view"
+msgstr "저장한 보기 삭제"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Save view"
+msgstr "보기 저장"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Saved views"
+msgstr "저장한 보기"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Search note contents"
+msgstr "노트 내용 검색"
+
+#: ../../../shared/components/VaultSearch.tsx
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Search notes"
+msgstr "노트 검색"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Search results"
+msgstr "검색 결과"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Search unavailable. Refresh to retry."
+msgstr "검색할 수 없습니다. 새로 고침 후 다시 시도하세요."
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Searching…"
+msgstr "검색 중…"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Show more"
+msgstr "더 보기"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Table view"
+msgstr "표 보기"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Text, tag or property"
+msgstr "텍스트, 태그 또는 속성"
+
+#: ../../../shared/hooks/useVaultSearch.ts
+msgid "This note changed. Refresh and select a result again."
+msgstr "노트가 변경되었습니다. 새로 고침 후 다시 선택하세요."
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Try a filter"
+msgstr "필터 사용해 보기"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "View existing notes"
+msgstr "기존 노트로 보기 만들기"

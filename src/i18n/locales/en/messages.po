@@ -1857,3 +1857,11 @@ msgstr "Open a vault first"
 #: src/hooks/useCommands.ts
 msgid "Viewer access is read-only"
 msgstr "Viewer access is read-only"
+
+#: src/components/modals/NewResourceDialog.tsx
+msgid "Filter existing notes without changing them"
+msgstr "Filter existing notes without changing them"
+
+#: src/components/modals/NewResourceDialog.tsx
+msgid "View existing notes"
+msgstr "View existing notes"

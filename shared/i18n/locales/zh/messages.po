@@ -2263,3 +2263,108 @@ msgstr "撤回重命名"
 #: ../../../shared/lib/commandCatalog.ts
 msgid "Verify and repair cloud sync"
 msgstr "检查并修复云同步"
+
+#: ../../../shared/hooks/useVaultSearch.ts
+msgid "All notes"
+msgstr "所有笔记"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Bookmark heading"
+msgstr "收藏章节"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Card view"
+msgstr "卡片视图"
+
+#: ../../../shared/hooks/useVaultSearch.ts
+msgid "Choose a different name."
+msgstr "名称已存在，请换一个。"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Close search"
+msgstr "关闭搜索"
+
+#: ../../../shared/hooks/useVaultSearch.ts
+msgid "Could not open the note. Check pending changes."
+msgstr "无法打开笔记，请检查未保存的更改。"
+
+#: ../../../shared/hooks/useVaultSearch.ts
+msgid "Could not save this view on this device."
+msgstr "无法在本设备保存此视图。"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "File"
+msgstr "文件"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "matches"
+msgstr "处匹配"
+
+#: ../../../shared/hooks/useVaultSearch.ts
+msgid "Name this view"
+msgstr "为视图命名"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "notes"
+msgstr "篇笔记"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Refresh results"
+msgstr "刷新结果"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Remove saved view"
+msgstr "移除已保存的视图"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Save view"
+msgstr "保存视图"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Saved views"
+msgstr "已保存的视图"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Search note contents"
+msgstr "搜索笔记内容"
+
+#: ../../../shared/components/VaultSearch.tsx
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Search notes"
+msgstr "全文搜索"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Search results"
+msgstr "搜索结果"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Search unavailable. Refresh to retry."
+msgstr "搜索暂不可用，请刷新重试。"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Searching…"
+msgstr "正在搜索…"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Show more"
+msgstr "显示更多"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Table view"
+msgstr "表格视图"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Text, tag or property"
+msgstr "正文、标签或属性"
+
+#: ../../../shared/hooks/useVaultSearch.ts
+msgid "This note changed. Refresh and select a result again."
+msgstr "笔记内容有变化，请刷新后重新选择。"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Try a filter"
+msgstr "试试筛选条件"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "View existing notes"
+msgstr "从已有笔记创建视图"

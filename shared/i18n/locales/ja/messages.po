@@ -2263,3 +2263,108 @@ msgstr "名前の変更を元に戻す"
 #: ../../../shared/lib/commandCatalog.ts
 msgid "Verify and repair cloud sync"
 msgstr "クラウド同期を検証して修復"
+
+#: ../../../shared/hooks/useVaultSearch.ts
+msgid "All notes"
+msgstr "すべてのノート"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Bookmark heading"
+msgstr "見出しをブックマーク"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Card view"
+msgstr "カード表示"
+
+#: ../../../shared/hooks/useVaultSearch.ts
+msgid "Choose a different name."
+msgstr "別の名前を選んでください。"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Close search"
+msgstr "検索を閉じる"
+
+#: ../../../shared/hooks/useVaultSearch.ts
+msgid "Could not open the note. Check pending changes."
+msgstr "ノートを開けません。未保存の変更を確認してください。"
+
+#: ../../../shared/hooks/useVaultSearch.ts
+msgid "Could not save this view on this device."
+msgstr "この端末にビューを保存できません。"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "File"
+msgstr "ファイル"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "matches"
+msgstr "件の一致"
+
+#: ../../../shared/hooks/useVaultSearch.ts
+msgid "Name this view"
+msgstr "ビューの名前"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "notes"
+msgstr "件のノート"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Refresh results"
+msgstr "結果を更新"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Remove saved view"
+msgstr "保存したビューを削除"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Save view"
+msgstr "ビューを保存"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Saved views"
+msgstr "保存したビュー"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Search note contents"
+msgstr "ノートの内容を検索"
+
+#: ../../../shared/components/VaultSearch.tsx
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Search notes"
+msgstr "ノートを検索"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Search results"
+msgstr "検索結果"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Search unavailable. Refresh to retry."
+msgstr "検索できません。更新して再試行してください。"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Searching…"
+msgstr "検索中…"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Show more"
+msgstr "さらに表示"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Table view"
+msgstr "表形式"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Text, tag or property"
+msgstr "テキスト、タグ、プロパティ"
+
+#: ../../../shared/hooks/useVaultSearch.ts
+msgid "This note changed. Refresh and select a result again."
+msgstr "ノートが変わりました。更新して選び直してください。"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Try a filter"
+msgstr "絞り込みを試す"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "View existing notes"
+msgstr "既存のノートからビューを作成"

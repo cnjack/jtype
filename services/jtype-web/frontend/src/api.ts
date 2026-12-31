@@ -52,6 +52,13 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   })
   if (!res.ok) {
     const body = await res.json().catch(() => ({ error: res.statusText }))
+    const documents = /^\/api\/v1\/workspaces\/([^/]+)\/(?:documents(?:\/[^/]+)?|sync\/pull)$/.exec(path)
+    const missingWorkspace = res.status === 404 && (path.endsWith('/documents') || path.endsWith('/sync/pull'))
+    const read = !options.method || options.method === 'GET' || path.endsWith('/sync/pull')
+    if ((res.status === 401 || (read && (res.status === 403 || missingWorkspace))) &&
+        token === getStoredToken() && documents) {
+      window.dispatchEvent(new CustomEvent('jtype:note-access-denied', { detail: documents[1] }))
+    }
     throw new Error(body.error || res.statusText)
   }
   if (res.status === 204) return undefined as T

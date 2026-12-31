@@ -1,7 +1,7 @@
 import { t } from "@lingui/core/macro";
 import { ArrowUturnLeftIcon } from "@heroicons/react/24/outline";
 import { useLingui } from "@lingui/react";
-import { useAppearance, useDocumentZoom, adjustZoom } from "@shared/hooks/useAppearance";
+import { useAppearance, useDocumentZoom, adjustZoom, changeAppearance } from "@shared/hooks/useAppearance";
 import { ZoomControls } from "@shared/components/ZoomControls";
 import { openPreferences, useDesktopPreferences } from "../components/DesktopSettings";
 import React, { useReducer, useCallback, useEffect, useRef, useState, createContext, useContext } from "react";
@@ -27,7 +27,9 @@ import { draftKey } from "@shared/lib/noteDraft";
 import { DiskConflictDialog } from "../components/modals/DiskConflictDialog";
 import { ConflictDialog } from "../components/modals/ConflictDialog";
 import { ExclamationTriangleIcon, SignalSlashIcon } from "@heroicons/react/24/outline";
-import { PromptDialogProvider } from "@shared/components/PromptDialogContext";
+import { useVaultSearch } from "@shared/hooks/useVaultSearch";
+import { tauri as vaultFiles } from "../lib/tauri";
+import { PromptDialogProvider, usePrompt } from "@shared/components/PromptDialogContext";
 import { AppVersion } from "@shared/components";
 import { isTauriRuntime, relativePathFromWorkspace } from "../lib/utils";
 import { isBinaryDocumentPath, isDiagramTextPath } from "@shared/lib/fileTypes";
@@ -125,7 +127,29 @@ function AppContent() {
   });
   const openMarkdownFileRef = useRef(fs.openMarkdownFile);
   openMarkdownFileRef.current = fs.openMarkdownFile;
-  const { commands, findCommand } = useCommands(fs, sync);
+  const prompt = usePrompt();
+  const root = state.workspace?.rootPath;
+  const search = useVaultSearch({
+    scope: root ? "vault:" + root : "",
+    revision: React.useMemo(() => [state.workspace?.entries, state.vaultSaveVersion], [state.workspace?.entries, state.vaultSaveVersion]),
+    current: state.currentKind === "markdown" && state.currentRelativePath && !state.isDraft
+      ? { relativePath: state.currentRelativePath, content: state.editorContent } : undefined,
+    prompt,
+    load: async () => ({ rows: await vaultFiles.collectSyncDocuments(root!) }),
+    reveal: () => {
+      if (state.focusMode) dispatch({ type: "TOGGLE_FOCUS_MODE" });
+      if (!prefs.showSidebar) changeAppearance({ showSidebar: true });
+    },
+    openFile: async (path, valid) => {
+      if (!root) return false;
+      if (state.currentRelativePath !== path || state.isDraft) {
+        if (!await fs.openMarkdownFile(root + "/" + path, path, false, valid)) return false;
+      }
+      if (state.editorMode === "preview") dispatch({ type: "SET_EDITOR_MODE", mode: "write" });
+      return true;
+    },
+  });
+  const { commands, findCommand } = useCommands(fs, sync, () => search.show());
 
   const isSyncEnabledRef = useRef(false);
   const syncWorkspaceToWebRef = useRef(sync.syncWorkspaceToWeb);
@@ -478,7 +502,7 @@ function AppContent() {
             className="relative grid min-h-0"
             style={{ gridTemplateColumns: sidebarVisible ? `${sidebarWidth}px minmax(0,1fr)` : "minmax(0,1fr)" }}
           >
-            {sidebarVisible && <Sidebar />}
+            {sidebarVisible && <Sidebar search={search} />}
             {sidebarVisible && <SidebarResizeHandle width={sidebarWidth} onResize={setSidebarWidth} />}
             {/* The content floats as a single rounded panel that the shell (header,
                 sidebar, status bar) wraps around — no divider lines, just a soft
@@ -528,7 +552,7 @@ function AppContent() {
         </main>
         <CommandPalette />
         <QuickSwitcher />
-        <NewResourceDialog />
+        <NewResourceDialog onViewNotes={() => search.show("table")} />
         <AccountDialog />
         <ConflictDialog />
         <DraftNotice {...recovery} />

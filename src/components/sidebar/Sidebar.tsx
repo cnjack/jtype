@@ -60,7 +60,10 @@ function diagramIcon(name: string) {
   }
 }
 
-export function Sidebar() {
+import type { VaultSearch } from "@shared/hooks/useVaultSearch";
+import { SearchButton, SearchPanel, SavedViews } from "@shared/components/VaultSearch";
+
+export function Sidebar({ search }: { search: VaultSearch }) {
   const state = useAppState();
   const dispatch = useAppDispatch();
   const fs = useFileSystem();
@@ -203,12 +206,14 @@ export function Sidebar() {
             <DocumentPlusIcon className="h-4 w-4" />
             <span className="ml-1.5"><Trans>New Document</Trans></span>
           </button>
+          <SearchButton search={search} />
         </div>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-auto">
+      {search.open ? <SearchPanel search={search} /> : <div className="min-h-0 flex-1 overflow-auto">
+        <SavedViews search={search} />
         <ExplorerPanel />
-      </div>
+      </div>}
       <SidebarSettings shortcut={shortcutLabel("Mod+,", navigator.platform)} onOpen={() => void openPreferences(dispatch)} />
     </aside>
   );

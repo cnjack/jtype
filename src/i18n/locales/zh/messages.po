@@ -1778,3 +1778,11 @@ msgstr "请先打开库"
 #: src/hooks/useCommands.ts
 msgid "Viewer access is read-only"
 msgstr "查看者仅可阅读"
+
+#: src/components/modals/NewResourceDialog.tsx
+msgid "Filter existing notes without changing them"
+msgstr "按条件筛选已有笔记，保留原文件"
+
+#: src/components/modals/NewResourceDialog.tsx
+msgid "View existing notes"
+msgstr "从已有笔记创建视图"

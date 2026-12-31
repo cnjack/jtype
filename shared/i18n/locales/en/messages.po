@@ -2282,3 +2282,108 @@ msgstr "Undo rename"
 #: ../../../shared/lib/commandCatalog.ts
 msgid "Verify and repair cloud sync"
 msgstr "Verify and repair cloud sync"
+
+#: ../../../shared/hooks/useVaultSearch.ts
+msgid "All notes"
+msgstr "All notes"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Bookmark heading"
+msgstr "Bookmark heading"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Card view"
+msgstr "Card view"
+
+#: ../../../shared/hooks/useVaultSearch.ts
+msgid "Choose a different name."
+msgstr "Choose a different name."
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Close search"
+msgstr "Close search"
+
+#: ../../../shared/hooks/useVaultSearch.ts
+msgid "Could not open the note. Check pending changes."
+msgstr "Could not open the note. Check pending changes."
+
+#: ../../../shared/hooks/useVaultSearch.ts
+msgid "Could not save this view on this device."
+msgstr "Could not save this view on this device."
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "File"
+msgstr "File"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "matches"
+msgstr "matches"
+
+#: ../../../shared/hooks/useVaultSearch.ts
+msgid "Name this view"
+msgstr "Name this view"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "notes"
+msgstr "notes"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Refresh results"
+msgstr "Refresh results"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Remove saved view"
+msgstr "Remove saved view"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Save view"
+msgstr "Save view"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Saved views"
+msgstr "Saved views"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Search note contents"
+msgstr "Search note contents"
+
+#: ../../../shared/components/VaultSearch.tsx
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Search notes"
+msgstr "Search notes"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Search results"
+msgstr "Search results"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Search unavailable. Refresh to retry."
+msgstr "Search unavailable. Refresh to retry."
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Searching…"
+msgstr "Searching…"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Show more"
+msgstr "Show more"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Table view"
+msgstr "Table view"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Text, tag or property"
+msgstr "Text, tag or property"
+
+#: ../../../shared/hooks/useVaultSearch.ts
+msgid "This note changed. Refresh and select a result again."
+msgstr "This note changed. Refresh and select a result again."
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Try a filter"
+msgstr "Try a filter"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "View existing notes"
+msgstr "View existing notes"
