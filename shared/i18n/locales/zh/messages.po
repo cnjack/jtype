@@ -2368,3 +2368,52 @@ msgstr "试试筛选条件"
 #: ../../../shared/components/VaultSearch.tsx
 msgid "View existing notes"
 msgstr "从已有笔记创建视图"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "All files"
+msgstr "全库"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "Backlinks"
+msgstr "反向链接"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "Choose a link destination"
+msgstr "选择链接目标"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "Close graph"
+msgstr "关闭关系图"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "Depth"
+msgstr "深度"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "Filter paths"
+msgstr "筛选路径"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "Include tags"
+msgstr "显示标签"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "Link suggestions"
+msgstr "链接候选"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "Linked notes"
+msgstr "关联笔记"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "Local graph"
+msgstr "局部关系图"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "No linked notes yet"
+msgstr "还没有关联笔记"
+
+#: ../../../shared/components/NoteRelations.tsx
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Note graph"
+msgstr "关系图"

@@ -98,13 +98,20 @@ export function matchNotePaths(target: string, source: string, paths: string[], 
   const { path } = linkParts(target);
   if (!path) return target.startsWith("#") ? [source] : [];
   if (/^(?:[a-z][\w+.-]*:|\/\/)/i.test(path)) return [];
-  const named = (p: string) => p === path || (wiki && !extension.test(path) && p.replace(extension, "") === path);
-  const at = (p: string | null) => !p ? [] : paths.filter(file => file === p ||
-    (wiki && !extension.test(path) && file.replace(extension, "") === p));
+  // Renames receive a Markdown-only file list. An explicit PDF must not
+  // become a reference to an unrelated note such as Guide.pdf.md.
+  const omitExtension = wiki && !extension.test(path) && !/\.pdf$/i.test(path);
+  const named = (p: string) => p === path || (omitExtension && p.replace(extension, "") === path);
+  const at = (p: string | null) => {
+    if (!p) return [];
+    if (paths.includes(p)) return [p];
+    return omitExtension ? paths.filter(file => file.replace(extension, "") === p) : [];
+  };
   if (path.startsWith("/") || (wiki && path.includes("/") && !path.startsWith("."))) return at(normalized(path.split("/")));
   const local = at(normalized([...folder(source), ...path.split("/")]));
   if (local.length || !wiki || path.includes("/")) return local;
-  return paths.filter(p => named(leaf(p)));
+  const exact = paths.filter(p => leaf(p) === path);
+  return exact.length ? exact : paths.filter(p => named(leaf(p)));
 }
 
 function relative(source: string, dest: string) {

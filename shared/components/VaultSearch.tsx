@@ -1,3 +1,5 @@
+import { RelationsPanel } from "./NoteRelations";
+import { ShareIcon } from "@heroicons/react/24/outline";
 import { t } from "@lingui/core/macro";
 import {
   ArrowPathIcon, BookmarkIcon, BookmarkSquareIcon, DocumentMagnifyingGlassIcon, ListBulletIcon,
@@ -9,10 +11,14 @@ import type { SearchHit, ViewLayout } from "../lib/vaultSearch";
 const tool = "grid size-7 shrink-0 place-items-center rounded-md text-brand-gray hover:bg-brand-soft hover:text-brand-dark focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-40";
 
 export function SearchButton({ search }: { search: VaultSearch }) {
-  return <button type="button" title={t`Search notes`} aria-label={t`Search notes`} aria-pressed={search.open}
-    className="sidebar-action shrink-0 px-2" onClick={() => search.open ? search.close() : search.show()}>
+  return <><button type="button" title={t`Search notes`} aria-label={t`Search notes`} aria-pressed={search.open && !search.links.visible}
+    className="sidebar-action shrink-0 px-2" onClick={() => search.open && !search.links.visible ? search.close() : search.show()}>
     <DocumentMagnifyingGlassIcon className="size-4" />
-  </button>;
+  </button>
+    <button type="button" title={t`Note graph`} aria-label={t`Note graph`} aria-pressed={search.links.visible}
+      className="sidebar-action shrink-0 px-2" onClick={() => search.links.visible ? search.close() : search.graph()}>
+      <ShareIcon className="size-4" />
+    </button></>;
 }
 
 export function SavedViews({ search }: { search: VaultSearch }) {
@@ -98,6 +104,7 @@ function NoteTable({ search }: { search: VaultSearch }) {
 }
 
 export function SearchPanel({ search }: { search: VaultSearch }) {
+  if (search.links.visible) return <RelationsPanel search={search} />;
   const { matches, layout, query, busy, failure } = search;
   const modes = [
     ["lines", t`Search results`, ListBulletIcon], ["table", t`Table view`, TableCellsIcon], ["cards", t`Card view`, Squares2X2Icon],

@@ -85,3 +85,11 @@ In a vault or cloud workspace, press **Cmd+Shift+F** or **Ctrl+Shift+F** to sear
 - Choose **New Document → View existing notes** to open a table. You can also switch between table and card layouts from search, including as a viewer. Choose **Save view**, give it a name and reopen or refresh it after adding or editing notes. Removing a view leaves the notes in place.
 
 Names, filters and layouts stay on this device for this vault or cloud workspace. The first search reads Markdown in the current scope and may take longer in large libraries. Cloud search requires a connection. If a note has changed, refresh and pick its result again.
+
+## Complete links and explore connections
+
+Type `[[` and part of a filename, title or alias. Choose a suggestion with the arrow keys and press Enter or Tab. Type `[[Spec Long#` for headings. Use `[[Guide.pdf#page=2|Page two]]` to jump to page two. Viewers can follow links.
+
+A short name prefers a file in the current folder. If multiple candidates remain, preview offers full paths. Use `[[/Checklist.md]]` to address a file at the vault root. To create a missing note, use Quick open.
+
+Select **Note graph** in the sidebar. Start with direct neighbors, increase depth, include tags or choose all files. The diagram shows up to nine nodes. Filter the list below by path for other files. Choose a backlink to return to the sentence and select the original link. Ambiguous links have no edge until resolved. Close the graph to stop indexing. Cloud navigation requires a connection.

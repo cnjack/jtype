@@ -27,6 +27,8 @@ import { draftKey } from "@shared/lib/noteDraft";
 import { DiskConflictDialog } from "../components/modals/DiskConflictDialog";
 import { ConflictDialog } from "../components/modals/ConflictDialog";
 import { ExclamationTriangleIcon, SignalSlashIcon } from "@heroicons/react/24/outline";
+import { ChooseNote } from "@shared/components/NoteRelations";
+import { flattenNodes } from "../lib/utils";
 import { useVaultSearch } from "@shared/hooks/useVaultSearch";
 import { tauri as vaultFiles } from "../lib/tauri";
 import { PromptDialogProvider, usePrompt } from "@shared/components/PromptDialogContext";
@@ -129,7 +131,22 @@ function AppContent() {
   openMarkdownFileRef.current = fs.openMarkdownFile;
   const prompt = usePrompt();
   const root = state.workspace?.rootPath;
+  const pdfFiles = React.useMemo(() => flattenNodes(state.workspace?.entries)
+    .filter(node => node.kind === "asset" && isBinaryDocumentPath(node.relativePath)), [state.workspace?.entries]);
+  const [pdfTarget, setPdfTarget] = useState<{ path: string; page: number }>();
+  useEffect(() => {
+    if (state.currentPath !== pdfTarget?.path) setPdfTarget(undefined);
+  }, [state.currentPath]);
   const search = useVaultSearch({
+    pdfs: React.useMemo(() => pdfFiles.map(node => node.relativePath), [pdfFiles]),
+    currentPdf: state.currentKind === "asset" ? state.currentRelativePath : undefined,
+    openPdf: async (path, page, valid) => {
+      const node = pdfFiles.find(file => file.relativePath === path);
+      if (!node || !await fs.leaveNote() || !valid() || active.current.workspace?.rootPath !== root) return;
+      setPdfTarget({ path: node.path, page });
+      dispatch({ type: "SELECT_TREE_NODE", node });
+      return true;
+    },
     scope: root ? "vault:" + root : "",
     revision: React.useMemo(() => [state.workspace?.entries, state.vaultSaveVersion], [state.workspace?.entries, state.vaultSaveVersion]),
     current: state.currentKind === "markdown" && state.currentRelativePath && !state.isDraft
@@ -508,7 +525,7 @@ function AppContent() {
                 sidebar, status bar) wraps around — no divider lines, just a soft
                 tinted lift. */}
             <div className="m-2.5 grid min-h-0 grid-cols-1 overflow-hidden rounded-2xl bg-[#fbfdfb] shadow-[0_1px_2px_rgba(20,45,38,0.04),0_16px_38px_-24px_rgba(20,45,38,0.22)] ring-1 ring-black/[0.035]">
-              {showWelcome ? <WelcomeScreen /> : showVaultHome ? <VaultHome /> : showEditor ? <EditorShell zoom={zoom} /> : <WelcomeScreen />}
+              {showWelcome ? <WelcomeScreen /> : showVaultHome ? <VaultHome /> : showEditor ? <EditorShell zoom={zoom} links={search.links} pdfPage={pdfTarget?.path === state.currentPath ? pdfTarget.page : 1} /> : <WelcomeScreen />}
             </div>
           </section>
           <div id="operation-log" className="flex items-center justify-between bg-transparent px-5 pb-1.5 pt-1 text-xs text-[#6b7773]">
@@ -552,6 +569,7 @@ function AppContent() {
         </main>
         <CommandPalette />
         <QuickSwitcher />
+        <ChooseNote links={search.links} />
         <NewResourceDialog onViewNotes={() => search.show("table")} />
         <AccountDialog />
         <ConflictDialog />

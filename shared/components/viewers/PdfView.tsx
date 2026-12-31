@@ -15,6 +15,7 @@ export interface PdfViewProps {
   data: Uint8Array;
   /** Base render scale (before devicePixelRatio). Driven by app zoom level. */
   scale?: number;
+  initialPage?: number;
 }
 
 /** Result of searching the PDF text layers. */
@@ -51,7 +52,7 @@ interface PageArtifact {
  * select, copy, and search text (the canvas itself is just pixels).
  */
 const PdfView = forwardRef<PdfViewHandle, PdfViewProps>(function PdfView(
-  { data, scale = 1 },
+  { data, scale = 1, initialPage = 1 },
   ref,
 ) {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -63,6 +64,7 @@ const PdfView = forwardRef<PdfViewHandle, PdfViewProps>(function PdfView(
     const host = hostRef.current;
     if (!host) return;
     host.innerHTML = "";
+    host.style.paddingBottom = "";
     pagesRef.current = [];
     setError(null);
     setPageCount(0);
@@ -87,6 +89,7 @@ const PdfView = forwardRef<PdfViewHandle, PdfViewProps>(function PdfView(
           // overlay the canvas pixel-for-pixel.
           const wrapper = document.createElement("div");
           wrapper.className = "pdf-page-wrapper";
+          wrapper.dataset.pageNumber = String(pageNumber);
           wrapper.style.position = "relative";
           wrapper.style.width = `${cssWidth}px`;
           wrapper.style.height = `${cssHeight}px`;
@@ -125,6 +128,12 @@ const PdfView = forwardRef<PdfViewHandle, PdfViewProps>(function PdfView(
           });
           await textLayer.render();
           pagesRef.current.push({ pageNumber, wrapper, textLayer: textLayerDiv });
+          if (!cancelled && pageNumber === Math.min(initialPage, doc.numPages) && initialPage > 1) {
+            // Leave room to align short pages before subsequent pages exist.
+            host.style.paddingBottom = Math.max(0, (host.parentElement?.clientHeight ?? 0) - wrapper.offsetHeight) + "px";
+            wrapper.scrollIntoView({ block: "start" });
+          }
+          if (!cancelled && pageNumber > initialPage) host.style.paddingBottom = "";
           page.cleanup();
         }
       })
@@ -142,7 +151,7 @@ const PdfView = forwardRef<PdfViewHandle, PdfViewProps>(function PdfView(
         /* ignore */
       }
     };
-  }, [data, scale]);
+  }, [data, scale, initialPage]);
 
   /** Highlight matches across all text layers and scroll to the active one. */
   const runFind = async (query: string, activeIndex = 0): Promise<PdfFindResult> => {

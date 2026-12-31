@@ -197,7 +197,7 @@ export function Sidebar({ search }: { search: VaultSearch }) {
         </Menu>
         <div className="mt-3 flex gap-1.5">
           <button
-            className="sidebar-action flex-1"
+            className="sidebar-action min-w-0 flex-1 whitespace-nowrap px-1"
             type="button"
             title={t`New Document`}
             disabled={!state.workspace || state.isLoading || isCloudViewer}

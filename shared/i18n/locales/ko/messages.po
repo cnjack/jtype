@@ -2368,3 +2368,52 @@ msgstr "필터 사용해 보기"
 #: ../../../shared/components/VaultSearch.tsx
 msgid "View existing notes"
 msgstr "기존 노트로 보기 만들기"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "All files"
+msgstr "모든 파일"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "Backlinks"
+msgstr "백링크"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "Choose a link destination"
+msgstr "링크 대상 선택"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "Close graph"
+msgstr "그래프 닫기"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "Depth"
+msgstr "깊이"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "Filter paths"
+msgstr "경로 필터링"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "Include tags"
+msgstr "태그 표시"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "Link suggestions"
+msgstr "링크 제안"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "Linked notes"
+msgstr "관련 노트"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "Local graph"
+msgstr "로컬 그래프"
+
+#: ../../../shared/components/NoteRelations.tsx
+msgid "No linked notes yet"
+msgstr "아직 연결된 노트가 없습니다"
+
+#: ../../../shared/components/NoteRelations.tsx
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Note graph"
+msgstr "노트 그래프"

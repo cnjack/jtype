@@ -48,7 +48,7 @@ function iconForType(id: string) {
  * renders them from an in-memory object URL. Outside the desktop shell it shows
  * a clear "preview unavailable" state rather than a broken surface.
  */
-export function ResourceViewer({ path, relativePath, zoom }: { path: string; relativePath?: string; zoom: number }) {
+export function ResourceViewer({ path, relativePath, zoom, page }: { page?: number; path: string; relativePath?: string; zoom: number }) {
   const [state, setState] = useState<LoadState>({ status: "loading" });
   const def = resourceTypeForPath(path);
   const name = relativePath ? basename(relativePath) : basename(path);
@@ -164,7 +164,7 @@ export function ResourceViewer({ path, relativePath, zoom }: { path: string; rel
               </div>
             }
           >
-            <PdfView data={state.bytes} scale={zoom / 100} />
+            <PdfView initialPage={page} data={state.bytes} scale={zoom / 100} />
           </Suspense>
         )}
 
