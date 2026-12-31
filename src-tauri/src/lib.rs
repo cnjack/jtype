@@ -170,9 +170,24 @@ fn open_default_vault() -> Result<WorkspaceSnapshot, String> {
     workspace::open_workspace(&path)
 }
 
+// Side panes reopen from a saved list. Recheck the filesystem boundary
+// even when an entry was present in the vault scan. Explicit single-file
+// opens and the existing image loader have no reference root.
+fn resolve_read(path: String, reference_root: Option<String>) -> Result<PathBuf, String> {
+    let Some(root) = reference_root else {
+        return Ok(PathBuf::from(path));
+    };
+    let root = fs::canonicalize(root).map_err(|e| e.to_string())?;
+    let file = fs::canonicalize(path).map_err(|e| e.to_string())?;
+    if !file.starts_with(&root) || !file.is_file() {
+        return Err("The reference must be a file inside this vault.".into());
+    }
+    Ok(file)
+}
+
 #[tauri::command]
-fn read_markdown_file(path: String) -> Result<String, String> {
-    workspace::read_markdown(&PathBuf::from(path))
+fn read_markdown_file(path: String, reference_root: Option<String>) -> Result<String, String> {
+    workspace::read_markdown(&resolve_read(path, reference_root)?)
 }
 
 #[tauri::command]
@@ -202,8 +217,8 @@ fn write_binary_file(path: String, content: Vec<u8>) -> Result<(), String> {
 }
 
 #[tauri::command]
-fn read_binary_file(path: String) -> Result<Vec<u8>, String> {
-    fs::read(PathBuf::from(path)).map_err(|error| error.to_string())
+fn read_binary_file(path: String, reference_root: Option<String>) -> Result<Vec<u8>, String> {
+    fs::read(resolve_read(path, reference_root)?).map_err(|error| error.to_string())
 }
 
 #[tauri::command]
@@ -1053,6 +1068,30 @@ pub fn run() {
 mod tests {
     use super::*;
     use tempfile::tempdir;
+
+    #[test]
+    fn reference_reads_require_an_existing_file_in_the_vault() {
+        let dir = tempdir().unwrap();
+        let vault = dir.path().join("vault");
+        fs::create_dir(&vault).unwrap();
+        let root = Some(vault.display().to_string());
+        let note = vault.join("one.md").display().to_string();
+        let outside = dir.path().join("two.md").display().to_string();
+        fs::write(&note, "one").unwrap();
+        fs::write(&outside, "two").unwrap();
+        assert_eq!(read_markdown_file(note.clone(), root.clone()).unwrap(), "one");
+        assert_eq!(read_binary_file(note.clone(), root.clone()).unwrap(), b"one");
+        assert!(read_markdown_file(outside.clone(), root.clone()).is_err());
+        assert!(read_binary_file(outside.clone(), root.clone()).is_err());
+        assert_eq!(read_markdown_file(outside.clone(), None).unwrap(), "two");
+        #[cfg(unix)]
+        {
+            fs::remove_file(&note).unwrap();
+            std::os::unix::fs::symlink(outside, &note).unwrap();
+            assert!(read_markdown_file(note.clone(), root.clone()).is_err());
+            assert!(read_binary_file(note, root).is_err());
+        }
+    }
 
     #[test]
     fn guarded_save_preserves_external_edits_and_copies_do_not_clobber() {

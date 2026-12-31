@@ -156,7 +156,7 @@ const initialState: AppState = {
   activeActivity: "explorer",
   activeInspector: "preview",
   editorMode: appStorage.get("ui.editorMode", "split"),
-  focusMode: appStorage.get("ui.focusMode", false),
+  focusMode: false,
   documentPanelOpen: appStorage.get("ui.documentPanelOpen", true),
   currentPath: "",
   currentRelativePath: "",
@@ -223,7 +223,6 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       appStorage.set("ui.editorMode", action.mode);
       return { ...state, editorMode: action.mode };
     case "TOGGLE_FOCUS_MODE":
-      appStorage.set("ui.focusMode", !state.focusMode);
       return { ...state, focusMode: !state.focusMode };
     case "TOGGLE_DOCUMENT_PANEL":
       appStorage.set("ui.documentPanelOpen", !state.documentPanelOpen);

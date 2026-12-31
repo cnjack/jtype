@@ -1,3 +1,4 @@
+import { checkReading, sampleNote } from "./reading";
 import { editTasks, toggled } from "./markdownTasks";
 import { checkNoteProperties } from "./noteProperties";
 import { checkAppearance, checkPdfZoom } from "./appearance";
@@ -97,6 +98,9 @@ test.beforeEach(async ({ page }) => {
     const trashItems: Array<{ trashId: string; relativePath: string; name: string; trashedAt: number; content: string }> = [];
     const workspaceSnapshot = () => {
       const vault = JSON.parse(JSON.stringify(workspace));
+      if (window.__E2E_FS__["C:/workspace/chart.mmd"]) vault.entries.push({
+        name: "chart.mmd", path: "C:/workspace/chart.mmd", relativePath: "chart.mmd", kind: "diagram", children: [],
+      });
       if (window.__E2E_PDF__) vault.entries.push({
         name: "sample.pdf", path: "C:/workspace/sample.pdf", relativePath: "sample.pdf", kind: "asset", children: [],
       });
@@ -211,6 +215,7 @@ test.beforeEach(async ({ page }) => {
             const path = /^[a-z]:/i.test(name) ? name : name.includes("/") ? `C:${name.startsWith("/") ? "" : "/"}${name}` : `C:/workspace/${name}`;
             return path;
           }
+          if (cmd === "read_text_file") return window.__E2E_FS__[String(args.path)];
           if (cmd === "read_binary_file" && args.path === "C:/workspace/sample.pdf") return window.__E2E_PDF__;
           if (cmd === "open_workspace") return workspaceSnapshot();
           if (cmd === "read_board_file") {
@@ -2346,4 +2351,90 @@ test("writing tools preserve a prior revision when the disk changed before resto
   expect(await page.evaluate(() => window.__E2E_FS__["C:/workspace/intro.md"])).toBe("C");
   await page.getByLabel("Version history").click();
   await expect(page.getByRole("dialog").locator("pre")).toContainText("Hello from workspace");
+});
+
+test("desktop reading desk and focus mode preserve position across note switches and reloads", async ({ page, context }) => {
+  const print = await context.newPage();
+  await print.setContent('<h1 style="break-after:page">Field guide</h1><h1>02 · Trail journal</h1><p>ORBIT 527</p>');
+  const pdf = await print.pdf({ width: "440px", height: "550px" });
+  await print.close();
+  const intro = sampleNote;
+  const setup = "# Setup\n\n" + "Context text\n\n".repeat(36) + "## Section Nine\n\n#research";
+  await page.evaluate(({ bytes, intro, setup }) => {
+    window.__E2E_PDF__ = bytes;
+    window.__E2E_FS__["C:/workspace/intro.md"] = intro;
+    window.__E2E_FS__["C:/workspace/guides/setup.md"] = setup;
+  }, { bytes: Array.from(pdf), intro, setup });
+  await openWorkspace(page);
+  await page.locator("#workspace-sidebar").getByRole("button", { name: /intro\.md/ }).click();
+  const editor = page.locator("#editor");
+  await expect(editor).toHaveValue(intro);
+
+  await checkReading(page, "desktop", async () => {
+    const content = await editor.inputValue();
+    await page.addInitScript(({ bytes, content }) => {
+      window.__E2E_PDF__ = bytes;
+      window.__E2E_FS__["C:/workspace/intro.md"] = content;
+    }, { bytes: Array.from(pdf), content });
+    await page.reload();
+    await page.locator("#workspace-sidebar").getByRole("button", { name: /intro\.md/ }).click();
+  });
+});
+
+test("single file focus mode can exit without any vault tools", async ({ page }) => {
+  await openFile(page);
+  await expect(page.locator("#editor")).toHaveValue(/Hello from/);
+  await expect(page.getByLabel("Open beside")).toHaveCount(0);
+  await page.getByLabel("Focus mode", { exact: true }).click();
+  await page.keyboard.press("Escape");
+  await expect(page.getByLabel("Focus mode", { exact: true })).toBeVisible();
+});
+
+test("focus mode and Markdown info stay out of PDF, board and diagram surfaces", async ({ page }) => {
+  const pdf = await page.pdf({ width: "400px", height: "400px" });
+  await page.evaluate(bytes => {
+    window.__E2E_PDF__ = bytes;
+    window.__E2E_FS__["C:/workspace/chart.mmd"] = "flowchart LR\n  A --> B";
+  }, Array.from(pdf));
+  await openWorkspace(page);
+  const tree = page.locator("#workspace-sidebar");
+  await tree.getByRole("button", { name: /intro\.md/ }).click();
+  await expect(page.locator("#document-panel")).toBeVisible();
+  await page.getByLabel("Focus mode", { exact: true }).click();
+  await expect(page.locator("#document-panel")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#document-panel")).toBeVisible();
+  for (const [file, selector] of [["roadmap.board", "text=Product roadmap"], ["sample.pdf", "canvas"], ["chart.mmd", ".mermaid-standalone"]]) {
+    await tree.getByRole("button", { name: new RegExp(file) }).click();
+    await expect(page.locator(selector).first()).toBeVisible();
+    await expect(page.locator("#document-panel")).toHaveCount(0);
+    await expect(page.locator(".reading-toolbar")).toHaveCount(0);
+  }
+});
+
+test("writing tools empty history and full local storage never clobber current content", async ({ page }) => {
+  await openWorkspace(page);
+  await page.locator("#workspace-sidebar").getByRole("button", { name: /intro\.md/ }).click();
+  const editor = page.locator("#editor");
+  await expect(editor).toHaveValue(/Hello from/);
+  const clock = page.getByRole("button", { name: "Version history" });
+  await clock.click();
+  await expect(page.getByRole("dialog")).toContainText("No saved versions yet");
+  await page.keyboard.press("Escape");
+  await editor.fill("Keep B");
+  await editor.press("Control+s");
+  await expect.poll(() => page.evaluate(() => window.__E2E_FS__["C:/workspace/intro.md"])).toBe("Keep B");
+  await clock.click();
+  await expect(page.getByRole("dialog").locator("pre")).toContainText("Hello from");
+  await page.evaluate(() => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function(data, key) {
+      if (this.transaction.db.name === "jtype.local-revisions") throw new DOMException("Storage full", "QuotaExceededError");
+      return put.call(this,data,key);
+    };
+  });
+  await page.getByLabel("Restore this version").click();
+  await expect(page.getByRole("dialog").getByRole("status")).toContainText("Storage full");
+  await expect(editor).toHaveValue("Keep B");
+  expect(await page.evaluate(() => window.__E2E_FS__["C:/workspace/intro.md"])).toBe("Keep B");
 });

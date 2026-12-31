@@ -34,6 +34,7 @@ import { WritingDialog } from "@shared/components/WritingTools";
 import { historyFor, protectedWrite } from "../lib/noteHistory";
 import { hasPendingWrite } from "../hooks/useFileSystem";
 import { useVaultSearch } from "@shared/hooks/useVaultSearch";
+import { useReading } from "@shared/hooks/useReading";
 import { tauri as vaultFiles } from "../lib/tauri";
 import { PromptDialogProvider, usePrompt } from "@shared/components/PromptDialogContext";
 import { AppVersion } from "@shared/components";
@@ -222,7 +223,29 @@ function AppContent() {
       return true;
     },
   });
-  const { commands, findCommand } = useCommands(fs, sync, () => search.show(), tools);
+  const reader = useReading({
+    scope: root ? "vault:" + root : "",
+    active: named && state.currentRelativePath ? { id: state.currentRelativePath, path: state.currentRelativePath } : undefined,
+    files: React.useMemo(() => files.filter(f => f.kind === "markdown" ||
+      (f.kind === "asset" && isBinaryDocumentPath(f.relativePath)))
+      .map(f => ({ id: f.relativePath, path: f.relativePath, pdf: f.kind === "asset" })), [files]),
+    navigate: async (f, valid) => {
+      const node = files.find(file => file.relativePath === f.path && file.kind === "markdown");
+      return !!node && inVault() && !!await fs.openMarkdownFile(node.path, f.path, false, () => valid() && inVault());
+    },
+    read: async f => {
+      const node = files.find(file => file.relativePath === f.path && file.kind === (f.pdf ? "asset" : "markdown"));
+      if (!node || !inVault()) throw new Error();
+      return f.pdf ? new Uint8Array(await vaultFiles.readBinaryFile(node.path, root!)) : vaultFiles.readFile(node.path, root!);
+    },
+    mode: state.editorMode,
+    focused: state.focusMode && state.currentKind === "markdown",
+    exitFocus: () => dispatch({ type: "TOGGLE_FOCUS_MODE" }),
+  });
+  useEffect(() => {
+    if (state.focusMode) dispatch({ type: "TOGGLE_FOCUS_MODE" });
+  }, [state.currentKind, state.mode, root]);
+  const { commands, findCommand } = useCommands(fs, sync, () => search.show(), tools, reader);
 
   const isSyncEnabledRef = useRef(false);
   const syncWorkspaceToWebRef = useRef(sync.syncWorkspaceToWeb);
@@ -270,7 +293,7 @@ function AppContent() {
   }, [findCommand]);
 
   useKeyboardShortcuts(handleAction);
-  useDraftCloseGuard(fs.flushNote);
+  useDraftCloseGuard(fs.flushNote, reader.persist);
   useDesktopPreferences();
   const { prefs, temporary } = useAppearance();
   const target = state.currentKind === "markdown" ? "markdownZoom"
@@ -581,7 +604,7 @@ function AppContent() {
                 sidebar, status bar) wraps around — no divider lines, just a soft
                 tinted lift. */}
             <div className="m-2.5 grid min-h-0 grid-cols-1 overflow-hidden rounded-2xl bg-[#fbfdfb] shadow-[0_1px_2px_rgba(20,45,38,0.04),0_16px_38px_-24px_rgba(20,45,38,0.22)] ring-1 ring-black/[0.035]">
-              {showWelcome ? <WelcomeScreen /> : showVaultHome ? <VaultHome /> : showEditor ? <EditorShell tools={tools} zoom={zoom} links={search.links} pdfPage={pdfTarget?.path === state.currentPath ? pdfTarget.page : 1} /> : <WelcomeScreen />}
+              {showWelcome ? <WelcomeScreen /> : showVaultHome ? <VaultHome /> : showEditor ? <EditorShell reader={reader} pdfZoom={prefs.pdfZoom} tools={tools} zoom={zoom} links={search.links} pdfPage={pdfTarget?.path === state.currentPath ? pdfTarget.page : 1} /> : <WelcomeScreen />}
             </div>
           </section>
           <div id="operation-log" className="flex items-center justify-between bg-transparent px-5 pb-1.5 pt-1 text-xs text-[#6b7773]">

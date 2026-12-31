@@ -25,6 +25,7 @@ function definitions() {
     "view.commandPalette": { title: t`Open command palette`, aliases: ["Open command palette", "命令面板"] },
     "view.searchNotes": { title: t`Search notes`, aliases: ["Search notes", "全文搜索", "全文检索", "search vault"] },
     "view.quickSwitcher": { title: t`Open quick switcher`, aliases: ["Open quick switcher", "快速打开", "快速切换", "quick open"] },
+    "view.beside": { title: t`Open beside`, aliases: ["Open beside", "在旁边打开", "并排"] },
     "view.focus": { title: t`Toggle focus mode`, aliases: ["Toggle focus mode", "专注"] },
     "view.info": { title: t`Toggle document info`, aliases: ["Toggle document info", "文档信息"] },
     "view.split": { title: t`Toggle edit and preview`, aliases: ["Toggle edit and preview", "分栏", "split", "preview"] },

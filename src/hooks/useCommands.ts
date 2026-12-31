@@ -16,7 +16,7 @@ export interface CommandDef {
   run: () => void;
 }
 
-export function useCommands(fs: ReturnType<typeof import("./useFileSystem").useFileSystem>, sync: ReturnType<typeof import("./useCloudSync").useCloudSync>, showSearch: () => void, tools: import("@shared/hooks/useWritingTools").WritingTools) {
+export function useCommands(fs: ReturnType<typeof import("./useFileSystem").useFileSystem>, sync: ReturnType<typeof import("./useCloudSync").useCloudSync>, showSearch: () => void, tools: import("@shared/hooks/useWritingTools").WritingTools, reader: import("@shared/hooks/useReading").Reading) {
   const state = useAppState();
   const dispatch = useAppDispatch();
   const currentVaultSettings = state.workspace ? state.vaultSettings[state.workspace.rootPath] : undefined;
@@ -190,15 +190,21 @@ export function useCommands(fs: ReturnType<typeof import("./useFileSystem").useF
       run: () => dispatch({ type: "SET_QUICK_SWITCHER", open: true }),
     },
     {
+      ...catalog["view.beside"],
+      scope: ["global"],
+      isEnabled: () => reader.available && !state.focusMode,
+      run: reader.show,
+    },
+    {
       ...catalog["view.focus"],
       scope: ["global"],
-      isEnabled: () => true,
+      isEnabled: () => state.currentKind === "markdown" && (!!state.currentPath || state.isDraft),
       run: () => dispatch({ type: "TOGGLE_FOCUS_MODE" }),
     },
     {
       ...catalog["view.info"],
       scope: ["global"],
-      isEnabled: () => true,
+      isEnabled: () => state.mode === "workspace" && state.currentKind === "markdown" && !state.focusMode && !reader.paired,
       run: () => dispatch({ type: "TOGGLE_DOCUMENT_PANEL" }),
     },
     {
@@ -272,7 +278,8 @@ export function useCommands(fs: ReturnType<typeof import("./useFileSystem").useF
     },
   ];
 
-  const commands = all.filter(command => command.id !== "ai.index" && (!isCloudViewer ||
+  const commands = all.filter(command => command.id !== "ai.index" &&
+    !(reader.referenceOnly && /^(editor\.|insert\.|publish\.|file\.(rename|undoRename|delete|favorite)$|view\.(focus|history|split|preview|find)$)/.test(command.id)) && (!isCloudViewer ||
     !/^(file\.(save|newDraft|new|rename|undoRename|delete)|insert\..+|editor\..+|sync\..+)$/.test(command.id)));
   const findCommand = useCallback((id: string) => commands.find((c) => c.id === id), [commands]);
 

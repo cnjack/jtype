@@ -62,6 +62,10 @@
   display: none;
 }
 
+body:has(.reading-focus, .reading-grid.paired) .download-promo {
+  display: none;
+}
+
 /* Markdown preview styles live in @shared/styles/preview.css, shared verbatim
    with the desktop frontend. Do not redefine them here. */
 

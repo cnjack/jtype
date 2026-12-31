@@ -150,7 +150,7 @@
    shared verbatim with the web frontend. Do not redefine them here. */
 
 @media (max-width: 980px) {
-  .workbench-body {
+  .workbench-body:not(.paired) {
     grid-template-columns: minmax(0, 1fr) !important;
   }
 

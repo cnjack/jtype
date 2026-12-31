@@ -2537,3 +2537,80 @@ msgstr "抽出を元に戻す"
 #: ../../../shared/lib/commandCatalog.ts
 msgid "Version history"
 msgstr "バージョン履歴"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Cannot open this reference"
+msgstr "参照ファイルを開けません"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Close reference"
+msgstr "参照を閉じる"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Close tab"
+msgstr "タブを閉じる"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Exit focus mode"
+msgstr "集中モードを終了"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Find a note or PDF"
+msgstr "ノートまたは PDF を検索"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Focus mode"
+msgstr "集中モード"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Next note"
+msgstr "次のノート"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Next page"
+msgstr "次のページ"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Next reference"
+msgstr "次の参照"
+
+#: ../../../shared/components/Reading.tsx
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Open beside"
+msgstr "横に開く"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Open notes"
+msgstr "開いているノート"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Previous note"
+msgstr "前のノート"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Previous page"
+msgstr "前のページ"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Previous reference"
+msgstr "前の参照"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Reference"
+msgstr "参照"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Reference text"
+msgstr "参照テキスト"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Show editor"
+msgstr "エディターを表示"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Show reference"
+msgstr "参照を表示"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Switch note"
+msgstr "ノートを切り替え"

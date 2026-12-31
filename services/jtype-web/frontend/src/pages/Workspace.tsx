@@ -1,3 +1,5 @@
+import { ReadingTabs, OpenBeside, ReferencePane, FocusAction } from "@shared/components/Reading";
+import { useReading } from "@shared/hooks/useReading";
 import { planCloudRename } from '@shared/lib/cloudRename'
 import { keepNoteExtension } from '@shared/lib/noteLinks'
 import { useLingui } from '@lingui/react'
@@ -297,7 +299,7 @@ export function Workspace() {
     if (!editor || !preview) return
 
     const syncScroll = (source: HTMLElement, target: HTMLElement) => {
-      if (isSyncingScroll.current) return
+      if (isSyncingScroll.current || !target.clientHeight || !source.clientHeight) return
       isSyncingScroll.current = true
       const sourceRange = Math.max(1, source.scrollHeight - source.clientHeight)
       const targetRange = Math.max(1, target.scrollHeight - target.clientHeight)
@@ -333,6 +335,7 @@ export function Workspace() {
     const content = docContent
     const timer = setTimeout(() => {
       void renderToContainer(content, container, taskNote).then(() => {
+        reader.previewReady(container, jump.current?.id === selectedDoc)
         if (jump.current?.id === selectedDoc && jump.current) {
           revealHeading(container, jump.current.fragment)
           jump.current = null
@@ -1233,17 +1236,43 @@ export function Workspace() {
       return true
     },
   })
+  const readingNote = activeSection === 'documents' && isMarkdownDoc && !selectedBlob && selectedDocument
+  const reader = useReading({
+    scope: activeSection === 'documents' ? scope : '',
+    active: readingNote ? { id: readingNote.id, path: readingNote.relativePath } : undefined,
+    files: useMemo(() => [
+      ...documents.filter(d => isMarkdownPath(d.relativePath)).map(d => ({
+        path: d.relativePath, id: d.id, pdf: false, version: d.contentHash,
+      })),
+      ...pdfBlobs.map(b => ({ path: b.relativePath, id: 'pdf:' + b.relativePath, pdf: true, version: b.sha256 })),
+    ], [documents, pdfBlobs]),
+    read: async f => {
+      if (!sameBook()) throw new Error()
+      if (f.pdf) return new Uint8Array(await api.downloadBlob(workspaceId!, f.path))
+      const doc = await api.getDocument(workspaceId!, f.id)
+      if (!sameBook() || doc.documentId !== f.id || doc.relativePath !== f.path) throw new Error()
+      return doc.content
+    },
+    navigate: async (f, valid) => !!await openDocument(f.id, false, () => sameBook() && valid(), f.path),
+    mode: editorMode,
+    focused: focusMode && !!readingNote,
+    exitFocus: () => setFocusMode(false),
+  })
+  useEffect(() => { setFocusMode(false) }, [activeSection, workspaceId, !!readingNote, selectedBlob])
+
   const liveCommands = useRef<PaletteItem[]>([])
   useLayoutEffect(() => {
     if (!inWorkspace || activeSection !== 'documents') { liveCommands.current = []; return }
     const catalog = commandCatalog()
-    const editing = isMarkdownDoc && editorMode !== 'preview'
+    const editing = isMarkdownDoc && editorMode !== 'preview' && !reader.referenceOnly
     const edit = (id: keyof typeof catalog, run: () => void) => ({
       ...catalog[id], run, disabled: !editing, detail: editing ? '' : t`Open a Markdown file in edit mode`,
     })
     liveCommands.current = [
+      ...(reader.available && !focusMode ? [{ ...catalog['view.beside'], run: reader.show }] : []),
+      ...(readingNote && !reader.referenceOnly ? [{ ...catalog['view.focus'], run: () => setFocusMode(p => !p) }] : []),
       { ...catalog['view.daily'], run: () => tools.show('daily') },
-      ...(isMarkdownDoc && !selectedBlob ? [{ ...catalog['view.history'], run: () => tools.show('versions') }] : []),
+      ...(isMarkdownDoc && !selectedBlob && !reader.referenceOnly ? [{ ...catalog['view.history'], run: () => tools.show('versions') }] : []),
       ...(tools.canExtract ? [edit('editor.extract', () => tools.show('extract')), edit('editor.card', () => tools.show('card'))] : []),
       { ...catalog['view.searchNotes'], run: () => search.show() },
       { ...catalog['view.quickSwitcher'], run: () => setQuickOpen(true) },
@@ -1272,7 +1301,7 @@ export function Workspace() {
     })))
     return () => setWorkspaceCommands([])
   }, [setWorkspaceCommands, scope, activeSection, canEditContent, isMarkdownDoc, editorMode,
-    selectedDoc, selectedBlob, dirty, saving, i18n.locale])
+    selectedDoc, selectedBlob, dirty, saving, focusMode, reader.referenceOnly, i18n.locale])
 
   if (loading) return <div className="flex items-center justify-center py-20"><div className="h-6 w-6 animate-spin rounded-full border-2 border-brand border-t-transparent" /></div>
 
@@ -1433,7 +1462,7 @@ export function Workspace() {
             </aside>
           )}
 
-        <section className="m-2.5 flex min-w-0 flex-col overflow-hidden rounded-2xl bg-[#fbfdfb] shadow-[0_1px_2px_rgba(20,45,38,0.04),0_16px_38px_-24px_rgba(20,45,38,0.22)] ring-1 ring-black/[0.035] max-md:m-0 max-md:rounded-none max-md:shadow-none max-md:ring-0">
+        <section className={`reading-host relative ${focusMode && readingNote ? "reading-focus" : ""} m-2.5 flex min-w-0 flex-col overflow-hidden rounded-2xl bg-[#fbfdfb] shadow-[0_1px_2px_rgba(20,45,38,0.04),0_16px_38px_-24px_rgba(20,45,38,0.22)] ring-1 ring-black/[0.035] max-md:m-0 max-md:rounded-none max-md:shadow-none max-md:ring-0`}>
           {selectedBlob && workspaceId ? (
             <PdfPane
               page={pdfTarget?.path === selectedBlob ? pdfTarget.page : 1}
@@ -1465,7 +1494,7 @@ export function Workspace() {
               />
             ) : (
             <>
-              <div className="flex min-h-[56px] items-center justify-between gap-3 bg-white/60 px-5 backdrop-blur-xl">
+              <div hidden={reader.referenceOnly} className="reading-title flex min-h-[56px] items-center justify-between gap-3 bg-white/60 px-5 backdrop-blur-xl">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <div className="flex min-w-0 items-baseline gap-1">
@@ -1599,7 +1628,8 @@ export function Workspace() {
                 </div>
               ) : (
               <>
-              <div className="editor-toolbar-row flex min-h-12 items-center gap-1 bg-[#fbfdfb] px-5">
+              {focusMode ? <FocusAction active toggle={() => setFocusMode(false)} /> : <ReadingTabs reader={reader} />}
+              <div hidden={reader.referenceOnly} className="reading-toolbar editor-toolbar-row flex min-h-12 items-center gap-1 bg-[#fbfdfb] px-5">
                 <button
                   type="button"
                   className="editor-tool mr-1 shrink-0 md:hidden"
@@ -1667,16 +1697,15 @@ export function Workspace() {
                   </button>
                 </div>
                 <HistoryButton tools={tools} />
-                <button className="editor-tool" type="button" aria-label={t`Document info`} {...tooltipProps(t`Document info`)} onClick={() => setInfoPanel(p => !p)}>
+                <OpenBeside reader={reader} />
+                {!reader.paired && <button className="editor-tool" type="button" aria-label={t`Document info`} {...tooltipProps(t`Document info`)} onClick={() => setInfoPanel(p => !p)}>
                   <InformationCircleIcon className="h-4 w-4" />
-                </button>
-                <button className="editor-tool" type="button" aria-label={focusMode ? t`Exit focus mode` : t`Focus mode`} {...tooltipProps(focusMode ? t`Exit focus mode` : t`Focus mode`)} onClick={() => setFocusMode(p => !p)}>
-                  {focusMode ? <ArrowsPointingInIcon className="h-4 w-4" /> : <ArrowsPointingOutIcon className="h-4 w-4" />}
-                </button>
+                </button>}
+                <FocusAction active={false} toggle={() => setFocusMode(true)} />
               </div>
 
               <WikiSuggestions links={search.links} />
-              <div className={`grid min-h-0 flex-1 ${infoPanel ? 'grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_340px]' : 'grid-cols-[minmax(0,1fr)]'}`}>
+              <div className={`reading-grid ${reader.paired ? "paired" : ""} ${reader.secondary ? "show-reference" : ""} grid min-h-0 flex-1 ${infoPanel && !reader.paired && !focusMode ? 'grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_340px]' : 'grid-cols-[minmax(0,1fr)]'}`}>
                 <div className={`jtype-document ${getGridClass(editorMode)}`} style={{ position: 'relative', '--jtype-zoom': zoom / 100 } as React.CSSProperties}>
                   <textarea
                     ref={editorRef}
@@ -1753,14 +1782,15 @@ export function Workspace() {
                   </article>
                 </div>
 
-                {infoPanel && (
+                <ReferencePane reader={reader} zoom={zoom} pdfZoom={prefs.pdfZoom} />
+                {infoPanel && !reader.paired && !focusMode && (
                   <div
                     className="fixed inset-x-0 bottom-0 top-16 z-40 bg-black/30 md:hidden"
                     aria-hidden="true"
                     onClick={() => setInfoPanel(false)}
                   />
                 )}
-                {infoPanel && (
+                {infoPanel && !reader.paired && !focusMode && (
                   <aside className="min-h-0 overflow-y-auto bg-[#f6faf7] p-5 max-md:fixed max-md:bottom-0 max-md:right-0 max-md:top-16 max-md:z-50 max-md:w-[min(86vw,340px)] max-md:shadow-2xl max-md:shadow-stone-900/20">
                     <div className="mb-4 flex items-center justify-between">
                       <p className="text-sm font-semibold text-stone-950"><Trans>Document Info</Trans></p>

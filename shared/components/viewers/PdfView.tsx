@@ -16,6 +16,7 @@ export interface PdfViewProps {
   /** Base render scale (before devicePixelRatio). Driven by app zoom level. */
   scale?: number;
   initialPage?: number;
+  onPageReady?: (page: number, total: number) => void;
 }
 
 /** Result of searching the PDF text layers. */
@@ -52,7 +53,7 @@ interface PageArtifact {
  * select, copy, and search text (the canvas itself is just pixels).
  */
 const PdfView = forwardRef<PdfViewHandle, PdfViewProps>(function PdfView(
-  { data, scale = 1, initialPage = 1 },
+  { data, scale = 1, initialPage = 1, onPageReady },
   ref,
 ) {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -134,6 +135,11 @@ const PdfView = forwardRef<PdfViewHandle, PdfViewProps>(function PdfView(
             wrapper.scrollIntoView({ block: "start" });
           }
           if (!cancelled && pageNumber > initialPage) host.style.paddingBottom = "";
+          if (!cancelled && onPageReady) {
+            const height = host.parentElement?.clientHeight ?? 0;
+            host.style.paddingBottom = (pageNumber === doc.numPages ? Math.max(0, height - wrapper.offsetHeight) : height) + "px";
+            onPageReady(pageNumber, doc.numPages);
+          }
           page.cleanup();
         }
       })
