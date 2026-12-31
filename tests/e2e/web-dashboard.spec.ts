@@ -416,6 +416,9 @@ function mockApi(page: Page, options: { emptyWorkspaces?: boolean; workspaceRole
       if (index >= 0) folders.splice(index, 1);
       return route.fulfill({ status: 204 });
     }
+    if (url.endsWith("/ws-1/sync/pull") && method === "POST") {
+      return route.fulfill({ json: { documents: [] } });
+    }
     if (url.match(/\/api\/v1\/workspaces\/[^/]+\/documents$/) && method === "GET") {
       return route.fulfill({
         status: 200,
@@ -1639,4 +1642,115 @@ test("web quick creation flushes dirty A just once before the create-only reques
   await page.keyboard.press("Shift+Enter");
   await expect(editor).toHaveValue("");
   expect(writes).toEqual([["intro.md", false, "a first"], ["Newer.md", true, ""]]);
+});
+
+test("web full-text hits navigate without losing results and modern views reload without rewriting files", async ({ page }) => {
+  const notes = [
+    { documentId: "doc-1", contentHash: "abc", relativePath: "intro.md", content: "---\nowner: Lin\ntags: [field]\n---\n## 雨燕回声\n\n- [ ] 复查 雨燕回声" },
+    { documentId: "doc-2", contentHash: "def", relativePath: "guides/setup.md", content: "# Section\n\n另一处 雨燕回声 #field" },
+  ];
+  await mockApi(page);
+  let writes = 0;
+  await page.route("**/ws-1/sync/pull", route => route.fulfill({ json: { documents: [...notes, { documentId: "hidden", relativePath: "Hidden.md", content: "雨燕回声" }] } }));
+  for (const note of notes) await page.route("**/ws-1/documents/" + note.documentId, route => route.fulfill({ json: note }));
+  await page.route("**/ws-1/documents/save", route => { writes++; return route.abort(); });
+  await loginAs(page);
+  await page.goto("/workspaces/ws-1");
+  await expect(page.getByTitle("Quick open").first()).toBeVisible();
+  await page.keyboard.press("Control+Shift+F");
+  const input = page.getByLabel("Search note contents");
+  const results = page.getByTestId("note-matches");
+  await input.fill("雨燕回声");
+  const hits = results.getByRole("button").filter({ hasText: "雨燕回声" });
+  await expect(hits).toHaveCount(3);
+  for (const i of [2, 0, 1]) {
+    await hits.nth(i).click();
+    await expect(hits.nth(i)).toHaveAttribute("aria-current", "true");
+    expect(await page.locator("#editor").evaluate((e: HTMLTextAreaElement) => e.value.slice(e.selectionStart, e.selectionEnd))).toBe("雨燕回声");
+  }
+  await page.screenshot({ path: test.info().outputPath("search-web.png") });
+  await input.fill("path:guides tag:#field");
+  await expect(results).toContainText("guides/setup.md");
+  await expect(results).not.toContainText("intro.md");
+  await input.fill('task-todo:""');
+  await expect(results).toContainText("复查");
+  await input.fill("雨燕回声");
+  await page.getByRole("button", { name: "Bookmark heading 雨燕回声" }).click();
+  const dialog = page.getByRole("dialog").locator("input");
+  await dialog.fill("Research heading");
+  await dialog.press("Enter");
+  await expect(page.getByText("Research heading", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Close search", exact: true }).click();
+  await page.getByTitle("New Document", { exact: true }).first().click();
+  await page.getByText("View existing notes", { exact: true }).click();
+  await expect(results.getByRole("table")).toContainText("Lin");
+  await input.fill("[owner:Lin]");
+  await page.getByRole("button", { name: "Card view", exact: true }).click();
+  await expect(results).not.toContainText("guides/setup.md");
+  await page.getByRole("button", { name: "Save view", exact: true }).click();
+  await dialog.fill("Research owner");
+  await dialog.press("Enter");
+  await expect(page.getByText("Research owner", { exact: true })).toBeVisible();
+  await page.reload();
+  notes[1].content = "---\nowner: Lin\n---\n" + notes[1].content;
+  await page.getByText("Research owner", { exact: true }).click();
+  await expect(input).toHaveValue("[owner:Lin]");
+  await expect(results).toContainText("intro.md");
+  await expect(results).toContainText("guides/setup.md");
+  await page.getByText("Research heading", { exact: true }).click();
+  await expect(results).toContainText("雨燕回声");
+  await expect(results).not.toContainText("guides/setup.md");
+  await page.getByRole("button", { name: "Remove saved view Research heading" }).click();
+  await expect(page.getByText("Research heading", { exact: true })).toHaveCount(0);
+  expect(writes).toBe(0);
+});
+
+test("web full-text viewer refresh includes new IDs, rejects revoked access and clears cached results", async ({ page }) => {
+  await mockApi(page, { workspaceRole: "viewer" });
+  let denied = false;
+  let pulls = 0;
+  const docs = [{ id: "doc-1", relativePath: "intro.md", title: "Intro", contentHash: "first" }];
+  await page.route("**/ws-1/documents", route => route.fulfill(denied ? { status: 404, json: { error: "Missing" } } : { json: docs }));
+  await page.route("**/ws-1/sync/pull", route => route.fulfill({ json: { revision: ++pulls, documents: docs.map(doc => ({
+    ...doc, documentId: doc.id, content: "# Field\n\n雨燕回声",
+  })) } }));
+  await page.route("**/ws-1/documents/new-field", route => route.fulfill({ json: {
+    documentId: "new-field", content: "# Field\n\n雨燕回声", relativePath: "Bird.md", contentHash: "new",
+  } }));
+  await loginAs(page);
+  await page.goto("/workspaces/ws-1");
+  await page.getByRole("button", { name: "Search notes", exact: true }).click();
+  await page.getByLabel("Search note contents").fill("雨燕回声");
+  const hits = page.getByTestId("note-matches");
+  await expect(hits).toContainText("intro.md");
+  docs.push({ id: "new-field", relativePath: "Bird.md", title: "Field", contentHash: "new" });
+  await page.getByRole("button", { name: "Refresh results" }).click();
+  await hits.getByTitle("Bird.md").click();
+  await expect(page.locator("#editor")).toHaveAttribute("readonly", "");
+  await expect(hits.getByTitle("Bird.md")).toHaveAttribute("aria-current", "true");
+  expect(pulls).toBe(2);
+  denied = true;
+  await page.getByRole("button", { name: "Refresh results" }).click();
+  await expect(page.getByText("Note access changed. Reload to check access.")).toBeVisible();
+  await expect(hits).toHaveCount(0);
+  await expect(page.getByLabel("Search note contents")).toHaveCount(0);
+});
+
+test("web full-text loses access during flush without erasing the user's draft", async ({ page }) => {
+  await mockApi(page);
+  await page.route("**/ws-1/sync/pull", route => route.fulfill({ json: { documents: [
+    { documentId: "doc-2", relativePath: "guides/setup.md", content: "# Setup Guide" },
+  ] } }));
+  await page.route("**/ws-1/documents/save", route => route.fulfill({ status: 401, json: { error: "Unauthorized" } }));
+  await loginAs(page);
+  await page.goto("/workspaces/ws-1?doc=doc-1");
+  const editor = page.locator("#editor");
+  await expect(editor).toHaveValue(/Hello from cloud/);
+  await page.getByRole("button", { name: "Search notes", exact: true }).click();
+  await page.getByLabel("Search note contents").fill("Setup Guide");
+  await editor.fill("Retain this draft");
+  await page.getByTestId("note-matches").getByTitle("guides/setup.md").click();
+  await expect(page.getByText("Note access changed. Reload to check access.")).toBeVisible();
+  await expect(page.getByTestId("note-matches")).toHaveCount(0);
+  await expect(editor).toHaveValue("Retain this draft");
 });

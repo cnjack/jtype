@@ -5,6 +5,7 @@ import { Dialog, DialogPanel, DialogTitle } from '@headlessui/react'
 import {
   DocumentTextIcon,
   ArrowUpTrayIcon,
+  TableCellsIcon,
   ViewColumnsIcon,
   ChevronRightIcon,
   ArrowLeftIcon,
@@ -17,7 +18,7 @@ type Step = 'choose' | 'name'
 type NamedKind = 'markdown' | 'board' | 'mermaid' | 'excalidraw'
 
 type ResourceChoice = {
-  id: 'markdown' | 'import' | 'kanban' | 'mermaid' | 'excalidraw'
+  id: 'markdown' | 'import' | 'kanban' | 'view' | 'mermaid' | 'excalidraw'
   label: string
   description: string
   Icon: typeof DocumentTextIcon
@@ -41,6 +42,7 @@ type NewResourceDialogProps = {
   open: boolean
   /** Folder the new resource is created in (empty = vault root). */
   baseDir: string
+  onViewNotes: () => void
   onClose: () => void
   onCreateDocument: (name: string, baseDir: string) => void
   onCreateBoard: (name: string, baseDir: string) => void
@@ -58,6 +60,7 @@ type NewResourceDialogProps = {
 export function NewResourceDialog({
   open,
   baseDir,
+  onViewNotes,
   onClose,
   onCreateDocument,
   onCreateBoard,
@@ -101,6 +104,12 @@ export function NewResourceDialog({
       description: t`Track work in columns and cards`,
       Icon: ViewColumnsIcon,
     },
+    {
+      id: 'view',
+      label: t`View existing notes`,
+      description: t`Filter existing notes without changing them`,
+      Icon: TableCellsIcon,
+    },
     ...(onCreateDiagram
       ? [
           {
@@ -125,6 +134,7 @@ export function NewResourceDialog({
       onImport?.()
       return
     }
+    if (id === 'view') { onClose(); onViewNotes(); return }
     setNameFor(id === 'kanban' ? 'board' : id)
     setStep('name')
   }

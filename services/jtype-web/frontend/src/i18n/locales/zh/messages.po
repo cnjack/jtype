@@ -2688,3 +2688,15 @@ msgstr "请用编辑模式打开 Markdown 文件"
 #: src/pages/Workspace.tsx
 msgid "Saving"
 msgstr "正在保存"
+
+#: src/components/NewResourceDialog.tsx
+msgid "Filter existing notes without changing them"
+msgstr "按条件筛选已有笔记，保留原文件"
+
+#: src/pages/Workspace.tsx
+msgid "Note access changed. Reload to check access."
+msgstr "笔记访问权限有变，请重新加载确认。"
+
+#: src/components/NewResourceDialog.tsx
+msgid "View existing notes"
+msgstr "从已有笔记创建视图"

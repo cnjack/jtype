@@ -31,6 +31,8 @@ import { useTaskEditing } from "@shared/hooks/useTaskEditing";
 import { UndoTask } from "@shared/components/UndoTask";
 import { useOfflineSync } from '../hooks/useOfflineSync'
 import { ConflictResolver } from '../components/ConflictResolver'
+import { useVaultSearch } from '@shared/hooks/useVaultSearch'
+import { SearchButton, SearchPanel, SavedViews } from '@shared/components/VaultSearch'
 import { NewResourceDialog } from '../components/NewResourceDialog'
 import { SiteThemePanel } from '../components/SiteThemePanel'
 import {
@@ -162,6 +164,15 @@ export function Workspace() {
   const [{ user, token }] = useState(() => ({ user: getStoredUsername(), token: getStoredToken() }))
   const sameSession = () => getStoredUsername() === user && getStoredToken() === token
   const [expired, setExpired] = useState(false)
+  const [denied, setDenied] = useState(false)
+  useEffect(() => {
+    setDenied(false)
+    function revoke(event: Event) {
+      if ((event as CustomEvent).detail === workspaceId) setDenied(true)
+    }
+    window.addEventListener('jtype:note-access-denied', revoke)
+    return () => window.removeEventListener('jtype:note-access-denied', revoke)
+  }, [workspaceId, user, token])
   const taskNote = workspace?.id === workspaceId && canEditContent && !expired && selectedDoc
     ? JSON.stringify([workspaceId, selectedDoc]) : undefined
   const tasks = useTaskEditing(taskNote, docContent, content => {
@@ -519,7 +530,7 @@ export function Workspace() {
     }
   }
 
-  async function openDocument(docId: string, alreadySaved = false) {
+  async function openDocument(docId: string, alreadySaved = false, valid = () => true) {
     const seq = ++opening.current
     if (!workspaceId || !sameSession() || (!alreadySaved && !(await flushNote()))) return
     const start = active.current
@@ -529,7 +540,7 @@ export function Workspace() {
     ])
     const pending = await pendingFor(docId)
     flushCanvas()
-    if (!sameSession() || seq !== opening.current || active.current.workspaceId !== workspaceId || active.current.user !== user ||
+    if (!valid() || !sameSession() || seq !== opening.current || active.current.workspaceId !== workspaceId || active.current.user !== user ||
         active.current.docContent !== start.docContent || active.current.selectedDoc !== start.selectedDoc) return
     const offline = pending?.content === doc.content ? null : pending
     setStaleWarning(offline && offline.baseContentHash !== doc.contentHash ? { editedBy: 'sync conflict', wasDirty: true } : null)
@@ -1072,8 +1083,43 @@ export function Workspace() {
     return 'editor-preview-grid view-mode-split'
   }
 
-  const inWorkspace = Boolean(workspaceId && workspace?.id === workspaceId && !loading && !expired && user && sameSession())
+  const inWorkspace = Boolean(!denied && workspaceId && workspace?.id === workspaceId && !loading && !expired && user && sameSession())
   const scope = inWorkspace ? 'cloud:' + JSON.stringify([user, workspaceId]) : ''
+  const prompt = usePrompt()
+  const docRevision = (docs: DocumentListItem[]) => JSON.stringify(docs.map(doc => [doc.id, doc.relativePath, doc.contentHash]))
+  const searchRevision = useMemo(() => docRevision(documents), [documents])
+  const search = useVaultSearch({
+    scope: activeSection === 'documents' ? scope : '',
+    revision: workspace?.role + searchRevision,
+    current: selectedDocument && isMarkdownDoc ? { relativePath: selectedDocument.relativePath, content: docContent } : undefined,
+    prompt,
+    reveal: openMobileSidebar,
+    load: async valid => {
+      const [rows, notes] = await Promise.all([api.listDocuments(workspaceId!), api.noteSnapshot(workspaceId!)])
+      if (!valid() || !sameSession() || active.current.workspaceId !== workspaceId) throw new Error('Session changed')
+      // A disconnected WebSocket must not hide a newly authorized match. A concurrent
+      // save or refresh takes precedence over this list.
+      const nextRevision = docRevision(rows)
+      const allowed = new Map(rows.map(doc => [doc.id, doc.relativePath]))
+      return {
+        rows: notes.documents.filter(note => allowed.get(note.documentId) === note.relativePath),
+        revision: workspace?.role + nextRevision,
+        commit: () => {
+          if (valid() && sameSession() && nextRevision !== searchRevision) {
+            setDocuments(previous => docRevision(previous) === searchRevision ? rows : previous)
+          }
+        },
+      }
+    },
+    openFile: async (path, valid) => {
+      const doc = documents.find(item => item.relativePath === path)
+      if (!doc || !sameSession() || active.current.workspaceId !== workspaceId) return false
+      if ((doc.id !== selectedDoc || selectedBlob) && !await openDocument(doc.id, false, valid)) return false
+      setEditorMode(mode => mode === 'preview' ? 'write' : mode)
+      setMobileSidebarOpen(false)
+      return true
+    },
+  })
   const { names, degraded } = useNoteNames(quickOpen, scope, selectedBlob ? 'pdf:' + selectedBlob : selectedDoc,
     async () => (await api.noteSnapshot(workspaceId!)).documents,
     selectedDocument && isMarkdownDoc ? { relativePath: selectedDocument.relativePath, content: docContent } : undefined)
@@ -1087,6 +1133,7 @@ export function Workspace() {
       ...catalog[id], run, disabled: !editing, detail: editing ? '' : t`Open a Markdown file in edit mode`,
     })
     liveCommands.current = [
+      { ...catalog['view.searchNotes'], run: () => search.show() },
       { ...catalog['view.quickSwitcher'], run: () => setQuickOpen(true) },
       ...(canEditContent ? [
         { ...catalog['file.new'], run: createDocument },
@@ -1169,6 +1216,7 @@ export function Workspace() {
       )}
 
       <NewResourceDialog
+        onViewNotes={() => search.show('table')}
         open={createDialogOpen}
         baseDir={createDialogBaseDir}
         onClose={() => setCreateDialogOpen(false)}
@@ -1215,7 +1263,7 @@ export function Workspace() {
                 />
                 <div className="mt-3 flex gap-1.5">
                   <button
-                    className="sidebar-action flex-1"
+                    className="sidebar-action min-w-0 flex-1 whitespace-nowrap px-1"
                     type="button"
                     title={t`New Document`}
                     disabled={!workspace || !canEditContent}
@@ -1224,13 +1272,16 @@ export function Workspace() {
                     <DocumentPlusIcon className="h-4 w-4" />
                     <span className="ml-1.5"><Trans>New Document</Trans></span>
                   </button>
-                  <button className="sidebar-action" type="button" disabled={!inWorkspace}
+                  {inWorkspace && <SearchButton search={search} />}
+                  <button className="sidebar-action shrink-0 px-2" type="button" disabled={!inWorkspace}
                     title={t`Quick open`} aria-label={t`Quick open`} onClick={() => setQuickOpen(true)}>
                     <MagnifyingGlassIcon className="size-4" />
                   </button>
                 </div>
               </div>
-              <div className="min-h-0 flex-1 overflow-auto">
+              {search.open ? <SearchPanel search={search} /> : <div className="min-h-0 flex-1 overflow-auto">
+                {denied && <p role="alert" className="p-3 text-sm text-amber-800">{t`Note access changed. Reload to check access.`}</p>}
+                <SavedViews search={search} />
                 <WebDocExplorer
                   workspaceId={workspaceId}
                   folders={folders}
@@ -1261,7 +1312,7 @@ export function Workspace() {
                   setTreeContextMenu={setTreeContextMenu}
                   readOnly={!canEditContent}
                 />
-              </div>
+              </div>}
               <SidebarSettings shortcut={shortcutLabel('Mod+,', navigator.platform)}
                 onOpen={() => { setMobileSidebarOpen(false); openPreferences() }} />
             </aside>

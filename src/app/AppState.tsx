@@ -76,6 +76,7 @@ export interface AppState {
   wsSessionId: string | null;
   lastWsActivityAt: number | null;
   lastWsEventType: string | null;
+  vaultSaveVersion: number;
   editorContentVersion: number;
   expandedFolders: Set<string>;
   // In-page find bar (Cmd+F). Open state lives in the reducer so it integrates
@@ -202,6 +203,7 @@ const initialState: AppState = {
   wsSessionId: null,
   lastWsActivityAt: null,
   lastWsEventType: null,
+  vaultSaveVersion: 0,
   editorContentVersion: 0,
   expandedFolders: new Set<string>(),
   findBarOpen: false,
@@ -292,7 +294,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
     }
     case "SAVE_FILE":
       if (state.currentPath !== action.path || state.originalContent !== action.base) return state;
-      return { ...state, originalContent: action.content, isDirty: state.editorContent !== action.content, diskConflict: null };
+      return { ...state, vaultSaveVersion: state.vaultSaveVersion + 1, originalContent: action.content, isDirty: state.editorContent !== action.content, diskConflict: null };
     case "DISK_CONFLICT":
       if (action.conflict && state.currentPath !== action.conflict.path) return state;
       return { ...state, diskConflict: action.conflict };

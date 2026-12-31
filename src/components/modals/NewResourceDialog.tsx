@@ -5,6 +5,7 @@ import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
 import {
   DocumentTextIcon,
   ArrowUpTrayIcon,
+  TableCellsIcon,
   ViewColumnsIcon,
   ChevronRightIcon,
   ArrowLeftIcon,
@@ -19,7 +20,7 @@ type Step = "choose" | "name";
 type NamedKind = "markdown" | "board" | "mermaid" | "excalidraw";
 
 type ResourceChoice = {
-  id: "markdown" | "import" | "kanban" | "mermaid" | "excalidraw";
+  id: "markdown" | "import" | "kanban" | "view" | "mermaid" | "excalidraw";
   label: string;
   description: string;
   Icon: typeof DocumentTextIcon;
@@ -46,7 +47,7 @@ const KIND_EXTENSION: Record<NamedKind, string> = {
  * imported binary asset, or a Kanban board), then completes the type-specific
  * flow. See internal-docs/resources/prd.md §5.3.
  */
-export function NewResourceDialog() {
+export function NewResourceDialog({ onViewNotes }: { onViewNotes: () => void }) {
   const state = useAppState();
   const dispatch = useAppDispatch();
   const fs = useFileSystem();
@@ -93,6 +94,12 @@ export function NewResourceDialog() {
       Icon: ViewColumnsIcon,
     },
     {
+      id: "view",
+      label: t`View existing notes`,
+      description: t`Filter existing notes without changing them`,
+      Icon: TableCellsIcon,
+    },
+    {
       id: "mermaid",
       label: t`Mermaid diagram`,
       description: t`A text-based diagram with a live preview`,
@@ -112,6 +119,7 @@ export function NewResourceDialog() {
       void fs.importAsset();
       return;
     }
+    if (id === "view") { close(); onViewNotes(); return }
     setNameFor(id === "kanban" ? "board" : id);
     setStep("name");
   };

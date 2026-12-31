@@ -122,14 +122,14 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
     return true;
   }, [confirm, flushNote]);
 
-  const openMarkdownFile = useCallback(async (path: string, relativePath = "", approved = false) => {
-    if (!isMarkdownPath(path) || (!approved && !(await leaveNote()))) return;
+  const openMarkdownFile = useCallback(async (path: string, relativePath = "", approved = false, valid: () => boolean = () => true) => {
+    if (!isMarkdownPath(path) || (!approved && !(await leaveNote())) || !valid()) return;
     try {
       dispatch({ type: "SET_LOADING", isLoading: true });
       dispatch({ type: "SET_STATUS", message: "Opening..." });
       const start = latest.current;
       const content = await tauri.readFile(path);
-      if (!stillEditing(start)) return;
+      if (!valid() || !stillEditing(start)) return;
       const derivedRelativePath = relativePath || (state.workspace ? relativePathFromWorkspace(path, state.workspace.rootPath) : "");
       if (!relativePath && state.workspace && !derivedRelativePath) {
         // File is outside the current vault — switch to single-file mode

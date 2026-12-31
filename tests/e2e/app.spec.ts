@@ -7,6 +7,8 @@ declare global {
   interface Window {
     __E2E_FS__: Record<string, string>;
     __E2E_PDF__?: number[];
+    __DEFER_READ__?: string;
+    __RELEASE_READ__?: () => void;
     __SYNC_REQUESTS__: unknown[];
     __SYNC_BASES__: Record<string, string>;
     __SYNC_FOLDER_BASES__: string[];
@@ -245,7 +247,10 @@ test.beforeEach(async ({ page }) => {
             ];
           }
           if (cmd === "scan_card_templates") return [];
-          if (cmd === "read_markdown_file") return files[String(args.path)] ?? "";
+          if (cmd === "read_markdown_file") {
+            if (window.__DEFER_READ__ === args.path) await new Promise<void>(resolve => { window.__RELEASE_READ__ = resolve; });
+            return files[String(args.path)] ?? "";
+          }
           if (cmd === "write_markdown_file") {
             const path = String(args.path);
             if (args.createOnly && path in files) throw new Error("Already exists");
@@ -2065,4 +2070,101 @@ test("verify sync replaces a stale file only after checking its common revision"
   await page.locator("#command-results").getByRole("button", { name: /Verify and repair/ }).click();
   await expect.poll(() => page.evaluate(() =>
     [window.__E2E_FS__["C:/workspace/intro.md"], window.__SYNC_BASES__["intro.md"]])).toEqual(["B", "B"]);
+});
+
+test("desktop full-text hits navigate without losing results and modern views reload without rewriting files", async ({ page }) => {
+  const notes = [
+    { documentId: "doc-1", contentHash: "abc", relativePath: "intro.md", content: "---\nowner: Lin\ntags: [field]\n---\n## 雨燕回声\n\n- [ ] 复查 雨燕回声" },
+    { documentId: "doc-2", contentHash: "def", relativePath: "guides/setup.md", content: "# Section\n\n另一处 雨燕回声 #field" },
+  ];
+  await page.evaluate(rows => { for (const n of rows) window.__E2E_FS__["C:/workspace/" + n.relativePath] = n.content; }, notes);
+  await openWorkspace(page);
+  await expect(page.locator("#vault-home")).toBeVisible();
+  await page.keyboard.press("Control+Shift+F");
+  const input = page.getByLabel("Search note contents");
+  const results = page.getByTestId("note-matches");
+  await input.fill("雨燕回声");
+  const hits = results.getByRole("button").filter({ hasText: "雨燕回声" });
+  await expect(hits).toHaveCount(3);
+  for (const i of [2, 0, 1]) {
+    await hits.nth(i).click();
+    await expect(hits.nth(i)).toHaveAttribute("aria-current", "true");
+    expect(await page.locator("#editor").evaluate((e: HTMLTextAreaElement) => e.value.slice(e.selectionStart, e.selectionEnd))).toBe("雨燕回声");
+  }
+  await page.screenshot({ path: test.info().outputPath("search-desktop.png") });
+  await input.fill("path:guides tag:#field");
+  await expect(results).toContainText("guides/setup.md");
+  await expect(results).not.toContainText("intro.md");
+  await input.fill('task-todo:""');
+  await expect(results).toContainText("复查");
+  await input.fill("雨燕回声");
+  await page.getByRole("button", { name: "Bookmark heading 雨燕回声" }).click();
+  const dialog = page.getByRole("dialog").locator("input");
+  await dialog.fill("Research heading");
+  await dialog.press("Enter");
+  await expect(page.getByText("Research heading", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Close search", exact: true }).click();
+  await page.getByTitle("New Document", { exact: true }).first().click();
+  await page.getByText("View existing notes", { exact: true }).click();
+  await expect(results.getByRole("table")).toContainText("Lin");
+  await input.fill("[owner:Lin]");
+  await page.getByRole("button", { name: "Card view", exact: true }).click();
+  await expect(results).not.toContainText("guides/setup.md");
+  await page.getByRole("button", { name: "Save view", exact: true }).click();
+  await dialog.fill("Research owner");
+  await dialog.press("Enter");
+  await expect(page.getByText("Research owner", { exact: true })).toBeVisible();
+  await page.reload();
+  notes[1].content = "---\nowner: Lin\n---\n" + notes[1].content;
+  await page.evaluate(rows => { for (const n of rows) window.__E2E_FS__["C:/workspace/" + n.relativePath] = n.content; }, notes);
+  await page.getByText("Research owner", { exact: true }).click();
+  await expect(input).toHaveValue("[owner:Lin]");
+  await expect(results).toContainText("intro.md");
+  await expect(results).toContainText("guides/setup.md");
+  await page.getByText("Research heading", { exact: true }).click();
+  await expect(results).toContainText("雨燕回声");
+  await expect(results).not.toContainText("guides/setup.md");
+  await page.getByRole("button", { name: "Remove saved view Research heading" }).click();
+  await expect(page.getByText("Research heading", { exact: true })).toHaveCount(0);
+  for (const n of notes) expect(await page.evaluate(p => window.__E2E_FS__["C:/workspace/" + p], n.relativePath)).toBe(n.content);
+});
+
+test("desktop full-text updates saved notes, handles blocked storage and discards stale reads", async ({ page }) => {
+  await page.evaluate(() => {
+    window.__E2E_FS__["C:/workspace/extra.md"] = "# Extra\n\nshared example";
+    const store = Storage.prototype.setItem;
+    Storage.prototype.setItem = function(k, v) {
+      if (k.startsWith("jtype.search.")) throw new Error("quota exceeded");
+      store.call(this, k, v);
+    };
+  });
+  await openWorkspace(page);
+  await page.getByRole("button", { name: "Search notes", exact: true }).click();
+  const input = page.getByLabel("Search note contents");
+  await input.fill("path:");
+  const hits = page.getByTestId("note-matches");
+  await expect(hits).toContainText("extra.md");
+  await page.getByRole("button", { name: "Save view", exact: true }).click();
+  await page.getByRole("dialog").locator("input").press("Enter");
+  await expect(page.getByText("Could not save this view on this device.")).toBeVisible();
+  await hits.getByTitle("intro.md").click();
+  const editor = page.locator("#editor");
+  await expect(editor).toHaveValue(/Hello from workspace/);
+  await editor.fill("# Intro\n\nOnlyAfterSave");
+  await editor.press("Control+s");
+  await expect.poll(() => page.evaluate(() => window.__E2E_FS__["C:/workspace/intro.md"])).toContain("OnlyAfterSave");
+  await hits.getByTitle("guides/setup.md").click();
+  await expect(editor).toHaveValue(/Install and run/);
+  await input.fill("OnlyAfterSave");
+  await expect(hits).toContainText("intro.md");
+  await input.fill("Hello from workspace");
+  await expect(hits).not.toContainText("intro.md");
+  await input.fill("path:");
+  await page.evaluate(() => { window.__DEFER_READ__ = "C:/workspace/intro.md"; });
+  await hits.getByTitle("intro.md").click();
+  await page.waitForFunction(() => !!window.__RELEASE_READ__);
+  await hits.getByTitle("guides/setup.md").click();
+  await page.evaluate(() => window.__RELEASE_READ__!());
+  await expect(hits.getByTitle("guides/setup.md")).toHaveAttribute("aria-current", "true");
+  await expect(editor).toHaveValue(/Install and run/);
 });

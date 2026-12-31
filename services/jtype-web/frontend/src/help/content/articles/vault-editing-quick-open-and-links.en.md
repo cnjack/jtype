@@ -74,3 +74,14 @@ Update the server and clients first. In the Web file tree or a bound desktop vau
 Let pending saves finish and sync your devices before renaming. If a target exists or another edit arrives during review, keep both copies, sync and review again. If the connection drops after confirmation, check the current name on Web and sync the desktop before retrying. A local-only vault can rename offline. Desktop undo also checks for later edits.
 
 When a different local file and a cloud file share a path without a common revision, sync stops. Give the local file an unused name, then sync and compare the two copies.
+
+## Search note contents and save views
+
+In a vault or cloud workspace, press **Cmd+Shift+F** or **Ctrl+Shift+F** to search Markdown source. Each result includes the path and line. Pick a result to select the matching text in the editor, then choose another result in the same list. **Cmd+F** or **Ctrl+F** searches the current note. The filename filter remains separate.
+
+- Try `swift path:Field` to narrow a search by path. Use quotes around paths with spaces or to search literally for filter syntax.
+- Combine `tag:#research/field` for frontmatter or inline tags, `[owner:Lin]` for a property value and `task-todo:""` for unchecked tasks. Text results show the first match per line.
+- Bookmark a heading using the icon beside its result. Bookmark it again if the heading or path changes.
+- Choose **New Document → View existing notes** to open a table. You can also switch between table and card layouts from search, including as a viewer. Choose **Save view**, give it a name and reopen or refresh it after adding or editing notes. Removing a view leaves the notes in place.
+
+Names, filters and layouts stay on this device for this vault or cloud workspace. The first search reads Markdown in the current scope and may take longer in large libraries. Cloud search requires a connection. If a note has changed, refresh and pick its result again.

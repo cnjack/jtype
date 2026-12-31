@@ -252,6 +252,7 @@ export function EditorShell({ zoom }: { zoom: number }) {
       // Find open / next / previous. Match on e.code as well: with Alt held,
       // macOS reports e.key as "ƒ" instead of "f" (Cmd+Alt+F opens replace).
       if (key === "f" || e.code === "KeyF") {
+        if (e.shiftKey && state.workspace) return;
         e.preventDefault();
         dispatch({ type: "SET_FINDBAR", open: true });
         if (e.altKey) {

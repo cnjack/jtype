@@ -57,7 +57,13 @@ export function PromptDialog({
             value={value}
             placeholder={placeholder}
             onChange={(e) => { setValue(e.target.value); setError(""); }}
-            onKeyDown={(e) => { if (e.key === "Enter") void handleConfirm(); }}
+            onKeyDown={e => {
+              if (e.key !== "Enter" || e.nativeEvent.isComposing || e.keyCode === 229) return;
+              // Focus returns to the invoking button. Do not activate it a second time.
+              e.preventDefault();
+              e.stopPropagation();
+              handleConfirm();
+            }}
             autoFocus
           />
           {error && <p className="mt-1 text-xs text-red-600">{error}</p>}

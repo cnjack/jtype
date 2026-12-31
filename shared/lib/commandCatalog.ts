@@ -19,6 +19,7 @@ function definitions() {
     "ai.index": { title: t`Build AI index`, aliases: ["Build AI index", "索引", "context"] },
     "view.settings": { title: t`Open settings`, aliases: ["Open settings", "设置", "settings", "preferences", "appearance", "font", "zoom", "字体", "缩放", "外观"] },
     "view.commandPalette": { title: t`Open command palette`, aliases: ["Open command palette", "命令面板"] },
+    "view.searchNotes": { title: t`Search notes`, aliases: ["Search notes", "全文搜索", "全文检索", "search vault"] },
     "view.quickSwitcher": { title: t`Open quick switcher`, aliases: ["Open quick switcher", "快速打开", "快速切换", "quick open"] },
     "view.focus": { title: t`Toggle focus mode`, aliases: ["Toggle focus mode", "专注"] },
     "view.info": { title: t`Toggle document info`, aliases: ["Toggle document info", "文档信息"] },
@@ -45,6 +46,7 @@ const keys: Partial<Record<CommandId, string>> = {
   "view.settings": "Mod+,",
   "view.commandPalette": "Mod+Shift+P",
   "view.quickSwitcher": "Mod+O",
+  "view.searchNotes": "Mod+Shift+F",
   "view.split": "Mod+4",
   "view.preview": "Mod+R",
   "view.find": "Mod+F",
@@ -57,7 +59,7 @@ const keys: Partial<Record<CommandId, string>> = {
 
 export const desktopKeys = (Object.keys(keys) as CommandId[]).filter(id => id !== "file.new");
 export const webKeys: CommandId[] = [
-  "view.settings", "view.commandPalette", "view.quickSwitcher", "file.new", "file.save",
+  "view.settings", "view.commandPalette", "view.quickSwitcher", "view.searchNotes", "file.new", "file.save",
   "editor.bold", "editor.italic", "editor.link", "insert.table",
 ];
 
