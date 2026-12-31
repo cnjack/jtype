@@ -1,3 +1,5 @@
+import { planCloudRename } from '@shared/lib/cloudRename'
+import { keepNoteExtension } from '@shared/lib/noteLinks'
 import { useLingui } from '@lingui/react'
 import { shortcutLabel } from '@shared/lib/appearance'
 import { SettingsButton, SidebarSettings, ZoomControls } from '@shared/components/ZoomControls'
@@ -153,10 +155,11 @@ export function Workspace() {
   }, [user, token])
   const { hasPending, pendingCount, reconciling, saveOffline, reconcile, pendingFor, acknowledge } =
     useOfflineSync(canEditContent ? workspace?.id : undefined, user, token)
-  const current = { workspaceId, selectedDoc, docContent, dirty, user, canEditContent }
+  const current = { workspaceId, selectedDoc, docContent, dirty, user, canEditContent, loadedContentHash }
   const active = useRef(current)
   active.current = current
   const opening = useRef(0)
+  const refreshSequence = useRef(0)
   const writing = useRef<Promise<boolean> | null>(null)
   const canManageWorkspace = workspace?.role === 'owner' || workspace?.role === 'admin'
 
@@ -290,6 +293,35 @@ export function Workspace() {
     return () => clearTimeout(timer)
   }, [selectedDoc, docContent, editorMode])
 
+  const refreshWorkspace = useRef<((editedBy?: string) => void)>(() => {})
+  refreshWorkspace.current = (editedBy) => {
+    if (!workspace?.id) return
+    const seq = ++refreshSequence.current
+    const valid = () => seq === refreshSequence.current && sameSession() && active.current.workspaceId === workspace.id
+    void api.listFolders(workspace.id).then(items => { if (valid()) setFolders(items) }).catch(() => {})
+    void api.listTrash(workspace.id).then(items => { if (valid()) setTrashItems(items) }).catch(() => {})
+    // A rename can rewrite an open backlink without changing its ID or
+    // path. Only replace a clean editor still showing the same revision.
+    void api.listDocuments(workspace.id).then(async items => {
+      if (!valid()) return
+      setDocuments(items)
+      const item = items.find(d => d.id === selectedDoc)
+      if (!selectedDoc || !item || item.contentHash === loadedContentHash) return
+      const [doc, pending] = await Promise.all([api.getDocument(workspace.id, selectedDoc), pendingFor(selectedDoc)])
+      const now = active.current
+      if (!valid() || now.selectedDoc !== selectedDoc || now.loadedContentHash !== loadedContentHash ||
+          doc.updatedClock < item.updatedClock || doc.contentHash === now.loadedContentHash) return
+      if (pending || now.dirty || writing.current || now.docContent !== docContent) {
+        setStaleWarning({ editedBy: editedBy || 'another user', wasDirty: true })
+        return
+      }
+      setDocContent(doc.content)
+      setLoadedContentHash(doc.contentHash)
+      setLoadedContent(doc.content)
+      setStaleWarning(null)
+    }).catch(() => {})
+  }
+
   useEffect(() => {
     if (!wsSubscribe || !workspace?.id) return
     return wsSubscribe((event: any) => {
@@ -334,9 +366,7 @@ export function Workspace() {
           api.listTrash(workspace.id).then(setTrashItems)
           break
         case 'sync:required':
-          api.listFolders(workspace.id).then(setFolders)
-          api.listDocuments(workspace.id).then(setDocuments)
-          api.listTrash(workspace.id).then(setTrashItems)
+          refreshWorkspace.current(event.editedBy)
           break
         case 'document:publish-changed':
           api.listDocuments(workspace.id).then(setDocuments)
@@ -346,7 +376,7 @@ export function Workspace() {
           break
       }
     })
-  }, [wsSubscribe, wsSessionId, workspace?.id, selectedDoc, documents, dirty, docContent, hasPending])
+  }, [wsSubscribe, wsSessionId, workspace?.id, selectedDoc, documents, dirty, docContent, hasPending, loadedContentHash, pendingFor])
 
   useEffect(() => {
     if (!hasPending || !workspace?.id || expired) return
@@ -381,11 +411,13 @@ export function Workspace() {
   }, [wsStatus, hasPending, workspace?.id, reconcile, expired])
 
   useEffect(() => {
-    if (wsStatus === 'connected' || !workspace?.id) return
-    const timer = setInterval(() => {
-      api.listFolders(workspace.id).then(setFolders)
-      api.listDocuments(workspace.id).then(setDocuments)
-    }, 10_000)
+    if (!workspace?.id) return
+    if (wsStatus === 'connected') {
+      // A move during disconnection has no replayed WebSocket event.
+      refreshWorkspace.current()
+      return
+    }
+    const timer = setInterval(() => refreshWorkspace.current(), 10_000)
     return () => clearInterval(timer)
   }, [wsStatus, workspace?.id])
 
@@ -393,6 +425,55 @@ export function Workspace() {
     if (!dirty || !selectedDoc || !isMarkdownDoc) return true
     const ok = await (writing.current ?? saveDocument())
     return ok && active.current.docContent === docContent && active.current.selectedDoc === selectedDoc
+  }
+
+  async function renameCloudNote(doc: DocumentListItem, to: string) {
+    if (!workspaceId || !sameSession() || !canEditContent || !(await flushNote())) return
+    const inWorkspace = () => sameSession() && active.current.workspaceId === workspaceId &&
+      active.current.user === user && active.current.canEditContent
+    const blocked = t`Sync changes before renaming this note.`
+    try {
+      if (reconciling || !navigator.onLine) throw new Error(blocked)
+      const { documents: notes } = await api.renameSnapshot(workspaceId)
+      const from = doc.relativePath
+      if (!inWorkspace()) return
+      const plan = planCloudRename(notes, from, to)
+      if (!plan) throw new Error(t`A note already exists at this path.`)
+      if (plan.request.documentId !== doc.id || active.current.dirty) throw new Error(blocked)
+      const changes = plan.edits.filter(e => e.count)
+      if (changes.length) {
+        const count = changes.reduce((sum, e) => sum + e.count, 0)
+        const files = changes.length
+        const list = changes.map(e => e.relativePath + '  ·  ' + e.count).join('\n')
+        if (!(await confirm(from + ' → ' + to + '\n\n' + t`Links: ${count} · Files: ${files}` + '\n' + list, {
+          title: t`Review linked notes`, confirmLabel: t`Rename and update links`,
+        }))) return
+      }
+      for (const note of plan.request.snapshot) {
+        if ((note.documentId === doc.id || note.content !== undefined) && await pendingFor(note.documentId)) throw new Error(blocked)
+      }
+      if (!inWorkspace() || active.current.dirty || writing.current) throw new Error(blocked)
+      const changed = await api.renameDocument(workspaceId, plan.request)
+      if (!inWorkspace()) return
+      const revisions = new Map(changed.map(note => [note.documentId, note]))
+      setDocuments(prev => prev.map(item => {
+        const note = revisions.get(item.id)
+        if (!note || note.updatedClock < item.updatedClock) return item
+        return { ...item, relativePath: note.relativePath, versionId: note.versionId,
+          updatedClock: note.updatedClock, contentHash: note.contentHash }
+      }))
+      const currentNote = active.current.selectedDoc && revisions.get(active.current.selectedDoc)
+      if (currentNote && !active.current.dirty && active.current.selectedDoc === selectedDoc &&
+          active.current.docContent === docContent) {
+        setDocContent(currentNote.content)
+        setLoadedContent(currentNote.content)
+        setLoadedContentHash(currentNote.contentHash)
+      }
+      void api.listFolders(workspaceId).then(result => { if (inWorkspace()) setFolders(result) }).catch(() => {})
+      setStatusMessage(t`Renamed` + ' ' + from + ' → ' + to)
+    } catch (err) {
+      if (inWorkspace()) setStatusMessage(t`Rename failed. Refresh and check both paths.` + ' ' + String(err))
+    }
   }
 
   async function openDocument(docId: string) {
@@ -1073,10 +1154,7 @@ export function Workspace() {
                   onDocumentsChange={setDocuments}
                   onFoldersChange={setFolders}
                   onRequestCreate={openCreateDialog}
-                  onSaveDocument={async (data) => {
-                    if (!workspaceId) throw new Error('No workspace')
-                    await api.saveDocument(workspaceId, data)
-                  }}
+                  onRename={renameCloudNote}
                   trashItems={trashItems}
                   onRestoreTrash={restoreTrashItem}
                   onDeleteTrash={deleteTrashItem}
@@ -2920,7 +2998,7 @@ function WebDocExplorer({
   setFavoriteVersion,
   treeContextMenu,
   setTreeContextMenu,
-  onSaveDocument,
+  onRename,
   onRequestCreate,
   readOnly,
 }: {
@@ -2937,7 +3015,7 @@ function WebDocExplorer({
   onUnpublish: (docId: string) => Promise<void> | void
   onDocumentsChange: (docs: DocumentListItem[]) => void
   onFoldersChange: (folders: FolderListItem[]) => void
-  onSaveDocument: (data: { relativePath: string; content: string; title?: string }) => Promise<void>
+  onRename: (doc: DocumentListItem, to: string) => Promise<void>
   onRequestCreate: (baseDir: string) => void
   readOnly: boolean
   trashItems: TrashItem[]
@@ -3025,24 +3103,13 @@ function WebDocExplorer({
   }
 
   const handleRenameDoc = async (doc: DocumentListItem) => {
-    if (!workspaceId) return
-    if (readOnly) return
-    const newName = await prompt(t`Rename to:`, doc.relativePath)
-    if (!newName || newName === doc.relativePath) return
-    try {
-      const fullDoc = await api.getDocument(workspaceId, doc.id)
-      await onSaveDocument({
-        relativePath: newName.trim(),
-        content: fullDoc.content,
-        title: fullDoc.title || undefined,
-      })
-      await api.deleteDocument(workspaceId, doc.id)
-      const docs = await api.listDocuments(workspaceId)
-      onDocumentsChange(docs)
-      setTreeContextMenu(null)
-    } catch (err) {
-      alert(String(err))
-    }
+    setTreeContextMenu(null)
+    if (!workspaceId || readOnly) return
+    const stem = doc.relativePath.replace(/\.(?:md|markdown|mdown|mkd)$/i, '')
+    const value = (await prompt(t`Rename to:`, stem))?.trim()
+    if (!value) return
+    const to = keepNoteExtension(doc.relativePath, value)
+    if (to !== doc.relativePath) await onRename(doc, to)
   }
 
   return (

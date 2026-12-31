@@ -242,6 +242,7 @@ export type DeletedFolder = {
 };
 
 export type DeletedPathInput = {
+  documentId?: string;
   relativePath: string;
 };
 

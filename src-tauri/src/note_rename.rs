@@ -79,7 +79,7 @@ fn checked(root: &Path, path: &str) -> Result<std::path::PathBuf, String> {
     Ok(joined)
 }
 
-pub fn rename(root: &Path, from: &str, to: &str, edits: &[ReferenceEdit]) -> Result<(), String> {
+pub fn validate(root: &Path, from: &str, to: &str, edits: &[ReferenceEdit]) -> Result<(), String> {
     let source = checked(root, from)?;
     let dest = checked(root, to)?;
     let markdown = super::workspace::is_markdown_path(&source);
@@ -102,6 +102,13 @@ pub fn rename(root: &Path, from: &str, to: &str, edits: &[ReferenceEdit]) -> Res
             return Err(format!("File changed on disk: {}", edit.relative_path));
         }
     }
+    Ok(())
+}
+
+pub fn rename(root: &Path, from: &str, to: &str, edits: &[ReferenceEdit]) -> Result<(), String> {
+    validate(root, from, to, edits)?;
+    let source = checked(root, from)?;
+    let dest = checked(root, to)?;
     fs::create_dir_all(dest.parent().ok_or("Missing parent")?).map_err(|e| e.to_string())?;
     move_new(&source, &dest).map_err(|e| e.to_string())?;
     let write = |edit: &ReferenceEdit, reverse: bool| {

@@ -5,6 +5,7 @@ pub mod blobs;
 pub mod auth;
 pub mod comments;
 pub mod document;
+pub mod document_rename;
 pub mod domain;
 pub mod folder;
 pub mod kanban_events;

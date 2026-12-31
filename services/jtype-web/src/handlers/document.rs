@@ -902,6 +902,13 @@ async fn save_document_version_inner(
     }
 
     if let Some(row) = current {
+        // A path-only replay from a previous owner of this path is ambiguous,
+        // even when the replacement happens to have the same content hash.
+        if payload.document_id.is_none() && sqlx::query(
+            "SELECT 1 FROM document_moves WHERE workspace_id=? AND from_path=?"
+        ).bind(workspace_id).bind(&relative_path).fetch_optional(pool).await?.is_some() {
+            return Err(AppError::Conflict("Path was reused. Sync and save by document ID.".into()));
+        }
         let document_id: String = row.try_get("id")?;
         let cloud_hash: String = row.try_get("content_hash")?;
         let cloud_content: String = row.try_get("content")?;
@@ -1040,6 +1047,11 @@ async fn save_document_version_inner(
     let document_id = Uuid::new_v4().to_string();
     let version_id = Uuid::new_v4().to_string();
     let next_clock = next_workspace_clock(&mut tx, workspace_id).await?;
+    // A stale path-based client must not recreate a moved note with its
+    // pre-move sync base. Only a fresh create may reuse a vacated path.
+    if payload.base_content_hash.is_some() || payload.base_content.is_some() {
+        super::document_rename::check_vacated_path(&mut tx, workspace_id, &relative_path).await?;
+    }
     let insert_result = sqlx::query(
         r#"INSERT INTO documents (id, workspace_id, relative_path, title, content_hash, content, updated_clock, current_version_id)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?)"#,
@@ -1167,11 +1179,12 @@ pub(crate) async fn save_merged_document_with_outcome(
         r#"SELECT title, is_published, content, content_hash,
                   COALESCE(current_version_id, id) AS version_id, updated_clock
            FROM documents
-           WHERE id = ? AND workspace_id = ?
+           WHERE id = ? AND workspace_id = ? AND BINARY relative_path = BINARY ?
            FOR UPDATE"#,
     )
     .bind(document_id)
     .bind(workspace_id)
+    .bind(relative_path)
     .fetch_optional(&mut *tx)
     .await?
     .ok_or(AppError::NotFound)?;
@@ -1265,7 +1278,7 @@ pub(crate) async fn save_merged_document_with_outcome(
     })
 }
 
-async fn insert_document_version(
+pub(super) async fn insert_document_version(
     tx: &mut sqlx::Transaction<'_, sqlx::MySql>,
     version_id: &str,
     workspace_id: &str,
@@ -1386,6 +1399,23 @@ async fn create_sync_conflict_with_ranges(
             serde_json::to_value(ranges).ok()
         }
     });
+    let mut tx = pool.begin().await?;
+    // Match the workspace -> document order used by save, rename and delete.
+    sqlx::query("SELECT id FROM workspaces WHERE id=? FOR UPDATE")
+        .bind(workspace_id)
+        .fetch_one(&mut *tx)
+        .await?;
+    let locked = sqlx::query(
+        "SELECT 1 FROM documents WHERE workspace_id=? AND id=? AND BINARY relative_path=BINARY ? AND content_hash=? FOR UPDATE",
+    )
+    .bind(workspace_id)
+    .bind(document_id)
+    .bind(relative_path)
+    .bind(sha256_hex(&cloud_content))
+    .fetch_optional(&mut *tx).await?;
+    if locked.is_none() {
+        return Err(AppError::Conflict("Document changed while recording a conflict. Sync again.".into()));
+    }
     sqlx::query(
         r#"INSERT INTO sync_conflicts (id, workspace_id, document_id, relative_path, base_content, local_content, cloud_content, conflict_ranges)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?)"#,
@@ -1398,8 +1428,9 @@ async fn create_sync_conflict_with_ranges(
     .bind(&payload.content)
     .bind(&cloud_content)
     .bind(&ranges_json)
-    .execute(pool)
+    .execute(&mut *tx)
     .await?;
+    tx.commit().await?;
     Ok(SyncConflict {
         conflict_id,
         relative_path: relative_path.to_string(),

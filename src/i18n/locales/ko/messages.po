@@ -1486,6 +1486,10 @@ msgstr "동기화 시작"
 msgid "Sync \"{vaultName}\" to cloud?"
 msgstr "\"{vaultName}\"을(를) 클라우드에 동기화하시겠습니까?"
 
+#: src/hooks/useFileSystem.ts
+msgid "Sync changes before renaming this note."
+msgstr "변경 사항을 동기화한 후 이 노트의 이름을 바꾸세요."
+
 #. placeholder {0}: state.activeConflicts.length
 #: src/components/modals/ConflictDialog.tsx
 msgid "Sync Conflicts ({0})"

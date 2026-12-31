@@ -299,6 +299,7 @@ test.beforeEach(async ({ page }) => {
             const edits = args.edits as Array<{relativePath: string; before: string; after: string}>;
             if (files[nextPath] !== undefined || files[oldPath] === undefined) throw new Error("collision");
             for (const e of edits) if (files["C:/workspace/" + e.relativePath] !== e.before) throw new Error("stale");
+            if (args.validateOnly) return workspaceSnapshot();
             for (const e of edits) files["C:/workspace/" + e.relativePath] = e.after;
             files[nextPath] = files[oldPath];
             delete files[oldPath];
@@ -1760,4 +1761,92 @@ test("vault rename previews five links, preserves code and favorites and support
   await page.getByRole("button", { name: "Undo rename" }).click();
   await expect(page.locator("#favorite-list")).toContainText("intro.md");
   expect(await page.evaluate(() => window.__E2E_FS__["C:/workspace/guides/setup.md"])).toBe(sample);
+});
+
+for (const occupied of [false, true]) {
+  test("bound desktop receives a cloud rename " + (occupied ? "without overwriting a local file" : "without resurrecting the old name"), async ({ page }) => {
+    await page.addInitScript(occupied => {
+      const content = "# Intro\n\nHello from workspace.";
+      window.__VAULT_BINDINGS__ = [{
+        workspaceId: "workspace-e2e", workspaceName: "workspace", workspaceSlug: "workspace",
+        localVaultPath: "C:/workspace", lastPulledClock: 5,
+      }];
+      window.__SYNC_BASES__["intro.md"] = content;
+      if (occupied) window.__E2E_FS__["C:/workspace/Visit.md"] = "important local data";
+      const original = window.fetch;
+      window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        if (url.includes("/sync/pull")) return Response.json({
+          workspaceId: "workspace-e2e",
+          documents: [{ documentId: "trip", relativePath: "Visit.md", content, title: "Intro",
+            status: "published", contentHash: "same", versionId: "v1", updatedClock: 6 }],
+          renamedPaths: [{ documentId: "trip", fromRelativePath: "intro.md", toRelativePath: "Visit.md", movedClock: 6 }],
+          deletedPaths: [{ relativePath: "intro.md", deletedClock: 6 }], conflicts: [],
+        });
+        if (url.includes("/sync/push")) {
+          const request = JSON.parse(String(init?.body));
+          if (request.documents.some((d: { relativePath: string }) => d.relativePath === "intro.md")) throw new Error("stale upload");
+          return Response.json({ workspaceId: "workspace-e2e", accepted: 0, documents: [], conflicts: [] });
+        }
+        return original(input, init);
+      };
+    }, occupied);
+    await page.goto("/");
+    await openWorkspace(page);
+    await openProfileSettings(page);
+    await page.getByRole("button", { name: "Connect in browser" }).click();
+    if (occupied) {
+      await expect(page.locator("#operation-log")).toContainText("Local file occupies the renamed path: Visit.md");
+    } else {
+      await expect(page.locator("#account-sync")).toBeEnabled();
+      await page.locator("#account-sync").click();
+      await expect(page.locator("#operation-log")).toContainText("Synced");
+    }
+    const [files, bases] = await page.evaluate(() => [window.__E2E_FS__, window.__SYNC_BASES__]);
+    const original = "# Intro\n\nHello from workspace.";
+    expect(files["C:/workspace/Visit.md"]).toBe(occupied ? "important local data" : original);
+    expect(files["C:/workspace/intro.md"]).toBe(occupied ? original : undefined);
+    expect(bases[occupied ? "intro.md" : "Visit.md"]).toBe(original);
+    if (!occupied) expect(bases["intro.md"]).toBeUndefined();
+  });
+}
+
+test("disconnecting while a move is in flight leaves the vault local and unchanged", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__VAULT_BINDINGS__ = [{ workspaceId: "workspace-e2e", workspaceName: "workspace",
+      workspaceSlug: "workspace", localVaultPath: "C:/workspace", lastPulledClock: 5 }];
+    const content = "# Intro\n\nHello from workspace.";
+    window.__SYNC_BASES__["intro.md"] = content;
+    const original = window.fetch;
+    window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (String(input).includes("/sync/pull")) {
+        await new Promise<void>(resolve => {
+          document.body.dataset.fetching = "true";
+          window.addEventListener("release-pull", () => resolve(), { once: true });
+        });
+        return Response.json({
+          workspaceId: "workspace-e2e", conflicts: [],
+          documents: [{ documentId: "trip", relativePath: "Visit.md", content, title: "Intro",
+            status: "published", contentHash: "same", versionId: "v1", updatedClock: 6 }],
+          renamedPaths: [{ documentId: "trip", fromRelativePath: "intro.md", toRelativePath: "Visit.md", movedClock: 6 }],
+        });
+      }
+      if (String(input).includes("/sync/push")) document.body.dataset.pushed = "true";
+      return original(input, init);
+    };
+  });
+  await page.goto("/");
+  await openWorkspace(page);
+  await openProfileSettings(page);
+  await page.getByRole("button", { name: "Connect in browser" }).click();
+  await expect(page.locator("body")).toHaveAttribute("data-fetching", "true");
+  await page.getByRole("button", { name: "General" }).click();
+  await page.getByRole("button", { name: "Disconnect", exact: true }).click();
+  await page.getByRole("button", { name: "OK" }).click();
+  await expect(page.locator("#operation-log")).toContainText("Disconnected cloud sync");
+  await page.evaluate(() => window.dispatchEvent(new Event("release-pull")));
+  await expect(page.locator("#operation-log")).toContainText("Vault changed during sync");
+  expect(await page.evaluate(() => window.__VAULT_BINDINGS__)).toEqual([]);
+  expect(await page.evaluate(() => window.__E2E_FS__["C:/workspace/intro.md"])).toContain("Hello from workspace");
+  await expect(page.locator("body")).not.toHaveAttribute("data-pushed", "true");
 });

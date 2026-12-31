@@ -375,6 +375,7 @@ pub struct SyncPushRequest {
 #[serde(rename_all = "camelCase")]
 pub struct DeletedPathInput {
     pub relative_path: String,
+    pub document_id: Option<String>,
 }
 
 #[derive(Debug, Serialize, Clone)]
@@ -396,6 +397,7 @@ pub struct SyncPullResponse {
     pub deleted_folders: Vec<DeletedFolder>,
     pub documents: Vec<CloudDocument>,
     pub deleted_paths: Vec<DeletedPath>,
+    pub renamed_paths: Vec<DocumentMove>,
     pub conflicts: Vec<SyncConflict>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub trash: Option<TrashSyncData>,
@@ -660,4 +662,33 @@ pub struct AssetResponse {
     pub byte_size: i64,
     pub original_name: Option<String>,
     pub created_at: String,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DocumentMove {
+    pub document_id: String,
+    pub from_relative_path: String,
+    pub to_relative_path: Option<String>,
+    pub moved_clock: i64,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RenameSnapshot {
+    pub document_id: String,
+    pub relative_path: String,
+    pub updated_clock: i64,
+    pub content_hash: String,
+    // Only notes whose links change carry a replacement body.
+    pub content: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RenameDocumentRequest {
+    pub document_id: String,
+    pub from_relative_path: String,
+    pub to_relative_path: String,
+    pub snapshot: Vec<RenameSnapshot>,
 }

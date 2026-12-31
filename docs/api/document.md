@@ -381,3 +381,23 @@
   versionId: string | null
 }
 ```
+
+## 按文档 ID 重命名
+
+`POST /api/v1/workspaces/:id/documents/rename` 使用 Bearer 认证，允许 owner、admin、editor。先用 `sync/pull` 读取 `sinceClock: 0` 的完整快照。请求示意如下，示例哈希需替换为返回值。
+
+```json
+{
+  "documentId": "d1",
+  "fromRelativePath": "A.md",
+  "toRelativePath": "B.md",
+  "snapshot": [
+    { "documentId": "d1", "relativePath": "A.md", "contentHash": "h1", "updatedClock": 5 },
+    { "documentId": "d2", "relativePath": "Links.md", "contentHash": "h2", "updatedClock": 6, "content": "[[B]]" }
+  ]
+}
+```
+
+每个现有文档必须出现一次。客户端计算链接改写，只在正文发生变化的条目中携带完整的新 `content`。服务端在单个事务里校验权限、快照、名称、未解决冲突和容量，更新路径、引用正文及移动记录。响应为受影响文档的 `CloudDocument[]`，按 ID 匹配。只有正文变化会生成新版本。提交后广播 `sync:required`，原因为 `document-renamed`。
+
+路径或容量无效返回 400，无权写入返回 403，目标占用或快照过期返回 409。失败后重新读取快照并请用户再次确认。请求超时时先读取原 ID 的现状。旧版服务端不支持此接口，客户端不得用创建再删除模拟改名。

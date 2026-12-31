@@ -1,3 +1,4 @@
+import type { RenameRequest } from '@shared/lib/cloudRename'
 import { httpRequest } from '@shared/lib/http'
 import type { BoardActivityEvent } from '@shared/lib/board'
 
@@ -168,6 +169,14 @@ export const api = {
     request<FolderListItem>(`/api/v1/workspaces/${workspaceId}/folders`, { method: 'POST', body: JSON.stringify({ relativePath }) }),
   deleteFolder: (workspaceId: string, folderId: string) =>
     request<void>(`/api/v1/workspaces/${workspaceId}/folders/${folderId}`, { method: 'DELETE' }),
+  renameSnapshot: (workspaceId: string) =>
+    request<{ documents: CloudDocument[] }>(`/api/v1/workspaces/${workspaceId}/sync/pull`, {
+      method: 'POST', body: JSON.stringify({ sinceClock: 0 }),
+    }),
+  renameDocument: (workspaceId: string, data: RenameRequest) =>
+    request<CloudDocument[]>(`/api/v1/workspaces/${workspaceId}/documents/rename`, {
+      method: 'POST', body: JSON.stringify(data),
+    }),
   listDocuments: (workspaceId: string) =>
     request<DocumentListItem[]>(`/api/v1/workspaces/${workspaceId}/documents`),
   getDocument: (workspaceId: string, docId: string) =>

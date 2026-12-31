@@ -2643,3 +2643,35 @@ msgstr "Your rendered document will appear here."
 #: src/components/SiteThemePanel.tsx
 msgid "Your theme"
 msgstr "Your theme"
+
+#: src/pages/Workspace.tsx
+msgid "A note already exists at this path."
+msgstr "A note already exists at this path."
+
+#: src/pages/Workspace.tsx
+msgid "Links: {count} · Files: {files}"
+msgstr "Links: {count} · Files: {files}"
+
+#: src/components/Layout.tsx
+msgid "Open settings"
+msgstr "Open settings"
+
+#: src/pages/Workspace.tsx
+msgid "Rename and update links"
+msgstr "Rename and update links"
+
+#: src/pages/Workspace.tsx
+msgid "Rename failed. Refresh and check both paths."
+msgstr "Rename failed. Refresh and check both paths."
+
+#: src/pages/Workspace.tsx
+msgid "Renamed"
+msgstr "Renamed"
+
+#: src/pages/Workspace.tsx
+msgid "Review linked notes"
+msgstr "Review linked notes"
+
+#: src/pages/Workspace.tsx
+msgid "Sync changes before renaming this note."
+msgstr "Sync changes before renaming this note."

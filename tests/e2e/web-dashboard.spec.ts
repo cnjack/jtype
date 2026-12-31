@@ -492,6 +492,7 @@ function mockApi(page: Page, options: { emptyWorkspaces?: boolean; workspaceRole
         status: 200,
         contentType: "application/json",
         body: JSON.stringify({
+          documentId: "doc-1",
           relativePath: "intro.md",
           title: "Intro",
           status: "published",
@@ -1402,4 +1403,71 @@ test("Web preview follows aliased Wiki links, ignores code examples and saves be
   await page.screenshot({ path: test.info().outputPath("web-links.png") });
   await page.locator("article.preview").getByText("Open guide").click();
   await expect(page.locator("#editor")).toHaveValue("# Setup Guide");
+});
+test("Web reviews cloud link edits and renames the original ID in one write", async ({ page }) => {
+  await mockApi(page);
+  const notes = [
+    { documentId: "doc-1", relativePath: "intro.md", updatedClock: 5, contentHash: "abc", content: "# Intro\n\nHello from cloud." },
+    { documentId: "doc-2", relativePath: "guides/setup.md", updatedClock: 3, contentHash: "def", content: "[[intro]] and `[[intro]]`" },
+  ];
+  const writes: string[] = [];
+  page.on("request", r => { if (r.method() !== "GET" && r.url().includes("/documents/")) writes.push(r.url().split("/").at(-1)!); });
+  await page.route("**/ws-1/sync/pull", route => route.fulfill({ json: { documents: notes } }));
+  await page.route("**/ws-1/documents/rename", route => route.fulfill({ json: [
+    { ...notes[0], relativePath: "Visit.md", updatedClock: 10 },
+    { ...notes[1], content: "[[Visit]] and `[[intro]]`", updatedClock: 11 },
+  ] }));
+  await loginAs(page);
+  await page.goto("/workspaces/ws-1");
+  const note = page.getByRole("button", { name: "intro.md", exact: true });
+  await note.click();
+  await expect(page.locator("#editor")).toHaveValue(notes[0].content);
+  const preview = async () => {
+    await note.click({ button: "right" });
+    await page.getByRole("button", { name: "Rename", exact: true }).click();
+    const input = page.getByRole("dialog").getByRole("textbox");
+    await input.fill("Visit");
+    await input.press("Enter");
+    await expect(page.getByRole("dialog")).toContainText("guides/setup.md");
+  };
+  await preview();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  expect(writes).toEqual([]);
+  await preview();
+  await page.screenshot({ path: test.info().outputPath("rename-web.png") });
+  const request = page.waitForRequest(r => r.url().endsWith("/documents/rename"));
+  await page.getByRole("button", { name: "Rename and update links" }).click();
+  expect((await request).postDataJSON()).toMatchObject({
+    documentId: "doc-1", fromRelativePath: "intro.md", toRelativePath: "Visit.md",
+    snapshot: [{ documentId: "doc-1" }, { documentId: "doc-2", content: "[[Visit]] and `[[intro]]`" }],
+  });
+  await expect(page.getByRole("button", { name: "Visit.md", exact: true })).toBeVisible();
+  await expect(page.locator("#editor")).toHaveValue(notes[0].content);
+  expect(writes).toEqual(["rename"]);
+});
+
+test("Web receives a linked note rewrite without losing a dirty editor", async ({ page }) => {
+  await mockApi(page);
+  let notify!: () => void;
+  await page.routeWebSocket(/\/workspaces\/ws-1\/live/, socket => {
+    notify = () => socket.send(JSON.stringify({ type: "sync:required", reason: "document-renamed", sourceSessionId: "desktop" }));
+    socket.send(JSON.stringify({ type: "connected", sessionId: "browser" }));
+  });
+  await loginAs(page);
+  await page.goto("/workspaces/ws-1");
+  await page.getByRole("button", { name: "intro.md", exact: true }).click();
+  const editor = page.locator("#editor");
+  await expect(editor).toHaveValue(/Hello from cloud/);
+  const note = { id: "doc-1", documentId: "doc-1", title: "Intro", relativePath: "intro.md",
+    contentHash: "new", updatedClock: 10, content: "[[Visit]]" };
+  await page.route("**/ws-1/documents", route => route.fulfill({ json: [note] }));
+  await page.route("**/ws-1/documents/doc-1", route => route.fulfill({ json: note }));
+  notify();
+  await expect(editor).toHaveValue("[[Visit]]");
+  await editor.fill("my unsaved draft");
+  Object.assign(note, { contentHash: "next", updatedClock: 11, content: "[[Another visit]]" });
+  notify();
+  await expect(page.getByRole("button", { name: "Save mine" })).toBeVisible();
+  await expect(editor).toHaveValue("my unsaved draft");
 });

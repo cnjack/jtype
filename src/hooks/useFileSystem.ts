@@ -13,7 +13,10 @@ import { writeFrontmatter, titleFromMarkdown } from "@shared/lib/frontmatter";
 import type { RecentItem, FileTreeNode, BoardConfig } from "../lib/types";
 import { markdownNodes } from "../lib/utils";
 import { keepNoteExtension, rewriteNoteLinks } from "@shared/lib/noteLinks";
-import type { NoteRename } from "../lib/types";
+import type { NoteRename, CloudDocument } from "../lib/types";
+import { syncsAsDocument } from "@shared/lib/fileTypes";
+import { checkedRenameRequest, planCloudRename } from "@shared/lib/cloudRename";
+import { movedPaths, syncIdentities, withVaultSync } from "../lib/vaultMoves";
 import { appStorage } from "../lib/storage";
 import type { AICommandProposal } from "../lib/aiCommands";
 
@@ -533,24 +536,61 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
     }
   }, [dispatch, isCloudViewer, state.workspace, openDiagramFile]);
 
-  const applyRename = useCallback(async (plan: NoteRename, undo: boolean) => {
+  const applyRename = useCallback((plan: NoteRename, undo: boolean) => withVaultSync(async () => {
     const { root, from, to, edits } = plan;
     const before = latest.current;
     if (before.workspace?.rootPath !== root || isCloudViewer || before.isDirty) return;
+    const binding = before.vaultBindings.find(b => b.localVaultPath === root);
+    const linked = binding && before.vaultSettings[root]?.cloudSyncEnabled !== false && syncsAsDocument(from);
+    let accepted: CloudDocument[] | undefined;
+    if (linked) {
+      const ctx = getCloudContext();
+      const retry = t`Sync changes before renaming this note.`;
+      const active = () => latest.current.workspace?.rootPath === root && !latest.current.isDirty &&
+        latest.current.syncToken === ctx?.token && latest.current.vaultSettings[root]?.cloudSyncEnabled !== false &&
+        latest.current.vaultBindings.some(b => b.localVaultPath === root && b.workspaceId === binding.workspaceId && b.workspaceRole !== "viewer");
+      if (!ctx || ctx.workspaceId !== binding.workspaceId || !active()) throw new Error(retry);
+      const post = async (path: string, body: unknown) => {
+        const response = await httpRequest(ctx.serviceUrl + "/api/v1/workspaces/" + ctx.workspaceId + path, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: "Bearer " + ctx.token,
+            "x-device-id": ctx.deviceId, "x-client-type": "desktop",
+            ...(before.wsSessionId ? { "x-session-id": before.wsSessionId } : {}) },
+          body: JSON.stringify(body),
+        });
+        if (!response.ok) throw new Error(retry + " (" + response.status + ")");
+        return response.json();
+      };
+      const snapshot = await post("/sync/pull", { sinceClock: 0 }) as { documents: CloudDocument[] };
+      const remote = planCloudRename(snapshot.documents, from, to);
+      const ids = syncIdentities(binding);
+      const request = remote && checkedRenameRequest(edits, remote, undo);
+      if (!request || (ids.id(from) && ids.id(from) !== request.documentId) ||
+          request.snapshot.some(item => (item.content !== undefined && ids.id(item.relativePath) &&
+            ids.id(item.relativePath) !== item.documentId))) throw new Error(retry);
+      if (!isMarkdownPath(from)) {
+        const source = snapshot.documents.find(d => d.relativePath === from);
+        if (!source || source.content !== await tauri.readFile(root + "/" + from)) throw new Error(retry);
+      }
+      await tauri.renameEntry(root, from, to, edits, true);
+      if (!active()) throw new Error(retry);
+      accepted = await post("/documents/rename", request) as CloudDocument[];
+      if (!Array.isArray(accepted) || !accepted.some(d => d.documentId === request.documentId && d.relativePath === to) ||
+          !active()) throw new Error(retry);
+    }
     const workspace = await tauri.renameEntry(root, from, to, edits);
-    const oldPath = normalizePath(root + "/" + from);
-    const newPath = root + "/" + to;
-    const favoritesKey = "favorites:" + root;
-    const favorites = appStorage.get<string[]>(favoritesKey, []);
-    appStorage.set(favoritesKey, [...new Set(favorites.map(path => normalizePath(path) === oldPath ? newPath : path))]);
-    appStorage.set("recent", readRecentItems().map(item => normalizePath(item.path) === oldPath
-      ? { ...item, path: newPath, name: basename(newPath) } : item));
+    movedPaths(root, from, to);
     if (latest.current.workspace?.rootPath !== root) return;
     dispatch({ type: "UPDATE_WORKSPACE", workspace });
     dispatch({ type: "RENAME_COMPLETED", plan, undo });
+    if (accepted && binding) {
+      syncIdentities(binding).update(accepted, [from]);
+      await tauri.saveSyncBases(root, accepted.map(({ relativePath, content }) => ({ relativePath, content })));
+      await tauri.deleteSyncBases(root, [from]);
+    }
     dispatch({ type: "SET_STATUS", message: t`Renamed` + " " + from + " → " + to });
     window.dispatchEvent(new CustomEvent("jtype:vault-folder-changed"));
-  }, [dispatch, isCloudViewer]);
+  }), [dispatch, isCloudViewer, getCloudContext]);
 
   const undoRename = useCallback(async () => {
     if (!state.lastRename || isCloudViewer || !(await flushNote())) return;

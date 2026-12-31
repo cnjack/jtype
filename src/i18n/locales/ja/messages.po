@@ -1486,6 +1486,10 @@ msgstr "同期を開始"
 msgid "Sync \"{vaultName}\" to cloud?"
 msgstr "\"{vaultName}\" をクラウドに同期しますか？"
 
+#: src/hooks/useFileSystem.ts
+msgid "Sync changes before renaming this note."
+msgstr "変更を同期してから、ノートの名前を変更してください。"
+
 #. placeholder {0}: state.activeConflicts.length
 #: src/components/modals/ConflictDialog.tsx
 msgid "Sync Conflicts ({0})"

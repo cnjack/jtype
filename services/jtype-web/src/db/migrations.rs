@@ -170,6 +170,12 @@ fn all_migrations() -> Vec<Migration> {
             up: include_str!("../../migrations/0031_board_membership_rollout_bridge.up.sql"),
             down: include_str!("../../migrations/0031_board_membership_rollout_bridge.down.sql"),
         },
+        Migration {
+            version: 32,
+            name: "document_moves",
+            up: include_str!("../../migrations/0032_document_moves.up.sql"),
+            down: include_str!("../../migrations/0032_document_moves.down.sql"),
+        },
     ]
 }
 
