@@ -2556,3 +2556,80 @@ msgstr "Undo extraction"
 #: ../../../shared/lib/commandCatalog.ts
 msgid "Version history"
 msgstr "Version history"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Cannot open this reference"
+msgstr "Cannot open this reference"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Close reference"
+msgstr "Close reference"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Close tab"
+msgstr "Close tab"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Exit focus mode"
+msgstr "Exit focus mode"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Find a note or PDF"
+msgstr "Find a note or PDF"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Focus mode"
+msgstr "Focus mode"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Next note"
+msgstr "Next note"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Next page"
+msgstr "Next page"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Next reference"
+msgstr "Next reference"
+
+#: ../../../shared/components/Reading.tsx
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Open beside"
+msgstr "Open beside"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Open notes"
+msgstr "Open notes"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Previous note"
+msgstr "Previous note"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Previous page"
+msgstr "Previous page"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Previous reference"
+msgstr "Previous reference"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Reference"
+msgstr "Reference"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Reference text"
+msgstr "Reference text"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Show editor"
+msgstr "Show editor"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Show reference"
+msgstr "Show reference"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Switch note"
+msgstr "Switch note"

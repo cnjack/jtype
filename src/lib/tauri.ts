@@ -23,8 +23,8 @@ export const tauri = {
   appReady() {
     return invoke<void>("app_ready");
   },
-  readFile(path: string) {
-    return invoke<string>("read_markdown_file", { path });
+  readFile(path: string, referenceRoot?: string) {
+    return invoke<string>("read_markdown_file", { path, referenceRoot });
   },
   writeFile(path: string, content: string, expectedContent?: string) {
     return invoke<boolean>("write_markdown_file", { path, content, expectedContent });
@@ -38,8 +38,8 @@ export const tauri = {
   writeBinaryFile(path: string, content: number[]) {
     return invoke("write_binary_file", { path, content });
   },
-  readBinaryFile(path: string) {
-    return invoke<number[]>("read_binary_file", { path });
+  readBinaryFile(path: string, referenceRoot?: string) {
+    return invoke<number[]>("read_binary_file", { path, referenceRoot });
   },
   createBoard(rootPath: string, relativePath: string, content: string) {
     return invoke<WorkspaceSnapshot>("create_board", { rootPath, relativePath, content });

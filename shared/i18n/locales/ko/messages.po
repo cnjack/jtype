@@ -2537,3 +2537,80 @@ msgstr "추출 취소"
 #: ../../../shared/lib/commandCatalog.ts
 msgid "Version history"
 msgstr "버전 기록"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Cannot open this reference"
+msgstr "참고 문서를 열 수 없습니다"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Close reference"
+msgstr "참고 문서 닫기"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Close tab"
+msgstr "탭 닫기"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Exit focus mode"
+msgstr "집중 모드 종료"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Find a note or PDF"
+msgstr "노트 또는 PDF 찾기"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Focus mode"
+msgstr "집중 모드"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Next note"
+msgstr "다음 노트"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Next page"
+msgstr "다음 페이지"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Next reference"
+msgstr "다음 참고 문서"
+
+#: ../../../shared/components/Reading.tsx
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Open beside"
+msgstr "옆에서 열기"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Open notes"
+msgstr "열린 노트"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Previous note"
+msgstr "이전 노트"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Previous page"
+msgstr "이전 페이지"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Previous reference"
+msgstr "이전 참고 문서"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Reference"
+msgstr "참고 문서"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Reference text"
+msgstr "참고 문서 본문"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Show editor"
+msgstr "편집기 표시"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Show reference"
+msgstr "참고 문서 표시"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Switch note"
+msgstr "노트 전환"

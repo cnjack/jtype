@@ -16,7 +16,7 @@ import { tauri } from "../lib/tauri";
  * `ask()` dialog — the React `useConfirm` provider can't survive the close
  * event, so we rely on the OS dialog instead.
  */
-export function useDraftCloseGuard(flushNote: () => Promise<boolean>) {
+export function useDraftCloseGuard(flushNote: () => Promise<boolean>, persistReading: () => void) {
   const state = useAppState();
   const dispatch = useAppDispatch();
 
@@ -34,6 +34,7 @@ export function useDraftCloseGuard(flushNote: () => Promise<boolean>) {
     const unlistenPromise: Promise<() => void> = win
       .onCloseRequested(async (event) => {
         if (cancelled) return;
+        persistReading();
         flushCanvas();
         const current = latest.current;
         if ((current.isDirty || hasPendingWrite(current.currentPath)) && current.currentPath && (current.currentKind === "markdown" || current.currentKind === "diagram") && !current.isDraft) {
@@ -66,5 +67,5 @@ export function useDraftCloseGuard(flushNote: () => Promise<boolean>) {
       cancelled = true;
       void unlistenPromise.then((unlisten) => unlisten());
     };
-  }, [flushNote, dispatch]);
+  }, [flushNote, dispatch, persistReading]);
 }

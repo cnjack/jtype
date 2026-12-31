@@ -45,6 +45,7 @@ function renderBoardEmbedHtml(config: BoardConfig, cards: BoardCard[]): string {
   return `<div style="border:0.5px solid rgba(0,0,0,0.06);border-radius:10px;padding:8px;margin:8px 0;background:#fbfdfb"><div style="font-size:13px;font-weight:600;color:#1c1917;padding:2px 4px 8px">${escapeHtml(config.title)}</div><div style="display:flex;gap:8px;overflow-x:auto">${cols}</div></div>`;
 }
 import { useScrollSync, useFloatingTooltip } from "@shared/hooks";
+import { ReadingTabs, OpenBeside, ReferencePane, FocusAction } from "@shared/components/Reading";
 import { ViewModeToggle, FloatingTooltip, DiagramView } from "@shared/components";
 import { isEditableResourcePath } from "@shared/lib/fileTypes";
 import { ResourceViewer } from "./ResourceViewer";
@@ -60,7 +61,6 @@ import {
   ShareIcon,
   ClipboardDocumentListIcon,
   InformationCircleIcon,
-  ArrowsPointingOutIcon,
   XMarkIcon,
   CheckCircleIcon,
   StarIcon,
@@ -229,7 +229,7 @@ async function renderPreviewPdfBytes(content: string): Promise<Uint8Array> {
   }
 }
 
-export function EditorShell({ zoom, links, pdfPage, tools }: { tools: import("@shared/hooks/useWritingTools").WritingTools; zoom: number; links: Relations; pdfPage: number }) {
+export function EditorShell({ reader, pdfZoom, zoom, links, pdfPage, tools }: { reader: import("@shared/hooks/useReading").Reading; pdfZoom: number; tools: import("@shared/hooks/useWritingTools").WritingTools; zoom: number; links: Relations; pdfPage: number }) {
   const state = useAppState();
   const dispatch = useAppDispatch();
   const fs = useFileSystem();
@@ -246,6 +246,10 @@ export function EditorShell({ zoom, links, pdfPage, tools }: { tools: import("@s
 
   // Document zoom is shared with the web editor. Keep desktop find shortcuts here.
   useEffect(() => {
+    if (reader.referenceOnly) {
+      if (state.findBarOpen) dispatch({ type: "SET_FINDBAR", open: false });
+      return;
+    }
     // Only meaningful when there is a document or draft to act on.
     if (!state.currentPath && !state.isDraft) return;
     function onKey(e: KeyboardEvent) {
@@ -273,7 +277,7 @@ export function EditorShell({ zoom, links, pdfPage, tools }: { tools: import("@s
     }
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [dispatch, state.currentPath, state.isDraft]);
+  }, [dispatch, state.currentPath, state.isDraft, reader.referenceOnly, state.findBarOpen]);
 
   useEffect(() => {
     if (editorRef.current) {
@@ -326,7 +330,7 @@ export function EditorShell({ zoom, links, pdfPage, tools }: { tools: import("@s
     ? state.vaultBindings.find((binding) => binding.localVaultPath === state.workspace?.rootPath)
     : null;
   const isCloudViewer = Boolean(currentVaultBinding?.workspaceRole === "viewer" && currentVaultSettings?.cloudSyncEnabled !== false);
-  const canEditMarkdown = isMarkdown && !isCloudViewer;
+  const canEditMarkdown = isMarkdown && !isCloudViewer && !reader.referenceOnly;
   const taskNote = canEditMarkdown ? state.currentPath || (state.isDraft ? "draft" : undefined) : undefined;
   const tasks = useTaskEditing(taskNote, state.editorContent, content =>
     dispatch({ type: "SET_EDITOR_CONTENT", content, sync: true, forceDirty: hasPendingWrite(state.currentPath) }));
@@ -335,7 +339,7 @@ export function EditorShell({ zoom, links, pdfPage, tools }: { tools: import("@s
   const canSaveCurrent = canEditMarkdown || canEditDiagram;
   const canPublishToCloud = Boolean(isMarkdown && state.mode === "workspace" && currentVaultBinding && state.syncToken && state.cloudProfile?.token && currentVaultSettings?.cloudSyncEnabled !== false);
   const showVaultDocumentTools = state.mode === "workspace";
-  const showDocumentPanel = showVaultDocumentTools && state.documentPanelOpen;
+  const showDocumentPanel = isMarkdown && showVaultDocumentTools && state.documentPanelOpen && !state.focusMode && !reader.paired;
   const isPublished = Boolean(publishState?.isPublished);
   const hasUnpublishedChanges = Boolean(isPublished && (state.isDirty || publishState?.hasUnpublishedChanges));
   const cloudWs = currentVaultBinding ? state.cloudWorkspaces.find((w) => w.id === currentVaultBinding.workspaceId) : undefined;
@@ -441,6 +445,7 @@ export function EditorShell({ zoom, links, pdfPage, tools }: { tools: import("@s
     previewTimerRef.current = setTimeout(() => {
       void renderToContainer(content, container, taskNote).then(async () => {
         await Promise.all([populateBoardEmbeds(container), resolveLocalImages(container)]);
+        reader.previewReady(container, jump.current?.path === state.currentRelativePath);
         if (jump.current?.path === state.currentRelativePath) {
           revealHeading(container, jump.current.fragment);
           jump.current = null;
@@ -728,15 +733,15 @@ export function EditorShell({ zoom, links, pdfPage, tools }: { tools: import("@s
     }
   }, [dispatch, state.currentKind, state.currentPath, state.editorContent]);
 
-  useScrollSync(editorRef, previewRef, !!state.currentPath && state.currentKind === "markdown");
+  useScrollSync(editorRef, previewRef, !!state.currentPath && isMarkdown && state.editorMode === "split" && !reader.paired && !state.focusMode);
 
   return (
     <section
-      className="relative flex min-h-0 flex-col bg-[#fbfdfb]"
+      className={`reading-host relative flex min-h-0 min-w-0 flex-col bg-[#fbfdfb] ${state.focusMode && isMarkdown ? "reading-focus" : ""}`}
     >
-      <FindBar />
+      {!reader.referenceOnly && <FindBar />}
       <SlashMenu enabled={canEditMarkdown && (state.editorMode === "write" || state.editorMode === "split")} />
-      <div className="relative z-30 flex min-h-[56px] min-w-0 items-center justify-between gap-3 bg-white/60 px-5 backdrop-blur-xl">
+      <div hidden={reader.referenceOnly} className="reading-title relative z-30 flex min-h-[56px] min-w-0 items-center justify-between gap-3 bg-white/60 px-5 backdrop-blur-xl">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <div className="flex min-w-0 items-baseline gap-1">
@@ -896,8 +901,11 @@ export function EditorShell({ zoom, links, pdfPage, tools }: { tools: import("@s
         </div>
       </div>
 
+      {isMarkdown && (state.focusMode
+        ? <FocusAction active toggle={() => dispatch({ type: "TOGGLE_FOCUS_MODE" })} />
+        : <ReadingTabs reader={reader} />)}
       {isMarkdown && (
-      <div className="flex min-h-12 min-w-0 items-center gap-1 overflow-x-auto bg-[#fbfdfb] px-5">
+      <div hidden={reader.referenceOnly} className="reading-toolbar flex min-h-12 min-w-0 items-center gap-1 overflow-x-auto bg-[#fbfdfb] px-5">
         <UndoTask undo={tasks.undo} />
         <EditorToolbarButton command="editor.bold" title={t`Bold - Ctrl+B`} disabled={!canEditMarkdown} runCommand={runCommand} tooltipProps={tooltipProps(t`Bold - Ctrl+B`)}>
           <BoldIcon className="h-4 w-4" />
@@ -931,23 +939,20 @@ export function EditorShell({ zoom, links, pdfPage, tools }: { tools: import("@s
           />
         </div>
         {!state.isDraft && state.currentPath && <HistoryButton tools={tools} />}
-        {showVaultDocumentTools && (
-          <>
+        <OpenBeside reader={reader} />
+        {showVaultDocumentTools && !reader.paired && (
             <button className={`editor-tool shrink-0 ${state.documentPanelOpen ? "bg-[#e8f6f2] text-[#006f6b] ring-1 ring-[#008884]/15 hover:bg-[#e8f6f2] hover:text-[#006f6b]" : ""}`} type="button" aria-label={t`Document info`} {...tooltipProps(t`Document info`)} onClick={() => dispatch({ type: "TOGGLE_DOCUMENT_PANEL" })}>
               <InformationCircleIcon className="h-4 w-4" />
             </button>
-            <button className="editor-tool shrink-0" type="button" aria-label={t`Focus mode`} {...tooltipProps(t`Focus mode`)} onClick={() => dispatch({ type: "TOGGLE_FOCUS_MODE" })}>
-              <ArrowsPointingOutIcon className="h-4 w-4" />
-            </button>
-          </>
         )}
+        <FocusAction active={false} toggle={() => dispatch({ type: "TOGGLE_FOCUS_MODE" })} />
       </div>
       )}
 
-      {isMarkdown && <CardPropertyStrip content={state.editorContent} />}
+      {isMarkdown && !state.focusMode && !reader.referenceOnly && <CardPropertyStrip content={state.editorContent} />}
 
       <WikiSuggestions links={links} />
-      <div id="workbench-body" className={`workbench-body grid min-h-0 flex-1 bg-[#fbfdfb] ${showDocumentPanel ? "grid-cols-[minmax(0,1fr)_340px]" : "grid-cols-[minmax(0,1fr)]"}`}>
+      <div id="workbench-body" className={`reading-grid ${reader.paired ? "paired" : ""} ${reader.secondary ? "show-reference" : ""} workbench-body grid min-h-0 flex-1 bg-[#fbfdfb] ${showDocumentPanel ? "grid-cols-[minmax(0,1fr)_340px]" : "grid-cols-[minmax(0,1fr)]"}`}>
         {isBoardView ? (
           <BoardView
             key={state.currentPath}
@@ -1001,6 +1006,7 @@ export function EditorShell({ zoom, links, pdfPage, tools }: { tools: import("@s
         </div>
         )}
 
+        <ReferencePane reader={reader} zoom={zoom} pdfZoom={pdfZoom} />
         {showDocumentPanel && (
           <aside id="document-panel" className="min-h-0 overflow-y-auto border-l border-black/[0.04] bg-[#f6faf7] p-5">
             <div className="mb-4 flex items-center justify-between gap-3">

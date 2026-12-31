@@ -1,3 +1,4 @@
+import { checkReading, sampleNote } from "./reading";
 import { editTasks, toggled, taskSample } from "./markdownTasks";
 import { checkNoteProperties } from "./noteProperties";
 import { checkAppearance, checkPdfZoom } from "./appearance";
@@ -1974,4 +1975,36 @@ test("writing tools let viewers copy but never restore or create", async ({page}
   await expect(page.getByLabel("Template for new days")).toHaveCount(0);
   await page.getByLabel("Open daily note").click();
   await expect(page.getByRole("dialog")).toContainText("read-only");
+});
+
+test("web reading desk and focus mode preserve position across note switches and reloads", async ({ page, context }) => {
+  const print = await context.newPage();
+  await print.setContent('<h1 style="break-after:page">Field guide</h1><h1>02 · Trail journal</h1><p>ORBIT 527</p>');
+  const pdf = await print.pdf({ width: "440px", height: "550px" });
+  await print.close();
+  const intro = sampleNote;
+  const setup = "# Setup\n\n" + "Context text\n\n".repeat(36) + "## Section Nine\n\n#research";
+  await mockApi(page);
+  let text = intro;
+  await page.route("**/api/v1/workspaces/ws-1/blobs**", route => route.request().url().includes("sinceClock")
+    ? route.fulfill({ json: [{ relativePath: "sample.pdf", deletedClock: null }] })
+    : route.fulfill({ contentType: "application/pdf", body: pdf }));
+  const notes = () => [
+    { documentId: "doc-1", relativePath: "intro.md", content: text, contentHash: "abc" },
+    { documentId: "doc-2", relativePath: "guides/setup.md", content: setup, contentHash: "def" },
+  ];
+  for (const [i, doc] of notes().entries()) await page.route("**/ws-1/documents/" + doc.documentId, route => route.fulfill({ json: notes()[i] }));
+  await page.route("**/ws-1/sync/pull", route => route.fulfill({ json: { documents: notes() } }));
+  await page.route("**/ws-1/documents/save", route => {
+    text = route.request().postDataJSON().content;
+    return route.fulfill({ json: notes()[0] });
+  });
+  await loginAs(page);
+  await page.goto("/workspaces/ws-1?doc=doc-1");
+  const editor = page.locator("#editor");
+  await expect(editor).toHaveValue(intro);
+
+  await checkReading(page, "web", async () => {
+    await page.goto("/workspaces/ws-1?doc=doc-1");
+  });
 });

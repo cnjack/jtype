@@ -2537,3 +2537,80 @@ msgstr "撤销提取"
 #: ../../../shared/lib/commandCatalog.ts
 msgid "Version history"
 msgstr "版本历史"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Cannot open this reference"
+msgstr "无法打开参考文档"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Close reference"
+msgstr "关闭参考文档"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Close tab"
+msgstr "关闭标签页"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Exit focus mode"
+msgstr "退出专注模式"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Find a note or PDF"
+msgstr "查找笔记或 PDF"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Focus mode"
+msgstr "专注模式"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Next note"
+msgstr "下一篇笔记"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Next page"
+msgstr "下一页"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Next reference"
+msgstr "下一份参考文档"
+
+#: ../../../shared/components/Reading.tsx
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Open beside"
+msgstr "在旁边打开"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Open notes"
+msgstr "已打开的笔记"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Previous note"
+msgstr "上一篇笔记"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Previous page"
+msgstr "上一页"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Previous reference"
+msgstr "上一份参考文档"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Reference"
+msgstr "参考文档"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Reference text"
+msgstr "参考文档正文"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Show editor"
+msgstr "显示编辑器"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Show reference"
+msgstr "显示参考文档"
+
+#: ../../../shared/components/Reading.tsx
+msgid "Switch note"
+msgstr "切换笔记"
