@@ -19,7 +19,7 @@ export function UpdateBanner() {
   const percent = Math.round(update.progress * 100);
 
   return (
-    <div className="pointer-events-none fixed bottom-4 right-4 z-[60] w-[min(360px,calc(100vw-2rem))]">
+    <div className="pointer-events-none fixed bottom-14 right-4 z-[60] w-[min(360px,calc(100vw-2rem))]">
       <div className="pointer-events-auto overflow-hidden rounded-2xl border border-white/80 bg-white/95 shadow-xl shadow-emerald-950/10 ring-1 ring-black/[0.04] backdrop-blur">
         <div className="flex items-start gap-3 p-4">
           <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#008884]/10 text-[#008884]">

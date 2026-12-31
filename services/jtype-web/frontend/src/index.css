@@ -2,6 +2,7 @@
 @import '@shared/styles/tokens.css';
 @import '@shared/styles/components.css';
 @import '@shared/styles/preview.css';
+@import "@shared/styles/appearance.css";
 
 /* Tailwind v4 auto-detection scopes to the nearest ancestor directory holding a
    package lockfile, which here is services/jtype-web/frontend/. That excludes

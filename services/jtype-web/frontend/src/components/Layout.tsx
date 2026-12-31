@@ -1,3 +1,8 @@
+import { shortcutLabel } from '@shared/lib/appearance'
+import { CommandPalette } from '@shared/components/PaletteModal'
+import { usePaletteQuery } from '@shared/hooks/usePaletteQuery'
+import { SettingsDialog, SettingsPanel, preferenceSections } from '@shared/components/SettingsPanel'
+import { useSettingsPanel } from '@shared/hooks/useSettingsPanel'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, Outlet, useNavigate } from 'react-router-dom'
 import {
@@ -5,8 +10,6 @@ import {
   MenuButton,
   MenuItems,
   MenuItem,
-  Dialog,
-  DialogPanel,
 } from '@headlessui/react'
 import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
@@ -29,7 +32,7 @@ import {
   EnvelopeIcon,
   CheckCircleIcon,
   ExclamationCircleIcon,
-  XMarkIcon,
+  UserCircleIcon,
 } from '@heroicons/react/24/outline'
 import { LanguageSwitcherMenuPanel } from '@shared/components/LanguageSwitcher'
 import { activateLocale, type SupportedLocale } from '@shared/i18n'
@@ -38,7 +41,25 @@ export function Layout() {
   const { user, loading, logout } = useAuth()
   const { i18n } = useLingui()
   const navigate = useNavigate()
-  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [settingsTab, setSettingsTab] = useState<string | null>(null)
+  const openPreferences = () => setSettingsTab('appearance')
+  const [paletteOpen, setPaletteOpen] = useState(false)
+  const palette = usePaletteQuery(paletteOpen)
+
+  useEffect(() => {
+    if (!user) return
+    function onShortcut(event: KeyboardEvent) {
+      if (event.defaultPrevented || event.isComposing || event.altKey || !(event.metaKey || event.ctrlKey)
+        || document.querySelector('[role="dialog"]')) return
+      if (event.key === ',' || (event.key.toLowerCase() === 'p' && event.shiftKey)) {
+        event.preventDefault()
+        if (event.key === ',') openPreferences()
+        else setPaletteOpen(true)
+      }
+    }
+    document.addEventListener('keydown', onShortcut)
+    return () => document.removeEventListener('keydown', onShortcut)
+  }, [user])
   const [adminOpen, setAdminOpen] = useState(false)
   const [showLangPanel, setShowLangPanel] = useState(false)
 
@@ -75,7 +96,7 @@ export function Layout() {
   if (!user) return null
 
   return (
-    <div className="grid h-screen grid-rows-[64px_minmax(0,1fr)] overflow-hidden bg-[#f5f8f6] text-zinc-950">
+    <div className="grid h-screen grid-rows-[4rem_minmax(0,1fr)] overflow-hidden bg-[#f5f8f6] text-zinc-950">
       <header className="relative z-50 flex items-center justify-between gap-4 overflow-visible border-b border-black/[0.04] bg-white/85 px-5 backdrop-blur-xl">
         <div className="flex min-w-0 items-center gap-5">
           <Link
@@ -104,13 +125,15 @@ export function Layout() {
               <p className="text-xs text-zinc-500">{user?.role}</p>
             </div>
             <MenuItem>
-              <button
-                className="menu-row"
-                type="button"
-                onClick={() => setSettingsOpen(true)}
-              >
+              <button className="menu-row" type="button" onClick={openPreferences}>
                 <Cog6ToothIcon className="h-4 w-4" />
                 <Trans>Settings</Trans>
+              </button>
+            </MenuItem>
+            <MenuItem>
+              <button className="menu-row" type="button" onClick={() => setSettingsTab('profile')}>
+                <UserCircleIcon className="h-4 w-4" />
+                <Trans>Profile</Trans>
               </button>
             </MenuItem>
             <MenuItem>
@@ -166,23 +189,35 @@ export function Layout() {
       </header>
 
       <main className="relative z-0 min-h-0 overflow-hidden">
-        <Outlet context={{ refreshWorkspaces: loadWorkspaces }} />
+        <Outlet context={{ refreshWorkspaces: loadWorkspaces, openPreferences }} />
       </main>
 
-      {settingsOpen && <UserSettingsDialog onClose={() => setSettingsOpen(false)} />}
+      {paletteOpen && <CommandPalette {...palette} onClose={() => setPaletteOpen(false)} items={[
+        { id: 'view.settings', title: t`Open settings`, shortcut: shortcutLabel('Mod+,', navigator.platform),
+          aliases: ['preferences', 'appearance', 'font', 'zoom', '设置', '外观', '字体', '缩放'], run: openPreferences },
+        ...preferenceSections().filter(section => section.id !== 'appearance').map(section => ({
+          id: section.id, title: section.label, detail: t`Settings`, run: () => setSettingsTab(section.id),
+        })),
+      ]} />}
+      {settingsTab && <UserSettingsDialog settingsTab={settingsTab} onSelect={setSettingsTab} onClose={() => setSettingsTab(null)} />}
       {adminOpen && <AdminDialog onClose={() => setAdminOpen(false)} />}
     </div>
   )
 }
 
-function UserSettingsDialog({ onClose }: { onClose: () => void }) {
+function UserSettingsDialog({ settingsTab, onSelect, onClose }: {
+  settingsTab: string
+  onSelect: (id: string) => void
+  onClose: () => void
+}) {
+  const panel = useSettingsPanel(true, settingsTab)
+  const showAccount = settingsTab === 'profile' || settingsTab === 'email'
   const [profile, setProfile] = useState<ProfileResponse | null>(null)
   const [storage, setStorage] = useState<StorageUsageResponse | null>(null)
   const [devices, setDevices] = useState<DeviceInfo[]>([])
   const [displayName, setDisplayName] = useState('')
   const [email, setEmail] = useState('')
   const [message, setMessage] = useState('')
-  const [settingsTab, setSettingsTab] = useState<'profile' | 'email'>('profile')
   // Email binding/verification sub-state.
   const [emailSaving, setEmailSaving] = useState(false)
   const [emailMessage, setEmailMessage] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null)
@@ -197,6 +232,7 @@ function UserSettingsDialog({ onClose }: { onClose: () => void }) {
   }
 
   useEffect(() => {
+    if (!showAccount) return
     refreshProfile()
     api.getStorage().then(setStorage)
     api.getDevices().then(setDevices)
@@ -206,7 +242,7 @@ function UserSettingsDialog({ onClose }: { onClose: () => void }) {
     const onFocus = () => refreshProfile()
     window.addEventListener('focus', onFocus)
     return () => window.removeEventListener('focus', onFocus)
-  }, [])
+  }, [showAccount])
 
   async function handleProfileSubmit(e: FormEvent) {
     e.preventDefault()
@@ -250,47 +286,17 @@ function UserSettingsDialog({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <Dialog open onClose={onClose} className="relative z-50" aria-label={t`Settings`}>
-      <div className="fixed inset-0 bg-stone-950/35 backdrop-blur-sm" aria-hidden="true" />
-      <div className="fixed inset-0 z-50 flex items-center justify-center px-5 py-6">
-        <DialogPanel className="grid h-[min(720px,92vh)] w-full max-w-5xl overflow-hidden rounded-2xl border border-white/70 bg-[#fbfdfb] shadow-2xl shadow-stone-900/25 md:grid-cols-[220px_minmax(0,1fr)]">
-        <aside className="border-r border-black/[0.04] bg-[#f7faf8] p-4">
-          <p className="mb-2 text-xs font-semibold uppercase text-stone-500"><Trans>Account</Trans></p>
-          <button
-            type="button"
-            onClick={() => setSettingsTab('profile')}
-            className={`mb-1 w-full rounded-lg px-3 py-2 text-left text-sm font-semibold transition ${
-              settingsTab === 'profile'
-                ? 'bg-white text-brand shadow-sm shadow-emerald-950/5 ring-1 ring-brand/10'
-                : 'text-stone-600 hover:bg-white/70 hover:text-stone-950'
-            }`}
-          >
-            <Trans>Profile</Trans>
-          </button>
-          <button
-            type="button"
-            onClick={() => setSettingsTab('email')}
-            className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-semibold transition ${
-              settingsTab === 'email'
-                ? 'bg-white text-brand shadow-sm shadow-emerald-950/5 ring-1 ring-brand/10'
-                : 'text-stone-600 hover:bg-white/70 hover:text-stone-950'
-            }`}
-          >
-            <span className="inline-flex items-center gap-2"><EnvelopeIcon className="h-4 w-4" /><Trans>Email</Trans></span>
-            {profile?.emailVerified && (
-              <CheckCircleIcon className="h-4 w-4 text-brand" />
-            )}
-          </button>
-        </aside>
-        <main className="soft-scrollbar min-h-0 overflow-y-auto p-8">
-          <div className="mb-7 flex items-start justify-between gap-4">
-            <div>
-              <h2 className="text-3xl font-semibold text-zinc-950"><Trans>Settings</Trans></h2>
-              <p className="mt-1 text-sm text-zinc-500"><Trans>Manage your JType Cloud account and connected devices.</Trans></p>
-            </div>
-            <button className="subtle-button aspect-square px-0" type="button" title={t`Close`} onClick={onClose}><XMarkIcon className="h-4 w-4" /></button>
-          </div>
-
+    <SettingsDialog onClose={onClose}>
+      <SettingsPanel {...panel} active={settingsTab} onSelect={onSelect}
+        extras={[
+          { id: 'profile', label: t`Profile`, icon: UserCircleIcon },
+          { id: 'email', label: t`Email`, icon: EnvelopeIcon },
+        ]}
+        shortcuts={[
+          { label: t`Save`, keys: 'Mod+S' }, { label: t`Bold`, keys: 'Mod+B' },
+          { label: t`Italic`, keys: 'Mod+I' }, { label: t`Insert link`, keys: 'Mod+K' },
+        ]}>
+        <h2 className="text-lg font-semibold">{settingsTab === 'profile' ? t`Profile` : t`Email`}</h2>
           {!profile ? (
             <div className="h-6 w-6 animate-spin rounded-full border-2 border-brand border-t-transparent" />
           ) : (
@@ -350,10 +356,8 @@ function UserSettingsDialog({ onClose }: { onClose: () => void }) {
               )}
             </div>
           )}
-        </main>
-      </DialogPanel>
-    </div>
-  </Dialog>
+      </SettingsPanel>
+    </SettingsDialog>
   )
 }
 

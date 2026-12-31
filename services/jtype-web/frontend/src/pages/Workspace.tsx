@@ -1,6 +1,10 @@
+import { useLingui } from '@lingui/react'
+import { shortcutLabel } from '@shared/lib/appearance'
+import { SettingsButton, SidebarSettings, ZoomControls } from '@shared/components/ZoomControls'
+import { adjustZoom, changeAppearance, useAppearance, useDocumentZoom } from '@shared/hooks/useAppearance'
 import { useEffect, useState, useRef, useCallback, useMemo, memo, lazy, Suspense } from 'react'
 import { Menu, MenuButton, MenuItems, MenuItem, Dialog, DialogPanel } from '@headlessui/react'
-import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useOutletContext, useParams, useSearchParams } from 'react-router-dom'
 import { api, getStoredUsername, setSessionId, type WorkspaceSummary, type DocumentListItem, type FolderListItem, type DomainResponse, type TrashItem, type MemberInfo, type InviteListItem, type InviteResponse, type PublishStatusResponse, type BlobManifestEntry } from '../api'
 import { renderToContainer } from '@shared/lib/markdown'
 import { parseFrontmatter, writeFrontmatter } from '@shared/lib/frontmatter'
@@ -73,6 +77,7 @@ type FloatingTooltipState = {
 }
 
 export function Workspace() {
+  useLingui()
   const { workspaceId } = useParams<{ workspaceId: string }>()
   const navigate = useNavigate()
   const location = useLocation()
@@ -113,7 +118,14 @@ export function Workspace() {
   const [floatingTooltip, setFloatingTooltip] = useState<FloatingTooltipState | null>(null)
   const [dirty, setDirty] = useState(false)
   const [publishState, setPublishState] = useState<PublishStatusResponse | null>(null)
-  const sidebarCollapsed = false
+  const { prefs, temporary } = useAppearance()
+  const sidebarCollapsed = !prefs.showSidebar
+  function openMobileSidebar() {
+    if (sidebarCollapsed) changeAppearance({ showSidebar: true })
+    setFocusMode(false)
+    setMobileSidebarOpen(true)
+  }
+  const { openPreferences } = useOutletContext<{ openPreferences: () => void }>()
   const [loadedContentHash, setLoadedContentHash] = useState<string | null>(null)
   const [loadedContent, setLoadedContent] = useState<string | null>(null)
   const [newWorkspaceName, setNewWorkspaceName] = useState('')
@@ -814,6 +826,8 @@ export function Workspace() {
   const isDiagramFile = selectedDocument ? isDiagramTextPath(selectedDocument.relativePath) : false
   // Only Markdown documents are publishable (diagrams/boards are opaque content).
   const isMarkdownDoc = selectedDocument ? isMarkdownPath(selectedDocument.relativePath) : false
+  const zoomTarget = activeSection !== 'documents' ? null : selectedBlob ? 'pdfZoom' : isMarkdownDoc ? 'markdownZoom' : null
+  const zoom = useDocumentZoom(zoomTarget, [workspaceId, selectedBlob ?? selectedDoc].join('/'))
   const documentLocation = selectedDocument?.relativePath && selectedDocument.relativePath.includes('/') ? selectedDocument.relativePath.replace(/\/[^/]+$/, '') : ''
   const fileName = selectedDocument?.relativePath ? selectedDocument.relativePath.split('/').pop() || '' : ''
   const isFavorite = selectedDoc ? (() => {
@@ -845,7 +859,7 @@ export function Workspace() {
   if (loading) return <div className="flex items-center justify-center py-20"><div className="h-6 w-6 animate-spin rounded-full border-2 border-brand border-t-transparent" /></div>
 
   return (
-    <div className="grid h-[calc(100vh-4rem)] grid-rows-[1fr_auto] overflow-hidden bg-[#f5f8f6]">
+    <div className="grid h-full min-h-0 grid-rows-[minmax(0,1fr)_auto] overflow-hidden bg-[#f5f8f6]">
       {workspace && (
         <WorkspaceSettingsDialog
           open={settingsOpen}
@@ -904,7 +918,7 @@ export function Workspace() {
       />
 
       {activeSection === 'documents' && (
-        <div className={`grid overflow-hidden ${focusMode ? 'grid-cols-[minmax(0,1fr)]' : 'grid-cols-[minmax(0,1fr)] md:grid-cols-[272px_minmax(0,1fr)]'}`}>
+        <div className={`grid overflow-hidden ${focusMode || sidebarCollapsed ? 'grid-cols-[minmax(0,1fr)]' : 'grid-cols-[minmax(0,1fr)] md:grid-cols-[272px_minmax(0,1fr)]'}`}>
           {!sidebarCollapsed && !focusMode && mobileSidebarOpen && (
             <div
               className="fixed inset-x-0 bottom-0 top-16 z-40 bg-black/30 md:hidden"
@@ -977,16 +991,19 @@ export function Workspace() {
                   readOnly={!canEditContent}
                 />
               </div>
+              <SidebarSettings shortcut={shortcutLabel('Mod+,', navigator.platform)}
+                onOpen={() => { setMobileSidebarOpen(false); openPreferences() }} />
             </aside>
           )}
 
         <section className="m-2.5 flex min-w-0 flex-col overflow-hidden rounded-2xl bg-[#fbfdfb] shadow-[0_1px_2px_rgba(20,45,38,0.04),0_16px_38px_-24px_rgba(20,45,38,0.22)] ring-1 ring-black/[0.035] max-md:m-0 max-md:rounded-none max-md:shadow-none max-md:ring-0">
           {selectedBlob && workspaceId ? (
             <PdfPane
+              zoom={zoom}
               workspaceId={workspaceId}
               relativePath={selectedBlob}
               canEdit={canEditContent}
-              onOpenSidebar={() => setMobileSidebarOpen(true)}
+              onOpenSidebar={openMobileSidebar}
               onDelete={async () => {
                 const ok = await confirm(t`Delete this PDF?`, { title: t`Move to trash`, confirmLabel: t`Delete`, destructive: true })
                 if (!ok) return
@@ -1142,7 +1159,7 @@ export function Workspace() {
                   className="editor-tool mr-1 shrink-0 md:hidden"
                   aria-label={t`Open sidebar`}
                   {...tooltipProps(t`Open sidebar`)}
-                  onClick={() => setMobileSidebarOpen(true)}
+                  onClick={openMobileSidebar}
                 >
                   <Bars3Icon className="h-4 w-4" />
                 </button>
@@ -1211,7 +1228,7 @@ export function Workspace() {
               </div>
 
               <div className={`grid min-h-0 flex-1 ${infoPanel ? 'grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_340px]' : 'grid-cols-[minmax(0,1fr)]'}`}>
-                <div className={getGridClass(editorMode)} style={{ position: 'relative' }}>
+                <div className={`jtype-document ${getGridClass(editorMode)}`} style={{ position: 'relative', '--jtype-zoom': zoom / 100 } as React.CSSProperties}>
                   <textarea
                     ref={editorRef}
                     id="editor"
@@ -1223,7 +1240,7 @@ export function Workspace() {
                     onDrop={canEditContent ? handleImageDrop : undefined}
                     onDragOver={canEditContent ? (e) => { if (e.dataTransfer?.types?.includes('Files')) e.preventDefault() } : undefined}
                     readOnly={!canEditContent}
-                    className="h-full w-full min-h-0 resize-none bg-white/40 p-8 font-mono text-[13px] leading-7 text-stone-800 outline-none placeholder:text-[#9aa6a1]"
+                    className="h-full w-full min-h-0 resize-none bg-white/40 p-8 text-stone-800 outline-none placeholder:text-[#9aa6a1]"
                     style={{ position: 'relative', zIndex: 2 }}
                     spellCheck={false}
                     aria-label={t`Markdown editor`}
@@ -1296,7 +1313,7 @@ export function Workspace() {
                 <button
                   type="button"
                   className="mb-5 inline-flex h-9 items-center gap-2 rounded-lg border border-black/[0.06] bg-white px-3 text-sm font-medium text-[#4b5753] md:hidden"
-                  onClick={() => setMobileSidebarOpen(true)}
+                  onClick={openMobileSidebar}
                 >
                   <Bars3Icon className="h-4 w-4" />
                   <Trans>Files</Trans>
@@ -1420,19 +1437,26 @@ export function Workspace() {
       </div>
       )}
 
-      <div id="operation-log" className="col-span-full flex items-center justify-between bg-transparent px-5 pb-1.5 pt-1 text-xs text-[#6b7773]">
-        <span>{statusMessage || (selectedDoc ? `Opened ${documents.find(d => d.id === selectedDoc)?.relativePath || 'document'}.` : t`Select a document to edit.`)}</span>
-        <span className="flex shrink-0 items-center gap-3">
-          {reconciling ? (
-            <span className="flex items-center gap-1.5 font-medium text-yellow-600"><span className="w-2 h-2 rounded-full bg-yellow-500 animate-pulse" /><Trans>Syncing...</Trans></span>
-          ) : wsStatus === 'connected' ? (
-            <span className="flex items-center gap-1.5 font-medium text-green-600"><span className="w-2 h-2 rounded-full bg-green-500" /><Trans>Connected</Trans></span>
-          ) : wsStatus === 'connecting' ? (
-            <span className="flex items-center gap-1.5 font-medium text-yellow-600"><span className="w-2 h-2 rounded-full bg-yellow-500 animate-pulse" /><Trans>Connecting...</Trans></span>
-          ) : (
-            <span className="flex items-center gap-1.5 font-medium text-red-500"><span className="w-2 h-2 rounded-full bg-red-500" />{hasPending ? t`Offline (${pendingCount} saved)` : t`Offline`}</span>
+      <div id="operation-log" className="col-span-full flex min-w-0 items-center justify-between bg-transparent px-2 sm:px-5 pb-1.5 pt-1 text-xs text-[#6b7773]">
+        {(sidebarCollapsed || focusMode) && <SettingsButton onOpen={openPreferences} />}
+        <span className="min-w-0 flex-1 truncate">{statusMessage || (selectedDoc ? `Opened ${documents.find(d => d.id === selectedDoc)?.relativePath || 'document'}.` : t`Select a document to edit.`)}</span>
+        <span className="flex min-w-0 items-center gap-1 sm:shrink-0 sm:gap-3">
+          {zoomTarget && (prefs.showZoom || temporary) && (
+            <ZoomControls target={zoomTarget} value={zoom} onAdjust={delta => adjustZoom(zoomTarget, delta)}
+              onOpen={openPreferences} />
           )}
-          <AppVersion />
+          <span className="min-w-0 truncate">
+            {reconciling ? (
+              <span className="flex items-center gap-1.5 font-medium text-yellow-600"><span className="w-2 h-2 rounded-full bg-yellow-500 animate-pulse" /><Trans>Syncing...</Trans></span>
+            ) : wsStatus === 'connected' ? (
+              <span className="flex items-center gap-1.5 font-medium text-green-600"><span className="w-2 h-2 rounded-full bg-green-500" /><Trans>Connected</Trans></span>
+            ) : wsStatus === 'connecting' ? (
+              <span className="flex items-center gap-1.5 font-medium text-yellow-600"><span className="w-2 h-2 rounded-full bg-yellow-500 animate-pulse" /><Trans>Connecting...</Trans></span>
+            ) : (
+              <span className="flex items-center gap-1.5 font-medium text-red-500"><span className="w-2 h-2 rounded-full bg-red-500" />{hasPending ? t`Offline (${pendingCount} saved)` : t`Offline`}</span>
+            )}
+          </span>
+          <AppVersion className="max-sm:hidden" />
         </span>
       </div>
 
@@ -3192,12 +3216,14 @@ function WebDocExplorer({
 
 /** Read-only viewer pane for a binary document (PDF) from the blob store. */
 function PdfPane({
+  zoom,
   workspaceId,
   relativePath,
   canEdit,
   onOpenSidebar,
   onDelete,
 }: {
+  zoom: number
   workspaceId: string
   relativePath: string
   canEdit: boolean
@@ -3241,7 +3267,7 @@ function PdfPane({
         )}
         {state.status === 'ready' && state.bytes && (
           <Suspense fallback={<div className="flex h-full items-center justify-center text-sm text-stone-500"><Trans>Loading viewer…</Trans></div>}>
-            <PdfView data={state.bytes} />
+            <PdfView data={state.bytes} scale={zoom / 100} />
           </Suspense>
         )}
       </div>

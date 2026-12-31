@@ -1,4 +1,6 @@
 mod cli_install;
+#[cfg(desktop)]
+mod preferences;
 mod ws_client;
 
 // `workspace` now lives in the shared `jtype-core` crate (extracted so the `jtype`
@@ -904,6 +906,8 @@ pub fn run() {
 
     builder
         .setup(|app| {
+            #[cfg(desktop)]
+            preferences::install(app.handle())?;
             let app_handle = app.handle().clone();
             std::thread::spawn(move || {
                 std::thread::sleep(Duration::from_secs(3));
@@ -912,6 +916,10 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            #[cfg(desktop)]
+            preferences::open_settings_window,
+            #[cfg(desktop)]
+            preferences::close_settings_window,
             initial_open_paths,
             default_vault_path,
             open_default_vault,

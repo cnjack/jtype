@@ -117,31 +117,31 @@ typography:
     fontSize: 18px
     fontWeight: 900
     lineHeight: 1
-  editor-mono:
-    fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
-    fontSize: 13px
+  editor-body:
+    fontFamily: "var(--jtype-editor)"
+    fontSize: 16px
     fontWeight: 400
     lineHeight: 1.75
   preview-h1:
-    fontFamily: "system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif"
+    fontFamily: "var(--jtype-body)"
     fontSize: 32px
     fontWeight: 700
     lineHeight: 1.15
   preview-h2:
-    fontFamily: "system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif"
+    fontFamily: "var(--jtype-body)"
     fontSize: 24px
     fontWeight: 700
     lineHeight: 1.15
   preview-h3:
-    fontFamily: "system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif"
+    fontFamily: "var(--jtype-body)"
     fontSize: 19px
     fontWeight: 700
     lineHeight: 1.15
   preview-body:
-    fontFamily: "system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif"
+    fontFamily: "var(--jtype-body)"
     fontSize: 16px
     fontWeight: 400
-    lineHeight: 1.6
+    lineHeight: 1.75
 
 rounded:
   xs: 4px
@@ -368,7 +368,7 @@ JType presents itself as a calm, focused Markdown writing environment through a 
 
 The signature visual element is the bracketed `[J]TYPE` logotype: gray brackets (`{colors.brand-bracket}`) framing a teal "J" (`{colors.brand-j}`) and near-black "TYPE" (`{colors.brand-type}`). This appears in two contexts — a compact Arial Black version in the header (18px, weight 900) and a larger JetBrains Mono version on the welcome screen (28px, weight 700, -0.5px tracking).
 
-The editor/workbench is the heart of the app, supporting **Write**, **Split**, and **Preview** view modes toggled via a pill-shaped segmented control. The editor uses a system monospace font at 13px with 1.75 line height, while the preview renders rich Markdown with syntax-highlighted code blocks, math (KaTeX), diagrams (Mermaid), and a warm `#008884` left-border on blockquotes. A 340px document info panel slides in from the right for frontmatter editing, outline navigation, and publish status.
+The editor/workbench is the heart of the app, supporting **Write**, **Split**, and **Preview** view modes toggled via a pill-shaped segmented control. Editing and preview share the 16px text font and 1.75 line height by default. Writers can switch the editor to the monospace font. The preview renders rich Markdown with syntax-highlighted code blocks, math (KaTeX), diagrams (Mermaid), and a warm `#008884` left-border on blockquotes. A 340px document info panel slides in from the right for frontmatter editing, outline navigation, and publish status.
 
 **Key Characteristics:**
 - Calm teal primary (`{colors.primary}`) on layered green-tinted off-white backgrounds
@@ -433,10 +433,11 @@ The editor/workbench is the heart of the app, supporting **Write**, **Split**, a
 ## Typography
 
 ### Font Families
-- **System UI** (primary): `system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif` — used across all UI surfaces
+- **Interface** uses `--font-sans`, initially the system UI with PingFang SC and Microsoft YaHei fallbacks.
+- **Text** uses `--jtype-body`, initially the interface font. Both Markdown panes inherit the same text size and line height.
 - **JetBrains Mono** (logo): `JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Monaco, monospace` — welcome screen logo only
 - **Arial Black** (header logo): `Arial Black, Segoe UI, Arial, sans-serif` — header logo only
-- **Monospace** (editor): `ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace` — editor textarea and code blocks
+- **Monospace** uses `--font-mono` for code, source text and the optional editor override.
 
 ### Hierarchy
 
@@ -456,14 +457,15 @@ The editor/workbench is the heart of the app, supporting **Write**, **Split**, a
 | `{typography.caption-bold}` | 12px | 600 | 1.4 | 0.04em | Status chips (uppercase) |
 | `{typography.micro}` | 11px | 500 | 1.3 | 0 | View mode buttons |
 | `{typography.logo-header}` | 18px | 900 | 1 | 0 | Header `[J]TYPE` |
-| `{typography.editor-mono}` | 13px | 400 | 1.75 | 0 | Editor textarea |
+| `{typography.editor-body}` | 16px | 400 | 1.75 | 0 | Editor textarea |
 | `{typography.preview-h1}` | 32px | 700 | 1.15 | 0 | Preview H1 |
 | `{typography.preview-h2}` | 24px | 700 | 1.15 | 0 | Preview H2 |
 | `{typography.preview-h3}` | 19px | 700 | 1.15 | 0 | Preview H3 |
-| `{typography.preview-body}` | 16px | 400 | 1.6 | 0 | Preview body text |
+| `{typography.preview-body}` | 16px | 400 | 1.75 | 0 | Preview body text |
 
 ### Principles
-- System font stack for all UI text; monospace reserved for editor and code
+- Appearance preferences live on each device. Interface, Markdown and PDF zoom independently start at 100%. Interface scale affects rem-based controls. The Markdown size equals the selected text size times the current document scale. Heading sizes are relative to that result.
+- Store permanent zoom changes only from settings. The status bar and keyboard adjust the current document until it changes.
 - Five-level text hierarchy using gray-green tints (not pure grays)
 - 600 weight for headlines, 500 for buttons and emphasis, 400 for body
 - Uppercase + letter-spacing for status chips and section labels
@@ -679,7 +681,7 @@ JType uses minimal, subtle elevation appropriate for a focused writing tool:
 
 **`editor-workspace`** — Editor textarea container.
 - Background `{colors.surface}` (`#fbfdfb`)
-- Textarea: `bg-white/40`, `p-8`, monospace 13px, leading-7, text `{colors.ink-deep}`
+- Textarea: `bg-white/40`, `p-8`, 16px text font, 1.75 line height, text `{colors.ink-deep}`
 - No outline, no resize, `z-index: 2`
 
 **`preview-workspace`** — Markdown preview panel.
@@ -760,7 +762,7 @@ JType uses minimal, subtle elevation appropriate for a focused writing tool:
 - Keep the `[J]TYPE` logotype consistent (gray brackets, teal J, dark TYPE)
 - Use status chips for document state (neutral/warning/success/error)
 - Apply `backdrop-blur` on header and modal overlays
-- Use the monospace editor font (13px, 1.75 line height) for the writing surface
+- Use the text font for writing and preview by default. Honor the editor-only monospace switch
 
 ### Don't
 - Don't use pure white (`#ffffff`) as a background — always tint with green
@@ -807,7 +809,7 @@ JType uses minimal, subtle elevation appropriate for a focused writing tool:
 2. Reference component names and tokens directly from the YAML frontmatter
 3. Preserve the teal/stone color relationship — teal is the only accent
 4. Use `{rounded.md}` for buttons, `{rounded.xl}` for cards and modals
-5. Default to `{typography.body-md}` for UI text, `{typography.editor-mono}` for editor
+5. Default to `{typography.body-md}` for UI text, `{typography.editor-body}` for editor
 6. Keep transparency layers consistent (`bg-white/80` for cards, `bg-white/40` for editor)
 7. Maintain the three-mode layout system — don't mix surfaces across modes
 8. Test in all three modes (empty, workspace with file, workspace without file, single-file, focus)

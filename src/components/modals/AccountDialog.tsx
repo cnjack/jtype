@@ -5,8 +5,10 @@ import type { CloudWorkspace } from "../../lib/types";
 import { tauri, type CliStatus } from "../../lib/tauri";
 import { DeviceAuthWaiting } from "./DeviceAuthWaiting";
 import { useEffect, useState } from "react";
-import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
-import { CloudArrowUpIcon, CommandLineIcon, LinkSlashIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { SettingsDialog, SettingsPanel } from "@shared/components/SettingsPanel";
+import { useSettingsPanel } from "@shared/hooks/useSettingsPanel";
+import { desktopSections, desktopShortcuts } from "../DesktopSettings";
+import { CloudArrowUpIcon, CommandLineIcon, LinkSlashIcon } from "@heroicons/react/24/outline";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 
@@ -15,7 +17,8 @@ export function AccountDialog() {
   const dispatch = useAppDispatch();
   const sync = useCloudSync();
   const confirm = useConfirm();
-  const [activeSection, setActiveSection] = useState<"account" | "workspace" | "cli">(state.accountDialogSection);
+  const [activeSection, setActiveSection] = useState<string>(state.accountDialogSection);
+  const panel = useSettingsPanel(state.accountDialogOpen, activeSection);
   const [pendingWorkspaceSync, setPendingWorkspaceSync] = useState(false);
   const [cli, setCli] = useState<CliStatus | null>(null);
   const [cliBusy, setCliBusy] = useState(false);
@@ -94,35 +97,12 @@ export function AccountDialog() {
     await sync.autoCreateAndBindWorkspace();
   };
 
+  if (!state.accountDialogOpen) return null;
   return (
-    <Dialog open={state.accountDialogOpen} onClose={() => dispatch({ type: "SET_ACCOUNT_DIALOG", open: false })} className="modal-backdrop">
-      <DialogPanel className="command-modal flex h-[min(720px,92vh)] max-w-5xl flex-col">
-        <div className="flex items-start justify-between gap-3 border-b border-black/[0.06] bg-white/70 px-5 py-4">
-          <div>
-            <DialogTitle className="text-2xl font-semibold text-stone-950"><Trans>Settings</Trans></DialogTitle>
-            <p className="mt-1 text-xs text-[#6b7773]">
-              {state.syncToken
-                ? t`Connected as ${state.syncUsername || t`your account`}. Sync vaults with cloud workspaces.`
-                : state.oauthUserCode
-                  ? t`Waiting for browser authorization (code ${state.oauthUserCode})...`
-                  : t`Connect in the browser. Desktop never asks for your password.`}
-            </p>
-          </div>
-          <button className="subtle-button aspect-square px-0" type="button" aria-label={t`Close account dialog`} title={t`Close`} onClick={() => dispatch({ type: "SET_ACCOUNT_DIALOG", open: false })}>
-            <XMarkIcon className="h-4 w-4" />
-          </button>
-        </div>
-        <div className="grid min-h-0 flex-1 md:grid-cols-[220px_minmax(0,1fr)]">
-          <aside className="border-r border-black/[0.04] bg-[#f7faf8] p-4">
-            <p className="mb-2 text-xs font-semibold uppercase text-stone-500"><Trans>Account</Trans></p>
-            <SettingsNavButton active={activeSection === "account"} onClick={() => setActiveSection("account")} label={t`Profile`} />
-            <p className="mb-2 mt-5 text-xs font-semibold uppercase text-stone-500"><Trans>Cloud workspace</Trans></p>
-            <SettingsNavButton active={activeSection === "workspace"} onClick={() => setActiveSection("workspace")} label={t`General`} />
-            <p className="mb-2 mt-5 text-xs font-semibold uppercase text-stone-500"><Trans>Tools</Trans></p>
-            <SettingsNavButton active={activeSection === "cli"} onClick={() => setActiveSection("cli")} label={t`Command line`} />
-          </aside>
-
-          <main className="min-h-0 overflow-y-auto p-6">
+    <SettingsDialog onClose={() => dispatch({ type: "SET_ACCOUNT_DIALOG", open: false })}
+      closeLabel={activeSection === "account" || activeSection === "workspace" ? t`Close account dialog` : undefined}>
+      <SettingsPanel {...panel} active={activeSection} onSelect={setActiveSection}
+        extras={desktopSections(state.mode === "single-file")} shortcuts={desktopShortcuts()}>
             {activeSection === "account" && (
               state.oauthUserCode && !state.syncToken ? (
                 <DeviceAuthWaiting
@@ -300,22 +280,8 @@ export function AccountDialog() {
               </section>
             )}
 
-          </main>
-        </div>
-      </DialogPanel>
-    </Dialog>
-  );
-}
-
-function SettingsNavButton({ active, onClick, label }: { active: boolean; onClick: () => void; label: string }) {
-  return (
-    <button
-      type="button"
-      className={`mb-1 w-full rounded-lg px-3 py-2 text-left text-sm transition ${active ? "bg-white font-semibold text-[#006f6b] shadow-sm shadow-emerald-950/5 ring-1 ring-[#008884]/10" : "text-stone-600 hover:bg-white/80 hover:text-stone-950"}`}
-      onClick={onClick}
-    >
-      {label}
-    </button>
+      </SettingsPanel>
+    </SettingsDialog>
   );
 }
 

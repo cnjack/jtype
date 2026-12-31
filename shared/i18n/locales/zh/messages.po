@@ -103,6 +103,14 @@ msgstr "+ 添加子卡片"
 msgid "⚠ {0} Conflict{1} to Resolve"
 msgstr "⚠ {0} 个冲突{1}待解决"
 
+#: shared/components/SettingsPanel.tsx
+msgid "A short note in Markdown."
+msgstr "这是一段 Markdown 笔记。"
+
+#: shared/components/SettingsPanel.tsx
+msgid "About"
+msgstr "关于"
+
 #: shared/components/ConflictResolver.tsx
 msgid "Accept cloud"
 msgstr "接受云端"
@@ -110,6 +118,10 @@ msgstr "接受云端"
 #: shared/components/ConflictResolver.tsx
 msgid "Accept local"
 msgstr "接受本地"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Account and tools"
+msgstr "账户与工具"
 
 #. placeholder {0}: column.name
 #. placeholder {0}: lane.name
@@ -215,6 +227,10 @@ msgstr "日程"
 #: shared/components/board/BoardSurface.tsx
 msgid "All"
 msgstr "全部"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Appearance"
+msgstr "外观"
 
 #: shared/components/board/BoardSurface.tsx
 msgid "Archive"
@@ -419,11 +435,16 @@ msgstr "清除截止日期"
 msgid "Clear selection"
 msgstr "清除选择"
 
+#: shared/components/SettingsPanel.tsx
+msgid "Click the percentage in the status bar to open zoom settings."
+msgstr "点击状态栏中的百分比，打开缩放设置。"
+
 #: shared/components/board/BoardPeek.tsx
 #: shared/components/board/CardCreateDialog.tsx
 #: shared/components/board/ProjectSettingsDialog.tsx
 #: shared/components/board/StatusManagerDialog.tsx
 #: shared/components/board/SwimlaneManagerDialog.tsx
+#: shared/components/SettingsPanel.tsx
 msgid "Close"
 msgstr "关闭"
 
@@ -434,6 +455,10 @@ msgstr "云端（远程）"
 #: shared/components/EditorToolbar.tsx
 msgid "Code"
 msgstr "代码"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Code blocks, inline code and source text."
+msgstr "用于代码块、行内代码和源码。"
 
 #: shared/components/board/BoardSurface.tsx
 msgid "Collapse column"
@@ -471,6 +496,10 @@ msgstr "彩色列"
 #: shared/components/board/BoardPeek.tsx
 msgid "comma, separated"
 msgstr "用逗号分隔"
+
+#: shared/components/PaletteModal.tsx
+msgid "Command palette"
+msgstr "命令面板"
 
 #: shared/components/board/BoardPeek.tsx
 msgid "Comment"
@@ -585,6 +614,11 @@ msgstr "创建了卡片"
 msgid "Creating…"
 msgstr "创建中…"
 
+#. placeholder {0}: temporary.value
+#: shared/components/SettingsPanel.tsx
+msgid "Currently {0}% for this document. The control sets the default."
+msgstr "当前文档临时缩放为 {0}%，此处调整默认值。"
+
 #: shared/components/board/BoardSwimlanes.tsx
 #~ msgid "Custom"
 #~ msgstr "自定义"
@@ -600,6 +634,10 @@ msgstr "自定义字段"
 #: shared/components/board/SwimlaneManagerDialog.tsx
 msgid "Custom swimlanes"
 msgstr "自定义泳道"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Decrease"
+msgstr "减小"
 
 #: shared/components/board/BoardSurface.tsx
 #: shared/components/board/StatusActionsMenu.tsx
@@ -755,6 +793,14 @@ msgstr "已编辑"
 msgid "Edited comment"
 msgstr "编辑了评论"
 
+#: shared/components/SettingsPanel.tsx
+msgid "Editor"
+msgstr "编辑器"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Editor and preview. Keyboard changes last until you switch documents."
+msgstr "编辑与预览同步缩放。快捷键调整仅对当前文档生效。"
+
 #: shared/components/board/BoardSurface.tsx
 msgid "Exit fullscreen"
 msgstr "退出全屏"
@@ -784,6 +830,10 @@ msgid "flowchart TD\n"
 "  A[Start] --> B[End]"
 msgstr "flowchart TD\n"
 "  A[开始] --> B[结束]"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Fonts"
+msgstr "字体"
 
 #: shared/components/board/BoardSurface.tsx
 msgid "Fullscreen"
@@ -822,9 +872,25 @@ msgstr "收件箱"
 msgid "Inbox zero"
 msgstr "收件箱已清空"
 
+#: shared/components/SettingsPanel.tsx
+msgid "Increase"
+msgstr "增大"
+
 #: shared/components/EditorToolbar.tsx
 msgid "Inline Code"
 msgstr "行内代码"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Interface"
+msgstr "界面"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Interface font"
+msgstr "界面字体"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Interface zoom"
+msgstr "界面缩放"
 
 #: shared/components/board/SwimlaneManagerDialog.tsx
 msgid "Issues"
@@ -887,6 +953,14 @@ msgstr "JType 将复用现有泳道 ID，并继续尚未完成的卡片更新。
 msgid "Keep cards in Unassigned"
 msgstr "将卡片保留在未分配"
 
+#: shared/components/SettingsPanel.tsx
+msgid "Keep the text font in reading view."
+msgstr "预览仍使用正文字体。"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Keyboard shortcuts"
+msgstr "快捷键"
+
 #: shared/components/board/BoardFilterPopover.tsx
 #: shared/components/board/BoardPeek.tsx
 msgid "Labels"
@@ -909,9 +983,17 @@ msgstr "标签：{0}"
 #~ msgid "Lane ID"
 #~ msgstr "泳道 ID"
 
+#: shared/components/SettingsPanel.tsx
+msgid "Language"
+msgstr "语言"
+
 #: shared/components/board/ProjectSettingsDialog.tsx
 msgid "Lightweight planning metadata shared by every board view."
 msgstr "由所有看板视图共享的轻量项目计划信息。"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Line height"
+msgstr "正文行高"
 
 #: shared/components/EditorToolbar.tsx
 msgid "Link"
@@ -981,9 +1063,17 @@ msgstr "管理状态"
 #~ msgid "Manage swimlanes"
 #~ msgstr "管理泳道"
 
+#: shared/components/SettingsPanel.tsx
+msgid "Markdown editing and reading."
+msgstr "用于 Markdown 编辑和预览。"
+
 #: shared/components/board/CardCreateDialog.tsx
 msgid "Markdown is supported"
 msgstr "支持 Markdown"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Markdown zoom"
+msgstr "Markdown 缩放"
 
 #. placeholder {0}: currentUser?.trim() ?? ""
 #: shared/components/board/BoardWorkScope.tsx
@@ -1013,6 +1103,10 @@ msgstr "里程碑"
 #: shared/components/board/BoardFilterPopover.tsx
 msgid "Missing swimlane"
 msgstr "泳道缺失"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Monospace font"
+msgstr "等宽字体"
 
 #: shared/components/board/BoardCalendar.tsx
 msgid "Month"
@@ -1106,6 +1200,10 @@ msgstr "此状态下没有卡片"
 msgid "No color"
 msgstr "无颜色"
 
+#: shared/components/PaletteModal.tsx
+msgid "No commands found."
+msgstr "未找到命令。"
+
 #: shared/components/board/BoardPeek.tsx
 msgid "No comments yet"
 msgstr "暂无评论"
@@ -1123,6 +1221,10 @@ msgstr "无图标"
 msgid "No labels"
 msgstr "暂无标签"
 
+#: shared/components/SettingsPanel.tsx
+msgid "No matching settings."
+msgstr "找不到匹配的设置。"
+
 #: shared/components/board/BoardFilterPopover.tsx
 msgid "No priority"
 msgstr "无优先级"
@@ -1130,6 +1232,10 @@ msgstr "无优先级"
 #: shared/components/board/BoardGantt.tsx
 msgid "No scheduled cards yet"
 msgstr "暂无已排期卡片"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Note preview"
+msgstr "笔记预览"
 
 #: ../../../shared/components/board/BoardPeek.tsx
 #~ msgid "Notes"
@@ -1140,6 +1246,14 @@ msgstr "暂无已排期卡片"
 msgid "OK"
 msgstr "确定"
 
+#: shared/components/SettingsPanel.tsx
+msgid "Only affects the PDF reader."
+msgstr "只影响 PDF 阅读器。"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Open command palette"
+msgstr "打开命令面板"
+
 #: shared/components/board/BoardSurface.tsx
 msgid "Open in editor"
 msgstr "在编辑器中打开"
@@ -1148,14 +1262,26 @@ msgstr "在编辑器中打开"
 msgid "Open in full editor"
 msgstr "在完整编辑器中打开"
 
+#: shared/components/SettingsPanel.tsx
+msgid "Open settings"
+msgstr "打开设置"
+
 #: shared/components/board/BoardPeek.tsx
 msgid "Open sub-card"
 msgstr "打开子卡片"
+
+#: shared/components/ZoomControls.tsx
+msgid "Open zoom settings"
+msgstr "打开缩放设置"
 
 #: shared/components/board/SwimlaneManagerDialog.tsx
 #~ msgid "Optional horizontal groups for this board. Names can change; cards stay "
 #~ "mapped by row ID."
 #~ msgstr "看板的可选横向分组。名称可以修改，卡片仍通过横向分组 ID 保持映射。"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Options"
+msgstr "选项"
 
 #: shared/components/board/BoardGantt.tsx
 msgid "Outside timeline"
@@ -1182,9 +1308,17 @@ msgstr "粘贴 URL 或路径"
 msgid "PDF document"
 msgstr "PDF 文档"
 
+#: shared/components/SettingsPanel.tsx
+msgid "PDF zoom"
+msgstr "PDF 缩放"
+
 #: shared/components/PromptDialog.tsx
 msgid "Please enter a value."
 msgstr "请输入内容。"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Preferences could not be saved on this device."
+msgstr "无法在此设备上保存偏好设置。"
 
 #: shared/components/board/CardCreateDialog.tsx
 msgid "Press ⌘/Ctrl + Enter to create"
@@ -1324,6 +1458,19 @@ msgstr "回复"
 msgid "Reply…"
 msgstr "回复…"
 
+#: shared/components/SettingsPanel.tsx
+msgid "Reset"
+msgstr "恢复默认值"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Reset all to 100%"
+msgstr "全部恢复 100%"
+
+#: shared/components/SettingsPanel.tsx
+#: shared/components/ZoomControls.tsx
+msgid "Reset zoom"
+msgstr "重置缩放"
+
 #: shared/components/board/BoardPeek.tsx
 msgid "Resolve thread"
 msgstr "解决话题"
@@ -1425,6 +1572,10 @@ msgstr "重试"
 #~ msgid "Rows: Status"
 #~ msgstr "横向分组：状态"
 
+#: shared/components/SettingsPanel.tsx
+msgid "Same as interface"
+msgstr "跟随界面"
+
 #: shared/components/board/BoardPeek.tsx
 msgid "Save"
 msgstr "保存"
@@ -1455,6 +1606,26 @@ msgstr "保存中…"
 msgid "Search cards"
 msgstr "搜索卡片"
 
+#: shared/components/PaletteModal.tsx
+msgid "Search commands"
+msgstr "搜索命令"
+
+#: shared/components/PaletteModal.tsx
+msgid "Search commands..."
+msgstr "搜索命令…"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Search settings"
+msgstr "搜索设置"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Search shortcuts"
+msgstr "搜索快捷键"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Serif"
+msgstr "宋体"
+
 #: shared/components/board/BoardSurface.tsx
 #: shared/components/board/StatusActionsMenu.tsx
 msgid "Set as done column"
@@ -1481,6 +1652,15 @@ msgstr "设置状态"
 msgid "Set WIP limit"
 msgstr "设置 WIP 限制"
 
+#: shared/components/SettingsPanel.tsx
+#: shared/components/ZoomControls.tsx
+msgid "Settings"
+msgstr "设置"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Shared by the editor and preview."
+msgstr "编辑和预览使用相同的设置。"
+
 #: shared/components/board/SwimlaneManagerDialog.tsx
 msgid "Show affected cards"
 msgstr "显示受影响的卡片"
@@ -1493,9 +1673,29 @@ msgstr "显示受影响的卡片"
 #~ msgid "Show cards with missing swimlanes"
 #~ msgstr "显示泳道缺失的卡片"
 
+#: shared/components/SettingsPanel.tsx
+msgid "Show current zoom"
+msgstr "显示当前缩放比例"
+
 #: shared/components/board/BoardPeek.tsx
 msgid "Show resolved thread"
 msgstr "显示已解决话题"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Show sidebar"
+msgstr "显示侧栏"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Show the file tree next to your document."
+msgstr "在文档旁显示文件树。"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Sidebars, menus and settings."
+msgstr "用于侧栏、菜单和设置窗口。"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Sidebars, toolbars and settings only."
+msgstr "单独调整侧栏、工具栏和设置窗口。"
 
 #: shared/components/board/BoardWorkScope.tsx
 msgid "Sign in to see personal work"
@@ -1659,6 +1859,14 @@ msgstr "泳道：优先级"
 msgid "Swimlanes: Status"
 msgstr "泳道：状态"
 
+#: shared/components/SettingsPanel.tsx
+msgid "System default"
+msgstr "系统默认"
+
+#: shared/components/SettingsPanel.tsx
+msgid "System monospace"
+msgstr "系统等宽"
+
 #: shared/components/board/BoardSurface.tsx
 #: shared/components/EditorToolbar.tsx
 msgid "Table"
@@ -1681,6 +1889,14 @@ msgstr "目标日期必须不早于开始日期。"
 #: shared/components/board/BoardSurface.tsx
 msgid "Templates"
 msgstr "模板"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Text font"
+msgstr "正文字体"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Text size"
+msgstr "正文字号"
 
 #: shared/components/board/BoardSurface.tsx
 msgid "This board is read-only."
@@ -1769,6 +1985,10 @@ msgstr "上传"
 msgid "Uploading…"
 msgstr "上传中…"
 
+#: shared/components/SettingsPanel.tsx
+msgid "Use monospace in the editor"
+msgstr "编辑时使用等宽字体"
+
 #: shared/components/ConflictResolver.tsx
 msgid "Use this"
 msgstr "使用此版本"
@@ -1822,3 +2042,17 @@ msgstr "输入 Mermaid 语法以查看图表。"
 msgid "You're caught up. New mentions, reminders, due work and blockers appear "
 "here."
 msgstr "你已处理完毕。新的提及、提醒、到期工作和阻塞项会显示在这里。"
+
+#: shared/components/SettingsPanel.tsx
+msgid "Zoom"
+msgstr "缩放"
+
+#: shared/components/SettingsPanel.tsx
+#: shared/components/ZoomControls.tsx
+msgid "Zoom in"
+msgstr "放大"
+
+#: shared/components/SettingsPanel.tsx
+#: shared/components/ZoomControls.tsx
+msgid "Zoom out"
+msgstr "缩小"

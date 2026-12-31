@@ -1,3 +1,7 @@
+import { useLingui } from "@lingui/react";
+import { useAppearance, useDocumentZoom, adjustZoom } from "@shared/hooks/useAppearance";
+import { ZoomControls } from "@shared/components/ZoomControls";
+import { openPreferences, useDesktopPreferences } from "../components/DesktopSettings";
 import React, { useReducer, useCallback, useEffect, useRef, useState, createContext, useContext } from "react";
 import { appReducer, initialState, AppStateContext, AppDispatchContext } from "./AppState";
 import { useFileSystem, useCloudSync, useKeyboardShortcuts, useCommands, useDraftCloseGuard } from "../hooks";
@@ -20,7 +24,7 @@ import { ExclamationTriangleIcon, SignalSlashIcon } from "@heroicons/react/24/ou
 import { PromptDialogProvider } from "@shared/components/PromptDialogContext";
 import { AppVersion } from "@shared/components";
 import { isTauriRuntime, relativePathFromWorkspace } from "../lib/utils";
-import { isDiagramTextPath } from "@shared/lib/fileTypes";
+import { isBinaryDocumentPath, isDiagramTextPath } from "@shared/lib/fileTypes";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 
@@ -76,6 +80,8 @@ function SidebarResizeHandle({ width, onResize }: { width: number; onResize: (w:
 }
 
 function AppContent() {
+  // Refresh macro-based labels when the separate preferences window changes language.
+  useLingui();
   const { state, dispatch } = useApp();
   const sync = useCloudSync();
   const autoSync = useCallback(async () => {
@@ -149,6 +155,11 @@ function AppContent() {
 
   useKeyboardShortcuts(handleAction);
   useDraftCloseGuard();
+  useDesktopPreferences();
+  const { prefs, temporary } = useAppearance();
+  const target = state.currentKind === "markdown" ? "markdownZoom"
+    : state.currentKind === "asset" && isBinaryDocumentPath(state.currentPath) ? "pdfZoom" : null;
+  const zoom = useDocumentZoom(target, state.currentPath);
 
   const currentBinding = state.vaultBindings.find(
     (b) => b.localVaultPath === state.workspace?.rootPath
@@ -425,7 +436,7 @@ function AppContent() {
   const showVaultHome = state.mode === "workspace" && !state.currentPath;
   // Sidebar shows whenever a vault is open — including draft mode, so the user
   // can browse/reference notes while writing an untitled draft.
-  const sidebarVisible = Boolean(state.workspace) && state.mode !== "empty" && !state.focusMode;
+  const sidebarVisible = prefs.showSidebar && Boolean(state.workspace) && state.mode !== "empty" && !state.focusMode;
   // Draft mode renders the editor for an in-memory untitled document (no
   // currentPath yet). Must be checked before the currentPath fallback.
   const showEditor = state.mode === "draft" || Boolean(state.currentPath);
@@ -454,12 +465,16 @@ function AppContent() {
                 sidebar, status bar) wraps around — no divider lines, just a soft
                 tinted lift. */}
             <div className="m-2.5 grid min-h-0 grid-cols-1 overflow-hidden rounded-2xl bg-[#fbfdfb] shadow-[0_1px_2px_rgba(20,45,38,0.04),0_16px_38px_-24px_rgba(20,45,38,0.22)] ring-1 ring-black/[0.035]">
-              {showWelcome ? <WelcomeScreen /> : showVaultHome ? <VaultHome /> : showEditor ? <EditorShell /> : <WelcomeScreen />}
+              {showWelcome ? <WelcomeScreen /> : showVaultHome ? <VaultHome /> : showEditor ? <EditorShell zoom={zoom} /> : <WelcomeScreen />}
             </div>
           </section>
           <div id="operation-log" className="flex items-center justify-between bg-transparent px-5 pb-1.5 pt-1 text-xs text-[#6b7773]">
-            <span>{state.statusMessage}</span>
+            <span className="min-w-0 truncate">{state.statusMessage}</span>
             <span className="flex shrink-0 items-center gap-3">
+              {target && (prefs.showZoom || temporary) && (
+                <ZoomControls target={target} value={zoom} onAdjust={delta => adjustZoom(target, delta)}
+                  onOpen={() => void openPreferences(dispatch)} />
+              )}
               {isSyncEnabled && (
                 state.wsConnected ? (
                   <span className="flex items-center gap-1.5 font-medium text-green-600" title="Connected">

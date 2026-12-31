@@ -1,0 +1,112 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// Run exactly the same checks against each product's real settings entry point.
+export async function checkAppearance(page: Page, reopen: () => Promise<void>) {
+  const editor = page.locator(".jtype-document #editor");
+  const preview = page.locator(".jtype-document .preview");
+  const indicator = page.locator("#zoom-indicator");
+  const dialog = page.getByRole("dialog", { name: "Settings" });
+  const group = (name: string) => dialog.getByRole("group", { name, exact: true });
+  const gear = page.getByRole("button", { name: "Settings", exact: true });
+  const nav = (name: string) => dialog.getByRole("button", { name, exact: true }).click();
+
+  await expect(indicator).toHaveText("100%");
+  await expect(editor).toHaveCSS("font-size", "16px");
+  await expect(editor).toHaveCSS("line-height", "28px");
+  await expect(editor).toHaveCSS("font-family", /system-ui/);
+  await expect(preview).toHaveCSS("font-family", await editor.evaluate(el => getComputedStyle(el).fontFamily));
+  await gear.click();
+  for (const name of ["Interface zoom", "Markdown zoom", "PDF zoom"]) {
+    await expect(group(name).locator("output")).toHaveText("100%");
+  }
+  const uiFont = dialog.getByRole("combobox", { name: "Interface font" });
+  const monoFont = dialog.getByRole("combobox", { name: "Monospace font" });
+  await uiFont.selectOption("pingfang");
+  await expect(dialog.locator("nav")).toHaveCSS("font-family", /^"PingFang SC"/);
+  await expect(editor).toHaveCSS("font-family", /^"PingFang SC"/);
+  await uiFont.selectOption("system");
+  await monoFont.selectOption("Menlo");
+  await expect(dialog.locator("code")).toHaveCSS("font-family", /^Menlo,/);
+  await expect(editor).toHaveCSS("font-family", /^system-ui/);
+  await monoFont.selectOption("system");
+  await group("Text size").getByRole("button", { name: "Increase" }).click();
+  await expect(editor).toHaveCSS("font-size", "17px");
+  await expect(preview).toHaveCSS("font-size", "17px");
+  await group("Text size").getByRole("button", { name: "Reset" }).click();
+  await dialog.getByLabel("Text font", { exact: true }).selectOption("serif");
+  await expect(preview).toHaveCSS("font-family", /Songti SC/);
+  await expect(editor).toHaveCSS("font-family", /Songti SC/);
+  await group("Interface zoom").getByRole("button", { name: "Increase" }).click();
+  await expect(page.locator("html")).toHaveCSS("font-size", "17.6px");
+  await expect(editor).toHaveCSS("font-size", "16px");
+  await group("Markdown zoom").getByRole("button", { name: "Increase" }).click();
+  await expect(group("PDF zoom").locator("output")).toHaveText("100%");
+  await expect(preview).toHaveCSS("font-size", "17.6px");
+  await nav("Editor");
+  await dialog.getByRole("switch", { name: "Use monospace in the editor" }).click();
+  await expect(editor).toHaveCSS("font-family", /ui-monospace/);
+  await expect(preview).toHaveCSS("font-family", /Songti SC/);
+  await nav("Interface");
+  await dialog.getByRole("switch", { name: "Show sidebar" }).click();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(gear).toBeVisible();
+  await page.keyboard.press("Control+Equal");
+  await expect(indicator).toHaveText("120%");
+  await indicator.getByTitle("Open zoom settings").click();
+  await expect(dialog).toContainText("Currently 120%");
+  await expect(group("Markdown zoom").locator("output")).toHaveText("110%");
+  await dialog.getByRole("searchbox", { name: "Search settings" }).fill("sidebar");
+  await dialog.getByRole("switch", { name: "Show sidebar" }).click();
+  await page.reload();
+  await reopen();
+  await expect(indicator).toHaveText("110%");
+  await expect(editor).toHaveCSS("font-family", /ui-monospace/);
+  await expect(preview).toHaveCSS("font-family", /Songti SC/);
+  await page.keyboard.press("Control+Comma");
+  await expect(group("Interface zoom").locator("output")).toHaveText("110%");
+  await dialog.getByRole("button", { name: "Reset all to 100%" }).click();
+  await expect(page.locator("html")).toHaveCSS("font-size", "16px");
+  await expect(editor).toHaveCSS("font-size", "16px");
+  await expect(editor).toHaveCSS("font-family", /ui-monospace/);
+  await expect(preview).toHaveCSS("font-size", "16px");
+  await page.keyboard.press("Escape");
+  await expect(indicator).toHaveText("100%");
+  await page.setViewportSize({ width: 1280, height: 920 });
+  await gear.click();
+  await nav("Editor");
+  await dialog.getByRole("switch", { name: "Use monospace in the editor" }).click();
+  await nav("Appearance");
+  await dialog.getByLabel("Text font", { exact: true }).selectOption("interface");
+  await nav("About");
+  await dialog.getByLabel("Language", { exact: true }).selectOption("zh");
+  await page.getByRole("button", { name: "外观", exact: true }).click();
+  await expect(page.getByRole("group", { name: "界面缩放" }).locator("output")).toHaveText("100%");
+  await expect(page.getByRole("group", { name: "正文字号" }).locator("output")).toHaveText("16 px");
+  const path = test.info().outputPath("appearance.png");
+  await page.screenshot({ path });
+  await test.info().attach("appearance", { path, contentType: "image/png" });
+}
+
+export async function checkPdfZoom(page: Page, openNote: () => Promise<void>, openPdf: () => Promise<void>) {
+  const indicator = page.locator("#zoom-indicator");
+  await openNote();
+  await expect(indicator).toHaveText("100%");
+  await page.keyboard.press("Control+Equal");
+  await expect(indicator).toHaveText("110%");
+  await openPdf();
+  await expect(indicator).toHaveText("100%");
+  const canvas = page.locator("canvas").first();
+  await expect(canvas).toBeVisible();
+  const width = await canvas.evaluate(el => el.clientWidth);
+  await indicator.getByTitle("Open zoom settings").click();
+  await page.getByRole("group", { name: "PDF zoom" }).getByRole("button", { name: "Increase" }).click();
+  await page.keyboard.press("Escape");
+  await expect.poll(() => canvas.evaluate(el => el.clientWidth)).toBeGreaterThan(width);
+  await page.keyboard.press("Control+0");
+  await expect(indicator).toHaveText("100%");
+  await openNote();
+  await expect(indicator).toHaveText("100%");
+  await openPdf();
+  await expect(indicator).toHaveText("110%");
+}

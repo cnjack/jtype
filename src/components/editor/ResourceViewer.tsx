@@ -13,7 +13,6 @@ import { openPath } from "@tauri-apps/plugin-opener";
 import { tauri } from "../../lib/tauri";
 import { basename } from "../../lib/utils";
 import { resourceTypeForPath, mimeForPath } from "@shared/lib/fileTypes";
-import { useAppState } from "../../app/AppState";
 
 // pdf.js is heavy; only load it when a PDF is actually opened.
 const PdfView = lazy(() => import("@shared/components/viewers/PdfView"));
@@ -49,9 +48,8 @@ function iconForType(id: string) {
  * renders them from an in-memory object URL. Outside the desktop shell it shows
  * a clear "preview unavailable" state rather than a broken surface.
  */
-export function ResourceViewer({ path, relativePath }: { path: string; relativePath?: string }) {
+export function ResourceViewer({ path, relativePath, zoom }: { path: string; relativePath?: string; zoom: number }) {
   const [state, setState] = useState<LoadState>({ status: "loading" });
-  const { zoomLevel } = useAppState();
   const def = resourceTypeForPath(path);
   const name = relativePath ? basename(relativePath) : basename(path);
   const TypeIcon = iconForType(def.id);
@@ -166,7 +164,7 @@ export function ResourceViewer({ path, relativePath }: { path: string; relativeP
               </div>
             }
           >
-            <PdfView data={state.bytes} scale={zoomLevel} />
+            <PdfView data={state.bytes} scale={zoom / 100} />
           </Suspense>
         )}
 

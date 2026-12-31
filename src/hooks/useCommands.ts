@@ -1,3 +1,6 @@
+import { t } from "@lingui/core/macro";
+import { shortcutLabel } from "@shared/lib/appearance";
+import { openPreferences } from "../components/DesktopSettings";
 import { useAppDispatch, useAppState } from "../app/AppState";
 import { useCallback } from "react";
 import { isEditableResourcePath } from "@shared/lib/fileTypes";
@@ -171,6 +174,15 @@ export function useCommands(fs: ReturnType<typeof import("./useFileSystem").useF
       isEnabled: () => Boolean(state.workspace) && !state.isLoading,
       disabledReason: () => "Open a vault first",
       run: () => fs.buildAiIndex(),
+    },
+    {
+      id: "view.settings",
+      title: t`Open settings`,
+      aliases: ["settings", "preferences", "appearance", "font", "zoom", "设置", "字体", "缩放"],
+      shortcut: shortcutLabel("Mod+,", navigator.platform),
+      scope: ["global"],
+      isEnabled: () => true,
+      run: () => void openPreferences(dispatch),
     },
     {
       id: "view.commandPalette",

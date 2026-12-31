@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "preferences",
+  "description": "Listen for navigation requests in the desktop preferences window",
+  "windows": ["preferences"],
+  "permissions": ["core:event:allow-listen", "core:event:allow-unlisten"]
+}

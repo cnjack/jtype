@@ -1,8 +1,10 @@
+import { checkAppearance, checkPdfZoom } from "./appearance";
 import { expect, test } from "@playwright/test";
 
 declare global {
   interface Window {
     __E2E_FS__: Record<string, string>;
+    __E2E_PDF__?: number[];
     __SYNC_REQUESTS__: unknown[];
     __SYNC_BASES__: Record<string, string>;
     __SYNC_FOLDER_BASES__: string[];
@@ -25,7 +27,6 @@ declare global {
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
-    window.localStorage.clear();
     const files: Record<string, string> = {
       "C:/workspace/intro.md": "# Intro\n\nHello from workspace.",
       "C:/workspace/guides/setup.md": "# Setup\n\nInstall and run.",
@@ -201,7 +202,14 @@ test.beforeEach(async ({ page }) => {
             files[path] = "";
             return path;
           }
-          if (cmd === "open_workspace") return workspaceSnapshot();
+          if (cmd === "read_binary_file" && args.path === "C:/workspace/sample.pdf") return window.__E2E_PDF__;
+          if (cmd === "open_workspace") {
+            const vault = workspaceSnapshot();
+            if (window.__E2E_PDF__) vault.entries.push({
+              name: "sample.pdf", path: "C:/workspace/sample.pdf", relativePath: "sample.pdf", kind: "asset", children: [],
+            });
+            return vault;
+          }
           if (cmd === "read_board_file") {
             window.__BOARD_READ_COUNT__ += 1;
             if (window.__DEFER_BOARD_READS__) {
@@ -931,6 +939,10 @@ test("disconnects a bound cloud workspace and keeps the vault local", async ({ p
   await page.getByRole("button", { name: "General" }).click();
   await page.getByRole("button", { name: "Disconnect" }).click();
   await expect(page.getByRole("heading", { name: "Disconnect workspace" })).toBeVisible();
+  const layers = await page.locator('[role="dialog"]').evaluateAll(nodes =>
+    nodes.map(node => Number(getComputedStyle(node).zIndex)));
+  expect(layers[1]).toBeGreaterThan(layers[0]);
+  await page.screenshot({ path: test.info().outputPath("disconnect-confirmation.png") });
   await page.getByRole("button", { name: "OK" }).click();
 
   await expect(page.locator("#operation-log")).toContainText("Disconnected cloud sync");
@@ -1480,19 +1492,16 @@ test("Cmd+/- zooms the markdown editor and resets with Cmd+0", async ({ page }) 
 test("zoom indicator appears and its buttons change the level", async ({ page }) => {
   await openWorkspace(page);
   await page.locator("#workspace-sidebar").getByRole("button", { name: /intro\.md/ }).click();
-  // Zooming reveals the transient indicator.
+  await expect(page.locator("#zoom-indicator")).toHaveText("100%");
   await page.keyboard.press("Control+Equal");
   const indicator = page.locator("#zoom-indicator");
   await expect(indicator).toBeVisible();
   // The percentage readout reflects the new level (110%).
   await expect(indicator).toContainText("110%");
 
-  // Hover to pin it (otherwise it auto-hides), then click zoom-in again.
-  await indicator.hover();
   await indicator.getByRole("button", { name: "Zoom in" }).click();
   await expect(indicator).toContainText("120%");
 
-  // The percentage button resets to 100%.
   await indicator.getByRole("button", { name: "Reset zoom" }).first().click();
   await expect(indicator).toContainText("100%");
 });
@@ -1518,4 +1527,95 @@ test("Cmd+F opens the find bar and highlights matches in preview", async ({ page
   await page.locator("#find-input").fill("Intro");
   // At least one highlight mark should appear inside the preview.
   await expect(page.locator("#preview mark.find-highlight").first()).toBeVisible();
+});
+
+test("appearance settings retire old zoom and survive reopening a vault", async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem("jtype.ui.zoomLevel", "2.5"));
+  await page.reload();
+  await openWorkspace(page);
+  await page.locator("#sync-panel-button").click();
+  await page.getByRole("menuitem", { name: "Settings", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Settings" }).getByRole("heading", { name: "Fonts" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.locator("#workspace-sidebar").getByRole("button", { name: /intro\.md/ }).click();
+  expect(await page.evaluate(() => localStorage.getItem("jtype.ui.zoomLevel"))).toBeNull();
+  await checkAppearance(page, async () => {
+    await expect(page.locator("#workspace-sidebar")).toBeVisible();
+    await page.locator("#workspace-sidebar").getByRole("button", { name: /intro\.md/ }).click();
+  });
+});
+
+test("appearance settings are reachable without a vault and respect single-file mode", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "BroadcastChannel", { value: undefined });
+  });
+  await page.reload();
+  const dialog = page.getByRole("dialog", { name: "Settings" });
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await expect(dialog.getByRole("heading", { name: "Fonts" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await openFile(page);
+  await expect(page.locator("#editor")).toHaveValue(/Hello from workspace/);
+  await page.keyboard.press("Control+Shift+P");
+  await page.getByLabel("Search commands").fill("settings");
+  await page.locator("#command-results").getByRole("button", { name: /Open settings/ }).click();
+  await expect(dialog.getByRole("heading", { name: "Fonts" })).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Profile" })).toHaveCount(0);
+  await expect(dialog.getByRole("button", { name: "General" })).toHaveCount(0);
+});
+
+test("appearance settings isolate PDF and Markdown zoom in a local vault", async ({ page }) => {
+  const pdf = await page.pdf({ width: "400px", height: "400px" });
+  await page.evaluate(bytes => { window.__E2E_PDF__ = bytes; }, Array.from(pdf));
+  await openWorkspace(page);
+  const tree = page.locator("#workspace-sidebar");
+  await checkPdfZoom(page,
+    () => tree.getByRole("button", { name: /intro\.md/ }).click(),
+    () => tree.getByRole("button", { name: /sample\.pdf/ }).click());
+});
+
+test("appearance settings synchronize the desktop preferences window with an unsaved file", async ({ page, context }) => {
+  await openFile(page);
+  const editor = page.locator("#editor");
+  await editor.fill("Keep these unsaved edits");
+  await page.keyboard.press("Control+Equal");
+  const settings = await context.newPage();
+  await settings.addInitScript(() => {
+    Object.assign(window, {
+      __TAURI_INTERNALS__: {
+        metadata: { currentWindow: { label: "preferences" }, currentWebview: { label: "preferences" } },
+        transformCallback: () => 1,
+        invoke: async () => 1,
+      },
+    });
+  });
+  await settings.setViewportSize({ width: 1060, height: 820 });
+  await settings.goto("/");
+  await expect(settings.getByText(/Currently 110%/)).toBeVisible();
+  await expect(settings.getByRole("button", { name: "Profile" })).toHaveCount(0);
+  await settings.getByRole("button", { name: "Reset all to 100%" }).click();
+  await expect(page.locator("#zoom-indicator")).toHaveText("100%");
+  await settings.getByRole("button", { name: "Editor", exact: true }).click();
+  await settings.getByRole("switch", { name: "Use monospace in the editor" }).click();
+  await expect(editor).toHaveCSS("font-family", /ui-monospace/);
+  await settings.getByRole("combobox", { name: "Line height" }).selectOption("2");
+  await expect(editor).toHaveCSS("line-height", "32px");
+  await settings.getByRole("combobox", { name: "Line height" }).selectOption("1.75");
+  await settings.getByRole("button", { name: "About" }).click();
+  await settings.getByLabel("Language", { exact: true }).selectOption("zh");
+  await settings.getByRole("button", { name: "外观", exact: true }).click();
+  await expect(settings.getByRole("group", { name: "Markdown 缩放" })).toHaveText("100%");
+  await settings.screenshot({ path: test.info().outputPath("desktop-appearance.png") });
+  await settings.getByRole("button", { name: "编辑器", exact: true }).click();
+  await expect(settings.getByRole("switch", { name: "编辑时使用等宽字体" })).toBeChecked();
+  await settings.screenshot({ path: test.info().outputPath("desktop-editor.png") });
+  await settings.evaluate(() => {
+    Storage.prototype.setItem = () => { throw new DOMException("Storage full", "QuotaExceededError"); };
+  });
+  await settings.getByRole("switch", { name: "编辑时使用等宽字体" }).click();
+  await expect(settings.getByRole("alert")).toBeVisible();
+  await expect(editor).not.toHaveCSS("font-family", /ui-monospace/);
+  await settings.close();
+  await expect(page.locator("#zoom-indicator").getByTitle("打开缩放设置")).toBeVisible();
+  await expect(editor).toHaveValue("Keep these unsaved edits");
 });

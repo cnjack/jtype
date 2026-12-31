@@ -20,7 +20,9 @@ export default defineConfig({
     babel({ presets: [linguiTransformerBabelPreset()] }),
   ],
   resolve: {
-    dedupe: ['@lingui/core', '@lingui/react'],
+    // The shared settings dialog and its host must use the same React dispatcher
+    // and Headless UI portal context even with separate node_modules trees.
+    dedupe: ['react', 'react-dom', '@headlessui/react', '@lingui/core', '@lingui/react'],
     alias: {
       '@shared': path.resolve(__dirname, '../../../shared'),
     },
