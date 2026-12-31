@@ -1,3 +1,4 @@
+import { historyFor } from "../lib/noteHistory";
 import { flushSync } from "react-dom";
 import { useCallback, useRef } from "react";
 import { open, save } from "@tauri-apps/plugin-dialog";
@@ -347,6 +348,9 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
           dispatch({ type: "DISK_CONFLICT", conflict: { path: state.currentPath, disk } });
           dispatch({ type: "SET_STATUS", message: t`File changed on disk` });
           return false;
+        }
+        if (content !== state.originalContent) {
+          await historyFor(state.currentPath, state.originalContent).catch(error => console.warn("History unavailable", error));
         }
       } else {
         await tauri.writeDiagramFile(state.currentPath, content);

@@ -2417,3 +2417,123 @@ msgstr "아직 연결된 노트가 없습니다"
 #: ../../../shared/components/VaultSearch.tsx
 msgid "Note graph"
 msgstr "노트 그래프"
+
+#: ../../../shared/hooks/useWritingTools.ts
+msgid "Cannot load history"
+msgstr "기록을 불러올 수 없습니다"
+
+#: ../../../shared/hooks/useWritingTools.ts
+msgid "Cannot open this day. Check the path and access."
+msgstr "경로와 권한을 확인하세요."
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Changed range from line {line}"
+msgstr "{line}행부터 변경됨"
+
+#: ../../../shared/hooks/useWritingTools.ts
+msgid "Check the destination and select complete text with resolvable links."
+msgstr "대상 경로와 선택한 링크를 확인하세요."
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Choose a different Markdown path"
+msgstr "다른 Markdown 경로를 선택하세요"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Copy failed"
+msgstr "복사 실패"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Copy version"
+msgstr "버전 복사"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Create a board first"
+msgstr "먼저 보드를 만드세요"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Daily folder"
+msgstr "일지 폴더"
+
+#: ../../../shared/components/WritingTools.tsx
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Daily note"
+msgstr "일일 노트"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Date"
+msgstr "날짜"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Destination name"
+msgstr "대상 이름"
+
+#: ../../../shared/components/WritingTools.tsx
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Extract to board card"
+msgstr "보드 카드로 추출"
+
+#: ../../../shared/components/WritingTools.tsx
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Extract to note"
+msgstr "노트로 추출"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Next day"
+msgstr "다음 날"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "No saved versions yet"
+msgstr "저장한 버전이 없습니다"
+
+#: ../../../shared/hooks/useWritingTools.ts
+msgid "Note changed or unavailable. Reopen and retry."
+msgstr "노트가 변경되었거나 사용할 수 없습니다. 다시 열어 보세요."
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Open daily note"
+msgstr "일일 노트 열기"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Previous day"
+msgstr "전날"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Restore the passage and keep the new file."
+msgstr "원문을 복원하고 새 파일을 유지합니다."
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Restore this version"
+msgstr "이 버전 복원"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Same as current note"
+msgstr "현재 노트와 동일"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Save and sync current edits first"
+msgstr "먼저 변경사항을 저장하고 동기화하세요"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Saved version"
+msgstr "저장한 버전"
+
+#: ../../../shared/hooks/useWritingTools.ts
+msgid "Select a passage in the saved note body first"
+msgstr "저장된 노트 본문에서 내용을 선택하세요"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Template for new days"
+msgstr "새 일지 템플릿"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "The original passage will become a link. Undo keeps the new file."
+msgstr "원문을 링크로 바꿉니다. 실행 취소 시 새 파일은 유지됩니다."
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Undo extraction"
+msgstr "추출 취소"
+
+#: ../../../shared/components/WritingTools.tsx
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Version history"
+msgstr "버전 기록"

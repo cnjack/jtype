@@ -32,6 +32,8 @@ import { UndoTask } from "@shared/components/UndoTask";
 import { useOfflineSync } from '../hooks/useOfflineSync'
 import { ConflictResolver } from '../components/ConflictResolver'
 import { ChooseNote, WikiSuggestions } from '@shared/components/NoteRelations'
+import { useWritingTools } from '@shared/hooks/useWritingTools'
+import { CalendarButton, SelectionActions, HistoryButton, WritingDialog } from '@shared/components/WritingTools'
 import { useVaultSearch } from '@shared/hooks/useVaultSearch'
 import { SearchButton, SearchPanel, SavedViews } from '@shared/components/VaultSearch'
 import { NewResourceDialog } from '../components/NewResourceDialog'
@@ -531,7 +533,7 @@ export function Workspace() {
     }
   }
 
-  async function openDocument(docId: string, alreadySaved = false, valid = () => true) {
+  async function openDocument(docId: string, alreadySaved = false, valid = () => true, expectedPath?: string) {
     const seq = ++opening.current
     if (!workspaceId || !sameSession() || (!alreadySaved && !(await flushNote()))) return
     const start = active.current
@@ -539,6 +541,7 @@ export function Workspace() {
       api.getDocument(workspaceId, docId),
       api.getPublishStatus(workspaceId, docId).catch(() => null),
     ])
+    if (expectedPath && (doc.relativePath !== expectedPath || doc.documentId !== docId)) return false
     const pending = await pendingFor(docId)
     flushCanvas()
     if (!valid() || !sameSession() || seq !== opening.current || active.current.workspaceId !== workspaceId || active.current.user !== user ||
@@ -1159,6 +1162,77 @@ export function Workspace() {
     async () => (await api.noteSnapshot(workspaceId!)).documents,
     selectedDocument && isMarkdownDoc ? { relativePath: selectedDocument.relativePath, content: docContent } : undefined)
   useEffect(() => setQuickOpen(false), [scope])
+  const sameBook = () => !!scope && sameSession() && active.current.workspaceId === workspaceId && active.current.user === user
+  const writer = () => sameBook() && canEditContent && active.current.canEditContent
+  async function ensureNote(relativePath: string, content: string, reuse: boolean) {
+    if (!workspaceId || !writer()) throw new Error(t`Viewer access is read-only.`)
+    let known = documents.find(d => d.relativePath === relativePath)
+    if (!known) {
+      try {
+        await api.saveDocument(workspaceId, { relativePath, content, createOnly: true })
+      } catch (error) {
+        if (!writer()) throw error
+        const rows = await api.listDocuments(workspaceId)
+        if (!writer() || !rows.some(d => d.relativePath === relativePath)) throw error
+      }
+      if (!writer()) throw new Error(t`Note changed or unavailable. Reopen and retry.`)
+      const rows = await api.listDocuments(workspaceId)
+      if (!writer()) throw new Error(t`Note changed or unavailable. Reopen and retry.`)
+      setDocuments(rows)
+      void api.listFolders(workspaceId).then(f => { if (sameBook()) setFolders(f) }).catch(() => {})
+      known = rows.find(d => d.relativePath === relativePath)
+    }
+    const conflict = t`Choose a different Markdown path`
+    if (!known) throw new Error(conflict)
+    if (!reuse) {
+      if (await pendingFor(known.id) || !writer()) throw new Error(conflict)
+      const saved = await api.getDocument(workspaceId, known.id)
+      if (!writer() || saved.documentId !== known.id || saved.relativePath !== relativePath || saved.content !== content) throw new Error(conflict)
+    }
+    return known.id
+  }
+  const tools = useWritingTools({
+    scope: activeSection === 'documents' ? scope : '',
+    identity: !selectedBlob && isMarkdownDoc && selectedDoc ? selectedDoc : '',
+    path: selectedDocument?.relativePath ?? '', content: docContent, writable: canEditContent,
+    clean: !dirty && !saving && !reconciling && !staleWarning && !!loadedContentHash && loadedContent === docContent,
+    paths: [...documents.map(d => d.relativePath), ...blobs.map(b => b.relativePath)],
+    boards: documents.filter(d => /\.board$/i.test(d.relativePath)).map(d => d.relativePath),
+    loadBoard: async path => (await api.getDocument(workspaceId!, documents.find(d => d.relativePath === path)!.id)).content,
+    prepare: flushNote,
+    versions: async () => {
+      const rows = await api.listVersions(workspaceId!, selectedDoc!)
+      return sameBook() && active.current.selectedDoc === selectedDoc ? rows : []
+    },
+    create: async (path, content) => { await ensureNote(path, content, false) },
+    openDay: async (path, content) => {
+      if (!await flushNote() || !sameBook()) return false
+      const start = active.current
+      const docId = documents.find(d => d.relativePath === path)?.id ?? await ensureNote(path, content, true)
+      if (!sameBook() || active.current.selectedDoc !== start.selectedDoc || active.current.docContent !== start.docContent ||
+          !await openDocument(docId, true, sameBook, path)) return false
+      setEditorMode(mode => mode === 'preview' ? 'write' : mode)
+      setMobileSidebarOpen(false)
+      return true
+    },
+    replace: async content => {
+      const valid = () => writer() && selectedDoc === active.current.selectedDoc && !active.current.dirty &&
+        active.current.docContent === docContent && loadedContentHash === active.current.loadedContentHash && !writing.current
+      if (!workspaceId || !selectedDoc || !selectedDocument || !valid() || !loadedContentHash ||
+          await pendingFor(selectedDoc) || !valid()) return false
+      // Never merge or queue a stale restore as an offline edit. Keep the old editor until the server confirms it.
+      const result = await api.saveDocument(workspaceId, { documentId: selectedDoc, relativePath: selectedDocument.relativePath,
+        baseContentHash: loadedContentHash, content, title: inspectProperties(content)?.fields.title?.text || undefined })
+      if (!valid() || (result.content ?? content) !== content) return false
+      setDocContent(content)
+      setLoadedContent(content)
+      setLoadedContentHash(result.contentHash)
+      setDirty(false)
+      setStaleWarning(null)
+      void api.listDocuments(workspaceId).then(rows => { if (sameBook()) setDocuments(rows) }).catch(() => {})
+      return true
+    },
+  })
   const liveCommands = useRef<PaletteItem[]>([])
   useLayoutEffect(() => {
     if (!inWorkspace || activeSection !== 'documents') { liveCommands.current = []; return }
@@ -1168,6 +1242,9 @@ export function Workspace() {
       ...catalog[id], run, disabled: !editing, detail: editing ? '' : t`Open a Markdown file in edit mode`,
     })
     liveCommands.current = [
+      { ...catalog['view.daily'], run: () => tools.show('daily') },
+      ...(isMarkdownDoc && !selectedBlob ? [{ ...catalog['view.history'], run: () => tools.show('versions') }] : []),
+      ...(tools.canExtract ? [edit('editor.extract', () => tools.show('extract')), edit('editor.card', () => tools.show('card'))] : []),
       { ...catalog['view.searchNotes'], run: () => search.show() },
       { ...catalog['view.quickSwitcher'], run: () => setQuickOpen(true) },
       ...(canEditContent ? [
@@ -1195,7 +1272,7 @@ export function Workspace() {
     })))
     return () => setWorkspaceCommands([])
   }, [setWorkspaceCommands, scope, activeSection, canEditContent, isMarkdownDoc, editorMode,
-    selectedDoc, dirty, saving, i18n.locale])
+    selectedDoc, selectedBlob, dirty, saving, i18n.locale])
 
   if (loading) return <div className="flex items-center justify-center py-20"><div className="h-6 w-6 animate-spin rounded-full border-2 border-brand border-t-transparent" /></div>
 
@@ -1251,6 +1328,7 @@ export function Workspace() {
       )}
 
       <ChooseNote links={search.links} />
+      <WritingDialog tools={tools} />
       <NewResourceDialog
         onViewNotes={() => search.show('table')}
         open={createDialogOpen}
@@ -1308,6 +1386,7 @@ export function Workspace() {
                     <DocumentPlusIcon className="size-4 shrink-0" />
                     <span className="ml-1 truncate"><Trans>New Document</Trans></span>
                   </button>
+                  {inWorkspace && <CalendarButton tools={tools} />}
                   {inWorkspace && <SearchButton search={search} />}
                   <button className="sidebar-action shrink-0 px-2" type="button" disabled={!inWorkspace}
                     title={t`Quick open`} aria-label={t`Quick open`} onClick={() => setQuickOpen(true)}>
@@ -1587,6 +1666,7 @@ export function Workspace() {
                     <EyeIcon className="h-4 w-4" />
                   </button>
                 </div>
+                <HistoryButton tools={tools} />
                 <button className="editor-tool" type="button" aria-label={t`Document info`} {...tooltipProps(t`Document info`)} onClick={() => setInfoPanel(p => !p)}>
                   <InformationCircleIcon className="h-4 w-4" />
                 </button>
@@ -1868,6 +1948,7 @@ export function Workspace() {
           className="context-menu"
           style={{ left: editorContextMenu.x, top: editorContextMenu.y }}
         >
+          <SelectionActions tools={tools} close={() => setEditorContextMenu(null)} />
           <button type="button" className="context-menu-button" onClick={() => { wrapSelection('**', '**', 'bold text'); setEditorContextMenu(null) }}><BoldIcon className="mr-2 h-3.5 w-3.5" /><Trans>Bold</Trans></button>
           <button type="button" className="context-menu-button" onClick={() => { wrapSelection('_', '_', 'italic text'); setEditorContextMenu(null) }}><ItalicIcon className="mr-2 h-3.5 w-3.5" /><Trans>Italic</Trans></button>
           <button type="button" className="context-menu-button" onClick={() => { wrapSelection('[', '](url)', 'link text'); setEditorContextMenu(null) }}><LinkIcon className="mr-2 h-3.5 w-3.5" /><Trans>Insert link</Trans></button>

@@ -29,6 +29,10 @@ import { ConflictDialog } from "../components/modals/ConflictDialog";
 import { ExclamationTriangleIcon, SignalSlashIcon } from "@heroicons/react/24/outline";
 import { ChooseNote } from "@shared/components/NoteRelations";
 import { flattenNodes } from "../lib/utils";
+import { useWritingTools } from "@shared/hooks/useWritingTools";
+import { WritingDialog } from "@shared/components/WritingTools";
+import { historyFor, protectedWrite } from "../lib/noteHistory";
+import { hasPendingWrite } from "../hooks/useFileSystem";
 import { useVaultSearch } from "@shared/hooks/useVaultSearch";
 import { tauri as vaultFiles } from "../lib/tauri";
 import { PromptDialogProvider, usePrompt } from "@shared/components/PromptDialogContext";
@@ -166,7 +170,59 @@ function AppContent() {
       return true;
     },
   });
-  const { commands, findCommand } = useCommands(fs, sync, () => search.show());
+  const files = React.useMemo(() => flattenNodes(state.workspace?.entries), [state.workspace?.entries]);
+  const named = state.currentKind === "markdown" && !state.isDraft && !!state.currentPath;
+  const inVault = () => !!root && active.current.workspace?.rootPath === root && active.current.syncToken === state.syncToken;
+  const allowWrite = () => {
+    const now = active.current;
+    const before = state.vaultBindings.find(b => b.localVaultPath === root);
+    const after = now.vaultBindings.find(b => b.localVaultPath === root);
+    return !fs.isCloudViewer && now.workspace?.rootPath === root && now.syncToken === state.syncToken &&
+      before?.workspaceId === after?.workspaceId && before?.workspaceRole === after?.workspaceRole &&
+      (!root || now.vaultSettings[root]?.cloudSyncEnabled === state.vaultSettings[root]?.cloudSyncEnabled);
+  };
+  async function addNote(path: string, content: string, allowExisting: boolean) {
+    if (!inVault() || (!allowExisting && !allowWrite())) throw new Error(t`Viewer access is read-only.`);
+    await vaultFiles.createVaultNote(root!, path, content, allowExisting, !allowWrite());
+    const workspace = await vaultFiles.openWorkspace(root!);
+    if (inVault()) dispatch({ type: "UPDATE_WORKSPACE", workspace });
+  }
+  const tools = useWritingTools({
+    scope: root ? "vault:" + root : "",
+    identity: named ? state.currentPath : "",
+    path: named ? state.currentRelativePath : "",
+    content: state.editorContent,
+    clean: !state.isDirty && !state.diskConflict,
+    writable: !fs.isCloudViewer,
+    paths: files.filter(f => f.kind === "markdown" || f.kind === "asset").map(f => f.relativePath),
+    boards: files.filter(f => f.kind === "board").map(f => f.relativePath),
+    loadBoard: path => vaultFiles.readBoardFile(files.find(f => f.relativePath === path)!.path),
+    versions: () => historyFor(state.currentPath),
+    prepare: fs.flushNote,
+    create: (path, content) => addNote(path, content, false),
+    openDay: async (path, content) => {
+      if (!await fs.leaveNote() || !inVault()) return false;
+      const start = active.current;
+      await addNote(path, content, true);
+      const valid = () => inVault() && active.current.currentPath === start.currentPath &&
+        active.current.editorContent === start.editorContent;
+      if (!await fs.openMarkdownFile(root + "/" + path, path, true, valid)) return false;
+      if (state.editorMode === "preview") dispatch({ type: "SET_EDITOR_MODE", mode: "write" });
+      return true;
+    },
+    replace: async next => {
+      const path = state.currentPath, base = state.originalContent;
+      const valid = () => named && allowWrite() && active.current.currentPath === path &&
+        !active.current.isDirty && !active.current.diskConflict && active.current.originalContent === base && !hasPendingWrite(path);
+      if (!valid()) return false;
+      if (!await protectedWrite(path, base, () => valid() ? vaultFiles.writeFile(path, next, base) : Promise.resolve(false)) || !valid()) return false;
+      dispatch({ type: "SET_EDITOR_CONTENT", content: next, sync: true });
+      dispatch({ type: "SAVE_FILE", path, content: next, base });
+      void autoSync(next).catch(error => dispatch({ type: "SET_STATUS", message: String(error) }));
+      return true;
+    },
+  });
+  const { commands, findCommand } = useCommands(fs, sync, () => search.show(), tools);
 
   const isSyncEnabledRef = useRef(false);
   const syncWorkspaceToWebRef = useRef(sync.syncWorkspaceToWeb);
@@ -519,13 +575,13 @@ function AppContent() {
             className="relative grid min-h-0"
             style={{ gridTemplateColumns: sidebarVisible ? `${sidebarWidth}px minmax(0,1fr)` : "minmax(0,1fr)" }}
           >
-            {sidebarVisible && <Sidebar search={search} />}
+            {sidebarVisible && <Sidebar search={search} tools={tools} />}
             {sidebarVisible && <SidebarResizeHandle width={sidebarWidth} onResize={setSidebarWidth} />}
             {/* The content floats as a single rounded panel that the shell (header,
                 sidebar, status bar) wraps around — no divider lines, just a soft
                 tinted lift. */}
             <div className="m-2.5 grid min-h-0 grid-cols-1 overflow-hidden rounded-2xl bg-[#fbfdfb] shadow-[0_1px_2px_rgba(20,45,38,0.04),0_16px_38px_-24px_rgba(20,45,38,0.22)] ring-1 ring-black/[0.035]">
-              {showWelcome ? <WelcomeScreen /> : showVaultHome ? <VaultHome /> : showEditor ? <EditorShell zoom={zoom} links={search.links} pdfPage={pdfTarget?.path === state.currentPath ? pdfTarget.page : 1} /> : <WelcomeScreen />}
+              {showWelcome ? <WelcomeScreen /> : showVaultHome ? <VaultHome /> : showEditor ? <EditorShell tools={tools} zoom={zoom} links={search.links} pdfPage={pdfTarget?.path === state.currentPath ? pdfTarget.page : 1} /> : <WelcomeScreen />}
             </div>
           </section>
           <div id="operation-log" className="flex items-center justify-between bg-transparent px-5 pb-1.5 pt-1 text-xs text-[#6b7773]">
@@ -570,6 +626,7 @@ function AppContent() {
         <CommandPalette />
         <QuickSwitcher />
         <ChooseNote links={search.links} />
+        <WritingDialog tools={tools} />
         <NewResourceDialog onViewNotes={() => search.show("table")} />
         <AccountDialog />
         <ConflictDialog />

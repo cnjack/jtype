@@ -2417,3 +2417,123 @@ msgstr "関連ノートはまだありません"
 #: ../../../shared/components/VaultSearch.tsx
 msgid "Note graph"
 msgstr "ノートグラフ"
+
+#: ../../../shared/hooks/useWritingTools.ts
+msgid "Cannot load history"
+msgstr "履歴を取得できません"
+
+#: ../../../shared/hooks/useWritingTools.ts
+msgid "Cannot open this day. Check the path and access."
+msgstr "この日を開けません。パスと権限を確認してください。"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Changed range from line {line}"
+msgstr "{line} 行目からの変更"
+
+#: ../../../shared/hooks/useWritingTools.ts
+msgid "Check the destination and select complete text with resolvable links."
+msgstr "作成先と選択したリンクを確認してください。"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Choose a different Markdown path"
+msgstr "別の Markdown パスを指定してください"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Copy failed"
+msgstr "コピーに失敗しました"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Copy version"
+msgstr "この版をコピー"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Create a board first"
+msgstr "先にボードを作成してください"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Daily folder"
+msgstr "デイリーフォルダ"
+
+#: ../../../shared/components/WritingTools.tsx
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Daily note"
+msgstr "デイリーノート"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Date"
+msgstr "日付"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Destination name"
+msgstr "作成先の名前"
+
+#: ../../../shared/components/WritingTools.tsx
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Extract to board card"
+msgstr "ボードカードに抽出"
+
+#: ../../../shared/components/WritingTools.tsx
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Extract to note"
+msgstr "ノートに抽出"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Next day"
+msgstr "翌日"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "No saved versions yet"
+msgstr "保存済みの版はありません"
+
+#: ../../../shared/hooks/useWritingTools.ts
+msgid "Note changed or unavailable. Reopen and retry."
+msgstr "ノートが変更されたか利用できません。開き直してください。"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Open daily note"
+msgstr "デイリーノートを開く"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Previous day"
+msgstr "前日"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Restore the passage and keep the new file."
+msgstr "元の段落を復元し新しいファイルを残します。"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Restore this version"
+msgstr "この版に復元"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Same as current note"
+msgstr "現在のノートと同じ"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Save and sync current edits first"
+msgstr "先に変更を保存し同期してください"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Saved version"
+msgstr "保存済みの版"
+
+#: ../../../shared/hooks/useWritingTools.ts
+msgid "Select a passage in the saved note body first"
+msgstr "保存済みのノート本文を選択してください"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Template for new days"
+msgstr "新規作成時のテンプレート"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "The original passage will become a link. Undo keeps the new file."
+msgstr "元の段落をリンクに置き換えます。元に戻しても新しいファイルは残ります。"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Undo extraction"
+msgstr "抽出を元に戻す"
+
+#: ../../../shared/components/WritingTools.tsx
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Version history"
+msgstr "バージョン履歴"

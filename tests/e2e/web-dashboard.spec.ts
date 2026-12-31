@@ -1840,3 +1840,138 @@ test("web wiki picker disambiguates same names and clears graph on a denied navi
   await expect(page.getByText("Note access changed. Reload to check access.")).toBeVisible();
   await expect(graph).toHaveCount(0);
 });
+
+test("web writing tools open a day twice and use a template only once", async ({ page }) => {
+  const created = new Map<string, any>();
+  await mockApi(page);
+  await page.route("**/ws-1/documents/save", async route => {
+    const body = route.request().postDataJSON();
+    if (body.createOnly) {
+      const id = "doc-" + (created.size + 5);
+      created.set(id, { documentId:id, contentHash:"new123", ...body });
+    }
+    await route.fallback();
+  });
+  await page.route(/\/ws-1\/documents\/doc-\d+$/, route => {
+    const doc = created.get(route.request().url().split("/").pop()!);
+    return doc ? route.fulfill({json:doc}) : route.fallback();
+  });
+  await loginAs(page);
+  await page.goto("/workspaces/ws-1?doc=doc-1");
+  const editor = page.locator("#editor");
+  await expect(editor).toHaveValue(/Hello from/);
+  const open = page.getByRole("button", {name: "Daily note", exact:true});
+  await open.click();
+  await page.getByLabel("Date", {exact:true}).fill("2024-03-01");
+  await page.getByLabel("Previous day").click();
+  await expect(page.getByLabel("Date", {exact:true})).toHaveValue("2024-02-29");
+  await page.getByLabel("Daily folder").fill("Journal");
+  await page.getByLabel("Template for new days").fill("Log {{date}}");
+  await page.screenshot({path:test.info().outputPath("calendar-web.png")});
+  await page.getByLabel("Open daily note").click();
+  await expect(editor).toHaveValue("Log 2024-02-29");
+  await open.click();
+  await expect(page.getByLabel("Daily folder")).toHaveValue("Journal");
+  await page.getByLabel("Date", {exact:true}).fill("2024-02-29");
+  await page.getByLabel("Template for new days").fill("must not replace");
+  await page.getByLabel("Open daily note").click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(editor).toHaveValue("Log 2024-02-29");
+  expect(created.size).toBe(1);
+});
+
+test("web writing tools extract an unsaved paragraph, then undo without deleting its card", async ({page}) => {
+  const created = new Map<string, any>();
+  await mockApi(page);
+  await page.route("**/ws-1/documents/save", async route => {
+    const body = route.request().postDataJSON();
+    if (body.createOnly) {
+      const id = "doc-" + (created.size + 5);
+      created.set(id, { documentId:id, contentHash:"new123", ...body });
+    }
+    await route.fallback();
+  });
+  await page.route(/\/ws-1\/documents\/doc-\d+$/, route => {
+    const doc = created.get(route.request().url().split("/").pop()!);
+    return doc ? route.fulfill({json:doc}) : route.fallback();
+  });
+  await loginAs(page);
+  await page.goto("/workspaces/ws-1?doc=doc-1");
+  const editor = page.locator("#editor");
+  await expect(editor).toHaveValue(/Hello from/);
+  await editor.fill("# Interview\n\nOrbit 527");
+  await editor.evaluate((node: HTMLTextAreaElement) => node.setSelectionRange(node.value.indexOf("Orbit"), node.value.length));
+  await editor.dispatchEvent("contextmenu", { clientX: 400, clientY: 160 });
+  await page.getByRole("button", {name:"Extract to board card"}).click();
+  await page.getByLabel("Destination name").fill("Orbit");
+  await page.screenshot({path:test.info().outputPath("selection-web.png")});
+  await page.getByRole("dialog").getByRole("button", {name:"Extract to board card"}).click();
+  await expect(editor).toHaveValue(/Interview\n\n\[\[\/.*\/Orbit.md\|Orbit\]\]/);
+  await page.getByLabel("Undo extraction").first().click();
+  await page.getByRole("dialog").getByRole("button",{name:"Undo extraction"}).click();
+  await expect(editor).toHaveValue("# Interview\n\nOrbit 527");
+  expect([...created.values()][0].content).toContain("Orbit 527\n\n↩ [[/intro.md#Interview]]");
+});
+
+test("web writing tools inspect, copy and restore an old revision", async ({page,context}) => {
+  const created = new Map<string, any>();
+  await mockApi(page);
+  await page.route("**/ws-1/documents/save", async route => {
+    const body = route.request().postDataJSON();
+    if (body.createOnly) {
+      const id = "doc-" + (created.size + 5);
+      created.set(id, { documentId:id, contentHash:"new123", ...body });
+    }
+    await route.fallback();
+  });
+  await page.route(/\/ws-1\/documents\/doc-\d+$/, route => {
+    const doc = created.get(route.request().url().split("/").pop()!);
+    return doc ? route.fulfill({json:doc}) : route.fallback();
+  });
+  await loginAs(page);
+  await page.goto("/workspaces/ws-1?doc=doc-1");
+  const editor = page.locator("#editor");
+  await expect(editor).toHaveValue(/Hello from/);
+  const req = page.waitForRequest(r => r.url().endsWith("/documents/save"));
+  await context.grantPermissions(["clipboard-read","clipboard-write"]);
+  await page.getByRole("button",{name:"Version history"}).click();
+  await expect(page.getByRole("dialog")).toContainText("Changed range");
+  await page.screenshot({path:test.info().outputPath("history-web.png")});
+  await page.getByLabel("Copy version").click();
+  await expect(page.getByRole("dialog")).toContainText("Copied");
+  await expect(editor).toHaveValue(/Hello from/);
+  await page.getByLabel("Restore this version").click();
+  await expect(editor).toHaveValue(/Version 1/);
+  const body = (await req).postDataJSON();
+  expect(body).toMatchObject({ documentId:"doc-1",baseContentHash:"abc" });
+  expect(body.baseContent).toBeUndefined();
+});
+
+test("writing tools stop showing versions on access loss and never queue a restore", async ({page}) => {
+  await mockApi(page);
+  await loginAs(page);
+  await page.goto("/workspaces/ws-1?doc=doc-1");
+  await page.route("**/ws-1/documents/save", route => route.fulfill({status:404,json:{error:"Access revoked"}}));
+  const editor = page.locator("#editor");
+  await expect(editor).toHaveValue(/Hello from cloud/);
+  await page.getByLabel("Version history").click();
+  await expect(page.getByRole("dialog").locator("pre")).toContainText("Version 1.");
+  await page.getByLabel("Restore this version").click();
+  await expect(page.getByRole("dialog").locator("pre")).toHaveCount(0);
+  await expect(page.getByLabel("Copy version")).toHaveCount(0);
+  await expect(editor).toHaveValue(/Hello from cloud/);
+});
+
+test("writing tools let viewers copy but never restore or create", async ({page}) => {
+  await mockApi(page, {workspaceRole:"viewer"});
+  await loginAs(page);
+  await page.goto("/workspaces/ws-1?doc=doc-1");
+  await page.getByLabel("Version history").click();
+  await expect(page.getByLabel("Copy version")).toBeVisible();
+  await expect(page.getByLabel("Restore this version")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await page.getByLabel("Daily note").click();
+  await expect(page.getByLabel("Template for new days")).toHaveCount(0);
+  await page.getByLabel("Open daily note").click();
+  await expect(page.getByRole("dialog")).toContainText("read-only");
+});

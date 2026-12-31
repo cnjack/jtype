@@ -187,6 +187,11 @@ fn write_markdown_file(
 }
 
 #[tauri::command]
+fn create_vault_note(root_path: String, relative_path: String, content: String, daily: bool, read_only: bool) -> Result<(), String> {
+    note_write::create_note(std::path::Path::new(&root_path), &relative_path, &content, daily, read_only)
+}
+
+#[tauri::command]
 fn write_binary_file(path: String, content: Vec<u8>) -> Result<(), String> {
     let path = PathBuf::from(path);
     // Pasted images land in an `assets/` dir that may not exist yet.
@@ -951,6 +956,7 @@ pub fn run() {
             open_default_vault,
             read_markdown_file,
             write_markdown_file,
+            create_vault_note,
             write_binary_file,
             read_binary_file,
             open_workspace,

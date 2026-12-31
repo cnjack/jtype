@@ -3,6 +3,10 @@ import { shortcutLabel } from "./appearance";
 
 function definitions() {
   return {
+    "view.daily": { title: t`Daily note`, aliases: ["日记", "每日笔记", "today", "daily note"] },
+    "view.history": { title: t`Version history`, aliases: ["历史版本", "版本历史", "restore", "history"] },
+    "editor.extract": { title: t`Extract to note`, aliases: ["转为笔记", "extract to note"] },
+    "editor.card": { title: t`Extract to board card`, aliases: ["转为看板卡片", "extract to board card"] },
     "file.open": { title: t`Open Markdown file`, aliases: ["Open Markdown file", "打开文件", "open"] },
     "workspace.open": { title: t`Open vault folder`, aliases: ["Open vault folder", "打开库", "folder", "vault"] },
     "file.save": { title: t`Save current file`, aliases: ["Save current file", "保存当前文件", "write", "save", "保存"] },

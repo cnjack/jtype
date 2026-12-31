@@ -2700,3 +2700,11 @@ msgstr "笔记访问权限有变，请重新加载确认。"
 #: src/components/NewResourceDialog.tsx
 msgid "View existing notes"
 msgstr "从已有笔记创建视图"
+
+#: src/pages/Workspace.tsx
+msgid "Choose a different Markdown path"
+msgstr "请更换 Markdown 文件路径"
+
+#: src/pages/Workspace.tsx
+msgid "Note changed or unavailable. Reopen and retry."
+msgstr "笔记已更改或不可用，请重新打开后再试。"

@@ -61,9 +61,10 @@ function diagramIcon(name: string) {
 }
 
 import type { VaultSearch } from "@shared/hooks/useVaultSearch";
+import { CalendarButton } from "@shared/components/WritingTools";
 import { SearchButton, SearchPanel, SavedViews } from "@shared/components/VaultSearch";
 
-export function Sidebar({ search }: { search: VaultSearch }) {
+export function Sidebar({ search, tools }: { search: VaultSearch; tools: import("@shared/hooks/useWritingTools").WritingTools }) {
   const state = useAppState();
   const dispatch = useAppDispatch();
   const fs = useFileSystem();
@@ -206,6 +207,7 @@ export function Sidebar({ search }: { search: VaultSearch }) {
             <DocumentPlusIcon className="h-4 w-4" />
             <span className="ml-1.5"><Trans>New Document</Trans></span>
           </button>
+          <CalendarButton tools={tools} />
           <SearchButton search={search} />
         </div>
       </div>

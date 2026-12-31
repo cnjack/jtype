@@ -2417,3 +2417,123 @@ msgstr "还没有关联笔记"
 #: ../../../shared/components/VaultSearch.tsx
 msgid "Note graph"
 msgstr "关系图"
+
+#: ../../../shared/hooks/useWritingTools.ts
+msgid "Cannot load history"
+msgstr "无法读取版本历史"
+
+#: ../../../shared/hooks/useWritingTools.ts
+msgid "Cannot open this day. Check the path and access."
+msgstr "无法打开这一天，请检查目录和权限。"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Changed range from line {line}"
+msgstr "从第 {line} 行起的变化"
+
+#: ../../../shared/hooks/useWritingTools.ts
+msgid "Check the destination and select complete text with resolvable links."
+msgstr "请检查目标路径，选择包含完整、有效链接的正文。"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Choose a different Markdown path"
+msgstr "请更换 Markdown 文件路径"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Copy failed"
+msgstr "复制失败"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Copy version"
+msgstr "复制此版本"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Create a board first"
+msgstr "请先创建看板"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Daily folder"
+msgstr "日记目录"
+
+#: ../../../shared/components/WritingTools.tsx
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Daily note"
+msgstr "每日笔记"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Date"
+msgstr "日期"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Destination name"
+msgstr "目标名称"
+
+#: ../../../shared/components/WritingTools.tsx
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Extract to board card"
+msgstr "转为看板卡片"
+
+#: ../../../shared/components/WritingTools.tsx
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Extract to note"
+msgstr "转为笔记"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Next day"
+msgstr "后一天"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "No saved versions yet"
+msgstr "暂无历史版本"
+
+#: ../../../shared/hooks/useWritingTools.ts
+msgid "Note changed or unavailable. Reopen and retry."
+msgstr "笔记已更改或不可用，请重新打开后再试。"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Open daily note"
+msgstr "打开每日笔记"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Previous day"
+msgstr "前一天"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Restore the passage and keep the new file."
+msgstr "恢复原文段落，并保留新文件。"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Restore this version"
+msgstr "恢复此版本"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Same as current note"
+msgstr "与当前内容一致"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Save and sync current edits first"
+msgstr "请先保存并同步当前更改"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Saved version"
+msgstr "历史版本"
+
+#: ../../../shared/hooks/useWritingTools.ts
+msgid "Select a passage in the saved note body first"
+msgstr "请先在已保存的笔记正文中选择一段文字"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Template for new days"
+msgstr "新建日记模板"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "The original passage will become a link. Undo keeps the new file."
+msgstr "原段落将替换为链接，撤销时保留新文件。"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Undo extraction"
+msgstr "撤销提取"
+
+#: ../../../shared/components/WritingTools.tsx
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Version history"
+msgstr "版本历史"

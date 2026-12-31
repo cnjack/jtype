@@ -404,6 +404,8 @@ export function useCloudSync() {
             return {
               relativePath: d.relativePath,
               documentId: identities.id(d.relativePath),
+              // A remote creator can win between pull and push. Never blind-write a new path.
+              createOnly: base == null && !identities.id(d.relativePath) ? true : undefined,
               title: d.title,
               content: d.content,
               baseContentHash: baseHash,
@@ -686,6 +688,7 @@ export function useCloudSync() {
     // in the pull, it means its clock advanced since our last sync (someone modified or
     // re-created it). We should apply it to respect the newer server state.
     let pullDocsToApply = [...pullData.documents];
+    const observed: CloudDocument[] = [];
     let expected: Map<string, string> | undefined;
     if (syncBases && tauri.isAvailable) {
       const localDocs = await tauri.collectSyncDocuments(state.workspace.rootPath);
@@ -706,6 +709,13 @@ export function useCloudSync() {
         // happen after an offline or rejected creation at the same path.
         if (baseContent == null && localContent != null && localContent !== cloudDoc.content) {
           throw new Error(t`Different local and cloud files share this name. Rename the local file before syncing.` + " " + cloudDoc.relativePath);
+        }
+        // A push response may have been lost. A byte-identical file is already
+        // a shared base even while the user is typing into the editor. Record
+        // it without replacing the editor or submitting a duplicate create.
+        if (baseContent == null && localContent === cloudDoc.content && (!localId || localId === cloudDoc.documentId)) {
+          observed.push(cloudDoc);
+          return false;
         }
         if (baseContent == null) return true;
         // If local content matches the base, local hasn't changed → safe to overwrite with cloud
@@ -728,6 +738,12 @@ export function useCloudSync() {
     // the user's next save.
     requireVault(binding);
     const appliedDocs = await applyCloudDocumentsRef.current(pullDocsToApply, pullData.folders ?? [], skipRelativePath, expected);
+    if (observed.length) {
+      requireVault(binding);
+      // Do not advance the pull cursor on storage failure.
+      await tauri.saveSyncBases(root, observed.map(({ relativePath, content }) => ({ relativePath, content })));
+      appliedDocs.push(...observed);
+    }
     identities.update(appliedDocs, (pullData.deletedPaths ?? []).map(d => d.relativePath));
     if (tauri.isAvailable && appliedDocs.length > 0) {
       try {

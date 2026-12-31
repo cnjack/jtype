@@ -2436,3 +2436,123 @@ msgstr "No linked notes yet"
 #: ../../../shared/components/VaultSearch.tsx
 msgid "Note graph"
 msgstr "Note graph"
+
+#: ../../../shared/hooks/useWritingTools.ts
+msgid "Cannot load history"
+msgstr "Cannot load history"
+
+#: ../../../shared/hooks/useWritingTools.ts
+msgid "Cannot open this day. Check the path and access."
+msgstr "Cannot open this day. Check the path and access."
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Changed range from line {line}"
+msgstr "Changed range from line {line}"
+
+#: ../../../shared/hooks/useWritingTools.ts
+msgid "Check the destination and select complete text with resolvable links."
+msgstr "Check the destination and select complete text with resolvable links."
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Choose a different Markdown path"
+msgstr "Choose a different Markdown path"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Copy failed"
+msgstr "Copy failed"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Copy version"
+msgstr "Copy version"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Create a board first"
+msgstr "Create a board first"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Daily folder"
+msgstr "Daily folder"
+
+#: ../../../shared/components/WritingTools.tsx
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Daily note"
+msgstr "Daily note"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Date"
+msgstr "Date"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Destination name"
+msgstr "Destination name"
+
+#: ../../../shared/components/WritingTools.tsx
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Extract to board card"
+msgstr "Extract to board card"
+
+#: ../../../shared/components/WritingTools.tsx
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Extract to note"
+msgstr "Extract to note"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Next day"
+msgstr "Next day"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "No saved versions yet"
+msgstr "No saved versions yet"
+
+#: ../../../shared/hooks/useWritingTools.ts
+msgid "Note changed or unavailable. Reopen and retry."
+msgstr "Note changed or unavailable. Reopen and retry."
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Open daily note"
+msgstr "Open daily note"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Previous day"
+msgstr "Previous day"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Restore the passage and keep the new file."
+msgstr "Restore the passage and keep the new file."
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Restore this version"
+msgstr "Restore this version"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Same as current note"
+msgstr "Same as current note"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Save and sync current edits first"
+msgstr "Save and sync current edits first"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Saved version"
+msgstr "Saved version"
+
+#: ../../../shared/hooks/useWritingTools.ts
+msgid "Select a passage in the saved note body first"
+msgstr "Select a passage in the saved note body first"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Template for new days"
+msgstr "Template for new days"
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "The original passage will become a link. Undo keeps the new file."
+msgstr "The original passage will become a link. Undo keeps the new file."
+
+#: ../../../shared/components/WritingTools.tsx
+msgid "Undo extraction"
+msgstr "Undo extraction"
+
+#: ../../../shared/components/WritingTools.tsx
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Version history"
+msgstr "Version history"
