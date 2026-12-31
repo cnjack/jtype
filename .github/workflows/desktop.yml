@@ -20,8 +20,16 @@ on:
         description: Release tag to build and upload the desktop installers to
         required: true
         type: string
+  # To recover a draft after ARM runner exhaustion, dispatch both CLI and
+  # Desktop on main with the original tag and intel_host. Check both runs,
+  # the signed updater manifest, all release assets and the image revision
+  # before publishing the draft. Never race a running release workflow.
   workflow_dispatch:
     inputs:
+      intel_host:
+        description: Build the same macOS targets on an Intel host (draft recovery)
+        type: boolean
+        default: false
       tag:
         description: Release tag to build and upload the desktop installers to
         required: true
@@ -46,19 +54,32 @@ jobs:
             installer-glob: src-tauri/target/release/bundle/nsis/*-setup.exe
             updater-glob: src-tauri/target/release/bundle/nsis/*-setup.exe
           - name: macOS
-            os: macos-latest
+            os: ${{ inputs.intel_host && 'macos-15-intel' || 'macos-latest' }}
             # `app` is required so the updater `.app.tar.gz` is emitted; `dmg`
-            # is the user-facing installer. macos-latest is Apple Silicon, so the
-            # updater key is darwin-aarch64 (Intel Macs fall back to a manual
-            # download, same as the dmg matrix today).
+            # is the user-facing installer. Always target Apple Silicon,
+            # including when recovering a draft on an Intel host.
             bundles: app dmg
             platform-key: darwin-aarch64
-            installer-glob: src-tauri/target/release/bundle/dmg/*.dmg
-            updater-glob: src-tauri/target/release/bundle/macos/*.app.tar.gz
+            installer-glob: src-tauri/target/aarch64-apple-darwin/release/bundle/dmg/*.dmg
+            updater-glob: src-tauri/target/aarch64-apple-darwin/release/bundle/macos/*.app.tar.gz
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'push' && github.sha || format('refs/tags/{0}', inputs.tag) }}
+
+      - name: Check recovery target
+        if: inputs.intel_host
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$(gh release view "$TAG" --json isDraft -q .isDraft)" = true
+          git rev-parse HEAD
 
       - name: Set up pnpm
         uses: pnpm/action-setup@v4
@@ -73,6 +94,10 @@ jobs:
 
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@stable
+
+      - name: Install macOS target
+        if: runner.os == 'macOS'
+        run: rustup target add aarch64-apple-darwin
 
       - name: Cache Rust build
         uses: Swatinem/rust-cache@v2
@@ -155,15 +180,30 @@ jobs:
           VITE_JTYPE_VERSION: ${{ steps.version.outputs.version }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-        run: pnpm exec tauri build --bundles ${{ matrix.bundles }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            pnpm exec tauri build --target aarch64-apple-darwin --bundles ${{ matrix.bundles }}
+            app=(src-tauri/target/aarch64-apple-darwin/release/bundle/macos/*.app)
+            bin=$(plutil -extract CFBundleExecutable raw "${app[0]}/Contents/Info.plist")
+            lipo -verify_arch arm64 "${app[0]}/Contents/MacOS/$bin"
+            codesign --verify --deep --strict "${app[0]}"
+          else
+            pnpm exec tauri build --bundles ${{ matrix.bundles }}
+          fi
 
       - name: Upload installer + updater artifacts to release
         shell: bash
         env:
+          RECOVERY: ${{ inputs.intel_host }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ inputs.tag }}
         run: |
           set -euo pipefail
+          if [[ "$RECOVERY" == true ]]; then
+            test "$(gh release view "$TAG" --json isDraft -q .isDraft)" = true
+          fi
           gh release upload "$TAG" ${{ matrix.installer-glob }} --clobber
           gh release upload "$TAG" ${{ matrix.updater-glob }} ${{ matrix.updater-glob }}.sig --clobber
 
@@ -176,16 +216,19 @@ jobs:
           PLATFORM_KEY: ${{ matrix.platform-key }}
         run: |
           set -euo pipefail
-          asset="$(ls ${{ matrix.updater-glob }} | head -n1)"
+          assets=(${{ matrix.updater-glob }})
+          test "${#assets[@]}" -eq 1
+          asset="${assets[0]}"
           name="$(basename "$asset")"
-          export ASSET_SIG="$(cat "${asset}.sig")"
+          ASSET_SIG="$(cat "${asset}.sig")"
+          export ASSET_SIG
           export ASSET_URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/${name}"
           mkdir -p fragments
           node -e '
             const fs = require("fs");
             const key = process.env.PLATFORM_KEY;
             const out = { [key]: { signature: process.env.ASSET_SIG, url: process.env.ASSET_URL } };
-            fs.writeFileSync(`fragments/${key}.json`, JSON.stringify(out));
+            fs.writeFileSync("fragments/" + key + ".json", JSON.stringify(out));
           '
 
       - name: Upload fragment artifact
@@ -212,23 +255,27 @@ jobs:
       - name: Assemble and upload latest.json
         shell: bash
         env:
+          RECOVERY: ${{ inputs.intel_host }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ inputs.tag }}
         run: |
           set -euo pipefail
           export MANIFEST_VERSION="${TAG#v}"
-          export MANIFEST_NOTES="$(gh release view "$TAG" --json body -q .body 2>/dev/null || true)"
-          export MANIFEST_PUB_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          export MANIFEST_NOTES MANIFEST_PUB_DATE
+          MANIFEST_NOTES="$(gh release view "$TAG" --json body -q .body 2>/dev/null || true)"
+          MANIFEST_PUB_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           node -e '
             const fs = require("fs");
             const platforms = {};
             for (const f of fs.readdirSync("fragments")) {
               if (!f.endsWith(".json")) continue;
-              Object.assign(platforms, JSON.parse(fs.readFileSync(`fragments/${f}`, "utf8")));
+              Object.assign(platforms, JSON.parse(fs.readFileSync("fragments/" + f, "utf8")));
             }
-            if (Object.keys(platforms).length === 0) {
-              throw new Error("no updater fragments found — refusing to publish an empty latest.json");
+            for (const key of ["windows-x86_64", "darwin-aarch64"]) {
+              if (!platforms[key]?.signature || !platforms[key]?.url) {
+                throw new Error("Missing updater fragment for " + key);
+              }
             }
             const manifest = {
               version: process.env.MANIFEST_VERSION,
@@ -239,4 +286,7 @@ jobs:
             fs.writeFileSync("latest.json", JSON.stringify(manifest, null, 2));
           '
           cat latest.json
+          if [[ "$RECOVERY" == true ]]; then
+            test "$(gh release view "$TAG" --json isDraft -q .isDraft)" = true
+          fi
           gh release upload "$TAG" latest.json --clobber
