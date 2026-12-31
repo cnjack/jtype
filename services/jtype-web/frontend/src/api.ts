@@ -242,15 +242,21 @@ export const api = {
   },
   listBlobs: (workspaceId: string, sinceClock = 0) =>
     request<BlobManifestEntry[]>(`/api/v1/workspaces/${workspaceId}/blobs?sinceClock=${sinceClock}`),
-  downloadBlob: async (workspaceId: string, relativePath: string): Promise<ArrayBuffer> => {
+  downloadBlob: async (workspaceId: string, relativePath: string, view: 'primary' | 'reference' = 'primary'): Promise<ArrayBuffer> => {
     const token = getStoredToken()
     const res = await httpRequest(`${API_BASE}/api/v1/workspaces/${workspaceId}/blobs/${encodeBlobPath(relativePath)}`, {
+      // Refreshing a reference must check the object, even after a cached 200.
+      ...(view === 'reference' ? { cache: 'no-store' as const } : {}),
       headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     })
     if (!res.ok) {
       if (token === getStoredToken() && [401, 403, 404].includes(res.status)) {
         if (res.status === 404) {
-          window.dispatchEvent(new CustomEvent('jtype:blob-unavailable', { detail: { workspaceId, relativePath } }))
+          // A reference stays paired while the manifest lists this path. A
+          // remove/relist cycle would remount it and retry the missing blob.
+          if (view === 'primary') {
+            window.dispatchEvent(new CustomEvent('jtype:blob-unavailable', { detail: { workspaceId, relativePath } }))
+          }
         } else window.dispatchEvent(new CustomEvent('jtype:note-access-denied', { detail: workspaceId }))
       }
       throw new Error(res.statusText)
