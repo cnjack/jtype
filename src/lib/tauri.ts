@@ -106,7 +106,7 @@ export const tauri = {
   listVaultBindings() {
     return invoke<VaultBinding[]>("list_vault_bindings");
   },
-  applyCloudDocuments(rootPath: string, documents: Array<{ relativePath: string; content: string }>, folders: SyncFolder[] = []) {
+  applyCloudDocuments(rootPath: string, documents: Array<{ relativePath: string; content: string; expectedContent?: string }>, folders: SyncFolder[] = []) {
     // `writtenPaths` = the documents actually written to disk (the apply gate
     // skips non-syncable types). Callers must advance sync-bases off this, not
     // off the requested set, or a skipped file gets a poisoned base.

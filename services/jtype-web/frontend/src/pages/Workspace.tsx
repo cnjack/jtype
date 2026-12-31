@@ -347,9 +347,13 @@ export function Workspace() {
       if (!sameSession() || writing.current || !navigator.onLine) return
       void reconcile((sent, result) => {
         const now = active.current
-        if (!sameSession() || now.workspaceId !== workspace.id || now.selectedDoc !== sent.documentId ||
-            now.docContent !== sent.content || now.dirty) return
-        setDocContent(result.content)
+        if (!sameSession() || now.workspaceId !== workspace.id || now.selectedDoc !== sent.documentId) return
+        const newer = now.dirty || now.docContent !== sent.content
+        if (newer && result.content !== sent.content) {
+          setStaleWarning({ editedBy: 'sync conflict', wasDirty: true })
+          return
+        }
+        if (!newer) setDocContent(result.content)
         setLoadedContent(result.content)
         setLoadedContentHash(result.contentHash)
         setStaleWarning(null)
@@ -412,13 +416,13 @@ export function Workspace() {
   const [searchParams, setSearchParams] = useSearchParams()
   useEffect(() => {
     const doc = searchParams.get('doc')
-    if (!doc || !workspaceId) return
+    if (!doc || !workspaceId || workspace?.id !== workspaceId) return
     void openDocument(doc).catch(() => {})
     const next = new URLSearchParams(searchParams)
     next.delete('doc')
     setSearchParams(next, { replace: true })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams, workspaceId])
+  }, [searchParams, workspaceId, workspace?.id])
 
   // Active (non-tombstoned) PDF blobs — the binary documents shown in the tree.
   const pdfBlobs = useMemo(

@@ -1362,3 +1362,29 @@ test("switching accounts in a second tab never submits the first user's note", a
   expect(await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith("jtype.note-recovery"))))
     .toEqual(['jtype.note-recovery.v1:["web","testuser","ws-1","doc-1"]']);
 });
+
+test("cold deep link recovers the pending body and a delayed reconnect preserves an undo", async ({ page }) => {
+  await mockApi(page);
+  await loginAs(page);
+  await page.goto("/workspaces/ws-1");
+  await page.getByRole("button", { name: "intro.md", exact: true }).click();
+  const editor = page.locator("#editor");
+  const original = await editor.inputValue();
+  await page.route("**/documents/save", route => route.abort("internetdisconnected"));
+  await editor.fill("B-offline");
+  await expect(page.getByText(/Saved offline/)).toBeVisible();
+  await page.goto("/workspaces/ws-1?doc=doc-1");
+  await expect(editor).toHaveValue("B-offline");
+  await page.unroute("**/documents/save");
+  let resume!: () => void;
+  const held = new Promise<void>(resolve => { resume = resolve; });
+  await page.route("**/documents/save", async route => { await held; await route.fallback(); });
+  const replay = page.waitForRequest(r => r.url().endsWith("/documents/save"));
+  await page.evaluate(() => window.dispatchEvent(new Event("online")));
+  expect((await replay).postDataJSON()).toMatchObject({ content: "B-offline" });
+  await editor.fill(original);
+  const undo = page.waitForRequest(r => r.url().endsWith("/documents/save"));
+  resume();
+  expect((await undo).postDataJSON()).toMatchObject({ content: original, baseContentHash: "new123", baseContent: "B-offline" });
+  await expect(editor).toHaveValue(original);
+});
