@@ -168,6 +168,16 @@ msgid "A vault is a local folder for notes, sync, and publishing. A single file 
 "opens JType as a focused Markdown editor."
 msgstr "볼트는 노트, 동기화, 게시를 위한 로컬 폴더입니다. 단일 파일은 JType을 집중형 Markdown 편집기로 엽니다."
 
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "About"
+msgstr "정보"
+
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "About JType"
+msgstr "JType에 관하여"
+
 #: src/components/SettingsTools.tsx
 msgid "Account service URL"
 msgstr "계정 서비스 URL"
@@ -371,6 +381,11 @@ msgstr "클릭하여 복사"
 msgid "Close"
 msgstr "닫기"
 
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Close"
+msgstr "닫기"
+
 #: src/components/modals/AccountDialog.tsx
 msgid "Close account dialog"
 msgstr "계정 대화상자 닫기"
@@ -386,6 +401,11 @@ msgstr "검색 창 닫기"
 #: src/components/sidebar/Sidebar.tsx
 msgid "Close vault"
 msgstr "볼트 닫기"
+
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Close Window"
+msgstr "윈도우 닫기"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Cloud document not found."
@@ -507,6 +527,11 @@ msgstr "{0} 계정으로 연결했습니다."
 msgid "Copied"
 msgstr "복사됨"
 
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Copy"
+msgstr "복사하기"
+
 #: src/components/sidebar/Sidebar.tsx
 msgid "Copy path"
 msgstr "경로 복사"
@@ -577,6 +602,11 @@ msgstr "클라우드 작업 공간 만드는 중…"
 #: src/components/SettingsTools.tsx
 msgid "Current vault"
 msgstr "현재 볼트"
+
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Cut"
+msgstr "오려두기"
 
 #: src/hooks/useFileSystem.ts
 msgid "Default vault created."
@@ -765,6 +795,11 @@ msgstr "그림 이름"
 msgid "Drop a folder here to open it as a vault."
 msgstr "폴더를 여기에 드롭하여 볼트로 엽니다."
 
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Edit"
+msgstr "편집"
+
 #: src/components/editor/CardPropertyStrip.tsx
 msgid "Edit properties in the board"
 msgstr "보드에서 속성 편집"
@@ -794,6 +829,11 @@ msgstr "웹에서 이 코드 입력"
 #: src/components/modals/NewResourceDialog.tsx
 msgid "Excalidraw drawing"
 msgstr "Excalidraw 그림"
+
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Exit"
+msgstr "종료"
 
 #: src/components/sidebar/Sidebar.tsx
 msgid "Expand all"
@@ -842,6 +882,11 @@ msgstr "즐겨찾기"
 #: src/components/sidebar/Sidebar.tsx
 msgid "Favorites"
 msgstr "즐겨찾기"
+
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "File"
+msgstr "파일"
 
 #: src/components/modals/DiskConflictDialog.tsx
 #: src/hooks/useFileSystem.ts
@@ -893,9 +938,29 @@ msgstr "제목 2"
 msgid "Heading 3"
 msgstr "제목 3"
 
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Help"
+msgstr "도움말"
+
 #: src/components/editor/EditorShell.tsx
 msgid "Hide"
 msgstr "숨기기"
+
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Hide"
+msgstr "숨기기"
+
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Hide JType"
+msgstr "JType 가리기"
+
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Hide Others"
+msgstr "기타 가리기"
 
 #: src/components/editor/FindBar.tsx
 msgid "Hide replace"
@@ -1093,10 +1158,20 @@ msgstr "대소문자 구분"
 msgid "Math block"
 msgstr "수식 블록"
 
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Maximize"
+msgstr "최대화"
+
 #: src/components/editor/SlashMenu.tsx
 #: src/components/modals/NewResourceDialog.tsx
 msgid "Mermaid diagram"
 msgstr "Mermaid 다이어그램"
+
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Minimize"
+msgstr "최소화"
 
 #: src/components/modals/MoveFolderDialog.tsx
 msgid "Move"
@@ -1361,6 +1436,11 @@ msgstr "작업에 실패했습니다. {0}"
 msgid "Outgoing links"
 msgstr "나가는 링크"
 
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Paste"
+msgstr "붙여넣기"
+
 #: src/components/sidebar/Sidebar.tsx
 msgid "Path copied to clipboard."
 msgstr "경로가 클립보드에 복사되었습니다."
@@ -1443,6 +1523,16 @@ msgstr "클라우드 작업 공간 {0}을 가져왔습니다. 뷰어는 읽기�
 msgid "Quick open"
 msgstr "빠른 열기"
 
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Quit"
+msgstr "종료"
+
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Quit JType"
+msgstr "JType 종료"
+
 #: src/components/editor/SlashMenu.tsx
 msgid "Quote"
 msgstr "인용"
@@ -1455,6 +1545,11 @@ msgstr "읽기 전용"
 #: src/components/layout/WelcomeScreen.tsx
 msgid "Recent"
 msgstr "최근"
+
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Redo"
+msgstr "실행 복귀"
 
 #: src/components/BoardView.tsx
 msgid "Refresh"
@@ -1642,9 +1737,19 @@ msgstr "파일 검색..."
 msgid "Select a Markdown file"
 msgstr "Markdown 파일 선택"
 
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Select All"
+msgstr "모두 선택"
+
 #: src/components/modals/MoveFolderDialog.tsx
 msgid "Select destination for \"{sourceName}\""
 msgstr "\"{sourceName}\"의 대상 선택"
+
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Services"
+msgstr "서비스"
 
 #: src/app/App.tsx
 #: src/components/DesktopSettings.tsx
@@ -1791,6 +1896,11 @@ msgstr "할 일"
 msgid "Toggle favorite"
 msgstr "즐겨찾기 전환"
 
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Toggle Full Screen"
+msgstr "전체 화면 전환"
+
 #: src/components/modals/NewResourceDialog.tsx
 msgid "Track work in columns and cards"
 msgstr "열과 카드로 작업 추적"
@@ -1806,6 +1916,11 @@ msgstr "휴지통을 비웠습니다."
 #: src/components/modals/CommandPalette.tsx
 msgid "Unavailable"
 msgstr "사용 불가"
+
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Undo"
+msgstr "실행 취소"
 
 #: src/app/App.tsx
 msgid "Undo rename"
@@ -1903,6 +2018,11 @@ msgstr "인증 코드가 만료되었습니다"
 msgid "Verifying cloud sync…"
 msgstr "클라우드 동기화 확인 중…"
 
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "View"
+msgstr "보기"
+
 #: src/components/modals/NewResourceDialog.tsx
 msgid "View existing notes"
 msgstr "기존 노트로 보기 만들기"
@@ -1929,6 +2049,11 @@ msgstr "웹 확인 대기 중"
 #: src/components/modals/DeviceAuthWaiting.tsx
 msgid "Web confirmation"
 msgstr "웹 확인"
+
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Window"
+msgstr "윈도우"
 
 #: src/components/BoardView.tsx
 msgid "WIP limit (blank to clear)"
@@ -1971,3 +2096,8 @@ msgstr "편집 내용"
 #: src/components/editor/EditorShell.tsx
 msgid "Your rendered document will appear here."
 msgstr "렌더링된 문서가 여기에 표시됩니다."
+
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Zoom"
+msgstr "확대/축소"

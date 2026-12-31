@@ -7,6 +7,7 @@ import { expect, test } from "@playwright/test";
 
 declare global {
   interface Window {
+    __NATIVE_MENU__?: Record<string, string>;
     __E2E_FS__: Record<string, string>;
     __E2E_PDF__?: number[];
     __REQUEST_CLOSE__: () => void;
@@ -467,7 +468,10 @@ test.beforeEach(async ({ page }) => {
           if (cmd === "load_asset_sync_state") return { clock: 0, bases: {} };
           if (cmd === "save_asset_sync_state") return null;
           if (cmd === "start_cloud_listener" || cmd === "stop_cloud_listener" || cmd === "cloud_ws_send") return null;
-          if (cmd === "update_settings_language") return null;
+          if (cmd === "update_settings_language") {
+            window.__NATIVE_MENU__ = args.labels as Record<string, string>;
+            return null;
+          }
           throw new Error(`Unhandled invoke: ${cmd}`);
         },
       },
@@ -2827,20 +2831,24 @@ test("desktop language changes redraw the current status and persist across relo
   const log = page.locator("#operation-log span").first();
   await expect(log).toHaveText("Opened intro.md.");
   await checkLocalizedPropertyLabels(page, "en");
-  for (const [language, gear, about, label, opened] of [
-    ["zh", "Settings", "About", "Language", "已打开 intro.md。"],
-    ["ja", "设置", "关于", "语言", "intro.md を開きました。"],
-    ["ko", "設定", "概要", "言語", "intro.md을 열었습니다."],
-  ]) {
+  const menu = () => page.evaluate(() => window.__NATIVE_MENU__);
+  await expect.poll(menu).toMatchObject({ File: "File", Copy: "Copy", "Quit JType": "Quit JType" });
+  for (const [language, gear, about, label, opened, native] of [
+    ["zh", "Settings", "About", "Language", "已打开 intro.md。", { File: "文件", Copy: "复制", "Quit JType": "退出 JType" }],
+    ["ja", "设置", "关于", "语言", "intro.md を開きました。", { File: "ファイル", Copy: "コピー", "Quit JType": "JType を終了" }],
+    ["ko", "設定", "概要", "言語", "intro.md을 열었습니다.", { File: "파일", Copy: "복사하기", "Quit JType": "JType 종료" }],
+  ] as const) {
     await page.getByRole("button", { name: gear, exact: true }).click();
     const dialog = page.getByRole("dialog");
     await dialog.getByRole("button", { name: about, exact: true }).click();
     await dialog.getByLabel(label, { exact: true }).selectOption(language);
     await expect(log).toHaveText(opened);
+    await expect.poll(menu).toMatchObject(native);
     await page.keyboard.press("Escape");
     await checkLocalizedPropertyLabels(page, language);
     await page.reload();
     await expect(log).toHaveText(opened);
+    await expect.poll(menu).toMatchObject(native);
     await expect(page.locator("#editor")).toHaveValue(/Hello from workspace/);
   }
 });

@@ -169,6 +169,16 @@ msgid "A vault is a local folder for notes, sync, and publishing. A single file 
 msgstr "A vault is a local folder for notes, sync, and publishing. A single "
 "file opens JType as a focused Markdown editor."
 
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "About"
+msgstr "About"
+
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "About JType"
+msgstr "About JType"
+
 #: src/components/SettingsTools.tsx
 msgid "Account service URL"
 msgstr "Account service URL"
@@ -376,6 +386,11 @@ msgstr "Click to copy"
 msgid "Close"
 msgstr "Close"
 
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Close"
+msgstr "Close"
+
 #: src/components/modals/AccountDialog.tsx
 msgid "Close account dialog"
 msgstr "Close account dialog"
@@ -391,6 +406,11 @@ msgstr "Close find bar"
 #: src/components/sidebar/Sidebar.tsx
 msgid "Close vault"
 msgstr "Close vault"
+
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Close Window"
+msgstr "Close Window"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Cloud document not found."
@@ -515,6 +535,11 @@ msgstr "Connected as {0}."
 msgid "Copied"
 msgstr "Copied"
 
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Copy"
+msgstr "Copy"
+
 #: src/components/sidebar/Sidebar.tsx
 msgid "Copy path"
 msgstr "Copy path"
@@ -585,6 +610,11 @@ msgstr "Creating cloud workspace..."
 #: src/components/SettingsTools.tsx
 msgid "Current vault"
 msgstr "Current vault"
+
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Cut"
+msgstr "Cut"
 
 #: src/hooks/useFileSystem.ts
 msgid "Default vault created."
@@ -775,6 +805,11 @@ msgstr "Drawing name"
 msgid "Drop a folder here to open it as a vault."
 msgstr "Drop a folder here to open it as a vault."
 
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Edit"
+msgstr "Edit"
+
 #: src/components/editor/CardPropertyStrip.tsx
 msgid "Edit properties in the board"
 msgstr "Edit properties in the board"
@@ -804,6 +839,11 @@ msgstr "Enter this code on the web"
 #: src/components/modals/NewResourceDialog.tsx
 msgid "Excalidraw drawing"
 msgstr "Excalidraw drawing"
+
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Exit"
+msgstr "Exit"
 
 #: src/components/sidebar/Sidebar.tsx
 msgid "Expand all"
@@ -852,6 +892,11 @@ msgstr "Favorite"
 #: src/components/sidebar/Sidebar.tsx
 msgid "Favorites"
 msgstr "Favorites"
+
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "File"
+msgstr "File"
 
 #: src/components/modals/DiskConflictDialog.tsx
 #: src/hooks/useFileSystem.ts
@@ -903,9 +948,29 @@ msgstr "Heading 2"
 msgid "Heading 3"
 msgstr "Heading 3"
 
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Help"
+msgstr "Help"
+
 #: src/components/editor/EditorShell.tsx
 msgid "Hide"
 msgstr "Hide"
+
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Hide"
+msgstr "Hide"
+
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Hide JType"
+msgstr "Hide JType"
+
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Hide Others"
+msgstr "Hide Others"
 
 #: src/components/editor/FindBar.tsx
 msgid "Hide replace"
@@ -1104,10 +1169,20 @@ msgstr "Match case"
 msgid "Math block"
 msgstr "Math block"
 
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Maximize"
+msgstr "Maximize"
+
 #: src/components/editor/SlashMenu.tsx
 #: src/components/modals/NewResourceDialog.tsx
 msgid "Mermaid diagram"
 msgstr "Mermaid diagram"
+
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Minimize"
+msgstr "Minimize"
 
 #: src/components/modals/MoveFolderDialog.tsx
 msgid "Move"
@@ -1373,6 +1448,11 @@ msgstr "Operation failed: {0}"
 msgid "Outgoing links"
 msgstr "Outgoing links"
 
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Paste"
+msgstr "Paste"
+
 #: src/components/sidebar/Sidebar.tsx
 msgid "Path copied to clipboard."
 msgstr "Path copied to clipboard."
@@ -1456,6 +1536,16 @@ msgstr "Pulled cloud workspace {0}. Viewer access is read-only."
 msgid "Quick open"
 msgstr "Quick open"
 
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Quit"
+msgstr "Quit"
+
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Quit JType"
+msgstr "Quit JType"
+
 #: src/components/editor/SlashMenu.tsx
 msgid "Quote"
 msgstr "Quote"
@@ -1468,6 +1558,11 @@ msgstr "Read-only"
 #: src/components/layout/WelcomeScreen.tsx
 msgid "Recent"
 msgstr "Recent"
+
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Redo"
+msgstr "Redo"
 
 #: src/components/BoardView.tsx
 msgid "Refresh"
@@ -1656,9 +1751,19 @@ msgstr "Search files..."
 msgid "Select a Markdown file"
 msgstr "Select a Markdown file"
 
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Select All"
+msgstr "Select All"
+
 #: src/components/modals/MoveFolderDialog.tsx
 msgid "Select destination for \"{sourceName}\""
 msgstr "Select destination for \"{sourceName}\""
+
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Services"
+msgstr "Services"
 
 #: src/app/App.tsx
 #: src/components/DesktopSettings.tsx
@@ -1807,6 +1912,11 @@ msgstr "To do"
 msgid "Toggle favorite"
 msgstr "Toggle favorite"
 
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Toggle Full Screen"
+msgstr "Toggle Full Screen"
+
 #: src/components/modals/NewResourceDialog.tsx
 msgid "Track work in columns and cards"
 msgstr "Track work in columns and cards"
@@ -1822,6 +1932,11 @@ msgstr "Trash emptied."
 #: src/components/modals/CommandPalette.tsx
 msgid "Unavailable"
 msgstr "Unavailable"
+
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Undo"
+msgstr "Undo"
 
 #: src/app/App.tsx
 msgid "Undo rename"
@@ -1919,6 +2034,11 @@ msgstr "Verification code expired"
 msgid "Verifying cloud sync…"
 msgstr "Verifying cloud sync…"
 
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "View"
+msgstr "View"
+
 #: src/components/modals/NewResourceDialog.tsx
 msgid "View existing notes"
 msgstr "View existing notes"
@@ -1945,6 +2065,11 @@ msgstr "Waiting for web confirmation"
 #: src/components/modals/DeviceAuthWaiting.tsx
 msgid "Web confirmation"
 msgstr "Web confirmation"
+
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Window"
+msgstr "Window"
 
 #: src/components/BoardView.tsx
 msgid "WIP limit (blank to clear)"
@@ -1989,3 +2114,8 @@ msgstr "Your edits"
 #: src/components/editor/EditorShell.tsx
 msgid "Your rendered document will appear here."
 msgstr "Your rendered document will appear here."
+
+#: src/i18n/nativeMenu.ts
+msgctxt "Native menu"
+msgid "Zoom"
+msgstr "Zoom"

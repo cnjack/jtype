@@ -41,6 +41,7 @@ import { AppVersion } from "@shared/components";
 import { basename, isTauriRuntime, relativePathFromWorkspace } from "../lib/utils";
 import { isBinaryDocumentPath, isDiagramTextPath } from "@shared/lib/fileTypes";
 import { invoke } from "@tauri-apps/api/core";
+import { nativeMenuLabels } from "../i18n/nativeMenu";
 import { listen } from "@tauri-apps/api/event";
 
 const CommandsContext = createContext<CommandDef[]>([]);
@@ -104,7 +105,7 @@ function AppContent() {
   const { i18n } = useLingui();
   useEffect(() => {
     if (isTauriRuntime()) {
-      void invoke("update_settings_language", { label: t`Settings` }).catch(console.warn);
+      void invoke("update_settings_language", { label: t`Settings`, labels: nativeMenuLabels() }).catch(console.warn);
     }
   }, [i18n.locale]);
   const { state, dispatch } = useApp();
