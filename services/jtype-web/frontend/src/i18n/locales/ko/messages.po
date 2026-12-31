@@ -2676,3 +2676,15 @@ msgstr "연결된 노트 확인"
 #: src/pages/Workspace.tsx
 msgid "Sync changes before renaming this note."
 msgstr "변경 사항을 동기화한 후 이 노트의 이름을 바꾸세요."
+
+#: src/pages/Workspace.tsx
+msgid "Invalid document name"
+msgstr "올바르지 않은 문서 이름"
+
+#: src/pages/Workspace.tsx
+msgid "Open a Markdown file in edit mode"
+msgstr "편집 모드에서 Markdown 파일을 여세요"
+
+#: src/pages/Workspace.tsx
+msgid "Saving"
+msgstr "저장 중"

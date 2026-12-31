@@ -93,7 +93,13 @@ test.beforeEach(async ({ page }) => {
     const pendingBoardReads: Array<() => void> = [];
     const pendingBoardScans: Array<() => void> = [];
     const trashItems: Array<{ trashId: string; relativePath: string; name: string; trashedAt: number; content: string }> = [];
-    const workspaceSnapshot = () => JSON.parse(JSON.stringify(workspace));
+    const workspaceSnapshot = () => {
+      const vault = JSON.parse(JSON.stringify(workspace));
+      if (window.__E2E_PDF__) vault.entries.push({
+        name: "sample.pdf", path: "C:/workspace/sample.pdf", relativePath: "sample.pdf", kind: "asset", children: [],
+      });
+      return vault;
+    };
     const removeWorkspaceEntry = (entries: Array<{ relativePath: string; path: string; children: unknown[] }>, relativePath: string): boolean => {
       const index = entries.findIndex((entry) => entry.relativePath === relativePath);
       if (index >= 0) {
@@ -204,13 +210,7 @@ test.beforeEach(async ({ page }) => {
             return path;
           }
           if (cmd === "read_binary_file" && args.path === "C:/workspace/sample.pdf") return window.__E2E_PDF__;
-          if (cmd === "open_workspace") {
-            const vault = workspaceSnapshot();
-            if (window.__E2E_PDF__) vault.entries.push({
-              name: "sample.pdf", path: "C:/workspace/sample.pdf", relativePath: "sample.pdf", kind: "asset", children: [],
-            });
-            return vault;
-          }
+          if (cmd === "open_workspace") return workspaceSnapshot();
           if (cmd === "read_board_file") {
             window.__BOARD_READ_COUNT__ += 1;
             if (window.__DEFER_BOARD_READS__) {
@@ -1069,6 +1069,7 @@ test("supports split preview, formulas, mermaid, and table editing", async ({ pa
 
 test("pulls cloud edits into local vault after sync", async ({ page }) => {
   await page.addInitScript(() => {
+    window.__SYNC_BASES__["intro.md"] = window.__E2E_FS__["C:/workspace/intro.md"];
     window.__VAULT_BINDINGS__ = [
       {
         workspaceId: "workspace-e2e",
@@ -1901,4 +1902,167 @@ test("undo task waits for a delayed save and survives a quick switch", async ({ 
   await note.click();
   await expect(page.locator("#editor")).toHaveValue("- [ ] first\n- [ ] second");
   expect(await page.evaluate(() => window.__E2E_FS__["C:/workspace/intro.md"])).toBe("- [ ] first\r\n- [ ] second");
+});
+
+test("quick navigation handles aliases, arrows, IME, PDFs and creating from preview", async ({ page }) => {
+  const pdf = Array.from(await page.pdf({ width: "400px", height: "400px" }));
+  await page.evaluate(bytes => {
+    window.__E2E_PDF__ = bytes;
+    window.__E2E_FS__["C:/workspace/intro.md"] = "---\naliases: [春季发布]\n---\n# Intro";
+  }, pdf);
+  await openWorkspace(page);
+  await page.locator("#vault-home").getByRole("button", { name: "Quick open" }).click();
+  const search = page.locator("#quick-switcher-input");
+  await search.press("ArrowDown");
+  await expect(page.locator("#quick-results-1")).toHaveAttribute("aria-current", "true");
+  await search.fill("春季发布");
+  await expect(page.locator("#quick-results-0")).toContainText("intro.md");
+  await search.dispatchEvent("keydown", { key: "Enter", isComposing: true });
+  await expect(search).toBeVisible();
+  await page.screenshot({ path: test.info().outputPath("quick-desktop.png") });
+  await search.press("Enter");
+  const editor = page.locator("#editor");
+  await expect(editor).toHaveValue(/# Intro/);
+  await page.keyboard.press("Control+Shift+P");
+  await page.getByLabel("Search commands").fill("Toggle preview mode");
+  await page.keyboard.press("Enter");
+  await expect(editor).not.toBeVisible();
+  await page.keyboard.press("Control+o");
+  await search.fill("Receipt.md");
+  await expect(page.locator("#quick-results-0")).toContainText("Receipt.md");
+  await search.press("Enter");
+  await expect(editor).toBeFocused();
+  await page.keyboard.type("first sentence");
+  await page.keyboard.press("Control+o");
+  await search.fill("sample.pdf");
+  await expect(page.locator("#quick-results button")).toHaveCount(1);
+  await search.press("Enter");
+  await expect(page.locator("canvas").first()).toBeVisible();
+  expect(await page.evaluate(() => window.__E2E_FS__["C:/workspace/Receipt.md"])).toBe("first sentence");
+  await page.keyboard.press("Control+o");
+  await search.fill("Mouse");
+  await page.locator("#quick-results").getByRole("button", { name: /Create.*Mouse.md/ }).click();
+  await expect(editor).toBeFocused();
+  expect(await page.evaluate(() => window.__E2E_FS__["C:/workspace/Mouse.md"])).toBe("");
+});
+
+test("desktop bilingual commands share search terms with shortcut settings and remember runs", async ({ page }) => {
+  await openWorkspace(page);
+  await page.locator("#workspace-sidebar").getByRole("button", { name: /intro\.md/ }).click();
+  const search = page.getByLabel("Search commands");
+  await page.keyboard.press("Control+Shift+P");
+  await search.fill("保存");
+  await expect(page.locator("#command-results-0")).toBeDisabled();
+  await search.press("Enter");
+  await expect(search).toBeVisible();
+  await search.fill("新建");
+  await expect(page.locator("#command-results")).toContainText("untitled");
+  await search.press("Escape");
+  await page.locator("#editor").fill("Saved from 保存");
+  await page.keyboard.press("Control+Shift+P");
+  await search.fill("保存");
+  await expect(page.locator("#command-results-0")).toBeEnabled();
+  await page.screenshot({ path: test.info().outputPath("commands-desktop.png") });
+  await search.press("Enter");
+  await expect.poll(() => page.evaluate(() => window.__E2E_FS__["C:/workspace/intro.md"])).toBe("Saved from 保存");
+  await page.locator("#editor").fill("Updated");
+  await page.keyboard.press("Control+Shift+P");
+  await expect(page.locator("#command-results-0")).toContainText("Save current file");
+  await search.press("Escape");
+  await page.keyboard.press("Control+Comma");
+  await page.getByRole("button", { name: "Keyboard shortcuts" }).click();
+  await page.getByLabel("Search shortcuts").fill("新建");
+  await expect(page.getByText("New untitled document")).toBeVisible();
+  const modifier = await page.evaluate(() => navigator.platform.includes("Mac") ? "⌘ N" : "Ctrl+N");
+  await expect(page.getByText(modifier, { exact: true })).toBeVisible();
+});
+
+test("draft guard protects switching to a PDF and a competing save-as write", async ({ page }) => {
+  await page.evaluate(bytes => { window.__E2E_PDF__ = bytes; }, Array.from(await page.pdf()));
+  await openWorkspace(page);
+  await createDraft(page);
+  await page.locator("#editor").fill("Local unsaved");
+  await page.keyboard.press("Control+o");
+  await page.locator("#quick-switcher-input").fill("sample.pdf");
+  await page.keyboard.press("Enter");
+  await page.getByRole("dialog").getByRole("button", { name: "Cancel" }).click();
+  await expect(page.locator("#editor")).toHaveValue("Local unsaved");
+  await page.evaluate(() => {
+    const api = (window as any).__TAURI_INTERNALS__;
+    const original = api.invoke;
+    api.invoke = (cmd: string, args: any) => {
+      if (cmd === "write_markdown_file" && args.path.endsWith("Race.md")) window.__E2E_FS__[args.path] = "External edit";
+      return original(cmd, args);
+    };
+  });
+  await page.getByRole("button", { name: "Save as…" }).click();
+  await page.getByPlaceholder("Document name").fill("Race");
+  await page.getByRole("button", { name: "Create" }).click();
+  await expect(page.locator("#operation-log")).toContainText("File changed on disk");
+  await expect(page.getByRole("button", { name: "Save as…" })).toBeVisible();
+  await expect(page.locator("#editor")).toHaveValue("Local unsaved");
+  expect(await page.evaluate(() => window.__E2E_FS__["C:/workspace/Race.md"])).toBe("External edit");
+});
+
+test("independent creations without a sync base keep both local and remote bytes", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__VAULT_BINDINGS__ = [{
+      workspaceId: "workspace-e2e", workspaceName: "workspace", workspaceSlug: "workspace",
+      localVaultPath: "C:/workspace", lastPulledClock: 5,
+    }];
+    window.__E2E_FS__["C:/workspace/Receipt.md"] = "Unsynced local";
+    const original = window.fetch;
+    window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.includes("/sync/pull")) return Response.json({
+        workspaceId: "workspace-e2e", deletedPaths: [], conflicts: [],
+        documents: [{ documentId: "other", relativePath: "Receipt.md", content: "Independent remote",
+          contentHash: "v2", title: "Cloud", updatedClock: 6 }],
+      });
+      if (url.includes("/sync/push")) {
+        window.__SYNC_REQUESTS__.push(JSON.parse(String(init?.body)));
+        return Response.json({ workspaceId: "workspace-e2e", accepted: 0, documents: [], conflicts: [] });
+      }
+      return original(input, init);
+    };
+  });
+  await page.goto("/");
+  await openWorkspace(page);
+  await openProfileSettings(page);
+  await page.getByRole("button", { name: "Connect in browser" }).click();
+  await expect(page.locator("#operation-log")).toContainText("Rename the local file before syncing. Receipt.md");
+  const result = await page.evaluate(() => [window.__E2E_FS__["C:/workspace/Receipt.md"], window.__SYNC_REQUESTS__.length]);
+  expect(result).toEqual(["Unsynced local", 0]);
+});
+
+test("verify sync replaces a stale file only after checking its common revision", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__VAULT_BINDINGS__ = [{
+      workspaceId: "workspace-e2e", workspaceName: "workspace", workspaceSlug: "workspace",
+      localVaultPath: "C:/workspace", lastPulledClock: 9,
+    }];
+    window.__SYNC_BASES__["intro.md"] = window.__E2E_FS__["C:/workspace/intro.md"];
+    const original = window.fetch;
+    window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      const doc = { documentId: "intro", relativePath: "intro.md", contentHash: "new", updatedClock: 7, content: "B", title: "New" };
+      if (url.includes("/manifest")) return Response.json({ documents: [doc] });
+      if (url.includes("/sync/pull")) {
+        const since = JSON.parse(String(init?.body)).sinceClock;
+        return Response.json({ workspaceId: "workspace-e2e", documents: since === 6 ? [doc] : [], deletedPaths: [], conflicts: [] });
+      }
+      return original(input, init);
+    };
+  });
+  await page.goto("/");
+  await openWorkspace(page);
+  await openProfileSettings(page);
+  await page.getByRole("button", { name: "Connect in browser" }).click();
+  await expect(page.locator("#account-sync")).toBeEnabled();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Control+Shift+P");
+  await page.getByLabel("Search commands").fill("repair");
+  await page.locator("#command-results").getByRole("button", { name: /Verify and repair/ }).click();
+  await expect.poll(() => page.evaluate(() =>
+    [window.__E2E_FS__["C:/workspace/intro.md"], window.__SYNC_BASES__["intro.md"]])).toEqual(["B", "B"]);
 });

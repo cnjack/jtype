@@ -2146,3 +2146,139 @@ msgstr "Undo task change"
 #: ../../../shared/components/FontOrder.tsx
 msgid "Up to 10 fonts"
 msgstr "Up to 10 fonts"
+
+#: ../../../shared/components/PaletteModal.tsx
+msgid "Aliases unavailable. Search by filename."
+msgstr "Aliases unavailable. Search by filename."
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Bold selection"
+msgstr "Bold selection"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Build AI index"
+msgstr "Build AI index"
+
+#: ../../../shared/components/PaletteModal.tsx
+msgid "Create"
+msgstr "Create"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Create new document"
+msgstr "Create new document"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Delete current entry"
+msgstr "Delete current entry"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Export static site"
+msgstr "Export static site"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Find in document"
+msgstr "Find in document"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Inline code"
+msgstr "Inline code"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Insert formula block"
+msgstr "Insert formula block"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Insert link"
+msgstr "Insert link"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Insert Mermaid diagram"
+msgstr "Insert Mermaid diagram"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Insert or format table"
+msgstr "Insert or format table"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Insert task list"
+msgstr "Insert task list"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Italic selection"
+msgstr "Italic selection"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "New untitled document"
+msgstr "New untitled document"
+
+#: ../../../shared/components/PaletteModal.tsx
+msgid "No matches"
+msgstr "No matches"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Open Markdown file"
+msgstr "Open Markdown file"
+
+#: ../../../shared/components/PaletteModal.tsx
+msgid "Open or create Document"
+msgstr "Open or create Document"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Open quick switcher"
+msgstr "Open quick switcher"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Open vault folder"
+msgstr "Open vault folder"
+
+#: ../../../shared/components/PaletteModal.tsx
+msgid "Quick switcher"
+msgstr "Quick switcher"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Rename current entry"
+msgstr "Rename current entry"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Run publish checks"
+msgstr "Run publish checks"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Save current file"
+msgstr "Save current file"
+
+#: ../../../shared/components/PaletteModal.tsx
+msgid "Searching aliases…"
+msgstr "Searching aliases…"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Sync vault to cloud workspace"
+msgstr "Sync vault to cloud workspace"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Toggle document info"
+msgstr "Toggle document info"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Toggle edit and preview"
+msgstr "Toggle edit and preview"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Toggle favorite"
+msgstr "Toggle favorite"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Toggle focus mode"
+msgstr "Toggle focus mode"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Toggle preview mode"
+msgstr "Toggle preview mode"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Undo rename"
+msgstr "Undo rename"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Verify and repair cloud sync"
+msgstr "Verify and repair cloud sync"

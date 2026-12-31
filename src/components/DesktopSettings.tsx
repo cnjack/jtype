@@ -1,3 +1,4 @@
+import { desktopKeys, shortcutRows } from "@shared/lib/commandCatalog";
 import { useEffect, useRef, useState } from "react";
 import { useLingui } from "@lingui/react";
 import { t } from "@lingui/core/macro";
@@ -42,12 +43,7 @@ export function desktopSections(singleFile: boolean) {
 }
 
 export function desktopShortcuts() {
-  return [
-    { label: t`Quick open`, keys: "Mod+O" },
-    { label: t`Save`, keys: "Mod+S" },
-    { label: t`Find`, keys: "Mod+F" },
-    { label: t`Rename`, keys: "F2" },
-  ];
+  return shortcutRows(desktopKeys);
 }
 
 // Only display preferences cross this channel. No paths, text or credentials.

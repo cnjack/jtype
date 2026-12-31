@@ -1498,3 +1498,145 @@ test("Web viewers cannot change preview tasks or raw HTML checkboxes", async ({ 
   await page.getByRole("button", { name: "intro.md", exact: true }).click();
   await expect(page.locator(".jtype-document .preview input[type=checkbox]:disabled")).toHaveCount(3);
 });
+
+test("web quick navigation searches aliases, starts from preview, and creates exactly once", async ({ page }) => {
+  await mockApi(page);
+  await page.route("**/ws-1/sync/pull", route => route.fulfill({ json: { documents: [
+    { relativePath: "intro.md", content: "---\naliases: [春季发布]\n---\n# Intro" },
+  ] } }));
+  await page.route("**/ws-1/documents/doc-5", route => route.fulfill({ json: {
+    documentId: "doc-5", relativePath: "Receipt.md", content: "", contentHash: "new123",
+  } }));
+  await loginAs(page);
+  await page.goto("/workspaces/ws-1");
+  await page.getByRole("button", { name: "Quick open", exact: true }).last().click();
+  const quick = page.locator("#quick-switcher-input");
+  await quick.fill("春季发布");
+  await expect(page.locator("#quick-results-0")).toContainText("intro.md");
+  await page.screenshot({ path: test.info().outputPath("quick-web.png") });
+  await quick.press("Enter");
+  await expect(page.locator("#editor")).toHaveValue(/Hello from cloud/);
+  await page.getByRole("button", { name: "Preview", exact: true }).click();
+  await page.getByRole("button", { name: "Quick open", exact: true }).first().click();
+  await quick.fill("Receipt.md");
+  const request = page.waitForRequest(req => req.url().endsWith("/documents/save"));
+  await page.getByRole("button", { name: /Create.*Receipt.md/ }).click();
+  expect((await request).postDataJSON()).toMatchObject({ relativePath: "Receipt.md", createOnly: true });
+  await expect(page.locator("#editor")).toBeFocused();
+  await page.keyboard.type("hello");
+  await page.keyboard.press("Control+Shift+P");
+  await page.getByLabel("Search commands").fill("保存");
+  await expect(page.locator("#command-results-0")).toContainText("Save current file");
+  await page.screenshot({ path: test.info().outputPath("commands-web.png") });
+  const saved = page.waitForRequest(req => req.url().endsWith("/documents/save") && req.postDataJSON().content === "hello");
+  await page.keyboard.press("Enter");
+  expect((await saved).postDataJSON().documentId).toBe("doc-5");
+  await page.keyboard.press("Control+Shift+P");
+  await page.getByLabel("Search commands").fill("save");
+  await expect(page.locator("#command-results-0")).toBeDisabled();
+  await page.getByLabel("Search commands").fill("新建");
+  await expect(page.locator("#command-results")).toContainText("Create new document");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Control+Comma");
+  await page.getByRole("button", { name: "Keyboard shortcuts" }).click();
+  await page.getByLabel("Search shortcuts").fill("新建");
+  await expect(page.getByText("Create new document")).toBeVisible();
+});
+
+test("web quick navigation hides creation and write commands for a viewer", async ({ page }) => {
+  await mockApi(page, { workspaceRole: "viewer" });
+  await loginAs(page);
+  await page.goto("/workspaces/ws-1");
+  await page.getByRole("button", { name: "Quick open", exact: true }).first().click();
+  await page.locator("#quick-switcher-input").fill("No such note");
+  await expect(page.locator("#quick-results")).toContainText("No matches");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Control+Shift+P");
+  for (const term of ["保存", "save", "新建"]) {
+    await page.getByLabel("Search commands").fill(term);
+    await expect(page.locator("#command-results button")).toHaveCount(0);
+  }
+});
+
+test("web quick navigation saves a Mermaid edit before switching and reads it back", async ({ page }) => {
+  await mockApi(page);
+  const chart = { id: "chart", relativePath: "Chart.mmd", title: "Chart", contentHash: "c1", content: "graph TD\n A-->B" };
+  await page.route("**/ws-1/documents", r => r.fulfill({ json: [chart, { id: "doc-1", title: "Intro", relativePath: "intro.md" }] }));
+  await page.route("**/ws-1/documents/chart", r => r.fulfill({ json: chart }));
+  await page.route("**/ws-1/documents/save", r => {
+    const data = r.request().postDataJSON();
+    expect(data.documentId).toBe("chart");
+    chart.content = data.content;
+    return r.fulfill({ json: { ...chart, documentId: "chart" } });
+  });
+  await loginAs(page);
+  await page.goto("/workspaces/ws-1?doc=chart");
+  await page.getByLabel("Mermaid source").fill("graph TD\n A-->Updated");
+  for (const path of ["intro.md", "Chart.mmd"]) {
+    await page.getByRole("button", { name: "Quick open", exact: true }).first().click();
+    await page.locator("#quick-switcher-input").fill(path);
+    await page.keyboard.press("Enter");
+    if (path === "intro.md") await expect(page.locator("#editor")).toHaveValue(/Hello from cloud/);
+  }
+  await expect(page.getByLabel("Mermaid source")).toHaveValue(chart.content);
+  expect(chart.content).toContain("Updated");
+});
+
+test("web command state follows autosave and slow alias lookup never opens a partial match on Shift+Enter", async ({ page }) => {
+  await mockApi(page);
+  let done!: () => void;
+  const hold = new Promise<void>(resolve => { done = resolve });
+  await page.route("**/ws-1/sync/pull", async r => { await hold; await r.fulfill({ status: 503, json: {} }); });
+  await loginAs(page);
+  await page.goto("/workspaces/ws-1?doc=doc-1");
+  await expect(page.locator("#editor")).toHaveValue(/cloud/);
+  const requests: string[] = [];
+  page.on("request", r => { if (r.url().endsWith("/documents/save")) requests.push(r.postDataJSON().relativePath); });
+  await page.locator("#editor").fill("---\naliases: [本机稿]\n---\nUpdated");
+  await page.keyboard.press("Control+Shift+P");
+  await page.getByLabel("Search commands").fill("save");
+  const save = page.locator("#command-results-0");
+  await expect(save).toBeEnabled();
+  await expect(save).toBeDisabled();
+  await expect(save).toContainText("No unsaved changes");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Quick open", exact: true }).first().click();
+  const input = page.locator("#quick-switcher-input");
+  await input.fill("setup");
+  await input.press("Shift+Enter");
+  await expect(input).toBeVisible();
+  done();
+  await expect(page.getByRole("dialog")).toContainText("Aliases unavailable");
+  await input.fill("本机稿");
+  await expect(page.locator("#quick-results-0")).toContainText("intro.md");
+  await input.fill("Nonexistent");
+  await input.press("Enter");
+  await expect(input).toBeVisible();
+  expect(requests).toEqual(["intro.md"]);
+});
+
+test("web quick creation flushes dirty A just once before the create-only request for B", async ({ page }) => {
+  await mockApi(page);
+  await loginAs(page);
+  await page.goto("/workspaces/ws-1?doc=doc-1");
+  const editor = page.locator("#editor");
+  await expect(editor).toHaveValue(/cloud/);
+  await page.route("**/ws-1/sync/pull", r => r.fulfill({ json: { documents: [] } }));
+  await page.route("**/ws-1/documents/doc-5", r => r.fulfill({ json: {
+    documentId: "doc-5", relativePath: "Newer.md", content: "", contentHash: "new123",
+  } }));
+  const writes: unknown[] = [];
+  page.on("request", r => {
+    if (!r.url().endsWith("/documents/save")) return;
+    const { relativePath, createOnly, content } = r.postDataJSON();
+    writes.push([relativePath, !!createOnly, content]);
+  });
+  await editor.fill("a first");
+  await page.getByRole("button", { name: "Quick open", exact: true }).first().click();
+  await page.locator("#quick-switcher-input").fill("Newer");
+  await expect(page.locator("#quick-results-0")).toContainText("Create");
+  await page.keyboard.press("Shift+Enter");
+  await expect(editor).toHaveValue("");
+  expect(writes).toEqual([["intro.md", false, "a first"], ["Newer.md", true, ""]]);
+});

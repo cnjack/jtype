@@ -13,7 +13,7 @@ export function CommandPalette() {
 
   const items = commands.filter(c => c.id !== "view.commandPalette").map(command => {
     const disabled = !command.isEnabled();
-    const detail = disabled ? command.disabledReason?.() ?? t`Unavailable` : command.scope?.join(", ");
+    const detail = disabled ? command.disabledReason?.() ?? t`Unavailable` : undefined;
     return { ...command, disabled, detail };
   });
   return (

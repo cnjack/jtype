@@ -2127,3 +2127,139 @@ msgstr "タスクの変更を取り消す"
 #: ../../../shared/components/FontOrder.tsx
 msgid "Up to 10 fonts"
 msgstr "最大10個のフォント"
+
+#: ../../../shared/components/PaletteModal.tsx
+msgid "Aliases unavailable. Search by filename."
+msgstr "別名を取得できません。ファイル名で検索してください。"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Bold selection"
+msgstr "選択範囲を太字にする"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Build AI index"
+msgstr "AI インデックスを作成"
+
+#: ../../../shared/components/PaletteModal.tsx
+msgid "Create"
+msgstr "作成"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Create new document"
+msgstr "文書を新規作成"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Delete current entry"
+msgstr "現在の項目を削除"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Export static site"
+msgstr "静的サイトを出力"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Find in document"
+msgstr "文書内を検索"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Inline code"
+msgstr "インラインコード"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Insert formula block"
+msgstr "数式ブロックを挿入"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Insert link"
+msgstr "リンクを挿入"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Insert Mermaid diagram"
+msgstr "Mermaid 図を挿入"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Insert or format table"
+msgstr "表の挿入または整形"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Insert task list"
+msgstr "タスクリストを挿入"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Italic selection"
+msgstr "選択範囲を斜体にする"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "New untitled document"
+msgstr "無題の文書を新規作成"
+
+#: ../../../shared/components/PaletteModal.tsx
+msgid "No matches"
+msgstr "一致する項目がありません"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Open Markdown file"
+msgstr "Markdown ファイルを開く"
+
+#: ../../../shared/components/PaletteModal.tsx
+msgid "Open or create Document"
+msgstr "文書を開くか新規作成"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Open quick switcher"
+msgstr "クイックスイッチャーを開く"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Open vault folder"
+msgstr "保管庫フォルダーを開く"
+
+#: ../../../shared/components/PaletteModal.tsx
+msgid "Quick switcher"
+msgstr "クイックスイッチャー"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Rename current entry"
+msgstr "現在の項目の名前を変更"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Run publish checks"
+msgstr "公開前チェックを実行"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Save current file"
+msgstr "現在のファイルを保存"
+
+#: ../../../shared/components/PaletteModal.tsx
+msgid "Searching aliases…"
+msgstr "別名を検索中…"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Sync vault to cloud workspace"
+msgstr "保管庫をクラウドワークスペースと同期"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Toggle document info"
+msgstr "文書情報の表示を切り替え"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Toggle edit and preview"
+msgstr "編集とプレビューの分割表示を切り替え"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Toggle favorite"
+msgstr "お気に入りを切り替え"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Toggle focus mode"
+msgstr "集中モードを切り替え"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Toggle preview mode"
+msgstr "プレビューモードを切り替え"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Undo rename"
+msgstr "名前の変更を元に戻す"
+
+#: ../../../shared/lib/commandCatalog.ts
+msgid "Verify and repair cloud sync"
+msgstr "クラウド同期を検証して修復"

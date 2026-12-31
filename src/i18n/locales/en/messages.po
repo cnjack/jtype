@@ -1823,3 +1823,37 @@ msgstr "Your rendered document will appear here."
 #: src/components/layout/WelcomeScreen.tsx
 #~ msgid "移除 vault"
 #~ msgstr "移除 vault"
+
+#: src/hooks/useFileSystem.ts
+msgid "Cloud request failed"
+msgstr "Cloud request failed"
+
+#: src/hooks/useCloudSync.ts
+msgid "Different local and cloud files share this name. Rename the local file "
+"before syncing."
+msgstr "Different local and cloud files share this name. Rename the local file "
+"before syncing."
+
+#: src/hooks/useFileSystem.ts
+msgid "Draft changed during save. Check the new file."
+msgstr "Draft changed during save. Check the new file."
+
+#: src/hooks/useCommands.ts
+msgid "No entry selected"
+msgstr "No entry selected"
+
+#: src/hooks/useCommands.ts
+msgid "No file open"
+msgstr "No file open"
+
+#: src/hooks/useCommands.ts
+msgid "Open a Markdown file"
+msgstr "Open a Markdown file"
+
+#: src/hooks/useCommands.ts
+msgid "Open a vault first"
+msgstr "Open a vault first"
+
+#: src/hooks/useCommands.ts
+msgid "Viewer access is read-only"
+msgstr "Viewer access is read-only"

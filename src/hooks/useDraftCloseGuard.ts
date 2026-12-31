@@ -1,3 +1,4 @@
+import { flushCanvas } from "@shared/lib/pendingCanvas";
 import { useEffect, useRef } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { ask } from "@tauri-apps/plugin-dialog";
@@ -33,8 +34,9 @@ export function useDraftCloseGuard(flushNote: () => Promise<boolean>) {
     const unlistenPromise: Promise<() => void> = win
       .onCloseRequested(async (event) => {
         if (cancelled) return;
+        flushCanvas();
         const current = latest.current;
-        if ((current.isDirty || hasPendingWrite(current.currentPath)) && current.currentPath && current.currentKind === "markdown" && !current.isDraft) {
+        if ((current.isDirty || hasPendingWrite(current.currentPath)) && current.currentPath && (current.currentKind === "markdown" || current.currentKind === "diagram") && !current.isDraft) {
           event.preventDefault();
           if (await flushNote() && !cancelled) await win.destroy();
           return;

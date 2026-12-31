@@ -1745,3 +1745,36 @@ msgstr "렌더링된 문서가 여기에 표시됩니다."
 #: src/components/layout/WelcomeScreen.tsx
 #~ msgid "移除 vault"
 #~ msgstr ""
+
+#: src/hooks/useFileSystem.ts
+msgid "Cloud request failed"
+msgstr "클라우드 요청 실패"
+
+#: src/hooks/useCloudSync.ts
+msgid "Different local and cloud files share this name. Rename the local file "
+"before syncing."
+msgstr ""
+
+#: src/hooks/useFileSystem.ts
+msgid "Draft changed during save. Check the new file."
+msgstr "저장 중 초안이 변경되었습니다. 새 파일을 확인하세요."
+
+#: src/hooks/useCommands.ts
+msgid "No entry selected"
+msgstr "선택한 항목 없음"
+
+#: src/hooks/useCommands.ts
+msgid "No file open"
+msgstr "열린 파일 없음"
+
+#: src/hooks/useCommands.ts
+msgid "Open a Markdown file"
+msgstr "Markdown 파일을 여세요"
+
+#: src/hooks/useCommands.ts
+msgid "Open a vault first"
+msgstr "먼저 보관함을 여세요"
+
+#: src/hooks/useCommands.ts
+msgid "Viewer access is read-only"
+msgstr "뷰어는 읽기 전용입니다"

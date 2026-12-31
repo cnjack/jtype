@@ -1,3 +1,4 @@
+import { registerCanvas } from "../../lib/pendingCanvas";
 import { useCallback, useEffect, useMemo, useRef, type ComponentProps } from "react";
 import { Excalidraw, serializeAsJSON } from "@excalidraw/excalidraw";
 import "@excalidraw/excalidraw/index.css";
@@ -95,6 +96,7 @@ export default function ExcalidrawView({ content, editable = true, onChange, onS
       const save = onSaveRef.current;
       if (!save) return;
       if (debounceRef.current) clearTimeout(debounceRef.current);
+      debounceRef.current = null;
       const next = serialize();
       if (next === null) return;
       lastSerialized.current = next;
@@ -104,24 +106,30 @@ export default function ExcalidrawView({ content, editable = true, onChange, onS
     return () => el.removeEventListener("keydown", onKeyDown, true);
   }, [editable, serialize]);
 
-  const handleChange = useCallback(() => {
-    if (!onChange) return;
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(() => {
-      const next = serialize();
-      if (next === null) return;
-      // Excalidraw fires onChange once after the initial scene loads; treat that
-      // first event as the baseline rather than a user edit.
-      if (lastSerialized.current === null) {
-        lastSerialized.current = next;
-        return;
-      }
-      if (next !== lastSerialized.current) {
-        lastSerialized.current = next;
-        onChange(next);
-      }
-    }, 400);
+  const commitScene = useCallback(() => {
+    if (!onChange || !debounceRef.current) return;
+    clearTimeout(debounceRef.current);
+    debounceRef.current = null;
+    const next = serialize();
+    if (next !== null && next !== lastSerialized.current) {
+      lastSerialized.current = next;
+      onChange(next);
+    }
   }, [onChange, serialize]);
+
+  useEffect(() => registerCanvas(commitScene), [commitScene]);
+
+  const handleChange = useCallback(() => {
+    if (!onChange || !editable) return;
+    // Establish the baseline immediately, so edits made within the first
+    // debounce interval are not mistaken for the initial scene.
+    if (lastSerialized.current === null) {
+      lastSerialized.current = serialize();
+      return;
+    }
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(commitScene, 400);
+  }, [commitScene, editable, onChange, serialize]);
 
   return (
     <div ref={hostRef} className="excalidraw-host h-full min-h-0 w-full">
