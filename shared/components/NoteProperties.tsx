@@ -1,6 +1,18 @@
 import { useMemo } from "react";
+import { msg } from "@lingui/core/macro";
+import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
 import { advancedProperties, basicProperties, inspectProperties, setProperty, type NoteProperty } from "../lib/noteProperties";
+
+// Field keys are part of the Markdown file format. Only translate their labels.
+const labels = {
+  title: msg`Title`,
+  description: msg`Description`,
+  tags: msg`Tags`,
+  slug: msg`URL slug`,
+  createdAt: msg`Created at`,
+  updatedAt: msg`Updated at`,
+};
 
 export function NoteProperties({ content, readOnly, onChange, onSave }: {
   content: string;
@@ -8,12 +20,14 @@ export function NoteProperties({ content, readOnly, onChange, onSave }: {
   onChange: (next: string) => void;
   onSave?: () => void;
 }) {
+  const { i18n } = useLingui();
   const header = useMemo(() => inspectProperties(content), [content]);
   function input(name: NoteProperty) {
+    const label = i18n._(labels[name]);
     const field = header?.fields[name];
     const locked = !header || field?.locked;
     const props = {
-      "aria-label": name,
+      "aria-label": label,
       disabled: readOnly || locked,
       value: field?.text ?? "",
       onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -23,7 +37,7 @@ export function NoteProperties({ content, readOnly, onChange, onSave }: {
       },
     };
     return <label className="block" key={name}>
-      <span className="field-label">{name}</span>
+      <span className="field-label" title={name}>{label}</span>
       {name === "description" ? <textarea rows={2} className="field-textarea" {...props} /> :
         <input className="field-input" {...props} />}
       {field?.locked && <span className="text-xs text-stone-500"><Trans>Edit this value in the Markdown source.</Trans></span>}

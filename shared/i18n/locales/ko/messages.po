@@ -692,6 +692,10 @@ msgstr "새 문서 만들기"
 msgid "Created"
 msgstr "생성됨"
 
+#: ../../../shared/components/NoteProperties.tsx
+msgid "Created at"
+msgstr "생성 일시"
+
 #: ../../../shared/components/board/BoardPeek.tsx
 msgid "Created card"
 msgstr "카드를 만들었습니다"
@@ -779,6 +783,7 @@ msgstr "깊이"
 
 #: ../../../shared/components/board/BoardPeek.tsx
 #: ../../../shared/components/board/CardCreateDialog.tsx
+#: ../../../shared/components/NoteProperties.tsx
 msgid "Description"
 msgstr "설명"
 
@@ -2219,6 +2224,7 @@ msgstr "표 보기"
 #: ../../../shared/components/board/BoardPeek.tsx
 #: ../../../shared/components/board/BoardTable.tsx
 #: ../../../shared/components/board/CardCreateDialog.tsx
+#: ../../../shared/components/NoteProperties.tsx
 #: ../../../shared/components/VaultSearch.tsx
 msgid "Tags"
 msgstr "태그"
@@ -2289,6 +2295,7 @@ msgstr "노트가 변경되었습니다. 새로 고침 후 다시 선택하세�
 
 #: ../../../shared/components/board/BoardPeek.tsx
 #: ../../../shared/components/board/BoardTable.tsx
+#: ../../../shared/components/NoteProperties.tsx
 msgid "Title"
 msgstr "제목"
 
@@ -2396,6 +2403,10 @@ msgstr "글꼴은 최대 10개까지 추가할 수 있습니다"
 msgid "Updated"
 msgstr "업데이트됨"
 
+#: ../../../shared/components/NoteProperties.tsx
+msgid "Updated at"
+msgstr "수정 일시"
+
 #: ../../../shared/components/board/BoardPeek.tsx
 msgid "Updated card"
 msgstr "카드를 업데이트했습니다"
@@ -2415,6 +2426,10 @@ msgstr "업로드 중…"
 #: ../../../shared/i18n/labels.ts
 msgid "Urgent"
 msgstr "긴급"
+
+#: ../../../shared/components/NoteProperties.tsx
+msgid "URL slug"
+msgstr "URL 슬러그"
 
 #: ../../../shared/i18n/labels.ts
 msgid "Use 1–160 characters for the workspace name."

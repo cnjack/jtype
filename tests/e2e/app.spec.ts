@@ -1,7 +1,7 @@
 import { assertIsolated, enableSettingsWindow, openSettingsWindow } from "./desktopSettings";
 import { checkReading, sampleNote } from "./reading";
 import { editTasks, toggled } from "./markdownTasks";
-import { checkNoteProperties } from "./noteProperties";
+import { checkLocalizedPropertyLabels, checkNoteProperties } from "./noteProperties";
 import { checkAppearance, checkPdfZoom } from "./appearance";
 import { expect, test } from "@playwright/test";
 
@@ -1075,8 +1075,8 @@ test("edits frontmatter properties and shows outline", async ({ page }) => {
   await page.locator("#workspace-sidebar").getByRole("button", { name: /intro\.md/ }).click();
   await expect(page.getByLabel("Markdown editor")).toHaveValue("# Intro\n\nHello from workspace.");
 
-  await page.locator("#properties-panel").getByLabel("title").fill("Intro Title");
-  await page.locator("#properties-panel").getByLabel("title").blur();
+  await page.locator("#properties-panel").getByLabel("Title").fill("Intro Title");
+  await page.locator("#properties-panel").getByLabel("Title").blur();
 
   await expect(page.getByLabel("Markdown editor")).toHaveValue(/title: Intro Title/);
 
@@ -2821,10 +2821,12 @@ test("failed vault restoration does not start a second read", async ({ page }) =
 });
 
 test("desktop language changes redraw the current status and persist across reload", async ({ page }) => {
+  await page.setViewportSize({ width: 1480, height: 1120 });
   await openWorkspace(page);
   await page.locator("#workspace-sidebar").getByRole("button", { name: /intro\.md/ }).click();
   const log = page.locator("#operation-log span").first();
   await expect(log).toHaveText("Opened intro.md.");
+  await checkLocalizedPropertyLabels(page, "en");
   for (const [language, gear, about, label, opened] of [
     ["zh", "Settings", "About", "Language", "已打开 intro.md。"],
     ["ja", "设置", "关于", "语言", "intro.md を開きました。"],
@@ -2836,6 +2838,7 @@ test("desktop language changes redraw the current status and persist across relo
     await dialog.getByLabel(label, { exact: true }).selectOption(language);
     await expect(log).toHaveText(opened);
     await page.keyboard.press("Escape");
+    await checkLocalizedPropertyLabels(page, language);
     await page.reload();
     await expect(log).toHaveText(opened);
     await expect(page.locator("#editor")).toHaveValue(/Hello from workspace/);
