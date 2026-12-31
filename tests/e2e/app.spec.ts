@@ -8,6 +8,9 @@ declare global {
   interface Window {
     __E2E_FS__: Record<string, string>;
     __E2E_PDF__?: number[];
+    __REQUEST_CLOSE__: () => void;
+    __CLOSE_TRACE__: string[];
+    __RELEASE_HISTORY__: () => void;
     __DEFER_READ__?: string;
     __RELEASE_READ__?: () => void;
     __SYNC_REQUESTS__: unknown[];
@@ -91,6 +94,7 @@ test.beforeEach(async ({ page }) => {
       ],
     };
 
+    const callbacks = new Map<number, (event: unknown) => void>();
     let callbackId = 0;
     let eventId = 0;
     const pendingBoardReads: Array<() => void> = [];
@@ -123,6 +127,7 @@ test.beforeEach(async ({ page }) => {
     Object.assign(window, {
       isTauri: true,
       __E2E_FS__: files,
+      __CLOSE_TRACE__: [],
       __SYNC_REQUESTS__: [],
       __SYNC_BASES__: {},
       __SYNC_FOLDER_BASES__: [],
@@ -157,8 +162,11 @@ test.beforeEach(async ({ page }) => {
           currentWindow: { label: "main" },
           currentWebview: { label: "main" },
         },
-        transformCallback: () => ++callbackId,
-        unregisterCallback: () => undefined,
+        transformCallback: (callback: (event: unknown) => void) => {
+          callbacks.set(++callbackId, callback);
+          return callbackId;
+        },
+        unregisterCallback: (id: number) => callbacks.delete(id),
         convertFileSrc: (path: string) => path,
         invoke: async (cmd: string, args: Record<string, unknown>) => {
           if (cmd === "initial_open_paths") {
@@ -201,7 +209,17 @@ test.beforeEach(async ({ page }) => {
             return null;
           }
           if (cmd === "open_default_vault") return { ...workspaceSnapshot(), rootPath: "C:/Users/Jack/Documents/.jtype", name: ".jtype", metadataCreated: true };
-          if (cmd === "plugin:event|listen") return ++eventId;
+          if (cmd === "plugin:event|listen") {
+            const id = ++eventId;
+            if (args.event === "tauri://close-requested") {
+              window.__REQUEST_CLOSE__ = () => callbacks.get(Number(args.handler))!({ id, event: args.event, payload: null });
+            }
+            return id;
+          }
+          if (cmd === "plugin:window|destroy") {
+            window.__CLOSE_TRACE__.push("destroy");
+            return null;
+          }
           if (cmd === "plugin:event|unlisten") return null;
           if (cmd === "plugin:updater|check") return null;
           if (cmd === "plugin:dialog|open") {
@@ -2275,6 +2293,54 @@ test("desktop writing tools extract an unsaved paragraph, then undo without dele
   expect(await page.evaluate(() => window.__E2E_FS__["C:/workspace/roadmap/Orbit.md"])).toContain("Orbit 527\n\n↩ [[/intro.md#Interview]]");
 });
 
+test("normal desktop close waits for the pending history snapshot", async ({ page }) => {
+  await openWorkspace(page);
+  const intro = page.locator("#workspace-sidebar").getByRole("button", { name: /intro\.md/ });
+  await intro.click();
+  const editor = page.locator("#editor");
+  await expect(editor).toHaveValue(/Hello from/);
+  // Hold the first history connection after the file is written. The real
+  // IndexedDB transaction runs when the test releases the success event.
+  await page.evaluate(() => {
+    const open = indexedDB.open.bind(indexedDB);
+    indexedDB.open = (name, version) => {
+      const request = open(name, version);
+      if (name === "jtype.local-revisions") {
+        indexedDB.open = open;
+        request.addEventListener("success", event => {
+          event.stopImmediatePropagation();
+          const db = request.result;
+          const transaction = db.transaction.bind(db);
+          db.transaction = (...args) => {
+            const tx = transaction(...args);
+            if (tx.mode === "readwrite") {
+              tx.addEventListener("complete", () => window.__CLOSE_TRACE__.push("committed"));
+            }
+            return tx;
+          };
+          window.__RELEASE_HISTORY__ = () => request.dispatchEvent(new Event("success"));
+        }, { once: true });
+      }
+      return request;
+    };
+  });
+  await editor.fill("pending close");
+  await editor.press("Control+s");
+  await page.waitForFunction(() => !!window.__RELEASE_HISTORY__);
+  expect(await page.evaluate(() => window.__E2E_FS__["C:/workspace/intro.md"])).toBe("pending close");
+  await page.evaluate(() => { window.__REQUEST_CLOSE__(); });
+  await expect(page.locator("#operation-log")).toContainText("Saving...");
+  expect(await page.evaluate(() => window.__CLOSE_TRACE__)).toEqual([]);
+  await page.evaluate(() => window.__RELEASE_HISTORY__());
+  await expect.poll(() => page.evaluate(() => window.__CLOSE_TRACE__)).toEqual(["committed", "destroy"]);
+  await page.addInitScript(() => { window.__E2E_FS__["C:/workspace/intro.md"] = "pending close"; });
+  await page.reload();
+  await intro.click();
+  await expect(editor).toHaveValue("pending close");
+  await page.getByRole("button", { name: "Version history" }).click();
+  await expect(page.getByRole("dialog").locator("pre")).toContainText("Hello from");
+});
+
 test("desktop writing tools inspect, copy and restore an old revision", async ({page,context}) => {
   await openWorkspace(page);
   await page.locator("#workspace-sidebar").getByRole("button", { name: /intro\.md/ }).click();
@@ -2283,6 +2349,8 @@ test("desktop writing tools inspect, copy and restore an old revision", async ({
   await editor.fill("new revision");
   await editor.press("Control+s");
   await expect.poll(() => page.evaluate(() => window.__E2E_FS__["C:/workspace/intro.md"])).toBe("new revision");
+  // The filesystem mock updates before the history transaction commits.
+  await expect(page.locator("#operation-log")).toContainText("Saved intro.md.");
   await page.addInitScript(() => { window.__E2E_FS__["C:/workspace/intro.md"] = "new revision"; });
   await page.reload();
   await page.locator("#workspace-sidebar").getByRole("button", { name: /intro\.md/ }).click();
