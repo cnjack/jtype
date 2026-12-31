@@ -1,6 +1,7 @@
 import DOMPurify from "dompurify";
 import katex from "katex";
 import "katex/dist/katex.min.css";
+import { bindTasks, markTasks } from "./markdownTasks";
 import { noteLinks } from "./noteLinks";
 import { marked } from "marked";
 import morphdom from "morphdom";
@@ -189,17 +190,21 @@ function renderBodyWithSourceLines(body: string): string {
 }
 
 export async function renderMarkdownToHtml(content: string): Promise<string> {
+  return sanitizedMarkdown(content);
+}
+
+function sanitizedMarkdown(content: string, taskKey?: string): string {
   if (!content.trim()) {
     return '<h2>Empty document</h2><p>Start typing Markdown to preview it here.</p>';
   }
   // Frontmatter (title/metadata) is not document content, so it is not rendered
   // into the preview body — the title belongs to the card/property UI, not here.
   const { body } = parseFrontmatter(content);
-  const rendered = renderBodyWithSourceLines(body);
+  const rendered = renderBodyWithSourceLines(taskKey ? markTasks(content, taskKey) : body);
   return DOMPurify.sanitize(replaceBoardEmbeds(rendered), { ADD_ATTR: ["data-wikilink", "data-board", "data-source-line"] });
 }
 
-export async function renderToContainer(content: string, container: HTMLElement): Promise<boolean> {
+export async function renderToContainer(content: string, container: HTMLElement, editableNote?: string): Promise<boolean> {
   // Increment version to cancel any in-flight mermaid renders
   renderVersion += 1;
   const thisVersion = renderVersion;
@@ -213,7 +218,9 @@ export async function renderToContainer(content: string, container: HTMLElement)
   }
 
   container.classList.remove("empty");
-  const html = await renderMarkdownToHtml(content);
+  const key = editableNote && /\[[ xX]\]/.test(content)
+    ? Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-") : "";
+  const html = sanitizedMarkdown(content, key);
 
   // If a newer render started while we were processing, discard this result
   if (thisVersion !== renderVersion) return false;
@@ -223,6 +230,7 @@ export async function renderToContainer(content: string, container: HTMLElement)
   const virtualContainer = document.createElement(container.tagName);
   virtualContainer.innerHTML = html;
   morphdom(container, virtualContainer, { childrenOnly: true });
+  bindTasks(container, key, content, editableNote);
 
   await renderPlantumlPreview(container, thisVersion);
   prepareMermaidPreview(container);

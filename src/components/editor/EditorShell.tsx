@@ -4,8 +4,12 @@ import { useRef, useEffect, useCallback, useState } from "react";
 import { Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/react";
 import { save } from "@tauri-apps/plugin-dialog";
 import { useAppDispatch, useAppState } from "../../app/AppState";
+import { hasPendingWrite } from "../../hooks/useFileSystem";
 import { useFileSystem } from "../../hooks";
 import { linkParts, matchNotePaths, revealHeading } from "@shared/lib/noteLinks";
+import { applyListKey, editorSource } from "@shared/lib/markdownTasks";
+import { useTaskEditing } from "@shared/hooks/useTaskEditing";
+import { UndoTask } from "@shared/components/UndoTask";
 import { renderMarkdownToHtml, renderToContainer } from "@shared/lib/markdown";
 import { NoteProperties } from "@shared/components/NoteProperties";
 import { parseFrontmatter } from "@shared/lib/frontmatter";
@@ -319,6 +323,9 @@ export function EditorShell({ zoom }: { zoom: number }) {
     : null;
   const isCloudViewer = Boolean(currentVaultBinding?.workspaceRole === "viewer" && currentVaultSettings?.cloudSyncEnabled !== false);
   const canEditMarkdown = isMarkdown && !isCloudViewer;
+  const taskNote = canEditMarkdown ? state.currentPath || (state.isDraft ? "draft" : undefined) : undefined;
+  const tasks = useTaskEditing(taskNote, state.editorContent, content =>
+    dispatch({ type: "SET_EDITOR_CONTENT", content, sync: true, forceDirty: hasPendingWrite(state.currentPath) }));
   // Editable diagram resources (Mermaid `.mmd`, Excalidraw) save like documents.
   const canEditDiagram = isDiagramView && !isCloudViewer && isEditableResourcePath(state.currentPath);
   const canSaveCurrent = canEditMarkdown || canEditDiagram;
@@ -335,9 +342,9 @@ export function EditorShell({ zoom }: { zoom: number }) {
 
   const handleInput = useCallback(() => {
     if (isCloudViewer) return;
-    const content = editorRef.current?.value ?? "";
-    dispatch({ type: "SET_EDITOR_CONTENT", content });
-  }, [dispatch, isCloudViewer]);
+    const content = editorSource(state.editorContent, editorRef.current?.value ?? "");
+    dispatch({ type: "SET_EDITOR_CONTENT", content, forceDirty: hasPendingWrite(state.currentPath) });
+  }, [dispatch, isCloudViewer, state.editorContent, state.currentPath]);
 
   // Blob URLs for vault-relative images shown in the preview, keyed by full
   // path. Revoked when the workspace changes or the shell unmounts.
@@ -428,7 +435,7 @@ export function EditorShell({ zoom }: { zoom: number }) {
     const container = previewRef.current;
     const content = state.editorContent;
     previewTimerRef.current = setTimeout(() => {
-      void renderToContainer(content, container).then(async () => {
+      void renderToContainer(content, container, taskNote).then(async () => {
         await Promise.all([populateBoardEmbeds(container), resolveLocalImages(container)]);
         if (jump.current?.path === state.currentRelativePath) {
           revealHeading(container, jump.current.fragment);
@@ -439,7 +446,7 @@ export function EditorShell({ zoom }: { zoom: number }) {
     return () => {
       if (previewTimerRef.current) clearTimeout(previewTimerRef.current);
     };
-  }, [state.currentRelativePath, state.editorContent, state.currentKind, state.editorMode, populateBoardEmbeds, resolveLocalImages]);
+  }, [taskNote, state.currentRelativePath, state.editorContent, state.currentKind, state.editorMode, populateBoardEmbeds, resolveLocalImages]);
 
   const isFavorite = (() => {
     if (!state.currentPath) return false;
@@ -879,6 +886,7 @@ export function EditorShell({ zoom }: { zoom: number }) {
 
       {isMarkdown && (
       <div className="flex min-h-12 min-w-0 items-center gap-1 overflow-x-auto bg-[#fbfdfb] px-5">
+        <UndoTask undo={tasks.undo} />
         <EditorToolbarButton command="editor.bold" title={t`Bold - Ctrl+B`} disabled={!canEditMarkdown} runCommand={runCommand} tooltipProps={tooltipProps(t`Bold - Ctrl+B`)}>
           <BoldIcon className="h-4 w-4" />
         </EditorToolbarButton>
@@ -956,6 +964,7 @@ export function EditorShell({ zoom }: { zoom: number }) {
             disabled={!isMarkdown}
             readOnly={isCloudViewer}
             onInput={handleInput}
+            onKeyDown={applyListKey}
             onPaste={handleEditorPaste}
             onContextMenu={handleContextMenu}
           />
@@ -964,6 +973,8 @@ export function EditorShell({ zoom }: { zoom: number }) {
             ref={previewRef}
             className="preview empty min-h-0 overflow-y-auto overflow-x-hidden border-l border-black/[0.04] bg-[#f8fbf9] p-10"
             style={{ position: "relative", zIndex: 1 }}
+            onClickCapture={tasks.click}
+            onKeyDown={tasks.keyDown}
             onClick={handlePreviewClick}
           >
             <h2><Trans>Select a Markdown file</Trans></h2>

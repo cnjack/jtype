@@ -1,5 +1,14 @@
 import type { FrontmatterParse } from "./types";
 
+// Source offsets for guarded edits. Keep raw CRLF offsets and recognize both
+// YAML closing delimiters. An incomplete header is unsafe to edit.
+export function markdownBodyOffset(source: string): number | null {
+  const fence = /^\uFEFF?---[ \t]*\r?\n/.exec(source);
+  if (!fence) return 0;
+  const end = /^(?:---|\.\.\.)[ \t]*\r?$/m.exec(source.slice(fence[0].length));
+  return end ? fence[0].length + end.index + end[0].length : null;
+}
+
 export function parseFrontmatter(content: string): FrontmatterParse {
   if (!content.startsWith("---\n") && !content.startsWith("---\r\n")) {
     return { data: {}, body: content, hasFrontmatter: false };

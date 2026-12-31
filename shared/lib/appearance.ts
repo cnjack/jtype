@@ -14,7 +14,25 @@ export const ranges = {
 };
 export type ZoomTarget = "markdownZoom" | "pdfZoom";
 export type TemporaryZoom = { target: ZoomTarget; value: number } | null;
+export type FontRole = "uiFont" | "bodyFont" | "codeFont";
+export type FontDraft = { role: FontRole; names: string[]; query: string };
+
+export function cleanFamilies(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  const names = new Map<string, string>();
+  for (const entry of value) {
+    if (typeof entry !== "string") continue;
+    const name = entry.trim().replace(/ +/g, " ");
+    if (!/^[\p{L}\p{N}][\p{L}\p{N}\p{M} ._+-]{0,79}$/u.test(name)) continue;
+    const key = name.toLowerCase();
+    if (!names.has(key)) names.set(key, name);
+    if (names.size === 10) break;
+  }
+  return [...names.values()];
+}
+
 export type Appearance = typeof zoomDefaults & {
+  families: Record<FontRole, string[]>;
   uiFont: typeof uiFaces[number];
   bodyFont: typeof bodyFaces[number];
   codeFont: typeof codeFaces[number];
@@ -25,6 +43,7 @@ export type Appearance = typeof zoomDefaults & {
   showSidebar: boolean;
 };
 export const defaults: Appearance = {
+  families: { uiFont: [], bodyFont: [], codeFont: [] },
   ...zoomDefaults, uiFont: "system", bodyFont: "interface", codeFont: "system",
   monoEditor: false, fontSize: 16, lineHeight: 1.75, showZoom: true, showSidebar: true,
 };
@@ -42,6 +61,11 @@ export function normalizeAppearance(data: unknown): Appearance {
     return choices.includes(value as T) ? value as T : fallback;
   }
   return {
+    families: {
+      uiFont: cleanFamilies(raw.families?.uiFont),
+      bodyFont: cleanFamilies(raw.families?.bodyFont),
+      codeFont: cleanFamilies(raw.families?.codeFont),
+    },
     uiFont: pick(raw.uiFont, uiFaces, defaults.uiFont),
     bodyFont: pick(raw.bodyFont, bodyFaces, defaults.bodyFont),
     codeFont: pick(raw.codeFont, codeFaces, defaults.codeFont),
@@ -80,10 +104,12 @@ export function fontVariables(prefs: Appearance) {
     interface: "var(--font-sans)",
   };
   const mono = 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace';
+  const stack = (role: FontRole, preset: string) =>
+    [...cleanFamilies(prefs.families?.[role]).map(name => JSON.stringify(name)), preset].join(", ");
   return {
-    "--font-sans": faces[prefs.uiFont],
-    "--font-mono": prefs.codeFont === "system" ? mono : prefs.codeFont + ", " + mono,
-    "--jtype-body": faces[prefs.bodyFont],
+    "--font-sans": stack("uiFont", faces[prefs.uiFont]),
+    "--font-mono": stack("codeFont", prefs.codeFont === "system" ? mono : prefs.codeFont + ", " + mono),
+    "--jtype-body": stack("bodyFont", faces[prefs.bodyFont]),
     "--jtype-editor": prefs.monoEditor ? faces.mono : "var(--jtype-body)",
     "--jtype-size": prefs.fontSize + "px",
     "--jtype-leading": String(prefs.lineHeight),

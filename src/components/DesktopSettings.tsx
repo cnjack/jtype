@@ -128,7 +128,8 @@ export function DesktopSettingsWindow() {
       panel.onQuery("");
     });
     const escape = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !event.defaultPrevented && !event.isComposing) void invoke("close_settings_window");
+      if (event.key === "Escape" && !event.defaultPrevented && !event.isComposing &&
+          !document.querySelector('[data-font-order]')) void invoke("close_settings_window");
     };
     window.addEventListener("keydown", escape);
     return () => {

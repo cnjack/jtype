@@ -2098,3 +2098,32 @@ msgstr "拡大"
 #: shared/components/ZoomControls.tsx
 msgid "Zoom out"
 msgstr "縮小"
+
+#: ../../../shared/components/FontOrder.tsx
+msgid "Apply"
+msgstr "適用"
+
+#: ../../../shared/components/FontOrder.tsx
+msgid "Find or enter a font"
+msgstr "フォント名を検索または入力"
+
+#: ../../../shared/components/FontOrder.tsx
+#: ../../../shared/components/SettingsPanel.tsx
+msgid "Font order"
+msgstr "フォントの順序"
+
+#: ../../../shared/components/FontOrder.tsx
+msgid "Fonts are tried in order, then the preset. Missing fonts are skipped."
+msgstr "上から順に適用し、使えない場合はプリセットに戻ります。"
+
+#: ../../../shared/components/FontOrder.tsx
+msgid "No new font to add"
+msgstr "追加できるフォントがありません"
+
+#: ../../../shared/components/UndoTask.tsx
+msgid "Undo task change"
+msgstr "タスクの変更を取り消す"
+
+#: ../../../shared/components/FontOrder.tsx
+msgid "Up to 10 fonts"
+msgstr "最大10個のフォント"

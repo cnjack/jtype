@@ -2117,3 +2117,32 @@ msgstr "Zoom in"
 #: shared/components/ZoomControls.tsx
 msgid "Zoom out"
 msgstr "Zoom out"
+
+#: ../../../shared/components/FontOrder.tsx
+msgid "Apply"
+msgstr "Apply"
+
+#: ../../../shared/components/FontOrder.tsx
+msgid "Find or enter a font"
+msgstr "Find or enter a font"
+
+#: ../../../shared/components/FontOrder.tsx
+#: ../../../shared/components/SettingsPanel.tsx
+msgid "Font order"
+msgstr "Font order"
+
+#: ../../../shared/components/FontOrder.tsx
+msgid "Fonts are tried in order, then the preset. Missing fonts are skipped."
+msgstr "Fonts are tried in order, then the preset. Missing fonts are skipped."
+
+#: ../../../shared/components/FontOrder.tsx
+msgid "No new font to add"
+msgstr "No new font to add"
+
+#: ../../../shared/components/UndoTask.tsx
+msgid "Undo task change"
+msgstr "Undo task change"
+
+#: ../../../shared/components/FontOrder.tsx
+msgid "Up to 10 fonts"
+msgstr "Up to 10 fonts"

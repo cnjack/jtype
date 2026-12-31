@@ -38,3 +38,17 @@ test("a temporary zoom never leaks into the other viewer", () => {
   expect(zoomFor(prefs, temporary, "markdownZoom")).toBe(130);
   expect(zoomFor(prefs, null, "pdfZoom")).toBe(90);
 });
+
+test("font priority is local, validated, role-specific and ends in the previous preset", () => {
+  const prefs = normalizeAppearance({ ...defaults, families: {
+    uiFont: ["Uninstalled Test", "  Arial", "arial", "中文  字体", "x; color: red", "url(https://example.invalid)", 42],
+    bodyFont: null, codeFont: ["Fira Code", "Menlo"],
+  } });
+  expect(prefs.families.uiFont).toEqual(["Uninstalled Test", "Arial", "中文 字体"]);
+  expect(prefs.families.bodyFont).toEqual([]);
+  const css = fontVariables(prefs);
+  expect(css["--font-sans"]).toMatch(/^"Uninstalled Test", "Arial", "中文 字体", system-ui/);
+  expect(css["--font-mono"]).toMatch(/^"Fira Code", "Menlo", ui-monospace/);
+  expect(css["--jtype-body"]).toBe("var(--font-sans)");
+  expect(normalizeAppearance({ uiFont: "serif" }).families).toEqual(defaults.families);
+});
