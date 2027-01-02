@@ -260,7 +260,19 @@ function AppContent() {
     })), [files]),
     draft: state.isDraft,
     closeLast: async (valid, commit) => {
-      if (!valid() || !vaultFiles.isAvailable || onTabClose.current) return;
+      if (!valid() || onTabClose.current) return;
+      if (root && (state.currentPath || state.isDraft)) {
+        // Keep the vault mounted. A cancelled draft or a failed write keeps its tab too.
+        if (!await fs.leaveNote("home") || !valid() || !inVault()) return;
+        const now = active.current;
+        if (now.currentPath !== state.currentPath || now.isDraft !== state.isDraft ||
+            now.diskConflict || (!now.isDraft && (now.isDirty || hasPendingWrite(now.currentPath)))) return;
+        commit();
+        dispatch({ type: "CLEAR_DOCUMENT" });
+        return;
+      }
+      // With no vault document (home or standalone), use the native window guard.
+      if (!vaultFiles.isAvailable) return;
       onTabClose.current = () => {
         if (valid()) {
           appStorage.set("lastFilePath", "");

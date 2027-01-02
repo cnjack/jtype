@@ -125,12 +125,14 @@ export async function checkReading(page: Page, host: string, reopen: () => Promi
   await expect(editor).toHaveValue(/Setup/);
   if (host === "desktop") {
     await page.keyboard.press("Meta+w");
-    await expect.poll(() => page.evaluate(() => window.__CLOSE_TRACE__)).toEqual(["close", "destroy"]);
+    await expect(page.locator("#vault-home")).toBeVisible();
+    await expect(page.locator("#workspace-sidebar")).toBeVisible();
+    expect(await page.evaluate(() => window.__CLOSE_TRACE__)).toEqual([]);
   } else {
     await action("Close tab guides/setup.md").click();
-    await expect(tabs).toHaveCount(0);
-    await expect(editor).toHaveCount(0);
   }
+  await expect(tabs).toHaveCount(0);
+  await expect(editor).toHaveCount(0);
 }
 
 export const longTabs = ["Spring", "Summer", "Autumn", "Winter"].map(name => name + "/planning-notes-and-customer-interviews.md");
