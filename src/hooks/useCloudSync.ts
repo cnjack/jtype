@@ -228,7 +228,7 @@ export function useCloudSync() {
       const localBytes = new Map<string, Uint8Array>();
       for (const rel of localPaths) {
         try {
-          const bytes = Uint8Array.from(await tauri.readBinaryFile(`${rootPath}/${rel}`));
+          const bytes = await tauri.readBinaryFile(`${rootPath}/${rel}`);
           localBytes.set(rel, bytes);
           localSha.set(rel, await sha256HexBytes(bytes));
         } catch { /* unreadable — skip */ }

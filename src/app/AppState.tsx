@@ -303,7 +303,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         lastFilePath: action.path,
         lastWorkspacePath: fileMode === "single-file" ? "" : state.lastWorkspacePath,
         editorContentVersion: bumpVersion ? state.editorContentVersion + 1 : state.editorContentVersion,
-        expandedFolders,
+        expandedFolders: expandedFolders.size === state.expandedFolders.size ? state.expandedFolders : expandedFolders,
       };
     }
     case "SET_EDITOR_CONTENT": {
@@ -389,7 +389,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         mode: fileMode,
         lastFilePath: action.path,
         lastWorkspacePath: fileMode === "single-file" ? "" : state.lastWorkspacePath,
-        expandedFolders,
+        expandedFolders: expandedFolders.size === state.expandedFolders.size ? state.expandedFolders : expandedFolders,
       };
     }
     case "DISCARD_DRAFT":

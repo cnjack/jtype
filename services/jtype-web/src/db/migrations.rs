@@ -176,6 +176,12 @@ fn all_migrations() -> Vec<Migration> {
             up: include_str!("../../migrations/0032_document_moves.up.sql"),
             down: include_str!("../../migrations/0032_document_moves.down.sql"),
         },
+        Migration {
+            version: 33,
+            name: "document_usage",
+            up: include_str!("../../migrations/0033_document_usage.up.sql"),
+            down: include_str!("../../migrations/0033_document_usage.down.sql"),
+        },
     ]
 }
 

@@ -177,7 +177,16 @@ async fn admin_list_workspaces() {
     let username2 = common::uid();
     let (token2, _) = common::register_user(app.clone(), &username2).await;
     let ws_name = common::wname();
-    common::create_workspace(app.clone(), &token2, &ws_name).await;
+    let ws_id = common::create_workspace(app.clone(), &token2, &ws_name).await;
+    let admin_id = get_user_id(app.clone(), &admin_token).await;
+    sqlx::query("INSERT INTO workspace_members (workspace_id, user_id, role) VALUES (?, ?, 'viewer')")
+        .bind(&ws_id)
+        .bind(&admin_id)
+        .execute(&pool)
+        .await
+        .unwrap();
+    let text = "Trip 🚆";
+    common::save_doc(app.clone(), &token2, &ws_id, "a.md", text).await;
 
     let (status, body) = common::req(
         app,
@@ -190,7 +199,10 @@ async fn admin_list_workspaces() {
 
     assert_eq!(status, StatusCode::OK);
     let arr = body.as_array().expect("expected JSON array");
-    assert!(arr.len() >= 1);
+    let own = arr.iter().find(|row| row["id"] == ws_id).unwrap();
+    assert_eq!(own["memberCount"], 2);
+    assert_eq!(own["documentCount"], 1);
+    assert_eq!(own["storageUsedBytes"], text.len());
     // Spot-check fields
     let first = &arr[0];
     assert!(first["id"].as_str().is_some(), "missing id: {first}");

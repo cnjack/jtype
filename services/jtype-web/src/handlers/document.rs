@@ -120,27 +120,31 @@ pub async fn get_document(
     Path((workspace_id, document_id)): Path<(String, String)>,
 ) -> Result<Json<CloudDocument>, AppError> {
     let user = extract_user(&state.pool, &headers).await?;
-    require_workspace_role(
-        &state.pool,
-        &workspace_id,
-        &user.id,
-        &["owner", "admin", "editor", "viewer"],
-    )
-    .await?;
-
+    // Read the active membership and document in a single snapshot. Scope
+    // both joins to this workspace and keep the owner fallback used by
+    // require_workspace_role. Missing access and missing documents return 404.
     let row = sqlx::query(
-        r#"SELECT id, relative_path, title, is_published, content, content_hash,
-                  COALESCE(current_version_id, id) AS version_id, updated_clock
-           FROM documents WHERE id = ? AND workspace_id = ?"#,
+        r#"SELECT d.id, d.relative_path, d.title, d.is_published, d.content, d.content_hash,
+                  COALESCE(d.current_version_id, d.id) AS version_id, d.updated_clock,
+                  COALESCE(m.role, 'owner') AS role
+           FROM workspaces w
+           LEFT JOIN workspace_members m ON m.workspace_id = w.id AND m.user_id = ? AND m.status = 'active'
+           LEFT JOIN documents d ON d.workspace_id = w.id AND d.id = ?
+           WHERE w.id = ? AND (m.user_id IS NOT NULL OR w.user_id = ? OR w.owner_user_id = ?)"#,
     )
+    .bind(&user.id)
     .bind(&document_id)
     .bind(&workspace_id)
+    .bind(&user.id)
+    .bind(&user.id)
     .fetch_optional(&state.pool)
     .await?
     .ok_or(AppError::NotFound)?;
+    super::workspace::check_read_role(row.try_get("role")?)?;
+    let document_id = row.try_get::<Option<String>, _>("id")?.ok_or(AppError::NotFound)?;
 
     Ok(Json(CloudDocument {
-        document_id: row.try_get("id")?,
+        document_id,
         relative_path: row.try_get("relative_path")?,
         title: row.try_get("title")?,
         is_published: row.try_get::<i8, _>("is_published").unwrap_or(0) != 0,
@@ -1339,9 +1343,9 @@ pub async fn ensure_workspace_budget(
 ) -> Result<(), AppError> {
     let row = sqlx::query(
         r#"SELECT COALESCE(w.storage_budget_bytes, 1073741824) AS budget,
-                   CAST(COALESCE(SUM(CASE WHEN d.relative_path <> ? THEN OCTET_LENGTH(d.content) ELSE 0 END), 0) AS SIGNED) AS used_bytes
+                   CAST(COALESCE(SUM(CASE WHEN d.relative_path <> ? THEN d.content_bytes ELSE 0 END), 0) AS SIGNED) AS used_bytes
            FROM workspaces w
-           LEFT JOIN documents d ON d.workspace_id = w.id
+           LEFT JOIN documents d FORCE INDEX (idx_documents_usage) ON d.workspace_id = w.id
            WHERE w.id = ?
            GROUP BY w.id, w.storage_budget_bytes"#,
     )

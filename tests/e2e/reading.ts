@@ -30,6 +30,7 @@ export async function checkReading(page: Page, host: string, reopen: () => Promi
   await expect(page.getByLabel("Reference text")).toHaveValue(/Setup/);
   await action("Previous reference").click();
   await expect(pdf).toBeInViewport();
+  await expect(pdf.locator("canvas")).toBeInViewport();
   await expect(side).toContainText("2 /");
   await expect.poll(() => pdf.evaluate(el =>
     Math.abs(el.getBoundingClientRect().top - el.parentElement!.parentElement!.getBoundingClientRect().top)
@@ -51,6 +52,7 @@ export async function checkReading(page: Page, host: string, reopen: () => Promi
   const position = () => editor.evaluate((el: HTMLTextAreaElement) => [el.selectionStart, el.selectionEnd, el.scrollTop]);
   await expect.poll(position).toEqual([480, 495, 520]);
   await expect(pdf).toBeInViewport();
+  await expect(pdf.locator("canvas")).toBeInViewport();
   await page.keyboard.press("Control+o");
   const quick = page.locator("#quick-switcher-input");
   await quick.fill("setup.md");
@@ -61,10 +63,12 @@ export async function checkReading(page: Page, host: string, reopen: () => Promi
   await expect(editor).toHaveValue(/Page two$/);
   await expect.poll(position).toEqual([480, 495, 520]);
   await expect(pdf).toBeInViewport();
+  await expect(pdf.locator("canvas")).toBeInViewport();
   await expect(action("Next note")).toBeEnabled();
   await reopen();
   await expect(side).toContainText("2 /");
   await expect(pdf).toBeInViewport();
+  await expect(pdf.locator("canvas")).toBeInViewport();
   await expect.poll(position).toEqual([480, 495, 520]);
   await page.setViewportSize({ width: 580, height: 720 });
   await action("Show reference").click();

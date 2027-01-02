@@ -217,8 +217,12 @@ fn write_binary_file(path: String, content: Vec<u8>) -> Result<(), String> {
 }
 
 #[tauri::command]
-fn read_binary_file(path: String, reference_root: Option<String>) -> Result<Vec<u8>, String> {
-    fs::read(resolve_read(path, reference_root)?).map_err(|error| error.to_string())
+fn read_binary_file(path: String, reference_root: Option<String>) -> Result<tauri::ipc::Response, String> {
+    // Transfer bytes directly. Serializing a PDF as millions of JSON numbers
+    // otherwise blocks both the IPC handler and the JavaScript parser.
+    fs::read(resolve_read(path, reference_root)?)
+        .map(tauri::ipc::Response::new)
+        .map_err(|error| error.to_string())
 }
 
 #[tauri::command]
@@ -1084,7 +1088,9 @@ mod tests {
         fs::write(&note, "one").unwrap();
         fs::write(&outside, "two").unwrap();
         assert_eq!(read_markdown_file(note.clone(), root.clone()).unwrap(), "one");
-        assert_eq!(read_binary_file(note.clone(), root.clone()).unwrap(), b"one");
+        use tauri::ipc::{InvokeResponseBody, IpcResponse};
+        let reply = read_binary_file(note.clone(), root.clone()).unwrap();
+        assert!(matches!(reply.body().unwrap(), InvokeResponseBody::Raw(data) if data == b"one"));
         assert!(read_markdown_file(outside.clone(), root.clone()).is_err());
         assert!(read_binary_file(outside.clone(), root.clone()).is_err());
         assert_eq!(read_markdown_file(outside.clone(), None).unwrap(), "two");

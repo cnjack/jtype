@@ -104,11 +104,12 @@ export async function checkRecovery(page: Page, scope: string[], open: () => Pro
     localStorage.setItem(key + ":456", "bad data");
   }, { key, initial, newer });
   await page.reload();
-  if (scope[0] === "desktop" && await page.locator("#welcome-open-folder").isVisible()) {
-    await page.locator("#welcome-open-folder").click();
+  if (scope[0] === "desktop") {
+    await expect(page.locator("#workspace-sidebar")).toBeVisible();
+  } else {
+    await Promise.race([field.waitFor(), page.getByRole("button", { name: /intro\.md/ }).first().waitFor()]);
+    if (!(await field.isVisible())) await open();
   }
-  await Promise.race([field.waitFor(), page.getByRole("button", { name: /intro\.md/ }).first().waitFor()]);
-  if (!(await field.isVisible())) await open();
   await expect(field).toHaveValue(initial.content);
   await page.evaluate(key => {
     localStorage.removeItem("jtype.review-only:" + key);

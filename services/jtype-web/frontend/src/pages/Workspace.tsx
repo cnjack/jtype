@@ -1,3 +1,5 @@
+import { usePreviewSchedule } from '@shared/hooks/usePreviewSchedule'
+import { FileTreeList } from '@shared/components/FileTreeList'
 import { roleLabel, statusLabel, displayError } from "@shared/i18n/labels";
 import { ReadingTabs, OpenBeside, ReferencePane, FocusAction } from "@shared/components/Reading";
 import { useReading } from "@shared/hooks/useReading";
@@ -11,7 +13,7 @@ import { commandCatalog } from '@shared/lib/commandCatalog'
 import { QuickOpen, type PaletteItem } from '@shared/components/PaletteModal'
 import { useNoteNames, usePaletteQuery } from '@shared/hooks/usePaletteQuery'
 import { quickName } from '@shared/lib/quickOpen'
-import { useEffect, useLayoutEffect, useState, useRef, useCallback, useMemo, memo, lazy, Suspense } from 'react'
+import { useEffect, useLayoutEffect, useState, useRef, useCallback, useMemo, memo } from 'react'
 import { Menu, MenuButton, MenuItems, MenuItem, Dialog, DialogPanel } from '@headlessui/react'
 import { Link, useLocation, useNavigate, useOutletContext, useParams, useSearchParams } from 'react-router-dom'
 import { api, getStoredToken, getStoredUsername, setSessionId, type WorkspaceSummary, type DocumentListItem, type FolderListItem, type DomainResponse, type TrashItem, type MemberInfo, type InviteListItem, type InviteResponse, type PublishStatusResponse, type BlobManifestEntry } from '../api'
@@ -90,7 +92,7 @@ import { msg, t, plural } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 
 // pdf.js is heavy — only load it when a PDF is actually opened.
-const PdfView = lazy(() => import('@shared/components/viewers/PdfView'))
+type PdfComponent = typeof import('@shared/components/viewers/PdfView').default
 
 type WorkspaceSection = 'documents' | 'trash' | 'publishing' | 'domains'
 type WorkspaceSettingsSection = 'general' | 'site' | 'trash' | 'domains' | 'members'
@@ -242,6 +244,7 @@ export function Workspace() {
   const importInputRef = useRef<HTMLInputElement>(null)
   const [editorNotice, setEditorNotice] = useState('')
   const previewRef = useRef<HTMLElement>(null)
+  const schedulePreview = usePreviewSchedule()
   const jump = useRef<{ id: string; fragment: string } | null>(null)
   const isSyncingScroll = useRef(false)
 
@@ -334,18 +337,16 @@ export function Workspace() {
     if (!previewRef.current) return
     if (editorMode === 'write') return
     const container = previewRef.current
-    const content = docContent
-    const timer = setTimeout(() => {
-      void renderToContainer(content, container, taskNote).then(() => {
-        reader.previewReady(container, jump.current?.id === selectedDoc)
-        if (jump.current?.id === selectedDoc && jump.current) {
-          revealHeading(container, jump.current.fragment)
-          jump.current = null
-        }
-      })
-    }, 120)
-    return () => clearTimeout(timer)
-  }, [taskNote, selectedDoc, docContent, editorMode, i18n.locale])
+    return schedulePreview(container, selectedDoc ?? '', async current => {
+      await renderToContainer(docContent, container, taskNote)
+      if (!current()) return
+      reader.previewReady(container, jump.current?.id === selectedDoc)
+      if (jump.current?.id === selectedDoc && jump.current) {
+        revealHeading(container, jump.current.fragment)
+        jump.current = null
+      }
+    })
+  }, [taskNote, schedulePreview, selectedDoc, docContent, editorMode, i18n.locale])
 
   const refreshWorkspace = useRef<((editedBy?: string) => void)>(() => {})
   refreshWorkspace.current = (editedBy) => {
@@ -1441,7 +1442,7 @@ export function Workspace() {
                   </button>
                 </div>
               </div>
-              {search.open ? <SearchPanel search={search} /> : <div className="min-h-0 flex-1 overflow-auto">
+              {search.open ? <SearchPanel search={search} /> : <div data-file-scroll className="min-h-0 flex-1 overflow-auto">
                 {denied && <p role="alert" className="p-3 text-sm text-amber-800">{t`Note access changed. Reload to check access.`}</p>}
                 <SavedViews search={search} />
                 <WebDocExplorer
@@ -1480,7 +1481,7 @@ export function Workspace() {
 
         <section className={`reading-host relative ${focusMode && readingNote ? "reading-focus" : ""} m-2.5 flex min-w-0 flex-col overflow-hidden rounded-2xl bg-[#fbfdfb] shadow-[0_1px_2px_rgba(20,45,38,0.04),0_16px_38px_-24px_rgba(20,45,38,0.22)] ring-1 ring-black/[0.035] max-md:m-0 max-md:rounded-none max-md:shadow-none max-md:ring-0`}>
           {selectedBlob && workspaceId ? (
-            <PdfPane
+            <PdfPane key={JSON.stringify([workspaceId, selectedBlob])}
               tabs={<ReadingTabs reader={reader} />}
               page={pdfTarget?.path === selectedBlob ? pdfTarget.page : 1}
               zoom={zoom}
@@ -3176,6 +3177,8 @@ interface WebTreeNode {
   children: WebTreeNode[]
 }
 
+const expansionKey = (node: WebTreeNode) => node.path
+
 function buildDocTree(folders: FolderListItem[], documents: DocumentListItem[], pdfBlobs: BlobManifestEntry[] = []): WebTreeNode[] {
   const root: WebTreeNode[] = []
   const folderMap = new Map<string, WebTreeNode>()
@@ -3524,12 +3527,11 @@ function WebDocExplorer({
                 <Trans>No documents yet.</Trans>
               </p>
             ) : (
-              <ul className="space-y-1">
-                {tree.map(node => (
+              <FileTreeList nodes={tree} expanded={expanded} expansionKey={expansionKey}>
+                {(node, depth) => (
                   <WebTreeNodeRow
-                    key={node.path}
                     node={node}
-                    depth={0}
+                    depth={depth}
                     expanded={expanded}
                     selectedDoc={selectedDoc}
                     selectedBlob={selectedBlob}
@@ -3538,8 +3540,8 @@ function WebDocExplorer({
                     onOpenBlob={onOpenBlob}
                     onContextMenu={(n, x, y) => setTreeContextMenu({ node: n, x, y })}
                   />
-                ))}
-              </ul>
+                )}
+              </FileTreeList>
             )}
           </nav>
 
@@ -3721,13 +3723,13 @@ function PdfPane({
   onOpenSidebar: () => void
   onDelete: () => void | Promise<void>
 }) {
-  const [state, setState] = useState<{ status: 'loading' | 'ready' | 'error'; bytes?: Uint8Array }>({ status: 'loading' })
+  const [state, setState] = useState<{ status: 'loading' | 'error' } | { status: 'ready'; bytes: Uint8Array; Viewer: PdfComponent }>({ status: 'loading' })
 
   useEffect(() => {
     let cancelled = false
     setState({ status: 'loading' })
-    api.downloadBlob(workspaceId, relativePath)
-      .then(buf => { if (!cancelled) setState({ status: 'ready', bytes: new Uint8Array(buf) }) })
+    Promise.all([api.downloadBlob(workspaceId, relativePath), import('@shared/components/viewers/PdfView')])
+      .then(([buf, pdf]) => { if (!cancelled) setState({ status: 'ready', bytes: new Uint8Array(buf), Viewer: pdf.default }) })
       .catch(() => { if (!cancelled) setState({ status: 'error' }) })
     return () => { cancelled = true }
   }, [workspaceId, relativePath])
@@ -3752,10 +3754,8 @@ function PdfPane({
         {state.status === 'error' && (
           <div className="flex h-full items-center justify-center text-sm text-stone-500"><Trans>Could not load this PDF.</Trans></div>
         )}
-        {state.status === 'ready' && state.bytes && (
-          <Suspense fallback={<div className="flex h-full items-center justify-center text-sm text-stone-500"><Trans>Loading viewer…</Trans></div>}>
-            <PdfView initialPage={page} data={state.bytes} scale={zoom / 100} />
-          </Suspense>
+        {state.status === 'ready' && (
+          <state.Viewer initialPage={page} data={state.bytes} scale={zoom / 100} />
         )}
       </div>
     </>
@@ -3810,62 +3810,42 @@ const WebTreeNodeRow = memo(function WebTreeNodeRow({
   const isActive = isPdf ? node.blobPath === selectedBlob : !isFolder && node.doc?.id === selectedDoc
 
   return (
-    <li>
-      <button
-        type="button"
-        className={`tree-button ${isActive ? 'tree-button-active' : ''}`}
-        style={{ paddingLeft: `${0.5 + depth * 0.75}rem` }}
-        onClick={() => {
-          if (isFolder) onToggle(node.path)
-          else if (isPdf && node.blobPath) onOpenBlob(node.blobPath)
-          else if (node.doc) onOpen(node.doc.id)
-        }}
-        onContextMenu={e => {
-          e.preventDefault()
-          e.stopPropagation()
-          onContextMenu(node, e.clientX, e.clientY)
-        }}
-      >
-        {isExpandable ? (
-          <span
-            className="shrink-0 cursor-pointer text-[#8a9691]"
-            onClick={e => { e.stopPropagation(); onToggle(node.path) }}
-          >
-            {isExpanded ? <ChevronDownIcon className="h-3.5 w-3.5" /> : <ChevronRightIcon className="h-3.5 w-3.5" />}
-          </span>
-        ) : null}
-        <span className="shrink-0 text-[#8a9691]">
-          {(() => {
-            if (isFolder) return <FolderIcon className="h-3.5 w-3.5" />
-            if (isBoard) return <ViewColumnsIcon className="h-3.5 w-3.5" />
-            const DocIcon = docTreeIcon(node.name)
-            return <DocIcon className="h-3.5 w-3.5" />
-          })()}
+    <button
+      type="button"
+      className={`tree-button ${isActive ? 'tree-button-active' : ''}`}
+      style={{ paddingLeft: `${0.5 + depth * 0.75}rem` }}
+      onClick={() => {
+        if (isFolder) onToggle(node.path)
+        else if (isPdf && node.blobPath) onOpenBlob(node.blobPath)
+        else if (node.doc) onOpen(node.doc.id)
+      }}
+      onContextMenu={e => {
+        e.preventDefault()
+        e.stopPropagation()
+        onContextMenu(node, e.clientX, e.clientY)
+      }}
+    >
+      {isExpandable ? (
+        <span
+          className="shrink-0 cursor-pointer text-[#8a9691]"
+          onClick={e => { e.stopPropagation(); onToggle(node.path) }}
+        >
+          {isExpanded ? <ChevronDownIcon className="h-3.5 w-3.5" /> : <ChevronRightIcon className="h-3.5 w-3.5" />}
         </span>
-        <span className={`truncate ${isFolder ? 'font-semibold text-[#4b5753]' : ''}`}>{node.name}</span>
-        {!isFolder && node.doc?.isPublished && (
-          <span className="ml-auto h-1.5 w-1.5 shrink-0 rounded-full bg-[#008884]" title={t`Published`} />
-        )}
-      </button>
-      {isExpandable && isExpanded && node.children.length > 0 && (
-        <ul className="mt-0.5 space-y-0.5">
-          {node.children.map(child => (
-            <WebTreeNodeRow
-              key={child.path}
-              node={child}
-              depth={depth + 1}
-              expanded={expanded}
-              selectedDoc={selectedDoc}
-              selectedBlob={selectedBlob}
-              onToggle={onToggle}
-              onOpen={onOpen}
-              onOpenBlob={onOpenBlob}
-              onContextMenu={onContextMenu}
-            />
-          ))}
-        </ul>
+      ) : null}
+      <span className="shrink-0 text-[#8a9691]">
+        {(() => {
+          if (isFolder) return <FolderIcon className="h-3.5 w-3.5" />
+          if (isBoard) return <ViewColumnsIcon className="h-3.5 w-3.5" />
+          const DocIcon = docTreeIcon(node.name)
+          return <DocIcon className="h-3.5 w-3.5" />
+        })()}
+      </span>
+      <span className={`truncate ${isFolder ? 'font-semibold text-[#4b5753]' : ''}`}>{node.name}</span>
+      {!isFolder && node.doc?.isPublished && (
+        <span className="ml-auto h-1.5 w-1.5 shrink-0 rounded-full bg-[#008884]" title={t`Published`} />
       )}
-    </li>
+    </button>
   )
 })
 

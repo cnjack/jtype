@@ -62,10 +62,11 @@ export async function activateLocale(
   extraMessages?: LocaleMessages
 ): Promise<void> {
   const request = ++activation;
-  const mod = await import(`./locales/${locale}/messages.mjs`);
+  const [mod, resolvedExtraMessages] = await Promise.all([
+    import(`./locales/${locale}/messages.mjs`),
+    extraMessages ?? localeMessagesLoader?.(locale) ?? {},
+  ]);
   const sharedMessages = mod.messages ?? mod.default?.messages ?? mod.default ?? {};
-  const resolvedExtraMessages =
-    extraMessages ?? (localeMessagesLoader ? await localeMessagesLoader(locale) : {});
   if (request !== activation) return;
   const merged = resolvedExtraMessages
     ? { ...sharedMessages, ...resolvedExtraMessages }

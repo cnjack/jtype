@@ -166,5 +166,7 @@ export function revealHeading(container: HTMLElement, fragment: string) {
   const key = (text: string) => text.trim().toLowerCase().replace(/[\s-]+/g, "-");
   const heading = Array.from(container.querySelectorAll("h1,h2,h3,h4,h5,h6"))
     .find(h => key(h.textContent ?? "") === key(fragment));
-  heading?.scrollIntoView({ block: "start" });
+  if (!heading) return;
+  heading.scrollIntoView({ block: "start" });
+  container.dispatchEvent(new Event("jtype:heading-jump"));
 }

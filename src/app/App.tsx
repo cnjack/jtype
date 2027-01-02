@@ -155,8 +155,9 @@ function AppContent() {
   openMarkdownFileRef.current = fs.openMarkdownFile;
   const prompt = usePrompt();
   const root = state.workspace?.rootPath;
-  const pdfFiles = React.useMemo(() => flattenNodes(state.workspace?.entries)
-    .filter(node => node.kind === "asset" && isBinaryDocumentPath(node.relativePath)), [state.workspace?.entries]);
+  const files = React.useMemo(() => flattenNodes(state.workspace?.entries), [state.workspace?.entries]);
+  const pdfFiles = React.useMemo(() => files
+    .filter(node => node.kind === "asset" && isBinaryDocumentPath(node.relativePath)), [files]);
   const [pdfTarget, setPdfTarget] = useState<{ path: string; page: number }>();
   useEffect(() => {
     if (state.currentPath !== pdfTarget?.path) setPdfTarget(undefined);
@@ -190,7 +191,6 @@ function AppContent() {
       return true;
     },
   });
-  const files = React.useMemo(() => flattenNodes(state.workspace?.entries), [state.workspace?.entries]);
   const named = state.currentKind === "markdown" && !state.isDraft && !!state.currentPath;
   const inVault = () => !!root && active.current.workspace?.rootPath === root && active.current.syncToken === state.syncToken;
   const allowWrite = () => {
@@ -279,7 +279,7 @@ function AppContent() {
     read: async f => {
       const node = files.find(file => file.relativePath === f.path && file.kind === (f.pdf ? "asset" : "markdown"));
       if (!node || !inVault()) throw new Error();
-      return f.pdf ? new Uint8Array(await vaultFiles.readBinaryFile(node.path, root!)) : vaultFiles.readFile(node.path, root!);
+      return f.pdf ? vaultFiles.readBinaryFile(node.path, root!) : vaultFiles.readFile(node.path, root!);
     },
     mode: state.editorMode,
     focused: state.focusMode && state.currentKind === "markdown",

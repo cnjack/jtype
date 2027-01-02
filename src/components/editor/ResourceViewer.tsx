@@ -1,4 +1,4 @@
-import { useEffect, useState, lazy, Suspense } from "react";
+import { useEffect, useState } from "react";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import {
@@ -15,11 +15,11 @@ import { basename } from "../../lib/utils";
 import { resourceTypeForPath, mimeForPath } from "@shared/lib/fileTypes";
 
 // pdf.js is heavy; only load it when a PDF is actually opened.
-const PdfView = lazy(() => import("@shared/components/viewers/PdfView"));
+type PdfComponent = typeof import("@shared/components/viewers/PdfView").default;
 
 type LoadState =
   | { status: "loading" }
-  | { status: "ready"; url: string; size: number; bytes: Uint8Array }
+  | { status: "ready"; url: string; size: number; bytes: Uint8Array; Viewer?: PdfComponent }
   | { status: "unavailable" }
   | { status: "error"; message: string };
 
@@ -68,14 +68,15 @@ export function ResourceViewer({ path, relativePath, zoom, page }: { page?: numb
     }
 
     setState({ status: "loading" });
-    tauri
-      .readBinaryFile(path)
-      .then((bytes) => {
+    Promise.all([
+      tauri.readBinaryFile(path),
+      def.viewer === "pdf" ? import("@shared/components/viewers/PdfView") : undefined,
+    ]).then(([bytes, pdf]) => {
         if (revoked) return;
-        const buffer = new Uint8Array(bytes);
-        const blob = new Blob([buffer], { type: mimeForPath(path) });
-        objectUrl = URL.createObjectURL(blob);
-        setState({ status: "ready", url: objectUrl, size: buffer.byteLength, bytes: buffer });
+        if (def.viewer !== "pdf") {
+          objectUrl = URL.createObjectURL(new Blob([bytes], { type: mimeForPath(path) }));
+        }
+        setState({ status: "ready", url: objectUrl, size: bytes.byteLength, bytes, Viewer: pdf?.default });
       })
       .catch((error) => {
         if (revoked) return;
@@ -156,16 +157,8 @@ export function ResourceViewer({ path, relativePath, zoom, page }: { page?: numb
           </div>
         )}
 
-        {state.status === "ready" && def.viewer === "pdf" && (
-          <Suspense
-            fallback={
-              <div className="flex h-full items-center justify-center">
-                <div className="h-24 w-40 animate-pulse rounded-xl bg-stone-200/70" aria-label={t`Loading preview`} />
-              </div>
-            }
-          >
-            <PdfView initialPage={page} data={state.bytes} scale={zoom / 100} />
-          </Suspense>
+        {state.status === "ready" && state.Viewer && (
+          <state.Viewer initialPage={page} data={state.bytes} scale={zoom / 100} />
         )}
 
         {state.status === "ready" && def.viewer === "none" && (

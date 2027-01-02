@@ -21,7 +21,7 @@ export function QuickSwitcher() {
   const palette = usePaletteQuery(state.quickSwitcherOpen);
   const root = state.workspace?.rootPath;
   const scope = root ? "vault:" + root : "";
-  const nodes = useMemo(() => openable(state.workspace?.entries ?? []), [state.workspace]);
+  const nodes = useMemo(() => palette.open ? openable(state.workspace?.entries ?? []) : [], [state.workspace, palette.open]);
   const { names, degraded } = useNoteNames(palette.open, scope, state.currentPath, () => tauri.collectSyncDocuments(root!),
     state.currentRelativePath && state.currentKind === "markdown"
       ? { relativePath: state.currentRelativePath, content: state.editorContent } : undefined);

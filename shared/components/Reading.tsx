@@ -180,18 +180,25 @@ function ReferencePDF({ reader: r, data, zoom }: WithReader & { data: Uint8Array
     <div ref={root} className="min-h-0 flex-1" onScrollCapture={e => {
       const target = e.target as HTMLElement;
       const top = target.getBoundingClientRect().top;
-      const pages = Array.from(target.querySelectorAll<HTMLElement>(".pdf-page-wrapper"));
-      const item = pages.filter(p => p.getBoundingClientRect().top <= top + 32).pop() ?? pages[0];
+      const pages = target.querySelector("[data-page-count]")?.children;
+      if (!pages?.length) return;
+      let lo = 0, hi = pages.length;
+      while (lo + 1 < hi) {
+        const mid = (lo + hi) >> 1;
+        if (pages[mid]!.getBoundingClientRect().top <= top + 32) lo = mid;
+        else hi = mid;
+      }
+      const item = pages[lo] as HTMLElement;
       if (!item || !target.clientHeight) return;
       const n = Number(item.dataset.pageNumber);
       setPage(n);
       r.remember({page: n, offset: Math.max(0, top - item.getBoundingClientRect().top), top: target.scrollTop, start: 0, end: 0});
     }}>
-      <Pdf data={data} scale={zoom / 100} onPageReady={(n, total) => {
-        setCount(total);
-        setReady(n);
-        if (n === Math.min(initial.current?.page ?? 1, total)) jump(n, initial.current?.offset);
-      }}/>
+      <Pdf data={data} initialPage={initial.current?.page} initialOffset={initial.current?.offset}
+        scale={zoom / 100} onPageReady={(_, total) => {
+          setCount(total);
+          setReady(total);
+        }}/>
     </div>
   </>;
 }

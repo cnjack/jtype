@@ -28,10 +28,10 @@ pub async fn list_users(
                   u.created_at,
                   COALESCE(u.storage_budget_bytes, 1073741824) AS storage_budget_bytes,
                   COUNT(DISTINCT wm.workspace_id) AS workspace_count,
-                                     CAST(COALESCE(SUM(OCTET_LENGTH(d.content)), 0) AS SIGNED) AS storage_used_bytes
+                                     CAST(COALESCE(SUM(d.content_bytes), 0) AS SIGNED) AS storage_used_bytes
            FROM users u
            LEFT JOIN workspace_members wm ON wm.user_id = u.id AND wm.status = 'active'
-           LEFT JOIN documents d ON d.workspace_id = wm.workspace_id
+           LEFT JOIN documents d FORCE INDEX (idx_documents_usage) ON d.workspace_id = wm.workspace_id
            GROUP BY u.id, u.username, u.role, u.site_title, u.display_name, u.email,
                     u.disabled_at, u.created_at, u.storage_budget_bytes
            ORDER BY u.created_at ASC"#,
@@ -73,10 +73,10 @@ pub async fn get_user(
                   u.created_at,
                   COALESCE(u.storage_budget_bytes, 1073741824) AS storage_budget_bytes,
                   COUNT(DISTINCT wm.workspace_id) AS workspace_count,
-                   CAST(COALESCE(SUM(OCTET_LENGTH(d.content)), 0) AS SIGNED) AS storage_used_bytes
+                   CAST(COALESCE(SUM(d.content_bytes), 0) AS SIGNED) AS storage_used_bytes
            FROM users u
            LEFT JOIN workspace_members wm ON wm.user_id = u.id AND wm.status = 'active'
-           LEFT JOIN documents d ON d.workspace_id = wm.workspace_id
+           LEFT JOIN documents d FORCE INDEX (idx_documents_usage) ON d.workspace_id = wm.workspace_id
            WHERE u.id = ?
            GROUP BY u.id, u.username, u.role, u.site_title, u.display_name, u.email,
                     u.disabled_at, u.created_at, u.storage_budget_bytes"#,
@@ -172,14 +172,14 @@ pub async fn list_workspaces(
         r#"SELECT w.id, w.name,
                   COALESCE(w.slug, LOWER(REPLACE(w.name, ' ', '-'))) AS slug,
                   u.username AS owner_username,
-                  COUNT(DISTINCT m.user_id) AS member_count,
-                  COUNT(DISTINCT d.id) AS document_count,
+                  (SELECT COUNT(*) FROM workspace_members m
+                   WHERE m.workspace_id = w.id AND m.status = 'active') AS member_count,
+                  COUNT(d.id) AS document_count,
                   COALESCE(w.storage_budget_bytes, 1073741824) AS storage_budget_bytes,
-                                     CAST(COALESCE(SUM(OCTET_LENGTH(d.content)), 0) AS SIGNED) AS storage_used_bytes
+                                     CAST(COALESCE(SUM(d.content_bytes), 0) AS SIGNED) AS storage_used_bytes
            FROM workspaces w
            LEFT JOIN users u ON u.id = w.owner_user_id
-           LEFT JOIN workspace_members m ON m.workspace_id = w.id AND m.status = 'active'
-           LEFT JOIN documents d ON d.workspace_id = w.id
+           LEFT JOIN documents d FORCE INDEX (idx_documents_usage) ON d.workspace_id = w.id
            GROUP BY w.id, w.name, w.slug, u.username, w.storage_budget_bytes
            ORDER BY w.created_at DESC"#,
     )
@@ -255,7 +255,7 @@ pub async fn stats(
         .await?
         .try_get("c")?;
     let storage: i64 =
-        sqlx::query("SELECT CAST(COALESCE(SUM(OCTET_LENGTH(content)), 0) AS SIGNED) AS c FROM documents")
+        sqlx::query("SELECT CAST(COALESCE(SUM(content_bytes), 0) AS SIGNED) AS c FROM documents FORCE INDEX (idx_documents_usage)")
             .fetch_one(&state.pool)
             .await?
             .try_get("c")?;
