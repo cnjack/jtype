@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
 import { t } from "@lingui/core/macro";
 import { ArrowLeftIcon, ArrowRightIcon, ArrowsPointingInIcon, ArrowsPointingOutIcon, BookOpenIcon,
@@ -28,21 +28,35 @@ export function OpenBeside({ reader: r }: WithReader) {
 }
 
 export function ReadingTabs({ reader: r }: WithReader) {
-  const row = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    row.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
-  }, [r.primary?.path, r.tabs.length]);
+  const selectedTab = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const tab = selectedTab.current;
+    const row = tab?.parentElement;
+    if (!tab || !row) return;
+    // Keep the close button in view without scrolling the editor or page.
+    const reveal = () => {
+      const strip = row.getBoundingClientRect();
+      const current = tab.getBoundingClientRect();
+      if (current.left < strip.left) row.scrollLeft -= Math.ceil(strip.left - current.left);
+      else if (current.right > strip.right) row.scrollLeft += Math.ceil(current.right - strip.right);
+    };
+    reveal();
+    const sizes = new ResizeObserver(reveal);
+    sizes.observe(row);
+    sizes.observe(tab);
+    return () => sizes.disconnect();
+  }, [r.primary?.id, r.primary?.path, r.tabs.length]);
   if (!r.primary) return null;
   return <>
     <div className="reading-tabs flex min-w-0 flex-1 items-center gap-0.5" aria-label={t`Open notes`}>
       {r.tabs.length > 1 && <><Action icon={ArrowLeftIcon} label={t`Previous note`} run={r.opening ? undefined : r.back}/>
       <Action icon={ArrowRightIcon} label={t`Next note`} run={r.opening ? undefined : r.forward}/></>}
-      <div ref={row} className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
+      <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
         {r.tabs.map(tab => {
           const selected = sameVisit(tab, r.primary);
           const name = tab.path.split("/").pop()!;
           const duplicate = r.tabs.some(other => other.path !== tab.path && other.path.split("/").pop() === name);
-          return <span key={JSON.stringify([tab.id, tab.path])} className={"reading-tab flex shrink-0 items-center rounded-lg text-[13px] " +
+          return <span ref={selected ? selectedTab : undefined} key={JSON.stringify([tab.id, tab.path])} className={"reading-tab flex shrink-0 items-center rounded-lg text-[13px] " +
             (selected ? "bg-brand-soft font-semibold text-brand-dark" : "text-stone-600 hover:bg-stone-100")}>
             <button type="button" title={tab.path} className="min-w-0 truncate py-1.5 pl-3 text-left" disabled={r.opening}
               aria-current={selected ? "page" : undefined} aria-label={t`Switch note` + " " + tab.path}

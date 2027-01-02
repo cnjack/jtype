@@ -1,5 +1,5 @@
 import { assertIsolated, enableSettingsWindow, openSettingsWindow } from "./desktopSettings";
-import { checkReading, sampleNote } from "./reading";
+import { checkReading, checkTabOverflow, longTabs, sampleNote } from "./reading";
 import { editTasks, toggled } from "./markdownTasks";
 import { checkLocalizedPropertyLabels, checkNoteProperties } from "./noteProperties";
 import { checkAppearance, checkPdfZoom } from "./appearance";
@@ -2769,6 +2769,18 @@ test("writing tools preserve a prior revision when the disk changed before resto
   expect(await page.evaluate(() => window.__E2E_FS__["C:/workspace/intro.md"])).toBe("C");
   await page.getByLabel("Version history").click();
   await expect(page.getByRole("dialog").locator("pre")).toContainText("Hello from workspace");
+});
+
+test("desktop keeps the full active tab visible on resize and keyboard navigation", async ({ page }) => {
+  await page.evaluate(async paths => {
+    for (const relativePath of paths) {
+      await window.__TAURI_INTERNALS__.invoke("create_vault_note", {
+        rootPath: "C:/workspace", relativePath, content: "# " + relativePath,
+      });
+    }
+  }, longTabs);
+  await openWorkspace(page);
+  await checkTabOverflow(page, "desktop");
 });
 
 test("desktop reading desk and focus mode preserve position across note switches and reloads", async ({ page, context }) => {

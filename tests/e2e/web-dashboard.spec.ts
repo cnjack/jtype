@@ -1,4 +1,4 @@
-import { checkReading, sampleNote } from "./reading";
+import { checkReading, checkTabOverflow, longTabs, sampleNote } from "./reading";
 import { editTasks, toggled, taskSample } from "./markdownTasks";
 import { checkLocalizedPropertyLabels, checkNoteProperties } from "./noteProperties";
 import { checkAppearance, checkPdfZoom } from "./appearance";
@@ -2015,6 +2015,20 @@ test("writing tools let viewers copy but never restore or create", async ({page}
   await expect(page.getByLabel("Template for new days")).toHaveCount(0);
   await page.getByLabel("Open daily note").click();
   await expect(page.getByRole("dialog")).toContainText("read-only");
+});
+
+test("web keeps the full active tab visible on resize and keyboard navigation", async ({ page }) => {
+  await mockApi(page, { workspaceRole: "viewer" });
+  const notes = longTabs.map((relativePath, index) => ({
+    id: "note-" + index, relativePath, title: relativePath, contentHash: "hash-" + index, updatedClock: index + 1,
+  }));
+  await page.route("**/ws-1/documents", route => route.fulfill({ json: notes }));
+  for (const doc of notes) await page.route("**/ws-1/documents/" + doc.id, route =>
+    route.fulfill({ json: { ...doc, documentId: doc.id, content: "# " + doc.relativePath } }));
+  await loginAs(page);
+  await page.goto("/workspaces/ws-1");
+  await expect(page.getByTitle("Quick open").first()).toBeVisible();
+  await checkTabOverflow(page, "web");
 });
 
 test("web reading desk and focus mode preserve position across note switches and reloads", async ({ page, context }) => {
