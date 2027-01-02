@@ -211,6 +211,10 @@ msgstr "All files"
 msgid "All notes"
 msgstr "All notes"
 
+#: ../../../shared/components/DraftNotice.tsx
+msgid "Another draft is available. Review it before discarding it."
+msgstr "Another draft is available. Review it before discarding it."
+
 #: ../../../shared/components/SettingsPanel.tsx
 msgid "Appearance"
 msgstr "Appearance"
@@ -362,6 +366,7 @@ msgstr "Calendar"
 #: ../../../shared/components/board/SwimlaneDeleteDialog.tsx
 #: ../../../shared/components/board/SwimlaneManagerDialog.tsx
 #: ../../../shared/components/ConfirmDialog.tsx
+#: ../../../shared/components/DraftNotice.tsx
 #: ../../../shared/components/FontOrder.tsx
 #: ../../../shared/components/PromptDialog.tsx
 msgid "Cancel"
@@ -573,6 +578,10 @@ msgstr "Comments"
 msgid "Confirm"
 msgstr "Confirm"
 
+#: ../../../shared/components/DraftNotice.tsx
+msgid "Confirm discard"
+msgstr "Confirm discard"
+
 #: ../../../shared/i18n/labels.ts
 msgid "Connection failed. Check your network and try again."
 msgstr "Connection failed. Check your network and try again."
@@ -582,6 +591,7 @@ msgid "Conversion stopped because card updates did not persist. Refresh and try 
 msgstr "Conversion stopped because card updates did not persist. Refresh and try again."
 
 #: ../../../shared/components/board/LaneDetailsPopover.tsx
+#: ../../../shared/components/RecoveryText.tsx
 #: ../../../shared/components/WritingTools.tsx
 #: ../../../shared/lib/previewEnhancements.ts
 msgid "Copied"
@@ -591,6 +601,10 @@ msgstr "Copied"
 #: ../../../shared/lib/previewEnhancements.ts
 msgid "Copy"
 msgstr "Copy"
+
+#: ../../../shared/components/DraftNotice.tsx
+msgid "Copy any text you need, or keep this draft to review it later."
+msgstr "Copy any text you need, or keep this draft to review it later."
 
 #: ../../../shared/lib/previewEnhancements.ts
 msgid "Copy code"
@@ -620,6 +634,14 @@ msgstr "Copy swimlane ID"
 msgid "Copy version"
 msgstr "Copy version"
 
+#: ../../../shared/components/RecoveryText.tsx
+msgid "Copying…"
+msgstr "Copying…"
+
+#: ../../../shared/components/RecoveryText.tsx
+msgid "Could not copy. Copy the selected text manually or try again."
+msgstr "Could not copy. Copy the selected text manually or try again."
+
 #: ../../../shared/components/board/CardCreateDialog.tsx
 msgid "Could not create card. Try again."
 msgstr "Could not create card. Try again."
@@ -631,6 +653,10 @@ msgstr "Could not create sub-card. Try again."
 #: ../../../shared/i18n/labels.ts
 msgid "Could not decompress the diagram data."
 msgstr "Could not decompress the diagram data."
+
+#: ../../../shared/components/DraftNotice.tsx
+msgid "Could not discard the draft. Copy it before trying again."
+msgstr "Could not discard the draft. Copy it before trying again."
 
 #: ../../../shared/components/board/BoardPeek.tsx
 msgid "Could not load activity."
@@ -671,6 +697,10 @@ msgstr "Could not save project settings."
 #: ../../../shared/hooks/useVaultSearch.ts
 msgid "Could not save this view on this device."
 msgstr "Could not save this view on this device."
+
+#: ../../../shared/components/DraftNotice.tsx
+msgid "Could not save your choice. Copy your draft, free up space and try again."
+msgstr "Could not save your choice. Copy your draft, free up space and try again."
 
 #: ../../../shared/components/PaletteModal.tsx
 msgid "Create"
@@ -820,6 +850,10 @@ msgstr "Disabled"
 msgid "Discard draft"
 msgstr "Discard draft"
 
+#: ../../../shared/components/DraftNotice.tsx
+msgid "Discard this local draft? The saved note will stay unchanged."
+msgstr "Discard this local draft? The saved note will stay unchanged."
+
 #: ../../../shared/components/board/BoardWorkScope.tsx
 #: ../../../shared/components/NoteRelations.tsx
 msgid "Dismiss"
@@ -851,6 +885,10 @@ msgstr "Done"
 #: ../../../shared/components/board/StatusManagerDialog.tsx
 msgid "Done column"
 msgstr "Done column"
+
+#: ../../../shared/components/DraftNotice.tsx
+msgid "Draft"
+msgstr "Draft"
 
 #: ../../../shared/components/board/SwimlaneManagerDialog.tsx
 msgid "Drag to reorder"
@@ -943,9 +981,17 @@ msgstr "Empty document"
 msgid "Empty specification."
 msgstr "Empty specification."
 
+#: ../../../shared/components/RecoveryText.tsx
+msgid "Empty text"
+msgstr "Empty text"
+
 #: ../../../shared/i18n/labels.ts
 msgid "Enabled"
 msgstr "Enabled"
+
+#: ../../../shared/components/RecoveryText.tsx
+msgid "End of file"
+msgstr "End of file"
 
 #: ../../../shared/i18n/labels.ts
 msgid "Error"
@@ -1020,6 +1066,10 @@ msgstr "Find in document"
 #: ../../../shared/components/FontOrder.tsx
 msgid "Find or enter a font"
 msgstr "Find or enter a font"
+
+#: ../../../shared/components/RecoveryText.tsx
+msgid "First difference on line {line}"
+msgstr "First difference on line {line}"
 
 #: ../../../shared/components/viewers/MermaidView.tsx
 msgid ""
@@ -1177,6 +1227,10 @@ msgstr "JType will reuse the existing swimlane IDs and continue unfinished card 
 #: ../../../shared/components/board/SwimlaneDeleteDialog.tsx
 msgid "Keep cards in Unassigned"
 msgstr "Keep cards in Unassigned"
+
+#: ../../../shared/components/DraftNotice.tsx
+msgid "Keep draft"
+msgstr "Keep draft"
 
 #: ../../../shared/components/SettingsPanel.tsx
 msgid "Keep the text font in reading view."
@@ -1907,6 +1961,11 @@ msgstr "Resume swimlane conversion?"
 msgid "Retry"
 msgstr "Retry"
 
+#. placeholder {0}: other.count
+#: ../../../shared/components/DraftNotice.tsx
+msgid "Review each draft separately. Remaining drafts: {0}"
+msgstr "Review each draft separately. Remaining drafts: {0}"
+
 #: ../../../shared/lib/commandCatalog.ts
 msgid "Run publish checks"
 msgstr "Run publish checks"
@@ -1950,6 +2009,10 @@ msgstr "Save project"
 #: ../../../shared/components/VaultSearch.tsx
 msgid "Save view"
 msgstr "Save view"
+
+#: ../../../shared/components/DraftNotice.tsx
+msgid "Saved note"
+msgstr "Saved note"
 
 #: ../../../shared/components/WritingTools.tsx
 msgid "Saved version"
@@ -2323,10 +2386,6 @@ msgstr "The original passage will become a link. Undo keeps the new file."
 #: ../../../shared/i18n/labels.ts
 msgid "The reset link is invalid or expired."
 msgstr "The reset link is invalid or expired."
-
-#: ../../../shared/components/DraftNotice.tsx
-msgid "The saved note has changed. Copy any text you need before dismissing this draft."
-msgstr "The saved note has changed. Copy any text you need before dismissing this draft."
 
 #: ../../../shared/i18n/labels.ts
 msgid "The verification link is invalid or expired."

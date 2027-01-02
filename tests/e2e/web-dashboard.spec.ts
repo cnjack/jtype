@@ -1,3 +1,4 @@
+import { checkUndoneRecovery, checkRecovery } from "./recovery";
 import { checkReading, checkTabOverflow, longTabs, sampleNote } from "./reading";
 import { editTasks, toggled, taskSample } from "./markdownTasks";
 import { checkLocalizedPropertyLabels, checkNoteProperties } from "./noteProperties";
@@ -1281,6 +1282,132 @@ test("appearance settings keep zoom and navigation reachable on narrow screens",
   await expect(zoom.locator("output")).toHaveText("110%");
 });
 
+test("a viewer never sees or deletes an owner's saved local draft", async ({ page }) => {
+  await mockApi(page, { workspaceRole: "viewer" });
+  await loginAs(page);
+  await page.goto("/workspaces/ws-1");
+  const key = 'jtype.note-recovery.v1:["web","testuser","ws-1","doc-1"]';
+  const value = JSON.stringify({ base: "old", content: "owner-only" });
+  await page.evaluate(({ key, value }) => localStorage.setItem(key, value), { key, value });
+  await page.getByRole("button", { name: "intro.md", exact: true }).click();
+  await expect(page.locator("#editor")).toHaveValue(/Intro/);
+  await expect(page.getByRole("dialog", { name: "Unsaved draft from another revision" })).toHaveCount(0);
+  expect(await page.evaluate(key => localStorage.getItem(key), key)).toBe(value);
+});
+
+test("a failed initial recovery read warns and cannot overwrite the unread revision", async ({ page }) => {
+  await mockApi(page);
+  await loginAs(page);
+  await page.goto("/workspaces/ws-1");
+  const key = 'jtype.note-recovery.v1:["web","testuser","ws-1","doc-1"]';
+  const value = JSON.stringify({ base: "old", content: "unread" });
+  await page.evaluate(({ key, value }) => {
+    localStorage.setItem(key, value);
+    const read = Storage.prototype.getItem;
+    Storage.prototype.getItem = function (slot) {
+      if (slot !== key) return read.call(this, slot);
+      Storage.prototype.getItem = read;
+      throw new DOMException("unavailable", "SecurityError");
+    };
+  }, { key, value });
+  await page.getByRole("button", { name: "intro.md", exact: true }).click();
+  await expect(page.getByText(/Recovery storage is full/)).toBeVisible();
+  await page.locator("#editor").fill("independent changes");
+  expect(await page.evaluate(k => localStorage.getItem(k), key)).toBe(value);
+});
+
+test("an account switch freezes a pending review without allowing edits under the old user", async ({ page }) => {
+  await mockApi(page);
+  await loginAs(page);
+  await page.goto("/workspaces/ws-1");
+  const key = 'jtype.note-recovery.v1:["web","testuser","ws-1","doc-1"]';
+  const value = JSON.stringify({ base: "old", content: "keep after account switch" });
+  await page.evaluate(({ key, value }) => localStorage.setItem(key, value), { key, value });
+  await page.getByRole("button", { name: "intro.md", exact: true }).click();
+  await page.getByRole("button", { name: "Discard draft", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Confirm discard" })).toBeVisible();
+  const tab = await page.context().newPage();
+  await tab.goto("/login");
+  await tab.evaluate(() => {
+    localStorage.setItem("jtype.username", "second");
+    localStorage.setItem("jtype.token", "changed");
+  });
+  await expect(page.getByText(/Account changed/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Confirm discard" })).toHaveCount(0);
+  await expect(page.locator("#editor")).not.toBeEditable();
+  expect(await page.evaluate(key => localStorage.getItem(key), key)).toBe(value);
+  await tab.close();
+});
+
+test("opening after another tab typed does not take ownership of its draft", async ({ page }) => {
+  const tab = await page.context().newPage();
+  await mockApi(page);
+  await mockApi(tab);
+  await loginAs(page);
+  await page.goto("/workspaces/ws-1");
+  await page.getByRole("button", { name: "intro.md", exact: true }).click();
+  await page.route("**/documents/save", r => r.fulfill({ status: 409, json: { error: "conflict" } }));
+  await page.locator("#editor").fill("first window");
+  await tab.goto("/workspaces/ws-1");
+  await tab.getByRole("button", { name: "intro.md", exact: true }).click();
+  await expect(tab.locator("#editor")).toHaveValue("first window");
+  await tab.locator("#editor").fill("second window");
+  const values = await page.evaluate(() => Object.keys(localStorage)
+    .filter(k => k.startsWith("jtype.note-recovery")).map(k => JSON.parse(localStorage.getItem(k)!).content));
+  expect(values.sort()).toEqual(["first window", "second window"]);
+  await tab.close();
+});
+
+test("a second tab keeps its active draft while another reviews and discards an older one", async ({ page }) => {
+  const tab = await page.context().newPage();
+  for (const current of [page, tab]) {
+    await mockApi(current);
+    if (current === page) await loginAs(page);
+    await current.goto("/workspaces/ws-1");
+  }
+  const key = 'jtype.note-recovery.v1:["web","testuser","ws-1","doc-1"]';
+  const edits = "second tab in progress";
+  await tab.getByRole("button", { name: "intro.md", exact: true }).click();
+  await page.evaluate(k => localStorage.setItem(k, JSON.stringify({ base: "old", content: "from revision 1" })), key);
+  await page.getByRole("button", { name: "intro.md", exact: true }).click();
+  await page.getByRole("button", { name: "Discard draft", exact: true }).click();
+  await tab.locator("#editor").fill(edits);
+  await page.getByRole("button", { name: "Confirm discard" }).click();
+  const dialog = page.getByRole("dialog", { name: "Unsaved draft from another revision" });
+  await expect(dialog.getByRole("textbox")).toHaveValue(edits);
+  await dialog.getByRole("button", { name: "Keep draft" }).click();
+  const remaining = await page.evaluate(k => Object.keys(localStorage)
+    .filter(slot => slot.startsWith(k)).map(slot => JSON.parse(localStorage.getItem(slot)!).content), key);
+  expect(remaining).toEqual([edits]);
+  await tab.close();
+  await page.reload();
+  await page.getByRole("button", { name: "intro.md", exact: true }).click();
+  await expect(dialog.getByRole("textbox")).toHaveValue(edits);
+  await expect(page.locator("#editor")).not.toHaveValue(edits);
+});
+
+test("undoing an automatic recovery never silently reapplies the old draft", async ({ page }) => {
+  await mockApi(page);
+  await loginAs(page);
+  await page.goto("/workspaces/ws-1");
+  const writes: string[] = [];
+  page.on("request", r => { if (r.url().endsWith("/documents/save")) writes.push(r.postDataJSON().content); });
+  await checkUndoneRecovery(page, false,
+    () => page.getByRole("button", { name: "intro.md", exact: true }).click());
+  expect(writes).not.toContain("unwanted pending change");
+});
+
+test("web protects a divergent draft when copying or discarding fails", async ({ page }) => {
+  await mockApi(page);
+  await loginAs(page);
+  await page.goto("/workspaces/ws-1");
+  const writes: string[] = [];
+  page.on("request", r => { if (r.url().endsWith("/documents/save")) writes.push(r.url()); });
+  await checkRecovery(page, ["web", "testuser", "ws-1", "doc-1"],
+    () => page.getByRole("button", { name: "intro.md", exact: true }).click());
+  expect(writes).toEqual([]);
+});
+
 test("property editing preserves list metadata and body after reload", async ({ page }) => {
   await mockApi(page);
   await loginAs(page);
@@ -1400,7 +1527,7 @@ test("switching accounts in a second tab never submits the first user's note", a
   await expect(page.locator("#editor")).toHaveValue("A-only");
   expect(sent).toBe(false);
   expect(await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith("jtype.note-recovery"))))
-    .toEqual(['jtype.note-recovery.v1:["web","testuser","ws-1","doc-1"]']);
+    .toEqual([expect.stringContaining('jtype.note-recovery.v1:["web","testuser","ws-1","doc-1"]:')]);
 });
 
 test("cold deep link recovers the pending body and a delayed reconnect preserves an undo", async ({ page }) => {

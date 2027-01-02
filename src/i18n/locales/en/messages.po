@@ -543,9 +543,17 @@ msgctxt "Native menu"
 msgid "Copy"
 msgstr "Copy"
 
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Copy disk version"
+msgstr "Copy disk version"
+
 #: src/components/sidebar/Sidebar.tsx
 msgid "Copy path"
 msgstr "Copy path"
+
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "Copy your edits"
+msgstr "Copy your edits"
 
 #: src/app/App.tsx
 msgid "Could not close window."
@@ -1903,6 +1911,10 @@ msgstr "Task list"
 #: src/components/BoardView.tsx
 msgid "Template name"
 msgstr "Template name"
+
+#: src/components/modals/DiskConflictDialog.tsx
+msgid "The file on disk could not be read."
+msgstr "The file on disk could not be read."
 
 #: src/components/BoardView.tsx
 msgid "The latest board snapshot could not be loaded. Editing is disabled until "
