@@ -128,3 +128,47 @@ export async function checkReading(page: Page, host: string, reopen: () => Promi
     await expect(editor).toHaveCount(0);
   }
 }
+
+export const longTabs = ["Spring", "Summer", "Autumn", "Winter"].map(name => name + "/planning-notes-and-customer-interviews.md");
+
+export async function checkTabOverflow(page: Page, host: string) {
+  const open = async (name: string) => {
+    await page.keyboard.press("Control+o");
+    const input = page.locator("#quick-switcher-input");
+    await input.fill(name);
+    await input.press("Enter");
+    await expect(page.locator("#editor")).toHaveValue("# " + name);
+  };
+  const active = page.locator(".reading-tab").filter({ has: page.locator('[aria-current="page"]') });
+  const fullyVisible = () => active.evaluate(tab => {
+    const rect = tab.getBoundingClientRect();
+    const strip = tab.parentElement!.getBoundingClientRect();
+    return rect.left >= strip.left - 1 && rect.right <= strip.right + 1;
+  });
+  await page.setViewportSize({ width: 1600, height: 880 });
+  for (const name of longTabs) await open(name);
+  if (host === "desktop") await page.getByRole("button", { name: "Document info", exact: true }).click();
+  for (const name of longTabs) {
+    const tab = page.getByRole("button", { name: "Switch note " + name, exact: true });
+    await expect(tab).toHaveAttribute("title", name);
+    await expect(tab).toHaveText(name);
+  }
+  await page.setViewportSize({ width: host === "desktop" ? 740 : 390, height: 760 });
+  await expect.poll(fullyVisible).toBe(true);
+  // Manual browsing must remain possible until the active file changes.
+  await active.evaluate(tab => { tab.parentElement!.scrollLeft = 0; });
+  await expect.poll(fullyVisible).toBe(false);
+  await open(longTabs[0]!);
+  await expect.poll(fullyVisible).toBe(true);
+  await open(longTabs[3]!);
+  await expect.poll(fullyVisible).toBe(true);
+  // Playwright scrolls before clicking. Hit-test the button in place first.
+  await expect.poll(() => active.locator("button").last().evaluate(button => {
+    const rect = button.getBoundingClientRect();
+    return button.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
+  })).toBe(true);
+  await page.screenshot({ path: test.info().outputPath("narrow-tabs-" + host + ".png") });
+  await page.getByRole("button", { name: "Close tab " + longTabs[3], exact: true }).click();
+  await expect(page.locator("#editor")).toHaveValue("# " + longTabs[2]);
+  await expect.poll(fullyVisible).toBe(true);
+}
