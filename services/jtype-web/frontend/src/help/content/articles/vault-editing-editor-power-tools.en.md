@@ -15,8 +15,8 @@ Changes apply immediately, including in a read-only cloud workspace. Preferences
 
 Named Markdown documents save after about 1.5 seconds of inactivity. Switching notes triggers an immediate save attempt. You can also press **⌘/Ctrl+S**. Untitled drafts still need a save location.
 
-- If a write fails, keep the window open and retry. When you reopen a note, JType checks for a local draft. If the saved version changed, copy any text you want to keep before discarding the draft.
-- On desktop, compare external changes with your edits. **Save a copy and reload** keeps your edits in a new file and the external version in the original. Save a copy for read-only or hard-linked files.
+- If a write fails, keep the window open and retry. When you reopen a note, JType checks for a local draft. If the saved note changed, check the first difference. Choose **Copy draft** and wait for **Copied**. If copying fails, copy the selected text manually or retry. Confirm discard only after keeping what you need. Choose **Keep draft** to return to the note without deleting the recovery copy. When you reopen the note, kept or previously recovered text requires review before reuse. If several windows left unsaved versions, review each one separately. If the account changes, copy any unsaved text before reloading.
+- On desktop, compare the first differing line and copy either full version. **Save a copy and reload** keeps your edits in a new file and the external version in the original. Save a copy for read-only or hard-linked files.
 - On the Web, edits to an open note can be queued in this browser and retried after reconnection. Reloading the workspace needs a connection. Keep site data until sync completes. Switching accounts pauses saving. Sync legacy offline changes before upgrading because older queued edits lack an account identifier.
 
 ## Edit document properties

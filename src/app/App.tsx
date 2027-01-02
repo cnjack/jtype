@@ -725,7 +725,7 @@ function AppContent() {
         <AccountDialog />
         <ConflictDialog />
         <DraftNotice {...recovery} />
-        <DiskConflictDialog key={state.currentPath} />
+        <DiskConflictDialog key={state.currentPath} onSavedCopy={recovery.savedCopy} />
         <UpdateBanner />
       </div>
     </CommandsContext.Provider>

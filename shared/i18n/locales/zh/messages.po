@@ -211,6 +211,10 @@ msgstr "全库"
 msgid "All notes"
 msgstr "所有笔记"
 
+#: ../../../shared/components/DraftNotice.tsx
+msgid "Another draft is available. Review it before discarding it."
+msgstr "还有一份草稿。请核对后再决定是否丢弃。"
+
 #: ../../../shared/components/SettingsPanel.tsx
 msgid "Appearance"
 msgstr "外观"
@@ -362,6 +366,7 @@ msgstr "日历"
 #: ../../../shared/components/board/SwimlaneDeleteDialog.tsx
 #: ../../../shared/components/board/SwimlaneManagerDialog.tsx
 #: ../../../shared/components/ConfirmDialog.tsx
+#: ../../../shared/components/DraftNotice.tsx
 #: ../../../shared/components/FontOrder.tsx
 #: ../../../shared/components/PromptDialog.tsx
 msgid "Cancel"
@@ -573,6 +578,10 @@ msgstr "评论"
 msgid "Confirm"
 msgstr "确认"
 
+#: ../../../shared/components/DraftNotice.tsx
+msgid "Confirm discard"
+msgstr "确认丢弃"
+
 #: ../../../shared/i18n/labels.ts
 msgid "Connection failed. Check your network and try again."
 msgstr "连接失败，请检查网络后重试。"
@@ -582,6 +591,7 @@ msgid "Conversion stopped because card updates did not persist. Refresh and try 
 msgstr "卡片更新未能持久化，转换已停止。请刷新后重试。"
 
 #: ../../../shared/components/board/LaneDetailsPopover.tsx
+#: ../../../shared/components/RecoveryText.tsx
 #: ../../../shared/components/WritingTools.tsx
 #: ../../../shared/lib/previewEnhancements.ts
 msgid "Copied"
@@ -591,6 +601,10 @@ msgstr "已复制"
 #: ../../../shared/lib/previewEnhancements.ts
 msgid "Copy"
 msgstr "复制"
+
+#: ../../../shared/components/DraftNotice.tsx
+msgid "Copy any text you need, or keep this draft to review it later."
+msgstr "请复制需要的内容，也可以保留草稿，稍后再核对。"
 
 #: ../../../shared/lib/previewEnhancements.ts
 msgid "Copy code"
@@ -620,6 +634,14 @@ msgstr "复制泳道 ID"
 msgid "Copy version"
 msgstr "复制此版本"
 
+#: ../../../shared/components/RecoveryText.tsx
+msgid "Copying…"
+msgstr "正在复制…"
+
+#: ../../../shared/components/RecoveryText.tsx
+msgid "Could not copy. Copy the selected text manually or try again."
+msgstr "复制失败。请手动复制选中的文字，或重试。"
+
 #: ../../../shared/components/board/CardCreateDialog.tsx
 msgid "Could not create card. Try again."
 msgstr "无法创建卡片，请重试。"
@@ -631,6 +653,10 @@ msgstr "无法创建子卡片，请重试。"
 #: ../../../shared/i18n/labels.ts
 msgid "Could not decompress the diagram data."
 msgstr "无法解压图表数据。"
+
+#: ../../../shared/components/DraftNotice.tsx
+msgid "Could not discard the draft. Copy it before trying again."
+msgstr "无法丢弃草稿。请先复制内容再重试。"
 
 #: ../../../shared/components/board/BoardPeek.tsx
 msgid "Could not load activity."
@@ -671,6 +697,10 @@ msgstr "无法保存项目设置。"
 #: ../../../shared/hooks/useVaultSearch.ts
 msgid "Could not save this view on this device."
 msgstr "无法在本设备保存此视图。"
+
+#: ../../../shared/components/DraftNotice.tsx
+msgid "Could not save your choice. Copy your draft, free up space and try again."
+msgstr "无法保存你的选择。请复制草稿，释放存储空间后重试。"
 
 #: ../../../shared/components/PaletteModal.tsx
 msgid "Create"
@@ -820,6 +850,10 @@ msgstr "已禁用"
 msgid "Discard draft"
 msgstr "丢弃草稿"
 
+#: ../../../shared/components/DraftNotice.tsx
+msgid "Discard this local draft? The saved note will stay unchanged."
+msgstr "要丢弃这份本地草稿吗？已保存的笔记不会改变。"
+
 #: ../../../shared/components/board/BoardWorkScope.tsx
 #: ../../../shared/components/NoteRelations.tsx
 msgid "Dismiss"
@@ -851,6 +885,10 @@ msgstr "完成"
 #: ../../../shared/components/board/StatusManagerDialog.tsx
 msgid "Done column"
 msgstr "完成列"
+
+#: ../../../shared/components/DraftNotice.tsx
+msgid "Draft"
+msgstr "草稿"
 
 #: ../../../shared/components/board/SwimlaneManagerDialog.tsx
 msgid "Drag to reorder"
@@ -943,9 +981,17 @@ msgstr "空文档"
 msgid "Empty specification."
 msgstr "接口定义为空。"
 
+#: ../../../shared/components/RecoveryText.tsx
+msgid "Empty text"
+msgstr "内容为空"
+
 #: ../../../shared/i18n/labels.ts
 msgid "Enabled"
 msgstr "已启用"
+
+#: ../../../shared/components/RecoveryText.tsx
+msgid "End of file"
+msgstr "文件末尾"
 
 #: ../../../shared/i18n/labels.ts
 msgid "Error"
@@ -1020,6 +1066,10 @@ msgstr "在文档中查找"
 #: ../../../shared/components/FontOrder.tsx
 msgid "Find or enter a font"
 msgstr "搜索或输入字体名"
+
+#: ../../../shared/components/RecoveryText.tsx
+msgid "First difference on line {line}"
+msgstr "首处差异在第 {line} 行"
 
 #: ../../../shared/components/viewers/MermaidView.tsx
 msgid ""
@@ -1177,6 +1227,10 @@ msgstr "JType 将复用现有泳道 ID，并继续尚未完成的卡片更新。
 #: ../../../shared/components/board/SwimlaneDeleteDialog.tsx
 msgid "Keep cards in Unassigned"
 msgstr "将卡片保留在未分配"
+
+#: ../../../shared/components/DraftNotice.tsx
+msgid "Keep draft"
+msgstr "保留草稿"
 
 #: ../../../shared/components/SettingsPanel.tsx
 msgid "Keep the text font in reading view."
@@ -1907,6 +1961,11 @@ msgstr "继续泳道转换？"
 msgid "Retry"
 msgstr "重试"
 
+#. placeholder {0}: other.count
+#: ../../../shared/components/DraftNotice.tsx
+msgid "Review each draft separately. Remaining drafts: {0}"
+msgstr "请逐份核对，还剩 {0} 份草稿。"
+
 #: ../../../shared/lib/commandCatalog.ts
 msgid "Run publish checks"
 msgstr "检查发布条件"
@@ -1950,6 +2009,10 @@ msgstr "保存项目"
 #: ../../../shared/components/VaultSearch.tsx
 msgid "Save view"
 msgstr "保存视图"
+
+#: ../../../shared/components/DraftNotice.tsx
+msgid "Saved note"
+msgstr "已保存的笔记"
 
 #: ../../../shared/components/WritingTools.tsx
 msgid "Saved version"
@@ -2323,10 +2386,6 @@ msgstr "原段落将替换为链接，撤销时保留新文件。"
 #: ../../../shared/i18n/labels.ts
 msgid "The reset link is invalid or expired."
 msgstr "重置链接无效或已过期。"
-
-#: ../../../shared/components/DraftNotice.tsx
-msgid "The saved note has changed. Copy any text you need before dismissing this draft."
-msgstr "已保存的笔记有变动。放弃此草稿前请复制需要保留的内容。"
 
 #: ../../../shared/i18n/labels.ts
 msgid "The verification link is invalid or expired."

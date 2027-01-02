@@ -1,3 +1,4 @@
+import { checkUndoneRecovery, checkRecovery, clipboard } from "./recovery";
 import { assertIsolated, enableSettingsWindow, openSettingsWindow } from "./desktopSettings";
 import { checkReading, checkTabOverflow, longTabs, sampleNote } from "./reading";
 import { editTasks, toggled } from "./markdownTasks";
@@ -2029,6 +2030,19 @@ test("appearance settings synchronize the desktop preferences window with an uns
   await expect(editor).toHaveValue("Keep these unsaved edits");
 });
 
+test("undoing an automatic recovery never silently reapplies the old draft", async ({ page }) => {
+  await openWorkspace(page);
+  await checkUndoneRecovery(page, true,
+    () => page.locator("#workspace-sidebar").getByRole("button", { name: /intro\.md/ }).click());
+  expect(await page.evaluate(() => window.__E2E_FS__["C:/workspace/intro.md"])).not.toContain("unwanted");
+});
+
+test("desktop protects a divergent draft when copying or discarding fails", async ({ page }) => {
+  await openWorkspace(page);
+  await checkRecovery(page, ["desktop", "C:/workspace/intro.md"],
+    () => page.locator("#workspace-sidebar").getByRole("button", { name: /intro\.md/ }).click());
+});
+
 test("property editing preserves list metadata and body after reopening", async ({ page }) => {
   await openWorkspace(page);
   const tree = page.locator("#workspace-sidebar");
@@ -2039,6 +2053,71 @@ test("property editing preserves list metadata and body after reopening", async 
   await expect(page.locator("#editor")).toHaveValue(/Setup/);
   await tree.getByRole("button", { name: /intro\.md/ }).click();
   await expect(page.locator("#editor")).toHaveValue(expected);
+});
+
+test("disk conflict reveals a late difference, copies both originals and preserves an existing copy", async ({ page }) => {
+  await openWorkspace(page);
+  await page.locator("#workspace-sidebar").getByRole("button", { name: /intro\.md/ }).click();
+  const prefix = "Line kept by both editors.\n".repeat(85);
+  const edits = prefix + "JType draft", disk = prefix + "External change";
+  await page.locator("#editor").fill(edits);
+  await page.evaluate(disk => {
+    window.__E2E_FS__["C:/workspace/intro.md"] = disk;
+    window.__E2E_FS__["C:/workspace/intro (copy).md"] = "Keep me";
+  }, disk);
+  await page.keyboard.press("Control+s");
+  const dialog = page.getByRole("dialog", { name: "File changed on disk" });
+  await expect(dialog.getByText("First difference on line 86")).toBeInViewport();
+  await expect(dialog.locator("mark")).toHaveText(["External change", "JType draft"]);
+  const copyLocal = dialog.getByRole("button", { name: "Copy your edits" });
+  await clipboard(page, "denied");
+  await copyLocal.click();
+  await expect(dialog.getByRole("alert")).toContainText("Could not copy");
+  await clipboard(page, "allowed");
+  await copyLocal.click();
+  await expect(page.locator("body")).toHaveAttribute("data-last-copy", edits);
+  await dialog.getByRole("button", { name: "Copy disk version" }).click();
+  await expect(page.locator("body")).toHaveAttribute("data-last-copy", disk);
+  await expect(dialog.getByRole("status")).toHaveText("Copied");
+  await page.screenshot({ path: test.info().outputPath("disk-comparison.png") });
+  await dialog.getByRole("button", { name: "Save a copy and reload" }).click();
+  await expect(dialog.getByRole("alert")).toContainText("Already exists");
+  expect(await page.evaluate(() => window.__E2E_FS__)).toMatchObject({
+    "C:/workspace/intro.md": disk, "C:/workspace/intro (copy).md": "Keep me",
+  });
+  await dialog.getByRole("button", { name: "Keep editing" }).click();
+  await expect(page.locator("#editor")).toHaveValue(edits);
+});
+
+test("an empty disk file is distinct from an unreadable version and cannot clear the clipboard", async ({ page }) => {
+  await openWorkspace(page);
+  await page.locator("#workspace-sidebar").getByRole("button", { name: /intro\.md/ }).click();
+  await page.locator("#editor").fill("edited");
+  await page.evaluate(() => { window.__E2E_FS__["C:/workspace/intro.md"] = ""; });
+  await page.keyboard.press("Control+s");
+  const dialog = page.getByRole("dialog", { name: "File changed on disk" });
+  await expect(dialog.getByRole("button", { name: "Copy disk version" })).toBeDisabled();
+  await expect(dialog.getByRole("textbox", { name: "On disk" })).toHaveValue("");
+  await expect(dialog.locator("mark")).toHaveText(["End of file", "edited"]);
+});
+
+test("a failed disk read never displays a blank file as the saved version", async ({ page }) => {
+  await openWorkspace(page);
+  await page.locator("#workspace-sidebar").getByRole("button", { name: /intro\.md/ }).click();
+  await page.evaluate(() => {
+    const api = (window as any).__TAURI_INTERNALS__, invoke = api.invoke;
+    api.invoke = async (cmd: string, args: Record<string, unknown>) => {
+      if (cmd === "write_markdown_file" || cmd === "read_markdown_file") throw new Error("Unavailable");
+      return invoke(cmd, args);
+    };
+  });
+  await page.locator("#editor").fill("Unsaved change");
+  await page.keyboard.press("Control+s");
+  const dialog = page.getByRole("dialog", { name: "Could not save" });
+  await expect(dialog.getByText("The file on disk could not be read.")).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Copy disk version" })).toHaveCount(0);
+  await expect(dialog.getByRole("textbox")).toHaveValue("Unsaved change");
+  await expect(dialog.locator("mark")).toHaveCount(0);
 });
 
 test("external Markdown changes survive save and local edits can be saved separately", async ({ page }) => {

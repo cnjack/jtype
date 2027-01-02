@@ -211,6 +211,10 @@ msgstr "すべてのファイル"
 msgid "All notes"
 msgstr "すべてのノート"
 
+#: ../../../shared/components/DraftNotice.tsx
+msgid "Another draft is available. Review it before discarding it."
+msgstr "別の下書きがあります。破棄する前にご確認ください。"
+
 #: ../../../shared/components/SettingsPanel.tsx
 msgid "Appearance"
 msgstr "外観"
@@ -362,6 +366,7 @@ msgstr "カレンダー"
 #: ../../../shared/components/board/SwimlaneDeleteDialog.tsx
 #: ../../../shared/components/board/SwimlaneManagerDialog.tsx
 #: ../../../shared/components/ConfirmDialog.tsx
+#: ../../../shared/components/DraftNotice.tsx
 #: ../../../shared/components/FontOrder.tsx
 #: ../../../shared/components/PromptDialog.tsx
 msgid "Cancel"
@@ -573,6 +578,10 @@ msgstr "コメント"
 msgid "Confirm"
 msgstr "確認"
 
+#: ../../../shared/components/DraftNotice.tsx
+msgid "Confirm discard"
+msgstr "破棄する"
+
 #: ../../../shared/i18n/labels.ts
 msgid "Connection failed. Check your network and try again."
 msgstr "接続できません。ネットワークを確認して再試行してください。"
@@ -582,6 +591,7 @@ msgid "Conversion stopped because card updates did not persist. Refresh and try 
 msgstr "カードの更新が保存されなかったため、変換を停止しました。更新して再試行してください。"
 
 #: ../../../shared/components/board/LaneDetailsPopover.tsx
+#: ../../../shared/components/RecoveryText.tsx
 #: ../../../shared/components/WritingTools.tsx
 #: ../../../shared/lib/previewEnhancements.ts
 msgid "Copied"
@@ -591,6 +601,10 @@ msgstr "コピーしました"
 #: ../../../shared/lib/previewEnhancements.ts
 msgid "Copy"
 msgstr "コピー"
+
+#: ../../../shared/components/DraftNotice.tsx
+msgid "Copy any text you need, or keep this draft to review it later."
+msgstr "必要なテキストをコピーするか、下書きを保持して後で確認してください。"
 
 #: ../../../shared/lib/previewEnhancements.ts
 msgid "Copy code"
@@ -620,6 +634,14 @@ msgstr "スイムレーン ID をコピー"
 msgid "Copy version"
 msgstr "この版をコピー"
 
+#: ../../../shared/components/RecoveryText.tsx
+msgid "Copying…"
+msgstr "コピー中…"
+
+#: ../../../shared/components/RecoveryText.tsx
+msgid "Could not copy. Copy the selected text manually or try again."
+msgstr "コピーできませんでした。選択したテキストを手動でコピーするか、もう一度お試しください。"
+
 #: ../../../shared/components/board/CardCreateDialog.tsx
 msgid "Could not create card. Try again."
 msgstr "カードを作成できませんでした。もう一度お試しください。"
@@ -631,6 +653,10 @@ msgstr "サブカードを作成できませんでした。もう一度お試し
 #: ../../../shared/i18n/labels.ts
 msgid "Could not decompress the diagram data."
 msgstr "図のデータを展開できません。"
+
+#: ../../../shared/components/DraftNotice.tsx
+msgid "Could not discard the draft. Copy it before trying again."
+msgstr "下書きを破棄できませんでした。内容をコピーしてから再試行してください。"
 
 #: ../../../shared/components/board/BoardPeek.tsx
 msgid "Could not load activity."
@@ -671,6 +697,10 @@ msgstr "プロジェクト設定を保存できませんでした。"
 #: ../../../shared/hooks/useVaultSearch.ts
 msgid "Could not save this view on this device."
 msgstr "この端末にビューを保存できません。"
+
+#: ../../../shared/components/DraftNotice.tsx
+msgid "Could not save your choice. Copy your draft, free up space and try again."
+msgstr "選択を保存できませんでした。下書きをコピーし、空き容量を確保してからもう一度お試しください。"
 
 #: ../../../shared/components/PaletteModal.tsx
 msgid "Create"
@@ -820,6 +850,10 @@ msgstr "無効"
 msgid "Discard draft"
 msgstr "下書きを破棄"
 
+#: ../../../shared/components/DraftNotice.tsx
+msgid "Discard this local draft? The saved note will stay unchanged."
+msgstr "この端末の下書きを破棄しますか？保存済みのノートは変更されません。"
+
 #: ../../../shared/components/board/BoardWorkScope.tsx
 #: ../../../shared/components/NoteRelations.tsx
 msgid "Dismiss"
@@ -851,6 +885,10 @@ msgstr "完了"
 #: ../../../shared/components/board/StatusManagerDialog.tsx
 msgid "Done column"
 msgstr "完了列"
+
+#: ../../../shared/components/DraftNotice.tsx
+msgid "Draft"
+msgstr "下書き"
 
 #: ../../../shared/components/board/SwimlaneManagerDialog.tsx
 msgid "Drag to reorder"
@@ -943,9 +981,17 @@ msgstr "空の文書"
 msgid "Empty specification."
 msgstr "仕様が空です。"
 
+#: ../../../shared/components/RecoveryText.tsx
+msgid "Empty text"
+msgstr "空のテキスト"
+
 #: ../../../shared/i18n/labels.ts
 msgid "Enabled"
 msgstr "有効"
+
+#: ../../../shared/components/RecoveryText.tsx
+msgid "End of file"
+msgstr "ファイルの末尾"
 
 #: ../../../shared/i18n/labels.ts
 msgid "Error"
@@ -1020,6 +1066,10 @@ msgstr "文書内を検索"
 #: ../../../shared/components/FontOrder.tsx
 msgid "Find or enter a font"
 msgstr "フォント名を検索または入力"
+
+#: ../../../shared/components/RecoveryText.tsx
+msgid "First difference on line {line}"
+msgstr "最初の差分は {line} 行目にあります"
 
 #: ../../../shared/components/viewers/MermaidView.tsx
 msgid ""
@@ -1177,6 +1227,10 @@ msgstr "既存のスイムレーン ID を再利用して、未完了のカー�
 #: ../../../shared/components/board/SwimlaneDeleteDialog.tsx
 msgid "Keep cards in Unassigned"
 msgstr "カードを未割り当てに残す"
+
+#: ../../../shared/components/DraftNotice.tsx
+msgid "Keep draft"
+msgstr "下書きを保持"
 
 #: ../../../shared/components/SettingsPanel.tsx
 msgid "Keep the text font in reading view."
@@ -1907,6 +1961,11 @@ msgstr "スイムレーンの変換を再開しますか？"
 msgid "Retry"
 msgstr "再試行"
 
+#. placeholder {0}: other.count
+#: ../../../shared/components/DraftNotice.tsx
+msgid "Review each draft separately. Remaining drafts: {0}"
+msgstr "下書きを1件ずつ確認してください。残り {0} 件です。"
+
 #: ../../../shared/lib/commandCatalog.ts
 msgid "Run publish checks"
 msgstr "公開前チェックを実行"
@@ -1950,6 +2009,10 @@ msgstr "プロジェクトを保存"
 #: ../../../shared/components/VaultSearch.tsx
 msgid "Save view"
 msgstr "ビューを保存"
+
+#: ../../../shared/components/DraftNotice.tsx
+msgid "Saved note"
+msgstr "保存済みのノート"
 
 #: ../../../shared/components/WritingTools.tsx
 msgid "Saved version"
@@ -2323,10 +2386,6 @@ msgstr "元の段落をリンクに置き換えます。元に戻しても新し
 #: ../../../shared/i18n/labels.ts
 msgid "The reset link is invalid or expired."
 msgstr "再設定リンクが無効か期限切れです。"
-
-#: ../../../shared/components/DraftNotice.tsx
-msgid "The saved note has changed. Copy any text you need before dismissing this draft."
-msgstr "保存済みのノートが変更されました。下書きを破棄する前に必要なテキストをコピーしてください。"
 
 #: ../../../shared/i18n/labels.ts
 msgid "The verification link is invalid or expired."

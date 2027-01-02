@@ -167,11 +167,11 @@ export function Workspace() {
   const [createDialogOpen, setCreateDialogOpen] = useState(false)
   const [createDialogBaseDir, setCreateDialogBaseDir] = useState('')
   const { status: wsStatus, sessionId: wsSessionId, subscribe: wsSubscribe } = useWorkspaceSocket(workspace?.id)
-  const canEditContent = workspace?.role !== 'viewer'
   const [{ user, token }] = useState(() => ({ user: getStoredUsername(), token: getStoredToken() }))
   const sameSession = () => getStoredUsername() === user && getStoredToken() === token
   const [expired, setExpired] = useState(false)
   const [denied, setDenied] = useState(false)
+  const canEditContent = workspace?.role !== 'viewer' && !expired && !denied
   useEffect(() => {
     setDenied(false)
     function revoke(event: Event) {
@@ -1062,7 +1062,7 @@ export function Workspace() {
   // Only Markdown documents are publishable (diagrams/boards are opaque content).
   const isMarkdownDoc = selectedDocument ? isMarkdownPath(selectedDocument.relativePath) : false
   const recovery = useNoteDraft({
-    identity: user && workspaceId && workspace?.id === workspaceId && selectedDoc && isMarkdownDoc && canEditContent
+    identity: user && sameSession() && workspaceId && workspace?.id === workspaceId && selectedDoc && isMarkdownDoc && canEditContent
       ? draftKey('web', user, workspaceId, selectedDoc) : null,
     base: loadedContent,
     content: docContent,
