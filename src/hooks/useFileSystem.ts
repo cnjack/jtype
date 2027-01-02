@@ -109,11 +109,12 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
       start.isDraft === now.isDraft && start.editorContent === now.editorContent;
   }
 
-  const leaveNote = useCallback(async () => {
+  const leaveNote = useCallback(async (destination: "file" | "home" = "file") => {
     if (!(await flushNote())) return false;
     const before = latest.current;
     if (before.isDraft && before.editorContent.trim() !== "") {
-      const ok = await confirm(t`Discard this untitled document and open another file?`, {
+      const message = destination === "home" ? t`Discard this untitled document?` : t`Discard this untitled document and open another file?`;
+      const ok = await confirm(message, {
         title: t`Discard draft`,
         destructive: true,
       });

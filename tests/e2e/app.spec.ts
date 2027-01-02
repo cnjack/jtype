@@ -665,6 +665,20 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/");
 });
 
+async function delayNextWrite(page: import("@playwright/test").Page) {
+  await page.evaluate(() => {
+    const internals = (window as any).__TAURI_INTERNALS__;
+    const invoke = internals.invoke;
+    internals.invoke = async (cmd: string, args: Record<string, unknown>) => {
+      if (cmd === "write_markdown_file" && !document.body.dataset.writing) {
+        document.body.dataset.writing = "true";
+        await new Promise<void>(resolve => window.addEventListener("finish-save", () => resolve(), { once: true }));
+      }
+      return invoke(cmd, args);
+    };
+  });
+}
+
 async function openWorkspace(page: import("@playwright/test").Page) {
   await page.locator("#welcome-open-folder").click();
 }
@@ -1557,6 +1571,96 @@ test("draft inside a vault shows the sidebar", async ({ page }) => {
   await expect(page.locator("#workspace-sidebar")).toBeVisible();
 });
 
+test("last vault tab saves and returns home, stays closed on reload and can reopen", async ({ page }) => {
+  await openWorkspace(page);
+  const tree = page.locator("#workspace-sidebar");
+  const note = tree.getByRole("button", { name: "intro.md", exact: true });
+  const home = page.locator("#vault-home");
+  await note.click();
+  await page.locator("#editor").fill("# A saved visit");
+  const close = page.getByRole("button", { name: "Close tab intro.md", exact: true });
+  await page.screenshot({ path: test.info().outputPath("last-tab.png") });
+  await close.click();
+  await expect(home).toBeVisible();
+  await expect(tree).toBeVisible();
+  await expect(page.locator("#editor, .reading-tab")).toHaveCount(0);
+  await expect(page.locator("#operation-log")).toContainText("Vault opened.");
+  expect(await page.evaluate(() => ({
+    content: window.__E2E_FS__["C:/workspace/intro.md"],
+    root: JSON.parse(localStorage.getItem("jtype.lastWorkspacePath")!),
+    last: JSON.parse(localStorage.getItem("jtype.lastFilePath")!),
+    tabs: JSON.parse(localStorage.getItem("jtype.reading.v1.vault:C:/workspace")!).tabs,
+    close: window.__CLOSE_TRACE__,
+  }))).toEqual({ content: "# A saved visit", root: "C:/workspace", last: "", tabs: [], close: [] });
+  await page.screenshot({ path: test.info().outputPath("vault-home.png") });
+  await note.click();
+  await expect(page.locator("#editor")).toHaveValue("# A saved visit");
+  await page.keyboard.press("Control+w");
+  await expect(home).toBeVisible();
+  expect(await page.evaluate(() => window.__CLOSE_TRACE__)).toEqual([]);
+  await page.reload();
+  await expect(home).toBeVisible();
+  await expect(page.locator("#editor")).toHaveCount(0);
+  await page.keyboard.press("Meta+w");
+  await expect.poll(() => page.evaluate(() => window.__CLOSE_TRACE__)).toEqual(["close", "destroy"]);
+});
+
+test("last vault tab stays open if typing continues during the closing save", async ({ page }) => {
+  await openWorkspace(page);
+  await delayNextWrite(page);
+  await page.locator("#workspace-sidebar").getByRole("button", { name: "intro.md", exact: true }).click();
+  const editor = page.locator("#editor");
+  const saved = () => page.evaluate(() => window.__E2E_FS__["C:/workspace/intro.md"]);
+  await editor.fill("first write");
+  await page.keyboard.press("Meta+w");
+  await expect(page.locator("body")).toHaveAttribute("data-writing", "true");
+  await editor.fill("newer edits");
+  await page.evaluate(() => window.dispatchEvent(new Event("finish-save")));
+  await expect.poll(saved).toBe("newer edits");
+  await expect(editor).toHaveValue("newer edits");
+  await expect(page.locator(".reading-tab")).toHaveCount(1);
+  await page.keyboard.press("Meta+w");
+  await expect(page.locator("#vault-home")).toBeVisible();
+  expect(await page.evaluate(() => window.__CLOSE_TRACE__)).toEqual([]);
+});
+
+test("last vault tab keeps unsaved edits when the disk revision changed", async ({ page }) => {
+  await openWorkspace(page);
+  await page.locator("#workspace-sidebar").getByRole("button", { name: "intro.md", exact: true }).click();
+  await expect(page.locator("#editor")).toHaveValue(/Intro/);
+  await page.evaluate(() => { window.__E2E_FS__["C:/workspace/intro.md"] = "external"; });
+  await page.locator("#editor").fill("my unsaved changes");
+  await page.keyboard.press("Meta+w");
+  const conflict = page.getByRole("dialog", { name: "File changed on disk" });
+  await expect(conflict.getByLabel("Your edits")).toBeVisible();
+  await expect(page.locator("#editor")).toHaveValue("my unsaved changes");
+  await expect(page.locator(".reading-tab")).toHaveCount(1);
+  expect(await page.evaluate(() => window.__CLOSE_TRACE__)).toEqual([]);
+  expect(await page.evaluate(() => window.__E2E_FS__["C:/workspace/intro.md"])).toBe("external");
+});
+
+test("last vault tab handles a lone draft and returns from PDF without a window close", async ({ page }) => {
+  await page.evaluate(bytes => { window.__E2E_PDF__ = bytes; }, Array.from(await page.pdf()));
+  await openWorkspace(page);
+  const home = page.locator("#vault-home");
+  await expect(home).toBeVisible();
+  await createDraft(page);
+  await page.getByLabel("Markdown editor").fill("unsaved draft");
+  const dialog = page.getByRole("dialog", { name: "Discard draft" });
+  await page.keyboard.press("Meta+w");
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByLabel("Markdown editor")).toHaveValue("unsaved draft");
+  await page.keyboard.press("Meta+w");
+  await dialog.getByRole("button", { name: "OK" }).click();
+  await expect(home).toBeVisible();
+  await page.locator("#workspace-sidebar").getByRole("button", { name: /sample\.pdf/ }).click();
+  await expect(page.locator("canvas").first()).toBeVisible();
+  await page.getByRole("button", { name: "Close tab sample.pdf", exact: true }).click();
+  await expect(home).toBeVisible();
+  await expect(page.locator("canvas")).toHaveCount(0);
+  expect(await page.evaluate(() => window.__CLOSE_TRACE__)).toEqual([]);
+});
+
 test("Cmd+W respects draft cancellation and returns to the last note", async ({ page }) => {
   await openWorkspace(page);
   await page.locator("#workspace-sidebar").getByRole("button", { name: /intro\.md/ }).click();
@@ -2346,17 +2450,9 @@ test("desktop toggles only the chosen task and persists it on disk", async ({ pa
 
 test("undo task waits for a delayed save and survives a quick switch", async ({ page }) => {
   await openWorkspace(page);
+  await delayNextWrite(page);
   await page.evaluate(() => {
     window.__E2E_FS__["C:/workspace/intro.md"] = "- [ ] first\r\n- [ ] second";
-    const internals = (window as any).__TAURI_INTERNALS__;
-    const invoke = internals.invoke;
-    internals.invoke = async (cmd: string, args: Record<string, unknown>) => {
-      if (cmd === "write_markdown_file" && !document.body.dataset.writing) {
-        document.body.dataset.writing = "true";
-        await new Promise<void>(resolve => window.addEventListener("finish-save", () => resolve(), { once: true }));
-      }
-      return invoke(cmd, args);
-    };
   });
   const note = page.locator("#workspace-sidebar").getByRole("button", { name: /intro\.md/ });
   await note.click();
