@@ -209,6 +209,7 @@ export function useReading(host: ReadingHost) {
   function previewReady(node: HTMLElement, anchor: boolean) {
     if (!sameVisit(live.current.active, primary) || live.current.scope !== scope) return;
     if (anchor) explicitJump.current = true;
+    else if (!previewOnly && rendered.current?.key !== key) node.dispatchEvent(new Event("jtype:split-ready"));
     rendered.current = { node, key, scope };
     if (!previewKey || awaiting.current !== previewKey) return;
     awaiting.current = "";

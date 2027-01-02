@@ -17,19 +17,9 @@
         "title": "JType",
         "titleBarStyle": "Overlay",
         "hiddenTitle": true,
-        "visible": false,
+        "visible": true,
         "width": 1280,
         "height": 820
-      },
-      {
-        "label": "splashscreen",
-        "title": "JType",
-        "url": "/splashscreen.html",
-        "width": 420,
-        "height": 300,
-        "center": true,
-        "decorations": false,
-        "resizable": false
       }
     ],
     "security": {

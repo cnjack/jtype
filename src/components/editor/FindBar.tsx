@@ -45,7 +45,7 @@ export function FindBar() {
 
   /** Run the search and highlight, anchoring on `index`. Returns match count. */
   const runSearch = useCallback(
-    async (q: string, index: number) => {
+    async (q: string, index: number, scroll = true) => {
       const needle = matchCase ? q.trim() : q.trim().toLowerCase();
       // PDF text layer search.
       if (isPdf) {
@@ -76,7 +76,7 @@ export function FindBar() {
       }
       // Markdown preview: highlight matches in #preview.
       if (isMarkdownPreview) {
-        const c = highlightPreview(needle, index, matchCase);
+        const c = highlightPreview(needle, index, matchCase, scroll);
         setCount(c);
         setActiveIndex(c > 0 ? Math.min(index, c - 1) : 0);
       }
@@ -89,22 +89,16 @@ export function FindBar() {
     void runSearch(query, 0);
   }, [query, runSearch]);
 
-  // The active page can be readable before the whole PDF has searchable text.
+  // A deferred preview or a background PDF text scan can complete after
+  // either the query or the current file changes.
   useEffect(() => {
-    if (!state.findBarOpen || !isPdf || !query.trim()) return;
-    const refresh = () => void runSearch(query, activeIndex);
-    document.addEventListener("jtype:pdf-text-ready", refresh);
-    return () => document.removeEventListener("jtype:pdf-text-ready", refresh);
-  }, [state.findBarOpen, isPdf, query, activeIndex, runSearch]);
-
-  // Re-apply preview highlights after the markdown re-renders (morphdom wipes
-  // our <mark> nodes). editorContentVersion bumps on every content change.
-  useEffect(() => {
-    if (isMarkdownPreview && query.trim()) {
-      void runSearch(query, activeIndex);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.editorContentVersion]);
+    if (!state.findBarOpen || (!isPdf && !isMarkdownPreview) || !query.trim()) return;
+    const name = isPdf ? "jtype:pdf-text-ready" : "jtype:preview-ready";
+    // Refresh marks in place if the user is now editing elsewhere in the note.
+    const refresh = () => void runSearch(query, activeIndex, document.activeElement === inputRef.current);
+    document.addEventListener(name, refresh);
+    return () => document.removeEventListener(name, refresh);
+  }, [state.findBarOpen, isPdf, isMarkdownPreview, query, activeIndex, runSearch]);
 
   // Focus the input when the bar opens.
   useEffect(() => {
@@ -332,7 +326,7 @@ function findAllIndexes(haystack: string, needle: string): number[] {
 }
 
 /** Highlight matches inside `#preview` and scroll the active one into view. */
-function highlightPreview(needle: string, activeIndex: number, matchCase: boolean): number {
+function highlightPreview(needle: string, activeIndex: number, matchCase: boolean, scroll: boolean): number {
   const preview = document.getElementById("preview");
   if (!preview) return 0;
   clearMarks(preview, "mark.find-highlight");
@@ -374,7 +368,7 @@ function highlightPreview(needle: string, activeIndex: number, matchCase: boolea
   const target = marks[Math.min(Math.max(activeIndex, 0), marks.length - 1)];
   if (target) {
     target.classList.add("find-highlight-active");
-    target.scrollIntoView({ block: "center", behavior: "smooth" });
+    if (scroll) target.scrollIntoView({ block: "center", behavior: "smooth" });
   }
   return marks.length;
 }

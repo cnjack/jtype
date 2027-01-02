@@ -1,7 +1,7 @@
 import { usePreviewSchedule } from "@shared/hooks/usePreviewSchedule";
 import { msg, t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { useRef, useEffect, useCallback, useState } from "react";
+import { lazy, Suspense, useRef, useEffect, useCallback, useState } from "react";
 import { Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/react";
 import { save } from "@tauri-apps/plugin-dialog";
 import { useAppDispatch, useAppState } from "../../app/AppState";
@@ -30,6 +30,10 @@ import type { BoardConfig, BoardCard } from "../../lib/types";
 import { FindBar } from "./FindBar";
 import { SlashMenu } from "./SlashMenu";
 
+const BoardView = lazy(() => import("../BoardView")
+  .then(m => ({ default: m.BoardView }))
+  .catch(() => ({ default: BoardLoadError })));
+
 /** Build read-only HTML for an inline ```jtype-board``` embed in a document preview. */
 function renderBoardEmbedHtml(config: BoardConfig, cards: BoardCard[]): string {
   const cols = config.columns
@@ -51,7 +55,7 @@ import { ReadingTabs, OpenBeside, ReferencePane, FocusAction } from "@shared/com
 import { ViewModeToggle, FloatingTooltip, DiagramView } from "@shared/components";
 import { isEditableResourcePath } from "@shared/lib/fileTypes";
 import { ResourceViewer } from "./ResourceViewer";
-import { BoardView } from "../BoardView";
+import { BoardLoadError } from "@shared/components/BoardLoadError";
 import { CardPropertyStrip } from "./CardPropertyStrip";
 import {
   BoldIcon,
@@ -242,7 +246,7 @@ export function EditorShell({ reader, pdfZoom, zoom, links, pdfPage, tools }: { 
   const editorRef = useRef<HTMLTextAreaElement>(null);
   const previewRef = useRef<HTMLElement>(null);
   const jump = useRef<{ path: string; fragment: string } | null>(null);
-  const schedulePreview = usePreviewSchedule();
+  const schedulePreview = usePreviewSchedule(state.currentKind === "asset");
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null);
   const [publishState, setPublishState] = useState<PublishStatusResponse | null>(null);
   const { tooltip: floatingTooltip, tooltipProps } = useFloatingTooltip();
@@ -447,11 +451,12 @@ export function EditorShell({ reader, pdfZoom, zoom, links, pdfPage, tools }: { 
     // Skip rendering when preview is not visible (write mode)
     if (state.editorMode === "write") return;
     const container = previewRef.current;
-    return schedulePreview(container, state.currentPath, async current => {
+    return schedulePreview(container, state.currentPath, state.editorMode === "split" ? state.editorContent.length : 0, async current => {
       await renderToContainer(state.editorContent, container, taskNote);
       if (!current()) return;
       await Promise.all([populateBoardEmbeds(container, current), resolveLocalImages(container, current)]);
       if (!current()) return;
+      container.dispatchEvent(new Event("jtype:preview-ready", { bubbles: true }));
       reader.previewReady(container, jump.current?.path === state.currentRelativePath);
       if (jump.current?.path === state.currentRelativePath) {
         revealHeading(container, jump.current.fragment);
@@ -736,7 +741,7 @@ export function EditorShell({ reader, pdfZoom, zoom, links, pdfPage, tools }: { 
     }
   }, [dispatch, state.currentKind, state.currentPath, state.editorContent]);
 
-  useScrollSync(editorRef, previewRef, !!state.currentPath && isMarkdown && state.editorMode === "split" && !reader.paired && !state.focusMode);
+  useScrollSync(editorRef, previewRef, !!state.currentPath && isMarkdown && state.editorMode === "split" && !reader.paired && !state.focusMode, state.currentPath);
 
   return (
     <section
@@ -944,12 +949,14 @@ export function EditorShell({ reader, pdfZoom, zoom, links, pdfPage, tools }: { 
       <WikiSuggestions links={links} />
       <div id="workbench-body" className={`reading-grid ${reader.paired ? "paired" : ""} ${reader.secondary ? "show-reference" : ""} workbench-body grid min-h-0 flex-1 bg-[#fbfdfb] ${showDocumentPanel ? "grid-cols-[minmax(0,1fr)_340px]" : "grid-cols-[minmax(0,1fr)]"}`}>
         {isBoardView ? (
-          <BoardView
-            key={state.currentPath}
-            boardPath={state.currentPath}
-            boardRelativePath={state.currentRelativePath}
-            readOnly={isCloudViewer}
-          />
+          <Suspense fallback={<div className="m-auto size-6 animate-spin rounded-full border-2 border-brand border-t-transparent" />}>
+            <BoardView
+              key={state.currentPath}
+              boardPath={state.currentPath}
+              boardRelativePath={state.currentRelativePath}
+              readOnly={isCloudViewer}
+            />
+          </Suspense>
         ) : isAssetView ? (
           <ResourceViewer key={state.currentPath} page={pdfPage} zoom={zoom} path={state.currentPath} relativePath={state.currentRelativePath} />
         ) : isDiagramView ? (

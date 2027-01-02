@@ -148,6 +148,7 @@ async function renderPlantumlPreview(container: HTMLElement, version: number) {
  * a vault note on click (see EditorShell's preview click handler).
  */
 function renderWikilinks(markdown: string): string {
+  if (!markdown.includes("[[")) return markdown;
   let result = markdown;
   for (const link of noteLinks(markdown).reverse()) {
     if (!link.wiki) continue;
@@ -205,10 +206,12 @@ function emptyPreview() {
 
 export async function renderMarkdownToHtml(content: string): Promise<string> {
   if (!mathEngine && content.indexOf("$") !== content.lastIndexOf("$")) await loadMath();
-  return sanitizedMarkdown(content);
+  return DOMPurify.sanitize(markdownMarkup(content), previewPolicy);
 }
 
-function sanitizedMarkdown(content: string, taskKey?: string): string {
+const previewPolicy = { ADD_ATTR: ["data-wikilink", "data-board", "data-source-line"] };
+
+function markdownMarkup(content: string, taskKey?: string): string {
   if (!content.trim()) {
     return emptyPreview();
   }
@@ -216,7 +219,11 @@ function sanitizedMarkdown(content: string, taskKey?: string): string {
   // into the preview body — the title belongs to the card/property UI, not here.
   const { body } = parseFrontmatter(content);
   const rendered = renderBodyWithSourceLines(taskKey ? markTasks(content, taskKey) : body);
-  return DOMPurify.sanitize(replaceBoardEmbeds(rendered), { ADD_ATTR: ["data-wikilink", "data-board", "data-source-line"] });
+  return replaceBoardEmbeds(rendered);
+}
+
+export function cancelPreview(container: HTMLElement) {
+  renderVersions.set(container, (renderVersions.get(container) ?? 0) + 1);
 }
 
 export async function renderToContainer(content: string, container: HTMLElement, editableNote?: string): Promise<boolean> {
@@ -239,16 +246,19 @@ export async function renderToContainer(content: string, container: HTMLElement,
     await loadMath();
     if (thisVersion !== renderVersions.get(container)) return false;
   }
-  const html = sanitizedMarkdown(content, key);
-
-  // If a newer render started while we were processing, discard this result
+  // Adopt the sanitized nodes directly. Editing still patches existing nodes
+  // to preserve local state and scroll position.
+  const fragment = DOMPurify.sanitize(markdownMarkup(content, key), {
+    ...previewPolicy, RETURN_DOM_FRAGMENT: true,
+  });
   if (thisVersion !== renderVersions.get(container)) return false;
-
-  // Use morphdom for incremental DOM patching: only changed elements are
-  // touched, which preserves scroll position and avoids full-page flicker.
-  const virtualContainer = document.createElement(container.tagName);
-  virtualContainer.innerHTML = html;
-  morphdom(container, virtualContainer, { childrenOnly: true });
+  if (!container.hasChildNodes()) {
+    container.appendChild(fragment);
+  } else {
+    const virtualContainer = document.createElement(container.tagName);
+    virtualContainer.appendChild(fragment);
+    morphdom(container, virtualContainer, { childrenOnly: true });
+  }
   bindTasks(container, key, content, editableNote);
 
   await renderPlantumlPreview(container, thisVersion);

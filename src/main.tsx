@@ -3,7 +3,6 @@ import { DesktopSettingsWindow, isPreferencesWindow, watchDesktopLanguage } from
 import { createRoot } from "react-dom/client";
 import { I18nProvider } from "@lingui/react";
 import { App } from "./app/App";
-import { tauri } from "./lib/tauri";
 import {
   i18n,
   activateLocale,
@@ -54,8 +53,3 @@ void bootstrap().catch((error) => {
   console.error("Failed to bootstrap desktop app i18n.", error);
   renderApp();
 });
-
-
-if (!preferences) window.setTimeout(() => {
-  void tauri.appReady().catch(() => undefined);
-}, 0);

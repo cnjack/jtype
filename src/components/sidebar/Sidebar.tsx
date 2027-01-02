@@ -1,3 +1,5 @@
+import { useRowAction } from "@shared/hooks/useRowAction";
+import { warmPdf } from "@shared/lib/warmPdf";
 import { FileTreeList } from "@shared/components/FileTreeList";
 import { msg, t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
@@ -8,7 +10,7 @@ import { markdownNodes } from "../../lib/utils";
 import { tauri } from "../../lib/tauri";
 import { appStorage } from "../../lib/storage";
 import type { EntryKind, FileTreeNode, LocalTrashItem, RecentItem, TrashMetadataItem } from "../../lib/types";
-import { useCallback, useEffect, useState, useMemo } from "react";
+import { memo, useCallback, useEffect, useState, useMemo } from "react";
 import { Menu, MenuButton, MenuItems, MenuItem } from "@headlessui/react";
 import { DeleteFolderDialog } from "../modals/DeleteFolderDialog";
 import { MoveFolderDialog } from "../modals/MoveFolderDialog";
@@ -39,7 +41,7 @@ import {
   ArrowsPointingInIcon,
   ArrowsPointingOutIcon,
 } from "@heroicons/react/24/outline";
-import { resourceTypeForPath } from "@shared/lib/fileTypes";
+import { isPdfPath, resourceTypeForPath } from "@shared/lib/fileTypes";
 
 /** Tree icon for a diagram resource, by its concrete type. */
 function diagramIcon(name: string) {
@@ -296,6 +298,15 @@ function ExplorerPanel() {
     }
   }, [isCloudViewer, state.workspace, dispatch, fs]);
 
+  const dropOnFolder = useRowAction(handleDrop);
+  const openMenu = useCallback((node: FileTreeNode, x: number, y: number) => setContextMenu({ node, x, y }), []);
+  const openNode = useRowAction(async (node: FileTreeNode) => {
+    if (node.kind === "folder") dispatch({ type: "TOGGLE_EXPAND_FOLDER", folderPath: node.relativePath });
+    else if (node.kind === "markdown") await fs.openMarkdownFile(node.path, node.relativePath);
+    else if (node.kind === "diagram") await fs.openDiagramFile(node.path, node.relativePath);
+    else if (await fs.leaveNote()) dispatch({ type: "SELECT_TREE_NODE", node });
+  });
+
   const filteredResults = useMemo(() => {
     if (!query) return null;
     const nodes = markdownNodes(state.workspace?.entries ?? []);
@@ -450,11 +461,11 @@ function ExplorerPanel() {
                       <TreeNode
                         node={node}
                         depth={depth}
-                        fs={fs}
-                        active={state.currentRelativePath}
-                        expanded={state.expandedFolders}
-                        onContextMenu={(selectedNode, x, y) => setContextMenu({ node: selectedNode, x, y })}
-                        onDrop={(target, source) => handleDrop(target, source)}
+                        onOpen={openNode}
+                        isActive={state.currentRelativePath === node.relativePath}
+                        isExpanded={state.expandedFolders.has(node.relativePath)}
+                        onContextMenu={openMenu}
+                        onDrop={dropOnFolder}
                       />
                     )}
                   </FileTreeList>
@@ -766,16 +777,16 @@ function groupBoardsWithFolders(entries: FileTreeNode[]): FileTreeNode[] {
     : node);
 }
 
-function TreeNode({
-  fs, active, expanded,
+const TreeNode = memo(function TreeNode({
+  onOpen, isActive, isExpanded,
   node,
   depth,
   onContextMenu,
   onDrop,
 }: {
-  fs: ReturnType<typeof useFileSystem>;
-  active: string;
-  expanded: Set<string>;
+  onOpen: (node: FileTreeNode) => void;
+  isActive: boolean;
+  isExpanded: boolean;
   node: FileTreeNode;
   depth: number;
   onContextMenu: (node: FileTreeNode, x: number, y: number) => void;
@@ -784,11 +795,10 @@ function TreeNode({
   const dispatch = useAppDispatch();
   const [dragOver, setDragOver] = useState(false);
 
-  const isActive = node.relativePath === active;
   const isFolder = node.kind === "folder";
+  const isPdf = node.kind === "asset" && isPdfPath(node.name);
   // A board with merged card children is expandable too (chevron toggles, row opens it).
   const isExpandable = isFolder || (node.kind === "board" && node.children.length > 0);
-  const isExpanded = isExpandable && expanded.has(node.relativePath);
   const NodeIcon = isFolder
     ? FolderIcon
     : node.kind === "board"
@@ -806,6 +816,8 @@ function TreeNode({
       type="button"
       className={`tree-button ${isActive ? "tree-button-active" : ""} ${dragOver ? "ring-2 ring-[#008884]/40 bg-[#e8f6f2]" : ""}`}
       style={{ paddingLeft: `${0.5 + depth * 0.75}rem` }}
+      onPointerEnter={isPdf ? warmPdf : undefined}
+      onFocus={isPdf ? warmPdf : undefined}
       draggable
       onDragStart={(e) => {
         e.dataTransfer.setData("text/plain", node.relativePath);
@@ -827,17 +839,7 @@ function TreeNode({
           onDrop(node.relativePath, source);
         }
       }}
-      onClick={async () => {
-        if (isFolder) {
-          dispatch({ type: "TOGGLE_EXPAND_FOLDER", folderPath: node.relativePath });
-        } else if (node.kind === "markdown") {
-          fs.openMarkdownFile(node.path, node.relativePath);
-        } else if (node.kind === "diagram") {
-          fs.openDiagramFile(node.path, node.relativePath);
-        } else {
-          if (await fs.leaveNote()) dispatch({ type: "SELECT_TREE_NODE", node });
-        }
-      }}
+      onClick={() => onOpen(node)}
       onContextMenu={(e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -861,7 +863,7 @@ function TreeNode({
       <span className={`truncate ${isFolder ? "font-semibold text-[#4b5753]" : ""}`}>{node.name}</span>
     </button>
   );
-}
+});
 
 function findNode(entries: FileTreeNode[], relativePath: string): FileTreeNode | undefined {
   for (const entry of entries) {

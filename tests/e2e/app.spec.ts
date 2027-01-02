@@ -1,4 +1,4 @@
-import { checkFragment, checkTreeEnd, deepSetup } from "./performance";
+import { checkFragment, checkLongSplit, checkTreeEnd, deepSetup, longIntro } from "./performance";
 import { checkUndoneRecovery, checkRecovery, clipboard } from "./recovery";
 import { assertIsolated, enableSettingsWindow, openSettingsWindow } from "./desktopSettings";
 import { checkReading, checkTabOverflow, longTabs, sampleNote } from "./reading";
@@ -319,6 +319,7 @@ test.beforeEach(async ({ page }) => {
           }
           if (cmd === "scan_card_templates") return [];
           if (cmd === "read_markdown_file") {
+            if (args.path === "C:/workspace/removed.md") throw new Error("Note has moved");
             if (window.__DEFER_READ__ === args.path) await new Promise<void>((resolve, reject) => {
               window.__RELEASE_READ__ = resolve;
               window.__REJECT_READ__ = () => reject(new Error("Delayed read failed"));
@@ -3161,4 +3162,56 @@ test("raw PDF jumps to the last page, bounds canvases and searches every page", 
   expect(await page.locator("canvas.pdf-page").count()).toBeLessThan(10);
   await last.evaluate(el => el.scrollIntoView());
   await expect(last.locator("canvas")).toBeInViewport();
+});
+
+test("a missing last note still restores the vault and allows opening another file", async ({ page }) => {
+  await page.evaluate(() => {
+    localStorage.setItem("jtype.lastWorkspacePath", JSON.stringify("C:/workspace"));
+    localStorage.setItem("jtype.lastFilePath", JSON.stringify("C:/workspace/removed.md"));
+  });
+  await page.reload();
+  await expect(page.locator("#operation-log")).toContainText("Note has moved");
+  await expect(page.locator("#editor")).toHaveCount(0);
+  await page.locator("[data-file-scroll]").getByText("intro.md", { exact: true }).click();
+  await expect(page.locator("#editor")).toHaveValue(/Hello from workspace/);
+  await expect(page.locator("#operation-log")).not.toContainText("Opening...");
+});
+
+test("desktop long split note yields to the editor and retires old links", async ({ page }) => {
+  await page.evaluate(body => {
+    window.__E2E_FS__["C:/workspace/intro.md"] = body;
+    window.__E2E_FS__["C:/workspace/guides/setup.md"] = "[[intro|Previous note]]";
+  }, longIntro);
+  await openWorkspace(page);
+  const tree = page.locator("[data-file-scroll]");
+  await tree.getByText("guides", { exact: true }).click();
+  await tree.getByText("setup.md", { exact: true }).click();
+  await checkLongSplit(page);
+  await page.keyboard.press("Control+Shift+P");
+  await page.getByLabel("Search commands").fill("find");
+  await page.getByRole("button", { name: /Find in document/ }).click();
+  await page.locator("#find-input").fill("Morning train");
+  await expect(page.locator("#preview .find-highlight-active")).toBeInViewport();
+  const editor = page.locator("#editor");
+  await editor.focus();
+  await editor.evaluate((el: HTMLTextAreaElement) => {
+    el.setSelectionRange(el.value.length, el.value.length);
+    el.scrollTop = el.scrollHeight;
+  });
+  await expect.poll(() => page.locator("#preview").evaluate(el => el.scrollTop)).toBeGreaterThan(1000);
+  await page.keyboard.insertText("\n\nAnother Morning train");
+  await expect(page.locator("#preview .find-highlight")).toHaveCount(2);
+  await expect(page.locator("#preview .find-highlight-active")).not.toBeInViewport();
+  await expect(page.locator("#preview")).toContainText("Another Morning train");
+});
+
+test("a long note after PDF accepts input even when the preview container is new", async ({ page }) => {
+  const pdf = await page.pdf({ width: "400px", height: "400px" });
+  await page.evaluate(({ bytes, body }) => {
+    window.__E2E_PDF__ = bytes;
+    window.__E2E_FS__["C:/workspace/intro.md"] = body;
+  }, { bytes: Array.from(pdf), body: longIntro });
+  await openWorkspace(page);
+  await page.locator("[data-file-scroll]").getByText("sample.pdf", { exact: true }).click();
+  await checkLongSplit(page, true);
 });

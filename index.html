@@ -8,7 +8,14 @@
   </head>
 
   <body class="h-screen overflow-hidden bg-stone-100 text-stone-950 antialiased">
-    <div id="root"></div>
+    <!-- React replaces the splash in the main WebView on first commit. -->
+    <div id="root">
+      <div class="grid h-screen place-content-center justify-items-center gap-4 bg-brand-soft" role="status">
+        <div class="grid size-16 place-items-center rounded-2xl bg-white font-mono text-2xl font-bold text-brand-dark shadow-lg">JT</div>
+        <strong class="text-2xl">JType</strong>
+        <div class="h-1 w-40 rounded-full bg-brand/40 motion-safe:animate-pulse" aria-hidden="true"></div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

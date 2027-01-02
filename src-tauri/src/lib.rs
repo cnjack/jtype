@@ -18,7 +18,6 @@ use std::{
     hash::{Hash, Hasher},
     path::{Path, PathBuf},
     sync::Mutex,
-    time::Duration,
 };
 use tauri::Manager;
 use tauri::{AppHandle, Emitter};
@@ -923,22 +922,6 @@ async fn stop_cloud_listener(state: tauri::State<'_, WsListenerHandle>) -> Resul
     Ok(())
 }
 
-#[tauri::command]
-fn app_ready(app: AppHandle) -> Result<(), String> {
-    show_main_window(&app)
-}
-
-fn show_main_window(app: &AppHandle) -> Result<(), String> {
-    if let Some(splash_window) = app.get_webview_window("splashscreen") {
-        let _ = splash_window.close();
-    }
-    if let Some(main_window) = app.get_webview_window("main") {
-        main_window.show().map_err(|error| error.to_string())?;
-        let _ = main_window.set_focus();
-    }
-    Ok(())
-}
-
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     #[allow(unused_mut)]
@@ -958,11 +941,6 @@ pub fn run() {
         .setup(|app| {
             #[cfg(desktop)]
             preferences::install(app.handle())?;
-            let app_handle = app.handle().clone();
-            std::thread::spawn(move || {
-                std::thread::sleep(Duration::from_secs(3));
-                let _ = show_main_window(&app_handle);
-            });
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -1039,7 +1017,6 @@ pub fn run() {
             cli_install::cli_status,
             cli_install::install_cli,
             cli_install::uninstall_cli,
-            app_ready
         ])
         .manage(AppState {
             watcher_state: Mutex::new(WatcherState { watcher: None }),
