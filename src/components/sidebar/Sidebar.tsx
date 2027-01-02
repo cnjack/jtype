@@ -1,3 +1,4 @@
+import { FileTreeList } from "@shared/components/FileTreeList";
 import { msg, t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useAppDispatch, useAppState } from "../../app/AppState";
@@ -65,6 +66,7 @@ export function Sidebar({ search, tools }: { search: VaultSearch; tools: import(
   const dispatch = useAppDispatch();
   const fs = useFileSystem();
   const confirm = useConfirm();
+  const docCount = useMemo(() => markdownNodes(state.workspace?.entries ?? []).length, [state.workspace?.entries]);
   if (state.mode === "empty" && !state.workspace) return null;
   if (state.focusMode) return null;
 
@@ -75,7 +77,6 @@ export function Sidebar({ search, tools }: { search: VaultSearch; tools: import(
   const activeCloudBinding = currentVaultSettings?.cloudSyncEnabled === false ? null : currentBinding;
   const isCloudViewer = activeCloudBinding?.workspaceRole === "viewer";
   const workspaceName = activeCloudBinding?.workspaceName || state.workspace?.name || t`No vault`;
-  const docCount = state.workspace ? markdownNodes(state.workspace.entries).length : 0;
 
   return (
     <aside id="workspace-sidebar" className="flex min-h-0 flex-col bg-transparent">
@@ -199,13 +200,15 @@ export function Sidebar({ search, tools }: { search: VaultSearch; tools: import(
         </div>
       </div>
 
-      {search.open ? <SearchPanel search={search} /> : <div className="min-h-0 flex-1 overflow-auto">
+      {search.open ? <SearchPanel search={search} /> : <div data-file-scroll className="min-h-0 flex-1 overflow-auto">
         <SavedViews search={search} />
         <ExplorerPanel />
       </div>}
     </aside>
   );
 }
+
+const expansionKey = (node: FileTreeNode) => node.relativePath;
 
 function ExplorerPanel() {
   const state = useAppState();
@@ -241,6 +244,7 @@ function ExplorerPanel() {
     }
   }, [state.workspace?.rootPath]);
 
+  const tree = useMemo(() => groupBoardsWithFolders(state.workspace?.entries ?? []), [state.workspace?.entries]);
   const allFolderPaths = useMemo(() => {
     if (!state.workspace) return new Set<string>();
     const paths = new Set<string>();
@@ -441,17 +445,19 @@ function ExplorerPanel() {
                     <p className="mt-1 text-sm text-stone-500"><Trans>Create your first Markdown note.</Trans></p>
                   </div>
                 ) : (
-                  <ul className="space-y-1">
-                    {groupBoardsWithFolders(state.workspace.entries).map((node) => (
+                  <FileTreeList nodes={tree} expanded={state.expandedFolders} expansionKey={expansionKey}>
+                    {(node, depth) => (
                       <TreeNode
-                        key={node.path}
                         node={node}
-                        depth={0}
+                        depth={depth}
+                        fs={fs}
+                        active={state.currentRelativePath}
+                        expanded={state.expandedFolders}
                         onContextMenu={(selectedNode, x, y) => setContextMenu({ node: selectedNode, x, y })}
                         onDrop={(target, source) => handleDrop(target, source)}
                       />
-                    ))}
-                  </ul>
+                    )}
+                  </FileTreeList>
                 )}
               </>
             )}
@@ -746,6 +752,7 @@ function groupBoardsWithFolders(entries: FileTreeNode[]): FileTreeNode[] {
   for (const e of entries) if (e.kind === "folder") folderByName.set(e.name, e);
   const out: FileTreeNode[] = [];
   for (const e of entries) {
+    if (e.relativePath === ".jtype") continue;
     if (e.kind === "folder" && boardBases.has(e.name)) continue; // merged into its board
     if (e.kind === "board") {
       const folder = folderByName.get(e.name.replace(/\.board$/i, ""));
@@ -754,32 +761,34 @@ function groupBoardsWithFolders(entries: FileTreeNode[]): FileTreeNode[] {
       out.push(e);
     }
   }
-  return out;
+  return out.map(node => node.children.length
+    ? { ...node, children: groupBoardsWithFolders(node.children) }
+    : node);
 }
 
 function TreeNode({
+  fs, active, expanded,
   node,
   depth,
   onContextMenu,
   onDrop,
 }: {
+  fs: ReturnType<typeof useFileSystem>;
+  active: string;
+  expanded: Set<string>;
   node: FileTreeNode;
   depth: number;
   onContextMenu: (node: FileTreeNode, x: number, y: number) => void;
   onDrop: (targetFolder: string, sourceRelativePath: string) => void;
 }) {
-  const state = useAppState();
-  const fs = useFileSystem();
   const dispatch = useAppDispatch();
   const [dragOver, setDragOver] = useState(false);
 
-  if (node.relativePath === ".jtype") return null;
-
-  const isActive = node.relativePath === state.currentRelativePath;
+  const isActive = node.relativePath === active;
   const isFolder = node.kind === "folder";
   // A board with merged card children is expandable too (chevron toggles, row opens it).
   const isExpandable = isFolder || (node.kind === "board" && node.children.length > 0);
-  const isExpanded = isExpandable && state.expandedFolders.has(node.relativePath);
+  const isExpanded = isExpandable && expanded.has(node.relativePath);
   const NodeIcon = isFolder
     ? FolderIcon
     : node.kind === "board"
@@ -793,73 +802,64 @@ function TreeNode({
             : DocumentIcon;
 
   return (
-    <li>
-      <button
-        type="button"
-        className={`tree-button ${isActive ? "tree-button-active" : ""} ${dragOver ? "ring-2 ring-[#008884]/40 bg-[#e8f6f2]" : ""}`}
-        style={{ paddingLeft: `${0.5 + depth * 0.75}rem` }}
-        draggable
-        onDragStart={(e) => {
-          e.dataTransfer.setData("text/plain", node.relativePath);
-          e.dataTransfer.effectAllowed = "move";
-        }}
-        onDragOver={(e) => {
-          if (!isFolder) return;
-          e.preventDefault();
-          e.dataTransfer.dropEffect = "move";
-          setDragOver(true);
-        }}
-        onDragLeave={() => setDragOver(false)}
-        onDrop={(e) => {
-          e.preventDefault();
-          setDragOver(false);
-          if (!isFolder) return;
-          const source = e.dataTransfer.getData("text/plain");
-          if (source && source !== node.relativePath) {
-            onDrop(node.relativePath, source);
-          }
-        }}
-        onClick={async () => {
-          if (isFolder) {
+    <button
+      type="button"
+      className={`tree-button ${isActive ? "tree-button-active" : ""} ${dragOver ? "ring-2 ring-[#008884]/40 bg-[#e8f6f2]" : ""}`}
+      style={{ paddingLeft: `${0.5 + depth * 0.75}rem` }}
+      draggable
+      onDragStart={(e) => {
+        e.dataTransfer.setData("text/plain", node.relativePath);
+        e.dataTransfer.effectAllowed = "move";
+      }}
+      onDragOver={(e) => {
+        if (!isFolder) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+        setDragOver(true);
+      }}
+      onDragLeave={() => setDragOver(false)}
+      onDrop={(e) => {
+        e.preventDefault();
+        setDragOver(false);
+        if (!isFolder) return;
+        const source = e.dataTransfer.getData("text/plain");
+        if (source && source !== node.relativePath) {
+          onDrop(node.relativePath, source);
+        }
+      }}
+      onClick={async () => {
+        if (isFolder) {
+          dispatch({ type: "TOGGLE_EXPAND_FOLDER", folderPath: node.relativePath });
+        } else if (node.kind === "markdown") {
+          fs.openMarkdownFile(node.path, node.relativePath);
+        } else if (node.kind === "diagram") {
+          fs.openDiagramFile(node.path, node.relativePath);
+        } else {
+          if (await fs.leaveNote()) dispatch({ type: "SELECT_TREE_NODE", node });
+        }
+      }}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        onContextMenu(node, e.clientX, e.clientY);
+      }}
+    >
+      {isExpandable ? (
+        <span
+          className="shrink-0 cursor-pointer text-[#8a9691]"
+          onClick={(e) => {
+            e.stopPropagation();
             dispatch({ type: "TOGGLE_EXPAND_FOLDER", folderPath: node.relativePath });
-          } else if (node.kind === "markdown") {
-            fs.openMarkdownFile(node.path, node.relativePath);
-          } else if (node.kind === "diagram") {
-            fs.openDiagramFile(node.path, node.relativePath);
-          } else {
-            if (await fs.leaveNote()) dispatch({ type: "SELECT_TREE_NODE", node });
-          }
-        }}
-        onContextMenu={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          onContextMenu(node, e.clientX, e.clientY);
-        }}
-      >
-        {isExpandable ? (
-          <span
-            className="shrink-0 cursor-pointer text-[#8a9691]"
-            onClick={(e) => {
-              e.stopPropagation();
-              dispatch({ type: "TOGGLE_EXPAND_FOLDER", folderPath: node.relativePath });
-            }}
-          >
-            {isExpanded ? <ChevronDownIcon className="h-3.5 w-3.5" /> : <ChevronRightIcon className="h-3.5 w-3.5" />}
-          </span>
-        ) : null}
-        <span className="shrink-0 text-[#8a9691]">
-          <NodeIcon className="h-3.5 w-3.5" />
+          }}
+        >
+          {isExpanded ? <ChevronDownIcon className="h-3.5 w-3.5" /> : <ChevronRightIcon className="h-3.5 w-3.5" />}
         </span>
-        <span className={`truncate ${isFolder ? "font-semibold text-[#4b5753]" : ""}`}>{node.name}</span>
-      </button>
-      {isExpandable && isExpanded && node.children.length > 0 && (
-        <ul className="mt-0.5 space-y-0.5">
-          {groupBoardsWithFolders(node.children).map((child) => (
-            <TreeNode key={child.path} node={child} depth={depth + 1} onContextMenu={onContextMenu} onDrop={onDrop} />
-          ))}
-        </ul>
-      )}
-    </li>
+      ) : null}
+      <span className="shrink-0 text-[#8a9691]">
+        <NodeIcon className="h-3.5 w-3.5" />
+      </span>
+      <span className={`truncate ${isFolder ? "font-semibold text-[#4b5753]" : ""}`}>{node.name}</span>
+    </button>
   );
 }
 

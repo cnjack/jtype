@@ -1,3 +1,4 @@
+import { checkFragment, checkTreeEnd, deepSetup } from "./performance";
 import { checkUndoneRecovery, checkRecovery, clipboard } from "./recovery";
 import { assertIsolated, enableSettingsWindow, openSettingsWindow } from "./desktopSettings";
 import { checkReading, checkTabOverflow, longTabs, sampleNote } from "./reading";
@@ -11,6 +12,8 @@ declare global {
     __NATIVE_MENU__?: Record<string, string>;
     __E2E_FS__: Record<string, string>;
     __E2E_PDF__?: number[];
+    __E2E_TREE_SIZE__?: number;
+    __E2E_IMAGE_READY__?: () => void;
     __REQUEST_CLOSE__: () => void;
     __CLOSE_TRACE__: string[];
     __RELEASE_HISTORY__: () => void;
@@ -112,6 +115,10 @@ test.beforeEach(async ({ page }) => {
     const trashItems: Array<{ trashId: string; relativePath: string; name: string; trashedAt: number; content: string }> = [];
     const workspaceSnapshot = () => {
       const vault = JSON.parse(JSON.stringify(workspace));
+      for (let i = 0; i < (window.__E2E_TREE_SIZE__ ?? 0); ++i) {
+        const name = "z" + String(i).padStart(4, "0") + ".md";
+        vault.entries.push({ name, path: "C:/workspace/" + name, relativePath: name, kind: "markdown", children: [] });
+      }
       if (window.__E2E_FS__["C:/workspace/chart.mmd"]) vault.entries.push({
         name: "chart.mmd", path: "C:/workspace/chart.mmd", relativePath: "chart.mmd", kind: "diagram", children: [],
       });
@@ -257,7 +264,13 @@ test.beforeEach(async ({ page }) => {
             return path;
           }
           if (cmd === "read_text_file") return window.__E2E_FS__[String(args.path)];
-          if (cmd === "read_binary_file" && args.path === "C:/workspace/sample.pdf") return window.__E2E_PDF__;
+          if (cmd === "read_binary_file" && args.path === "C:/workspace/sample.pdf" && window.__E2E_PDF__) {
+            return Uint8Array.from(window.__E2E_PDF__).buffer;
+          }
+          if (cmd === "read_binary_file" && /\/(slow|fast)\.png$/.test(String(args.path))) {
+            if (String(args.path).endsWith("/slow.png")) await new Promise<void>(resolve => { window.__E2E_IMAGE_READY__ = resolve; });
+            return new Uint8Array([1, 2, 3]).buffer;
+          }
           if (cmd === "import_external_paths") {
             await new Promise<void>(done => { window.__RELEASE_IMPORT__ = done; });
             return [workspaceSnapshot(), ["sample.pdf"]];
@@ -2172,8 +2185,9 @@ test("named Markdown recovers from a reload before idle and preserves a divergen
   const editor = page.locator("#editor");
   await editor.fill("RESTART-603");
   await page.reload();
-  if (await page.locator("#welcome-open-folder").isVisible()) await openWorkspace(page);
-  if (!(await editor.isVisible())) await note.click();
+  // Reload reopens the vault automatically. A transient welcome frame is
+  // not a prompt to start a second, competing open.
+  await expect(page.locator("#workspace-sidebar")).toBeVisible();
   await expect(editor).toHaveValue("RESTART-603");
   await page.evaluate(() => {
     localStorage.setItem('jtype.note-recovery.v1:["desktop","C:/workspace/guides/setup.md"]', JSON.stringify({ base: "old revision", content: "stale draft" }));
@@ -2653,6 +2667,7 @@ test("desktop wiki suggestions, graph depth and backlinks, then jump to PDF page
   await editor.press("Enter");
   await expect(editor).toHaveValue(intro + "[[guides/setup.md#Section Nine]]");
   const preview = page.locator("article.preview");
+  await expect(preview.locator("[data-wikilink]")).toHaveCount(2);
   await preview.locator("[data-wikilink]").last().press("Enter");
   await expect(editor).toHaveValue(setup);
   await expect.poll(() => preview.evaluate(el => el.scrollTop)).toBeGreaterThan(100);
@@ -3076,3 +3091,74 @@ for (const draft of [true, false]) {
     if (draft) await expect(page.getByRole("button", { name: "Discard draft" })).toBeVisible();
   });
 }
+
+test("large vault retains keyboard focus on expansion and opens a late row", async ({ page }) => {
+  await page.evaluate(() => {
+    window.__E2E_TREE_SIZE__ = 157;
+    window.__E2E_FS__["C:/workspace/z0155.md"] = "# Reached the end";
+  });
+  await openWorkspace(page);
+  const folder = page.locator("[data-file-scroll] .tree-button").filter({ hasText: "guides" });
+  await folder.press("Enter");
+  await expect(folder).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.locator("[data-file-scroll] .tree-button").filter({ hasText: "setup.md" })).toBeFocused();
+  await checkTreeEnd(page, "z0155.md");
+});
+
+test("desktop immediate preview respects split view heading jumps", async ({ page }) => {
+  await page.evaluate(setup => {
+    window.__E2E_FS__["C:/workspace/intro.md"] = "[[guides/setup#Deep|Jump]]";
+    window.__E2E_FS__["C:/workspace/guides/setup.md"] = setup;
+  }, deepSetup);
+  await openWorkspace(page);
+  const tree = page.locator("[data-file-scroll]");
+  await tree.getByText("guides", { exact: true }).click();
+  await tree.getByText("setup.md", { exact: true }).click();
+  await checkFragment(page);
+});
+
+test("delayed attachment cannot overwrite a newer preview", async ({ page }) => {
+  await page.evaluate(() => { window.__E2E_FS__["C:/workspace/intro.md"] = "![old](slow.png)"; });
+  await openWorkspace(page);
+  await page.locator("[data-file-scroll]").getByText("intro.md", { exact: true }).click();
+  await page.waitForFunction(() => !!window.__E2E_IMAGE_READY__);
+  await page.locator("#editor").fill("![new](fast.png)");
+  const img = page.locator('#preview img[alt="new"]');
+  await expect(img).toHaveAttribute("src", /^blob:/);
+  const src = await img.getAttribute("src");
+  await page.evaluate(async () => {
+    window.__E2E_IMAGE_READY__!();
+    await new Promise(resolve => requestAnimationFrame(resolve));
+  });
+  await expect(img).toHaveAttribute("src", src!);
+});
+
+test("raw PDF jumps to the last page, bounds canvases and searches every page", async ({ page, context }) => {
+  const printer = await context.newPage();
+  await printer.setContent(Array.from({ length: 48 }, (_, i) =>
+    `<section style="break-after:page">Station ${i + 1}</section>`).join(""));
+  const pdf = await printer.pdf({ width: "420px", height: "540px" });
+  await printer.close();
+  await page.evaluate(bytes => {
+    window.__E2E_PDF__ = bytes;
+    window.__E2E_FS__["C:/workspace/intro.md"] = "[[sample.pdf#page=48|Last stop]]";
+  }, Array.from(pdf));
+  await openWorkspace(page);
+  await page.locator("[data-file-scroll]").getByText("intro.md", { exact: true }).click();
+  await page.locator("#preview [data-wikilink]").click();
+  const last = page.locator('[data-page-number="48"]');
+  await expect(last.locator("canvas")).toBeInViewport();
+  await expect(last.locator(".textLayer")).toContainText("Station 48");
+  await page.keyboard.press("Control+Shift+P");
+  await page.getByLabel("Search commands").fill("find");
+  await page.getByRole("button", { name: /Find in document/ }).click();
+  await page.locator("#find-input").fill("Station 21");
+  const match = page.locator('[data-page-number="21"]');
+  await expect(match.locator(".pdf-find-active")).toBeInViewport();
+  await expect(match.locator("canvas")).toBeInViewport();
+  await expect(last.locator("canvas")).toHaveCount(0);
+  expect(await page.locator("canvas.pdf-page").count()).toBeLessThan(10);
+  await last.evaluate(el => el.scrollIntoView());
+  await expect(last.locator("canvas")).toBeInViewport();
+});

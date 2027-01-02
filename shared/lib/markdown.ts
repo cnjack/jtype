@@ -1,6 +1,5 @@
 import { t } from "@lingui/core/macro";
 import DOMPurify from "dompurify";
-import katex from "katex";
 import "katex/dist/katex.min.css";
 import { bindTasks, markTasks } from "./markdownTasks";
 import { noteLinks } from "./noteLinks";
@@ -13,11 +12,21 @@ marked.use({ gfm: true, breaks: false });
 
 let mermaidRenderer: Awaited<typeof import("mermaid")>["default"] | null = null;
 let mermaidRenderCounter = 0;
-let renderVersion = 0;
+const renderVersions = new WeakMap<HTMLElement, number>();
 const PLANTUML_SERVER_BASE = "https://www.plantuml.com/plantuml/svg/";
 const PLANTUML_ALPHABET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_";
 
+let mathEngine: typeof import("katex").default | undefined;
+async function loadMath() {
+  try {
+    mathEngine ??= (await import("katex")).default;
+  } catch {
+    // An offline browser may not have this chunk yet. Keep the source visible.
+  }
+}
 function renderMath(content: string) {
+  const katex = mathEngine;
+  if (!katex) return content;
   const withBlocks = content.replace(/\$\$([\s\S]+?)\$\$/g, (_match, expression: string) => {
     try {
       return `<div class="math-block">${katex.renderToString(expression.trim(), { displayMode: true, throwOnError: false })}</div>`;
@@ -93,7 +102,7 @@ async function renderMermaidPreview(container: HTMLElement, version: number) {
   const nodes = container.querySelectorAll<HTMLElement>(".mermaid");
   if (nodes.length === 0) return;
   // Skip if a newer render has started
-  if (version !== renderVersion) return;
+  if (version !== renderVersions.get(container)) return;
   try {
     if (!mermaidRenderer) {
       const module = await import("mermaid");
@@ -101,7 +110,7 @@ async function renderMermaidPreview(container: HTMLElement, version: number) {
       mermaidRenderer.initialize({ startOnLoad: false, securityLevel: "strict", theme: "neutral" });
     }
     // Check again before async render
-    if (version !== renderVersion) return;
+    if (version !== renderVersions.get(container)) return;
     await mermaidRenderer.run({ nodes });
   } catch {
     // Mermaid rendering errors are non-critical
@@ -116,7 +125,7 @@ async function renderPlantumlPreview(container: HTMLElement, version: number) {
     codes.map(async (code) => {
       const source = code.textContent ?? "";
       const src = await plantumlImageUrl(source);
-      if (!src || version !== renderVersion) return;
+      if (!src || version !== renderVersions.get(container)) return;
 
       const figure = document.createElement("figure");
       figure.className = "plantuml";
@@ -195,6 +204,7 @@ function emptyPreview() {
 }
 
 export async function renderMarkdownToHtml(content: string): Promise<string> {
+  if (!mathEngine && content.indexOf("$") !== content.lastIndexOf("$")) await loadMath();
   return sanitizedMarkdown(content);
 }
 
@@ -211,8 +221,8 @@ function sanitizedMarkdown(content: string, taskKey?: string): string {
 
 export async function renderToContainer(content: string, container: HTMLElement, editableNote?: string): Promise<boolean> {
   // Increment version to cancel any in-flight mermaid renders
-  renderVersion += 1;
-  const thisVersion = renderVersion;
+  const thisVersion = (renderVersions.get(container) ?? 0) + 1;
+  renderVersions.set(container, thisVersion);
 
   const isEmpty = !content.trim();
 
@@ -225,10 +235,14 @@ export async function renderToContainer(content: string, container: HTMLElement,
   container.classList.remove("empty");
   const key = editableNote && /\[[ xX]\]/.test(content)
     ? Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-") : "";
+  if (!mathEngine && content.indexOf("$") !== content.lastIndexOf("$")) {
+    await loadMath();
+    if (thisVersion !== renderVersions.get(container)) return false;
+  }
   const html = sanitizedMarkdown(content, key);
 
   // If a newer render started while we were processing, discard this result
-  if (thisVersion !== renderVersion) return false;
+  if (thisVersion !== renderVersions.get(container)) return false;
 
   // Use morphdom for incremental DOM patching: only changed elements are
   // touched, which preserves scroll position and avoids full-page flicker.
@@ -238,8 +252,10 @@ export async function renderToContainer(content: string, container: HTMLElement,
   bindTasks(container, key, content, editableNote);
 
   await renderPlantumlPreview(container, thisVersion);
+  if (thisVersion !== renderVersions.get(container)) return false;
   prepareMermaidPreview(container);
   await renderMermaidPreview(container, thisVersion);
+  if (thisVersion !== renderVersions.get(container)) return false;
   await enhancePreview(container);
   return true;
 }

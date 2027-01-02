@@ -122,6 +122,7 @@ export function useReading(host: ReadingHost) {
   useLayoutEffect(() => {
     // The hosts debounce preview updates. Remove the previous note's links
     // immediately so a fast second click cannot act on the wrong document.
+    rendered.current = null;
     if (primary) document.querySelector(".jtype-document .preview")?.replaceChildren();
     setPicker(false);
     setSecondary(false);
@@ -154,9 +155,11 @@ export function useReading(host: ReadingHost) {
   }, [focused]);
 
   const previewOnly = host.mode === "preview";
+  const explicitJump = useRef(false);
   // Observe the live selection, never sample a reused textarea from the old
   // file's cleanup. Restore before deferred search/heading jumps run.
   useLayoutEffect(() => {
+    explicitJump.current = false;
     if (!key || previewOnly) return;
     const el = document.querySelector<HTMLTextAreaElement>("#editor");
     if (!el) return;
@@ -167,7 +170,7 @@ export function useReading(host: ReadingHost) {
     }
     const events = ["scroll", "select", "keyup", "pointerup", "input"];
     const frame = requestAnimationFrame(() => {
-      if (p && el.clientHeight && el.selectionStart === el.selectionEnd) {
+      if (p && !explicitJump.current && el.clientHeight && el.selectionStart === el.selectionEnd) {
         el.setSelectionRange(p.start, p.end);
         el.scrollTop = p.top;
       }
@@ -205,6 +208,7 @@ export function useReading(host: ReadingHost) {
   }, [book, previewKey]);
   function previewReady(node: HTMLElement, anchor: boolean) {
     if (!sameVisit(live.current.active, primary) || live.current.scope !== scope) return;
+    if (anchor) explicitJump.current = true;
     rendered.current = { node, key, scope };
     if (!previewKey || awaiting.current !== previewKey) return;
     awaiting.current = "";
@@ -292,7 +296,7 @@ export function useReading(host: ReadingHost) {
   }
   return {
     scope, primary, referenceOnly, previewReady, available: canPair, picker: picker && canPair, show: () => { setTerm(""); setPicker(true); },
-    dismiss: () => setPicker(false), term, setTerm, pick, options: files.filter(f => !f.tabOnly && !sameVisit(f, primary) &&
+    dismiss: () => setPicker(false), term, setTerm, pick, options: !picker || !canPair ? [] : files.filter(f => !f.tabOnly && !sameVisit(f, primary) &&
       f.path.toLowerCase().includes(term.trim().toLowerCase())),
     tabs: visible, closeTab,
     go, opening, back: control(main, -1), forward: control(main, 1),

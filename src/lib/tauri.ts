@@ -39,7 +39,8 @@ export const tauri = {
     return invoke("write_binary_file", { path, content });
   },
   readBinaryFile(path: string, referenceRoot?: string) {
-    return invoke<number[]>("read_binary_file", { path, referenceRoot });
+    return invoke<ArrayBuffer | number[]>("read_binary_file", { path, referenceRoot })
+      .then(bytes => new Uint8Array(bytes));
   },
   createBoard(rootPath: string, relativePath: string, content: string) {
     return invoke<WorkspaceSnapshot>("create_board", { rootPath, relativePath, content });

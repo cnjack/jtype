@@ -229,10 +229,19 @@ export function useScrollSync(
     const handleEditorScroll = () => drive(editor, syncFromEditor);
     const handlePreviewScroll = () => drive(preview, syncFromPreview);
 
+    // A link target takes precedence over any queued scroll from the old file.
+    const followHeading = () => {
+      activeSource.current = null;
+      editorCache = null;
+      previewCache = null;
+      handlePreviewScroll();
+    };
+    preview.addEventListener("jtype:heading-jump", followHeading);
     editor.addEventListener("scroll", handleEditorScroll, { passive: true });
     preview.addEventListener("scroll", handlePreviewScroll, { passive: true });
 
     return () => {
+      preview.removeEventListener("jtype:heading-jump", followHeading);
       editor.removeEventListener("scroll", handleEditorScroll);
       preview.removeEventListener("scroll", handlePreviewScroll);
       if (releaseTimer.current) clearTimeout(releaseTimer.current);

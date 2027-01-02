@@ -1,3 +1,4 @@
+import { checkFragment, checkTreeEnd, deepSetup } from "./performance";
 import { checkUndoneRecovery, checkRecovery } from "./recovery";
 import { checkReading, checkTabOverflow, longTabs, sampleNote } from "./reading";
 import { editTasks, toggled, taskSample } from "./markdownTasks";
@@ -1955,6 +1956,7 @@ test("web wiki suggestions, graph depth and backlinks, then jump to PDF page 2",
   await editor.press("Enter");
   await expect(editor).toHaveValue(intro + "[[guides/setup.md#Section Nine]]");
   const preview = page.locator("article.preview");
+  await expect(preview.locator("[data-wikilink]")).toHaveCount(2);
   await preview.locator("[data-wikilink]").last().press("Enter");
   await expect(editor).toHaveValue(setup);
   await expect.poll(() => preview.evaluate(el => el.scrollTop)).toBeGreaterThan(100);
@@ -2447,3 +2449,38 @@ for (const [locale, info] of [["zh", "文档信息"], ["ja", "ドキュメント
     await expect(page.locator("#editor")).toHaveValue(content);
   });
 }
+
+test("large cloud tree opens a late row and reloads via the API", async ({ page }) => {
+  await mockApi(page);
+  const notes = Array.from({ length: 600 }, (_, i) => ({
+    id: "doc-" + (i + 1), title: "Note", relativePath: "z" + String(i).padStart(4, "0") + ".md",
+    contentHash: "h" + i, status: "draft", updatedClock: 3, versionId: "v" + i,
+  }));
+  await page.route("**/ws-1/documents", r => r.fulfill({ json: notes }));
+  await page.route("**/ws-1/documents/doc-599", r => r.fulfill({ json: {
+    ...notes[598], documentId: "doc-599", content: "# Reached the end",
+  } }));
+  await loginAs(page);
+  await page.goto("/workspaces/ws-1");
+  await expect(page.locator("[data-file-scroll]").getByText("z0000.md", { exact: true })).toBeVisible();
+  await checkTreeEnd(page, "z0598.md");
+  // A bare workspace URL returns to its home. Reopen from the rebuilt tree.
+  await page.reload();
+  await expect(page.locator("[data-file-scroll]").getByText("z0000.md", { exact: true })).toBeVisible();
+  const read = page.waitForResponse("**/ws-1/documents/doc-599");
+  await checkTreeEnd(page, "z0598.md");
+  expect((await read).ok()).toBe(true);
+});
+
+test("web immediate preview respects split view heading jumps", async ({ page }) => {
+  await mockApi(page);
+  for (const [id, path, content] of [
+    ["doc-1", "intro.md", "[[guides/setup#Deep|Jump]]"],
+    ["doc-2", "guides/setup.md", deepSetup],
+  ]) await page.route("**/ws-1/documents/" + id, route => route.fulfill({ json: {
+    documentId: id, relativePath: path, content, contentHash: "h" + id,
+  } }));
+  await loginAs(page);
+  await page.goto("/workspaces/ws-1?doc=doc-2");
+  await checkFragment(page);
+});

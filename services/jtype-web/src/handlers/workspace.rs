@@ -18,23 +18,21 @@ pub async fn list_workspaces(
     headers: HeaderMap,
 ) -> Result<Json<WorkspaceListResponse>, AppError> {
     let user = extract_user(&state.pool, &headers).await?;
+    // Aggregate only the caller's workspaces. Joining every document to the
+    // wide workspace row would materialize a large GROUP BY temporary table.
     let rows = sqlx::query(
         r#"SELECT w.id, w.name,
                   COALESCE(w.slug, LOWER(REPLACE(w.name, ' ', '-'))) AS slug,
                   COALESCE(w.publish_title, w.name) AS publish_title,
                   COALESCE(m.role, 'owner') AS role,
                   COALESCE(w.storage_budget_bytes, 1073741824) AS storage_budget_bytes,
-                  COUNT(CASE WHEN d.relative_path NOT LIKE '%.board'
-                              AND d.relative_path NOT LIKE '%.mmd'
-                              AND d.relative_path NOT LIKE '%.mermaid'
-                              AND d.relative_path NOT LIKE '%.drawio'
-                              AND d.relative_path NOT LIKE '%.excalidraw' THEN d.id END) AS document_count,
-                  CAST(COALESCE(SUM(OCTET_LENGTH(d.content)), 0) AS SIGNED) AS storage_used_bytes
+                  (SELECT CAST(COALESCE(SUM(d.counts_as_note), 0) AS SIGNED)
+                   FROM documents d FORCE INDEX (idx_documents_usage) WHERE d.workspace_id = w.id) AS document_count,
+                  (SELECT CAST(COALESCE(SUM(d.content_bytes), 0) AS SIGNED)
+                   FROM documents d FORCE INDEX (idx_documents_usage) WHERE d.workspace_id = w.id) AS storage_used_bytes
            FROM workspaces w
            LEFT JOIN workspace_members m ON m.workspace_id = w.id AND m.user_id = ? AND m.status = 'active'
-           LEFT JOIN documents d ON d.workspace_id = w.id
            WHERE m.user_id IS NOT NULL OR w.user_id = ? OR w.owner_user_id = ?
-           GROUP BY w.id, w.name, w.slug, w.publish_title, m.role, w.storage_budget_bytes
            ORDER BY w.updated_at DESC"#,
     )
     .bind(&user.id)
@@ -137,16 +135,18 @@ pub async fn get_workspace(
     Path(workspace_id): Path<String>,
 ) -> Result<Json<WorkspaceSummary>, AppError> {
     let user = extract_user(&state.pool, &headers).await?;
-    require_workspace_role(
-        &state.pool,
-        &workspace_id,
-        &user.id,
-        &["owner", "admin", "editor", "viewer"],
-    )
-    .await?;
-    Ok(Json(
-        load_workspace_summary(&state.pool, &user.id, &workspace_id).await?,
-    ))
+    // The summary enforces the same active membership / ownership predicate.
+    // Check the role from that snapshot rather than re-reading it first.
+    let summary = load_workspace_summary(&state.pool, &user.id, &workspace_id).await?;
+    check_read_role(&summary.role)?;
+    Ok(Json(summary))
+}
+
+pub(super) fn check_read_role(role: &str) -> Result<(), AppError> {
+    match role {
+        "owner" | "admin" | "editor" | "viewer" => Ok(()),
+        _ => Err(AppError::Forbidden),
+    }
 }
 
 pub async fn get_workspace_manifest(
@@ -467,15 +467,11 @@ pub async fn load_workspace_summary(
                   COALESCE(w.publish_title, w.name) AS publish_title,
                   COALESCE(m.role, 'owner') AS role,
                   COALESCE(w.storage_budget_bytes, 1073741824) AS storage_budget_bytes,
-                  COUNT(CASE WHEN d.relative_path NOT LIKE '%.board'
-                              AND d.relative_path NOT LIKE '%.mmd'
-                              AND d.relative_path NOT LIKE '%.mermaid'
-                              AND d.relative_path NOT LIKE '%.drawio'
-                              AND d.relative_path NOT LIKE '%.excalidraw' THEN d.id END) AS document_count,
-                  CAST(COALESCE(SUM(OCTET_LENGTH(d.content)), 0) AS SIGNED) AS storage_used_bytes
+                  CAST(COALESCE(SUM(d.counts_as_note), 0) AS SIGNED) AS document_count,
+                  CAST(COALESCE(SUM(d.content_bytes), 0) AS SIGNED) AS storage_used_bytes
            FROM workspaces w
            LEFT JOIN workspace_members m ON m.workspace_id = w.id AND m.user_id = ? AND m.status = 'active'
-           LEFT JOIN documents d ON d.workspace_id = w.id
+           LEFT JOIN documents d FORCE INDEX (idx_documents_usage) ON d.workspace_id = w.id
            WHERE w.id = ? AND (m.user_id IS NOT NULL OR w.user_id = ? OR w.owner_user_id = ?)
            GROUP BY w.id, w.name, w.slug, w.publish_title, m.role, w.storage_budget_bytes"#,
     )

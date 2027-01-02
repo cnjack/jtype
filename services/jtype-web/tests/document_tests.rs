@@ -595,3 +595,31 @@ async fn save_document_viewer_forbidden() {
 
     assert_eq!(status, StatusCode::FORBIDDEN);
 }
+
+#[tokio::test]
+async fn reads_follow_active_membership_and_the_document_workspace() {
+    let (app, pool) = common::setup().await;
+    let (owner, _) = common::register_user(app.clone(), &common::uid()).await;
+    let (reader, username) = common::register_user(app.clone(), &common::uid()).await;
+    let ws = common::create_workspace(app.clone(), &owner, &common::wname()).await;
+    let other = common::create_workspace(app.clone(), &reader, &common::wname()).await;
+    let saved = common::save_doc(app.clone(), &owner, &ws, "a.md", "# Train").await;
+    let id = saved["documentId"].as_str().unwrap();
+    let url = format!("/api/v1/workspaces/{ws}/documents/{id}");
+    let wrong = format!("/api/v1/workspaces/{other}/documents/{id}");
+    for path in [&url, &wrong] {
+        let (status, _) = common::req(app.clone(), "GET", path, Some(&reader), None).await;
+        assert_eq!(status, StatusCode::NOT_FOUND);
+    }
+    sqlx::query("INSERT INTO workspace_members(workspace_id,user_id,role,status) SELECT ?,id,'viewer','active' FROM users WHERE username=?")
+        .bind(&ws).bind(&username).execute(&pool).await.unwrap();
+    let (status, body) = common::req(app.clone(), "GET", &url, Some(&reader), None).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body["content"], "# Train");
+    let (status, _) = common::req(app.clone(), "GET", &wrong, Some(&reader), None).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    sqlx::query("UPDATE workspace_members SET status='removed' WHERE workspace_id=? AND role='viewer'")
+        .bind(&ws).execute(&pool).await.unwrap();
+    let (status, _) = common::req(app.clone(), "GET", &url, Some(&reader), None).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+}

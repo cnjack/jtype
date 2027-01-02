@@ -927,41 +927,35 @@ fn read_children(root: &Path, current: &Path) -> Result<Vec<FileTreeNode>, Strin
 
         let relative = path.strip_prefix(root).map_err(|error| error.to_string())?;
 
-        if path.is_dir() {
+        // Most directory iterators include the type. Follow symbolic links
+        // as before and keep the metadata fallback on other filesystems.
+        let directory = match entry.file_type() {
+            Ok(kind) if !kind.is_symlink() => kind.is_dir(),
+            _ => path.is_dir(),
+        };
+        let (kind, children) = if directory {
             let mut children = read_children(root, &path)?;
             sort_nodes(&mut children);
-            nodes.push(FileTreeNode {
-                name: file_name,
-                path: path_to_string(&path),
-                relative_path: path_to_string(relative),
-                kind: EntryKind::Folder,
-                children,
-            });
-        } else if is_markdown_path(&path)
-            || is_board_path(&path)
-            || is_diagram_path(&path)
-            || is_binary_document_path(&path)
-        {
-            // First-class tree entries: text documents + binary documents (pdf).
-            // Inline images (is_image_path) are intentionally NOT listed — they are
-            // markdown attachments, embedded via `![](path)`. They still sync as
-            // blobs (collect_asset_paths is unchanged) so the embeds resolve.
-            nodes.push(FileTreeNode {
-                name: file_name,
-                path: path_to_string(&path),
-                relative_path: path_to_string(relative),
-                kind: if is_board_path(&path) {
-                    EntryKind::Board
-                } else if is_markdown_path(&path) {
-                    EntryKind::Markdown
-                } else if is_diagram_path(&path) {
-                    EntryKind::Diagram
-                } else {
-                    EntryKind::Asset
-                },
-                children: Vec::new(),
-            });
-        }
+            (EntryKind::Folder, children)
+        } else if is_markdown_path(&path) {
+            (EntryKind::Markdown, Vec::new())
+        } else if is_board_path(&path) {
+            (EntryKind::Board, Vec::new())
+        } else if is_diagram_path(&path) {
+            (EntryKind::Diagram, Vec::new())
+        } else if is_binary_document_path(&path) {
+            (EntryKind::Asset, Vec::new())
+        } else {
+            // Inline images stay out of the tree and still sync as attachments.
+            continue;
+        };
+        nodes.push(FileTreeNode {
+            name: file_name,
+            path: path_to_string(&path),
+            relative_path: path_to_string(relative),
+            kind,
+            children,
+        });
     }
 
     Ok(nodes)
@@ -979,11 +973,7 @@ fn kind_rank(kind: &EntryKind) -> u8 {
 }
 
 fn sort_nodes(nodes: &mut [FileTreeNode]) {
-    nodes.sort_by(|a, b| {
-        kind_rank(&a.kind)
-            .cmp(&kind_rank(&b.kind))
-            .then_with(|| a.name.to_lowercase().cmp(&b.name.to_lowercase()))
-    });
+    nodes.sort_by_cached_key(|node| (kind_rank(&node.kind), node.name.to_lowercase()));
 }
 
 pub fn safe_join(root: &Path, relative_path: &str) -> Result<PathBuf, String> {
@@ -2161,6 +2151,26 @@ mod tests {
         fs::write(&file, "first writer").unwrap();
         assert!(create_entry(vault.path(), "Notes/Receipt.md", EntryKind::Markdown).is_err());
         assert_eq!(fs::read_to_string(file).unwrap(), "first writer");
+    }
+
+    #[test]
+    fn tree_preserves_kind_order_and_directory_links() {
+        let dir = tempdir().unwrap();
+        let root = dir.path();
+        fs::create_dir(root.join("notes")).unwrap();
+        for name in ["notes/A.md", "notes/a.pdf", "notes/b.md", "notes/hidden.png",
+                     "notes/Card.board", "notes/plot.mmd", "notes/F.MD"] {
+            fs::write(root.join(name), "").unwrap();
+        }
+        #[cfg(unix)]
+        std::os::unix::fs::symlink("notes", root.join("alias")).unwrap();
+        let snapshot = open_workspace(root).unwrap();
+        let folders: Vec<_> = snapshot.entries.iter().filter(|n| n.name != ".jtype").collect();
+        assert_eq!(folders.len(), if cfg!(unix) { 2 } else { 1 });
+        for folder in folders {
+            let names: Vec<_> = folder.children.iter().map(|n| n.name.as_str()).collect();
+            assert_eq!(names, ["Card.board", "A.md", "b.md", "F.MD", "plot.mmd", "a.pdf"]);
+        }
     }
 
     #[test]

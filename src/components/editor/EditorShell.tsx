@@ -1,3 +1,4 @@
+import { usePreviewSchedule } from "@shared/hooks/usePreviewSchedule";
 import { msg, t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useRef, useEffect, useCallback, useState } from "react";
@@ -241,7 +242,7 @@ export function EditorShell({ reader, pdfZoom, zoom, links, pdfPage, tools }: { 
   const editorRef = useRef<HTMLTextAreaElement>(null);
   const previewRef = useRef<HTMLElement>(null);
   const jump = useRef<{ path: string; fragment: string } | null>(null);
-  const previewTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const schedulePreview = usePreviewSchedule();
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null);
   const [publishState, setPublishState] = useState<PublishStatusResponse | null>(null);
   const { tooltip: floatingTooltip, tooltipProps } = useFloatingTooltip();
@@ -288,7 +289,7 @@ export function EditorShell({ reader, pdfZoom, zoom, links, pdfPage, tools }: { 
   }, [state.currentPath, state.editorContentVersion, state.isDraft]);
 
   const populateBoardEmbeds = useCallback(
-    async (container: HTMLElement) => {
+    async (container: HTMLElement, current: () => boolean) => {
       const root = state.workspace?.rootPath;
       if (!root || !tauri.isAvailable) return;
       const embeds = Array.from(container.querySelectorAll<HTMLElement>(".jtype-board-embed[data-board]"));
@@ -298,9 +299,12 @@ export function EditorShell({ reader, pdfZoom, zoom, links, pdfPage, tools }: { 
         const ref = el.getAttribute("data-board") ?? "";
         try {
           const config = JSON.parse(await tauri.readBoardFile(`${root}/${ref}`)) as BoardConfig;
+          if (!current()) return;
           const cards = await tauri.scanBoardCards(root, config.id);
+          if (!current()) return;
           el.innerHTML = renderBoardEmbedHtml(config, cards);
         } catch {
+          if (!current()) return;
           el.textContent = t`Board not found: ${ref}`;
         }
       }
@@ -372,7 +376,7 @@ export function EditorShell({ reader, pdfZoom, zoom, links, pdfPage, tools }: { 
    * in the preview. Runs after every render pass: morphdom resets `src` to the
    * raw markdown value, and cached entries re-apply without re-reading disk.
    */
-  const resolveLocalImages = useCallback(async (container: HTMLElement) => {
+  const resolveLocalImages = useCallback(async (container: HTMLElement, current: () => boolean) => {
     const root = state.workspace?.rootPath;
     if (!root || !tauri.isAvailable) return;
     for (const img of Array.from(container.querySelectorAll<HTMLImageElement>("img"))) {
@@ -392,9 +396,11 @@ export function EditorShell({ reader, pdfZoom, zoom, links, pdfPage, tools }: { 
         if (!url) {
           try {
             const bytes = await tauri.readBinaryFile(fullPath);
-            url = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: mimeForImagePath(candidate) }));
+            if (!current()) return;
+            url = URL.createObjectURL(new Blob([bytes], { type: mimeForImagePath(candidate) }));
             imageUrlCacheRef.current.set(fullPath, url);
           } catch {
+            if (!current()) return;
             continue;
           }
         }
@@ -440,24 +446,19 @@ export function EditorShell({ reader, pdfZoom, zoom, links, pdfPage, tools }: { 
     if (!previewRef.current || state.currentKind !== "markdown") return;
     // Skip rendering when preview is not visible (write mode)
     if (state.editorMode === "write") return;
-    // Debounce preview rendering to avoid rapid DOM thrashing
-    if (previewTimerRef.current) clearTimeout(previewTimerRef.current);
     const container = previewRef.current;
-    const content = state.editorContent;
-    previewTimerRef.current = setTimeout(() => {
-      void renderToContainer(content, container, taskNote).then(async () => {
-        await Promise.all([populateBoardEmbeds(container), resolveLocalImages(container)]);
-        reader.previewReady(container, jump.current?.path === state.currentRelativePath);
-        if (jump.current?.path === state.currentRelativePath) {
-          revealHeading(container, jump.current.fragment);
-          jump.current = null;
-        }
-      });
-    }, 120);
-    return () => {
-      if (previewTimerRef.current) clearTimeout(previewTimerRef.current);
-    };
-  }, [i18n.locale, taskNote, state.currentRelativePath, state.editorContent, state.currentKind, state.editorMode, populateBoardEmbeds, resolveLocalImages]);
+    return schedulePreview(container, state.currentPath, async current => {
+      await renderToContainer(state.editorContent, container, taskNote);
+      if (!current()) return;
+      await Promise.all([populateBoardEmbeds(container, current), resolveLocalImages(container, current)]);
+      if (!current()) return;
+      reader.previewReady(container, jump.current?.path === state.currentRelativePath);
+      if (jump.current?.path === state.currentRelativePath) {
+        revealHeading(container, jump.current.fragment);
+        jump.current = null;
+      }
+    });
+  }, [i18n.locale, taskNote, schedulePreview, state.currentPath, state.currentRelativePath, state.editorContent, state.currentKind, state.editorMode, populateBoardEmbeds, resolveLocalImages]);
 
   const isFavorite = (() => {
     if (!state.currentPath) return false;
@@ -950,7 +951,7 @@ export function EditorShell({ reader, pdfZoom, zoom, links, pdfPage, tools }: { 
             readOnly={isCloudViewer}
           />
         ) : isAssetView ? (
-          <ResourceViewer page={pdfPage} zoom={zoom} path={state.currentPath} relativePath={state.currentRelativePath} />
+          <ResourceViewer key={state.currentPath} page={pdfPage} zoom={zoom} path={state.currentPath} relativePath={state.currentRelativePath} />
         ) : isDiagramView ? (
           <DiagramView
             path={state.currentPath}

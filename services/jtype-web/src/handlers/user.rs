@@ -206,10 +206,10 @@ pub async fn my_storage(
 
     let rows = sqlx::query(
         r#"SELECT w.id, w.name, w.storage_budget_bytes,
-                   CAST(COALESCE(SUM(OCTET_LENGTH(d.content)), 0) AS SIGNED) AS used_bytes
+                   CAST(COALESCE(SUM(d.content_bytes), 0) AS SIGNED) AS used_bytes
            FROM workspaces w
            JOIN workspace_members m ON m.workspace_id = w.id AND m.user_id = ? AND m.status = 'active'
-           LEFT JOIN documents d ON d.workspace_id = w.id
+           LEFT JOIN documents d FORCE INDEX (idx_documents_usage) ON d.workspace_id = w.id
            GROUP BY w.id, w.name, w.storage_budget_bytes"#,
     )
     .bind(&user.id)

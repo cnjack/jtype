@@ -89,6 +89,14 @@ export function FindBar() {
     void runSearch(query, 0);
   }, [query, runSearch]);
 
+  // The active page can be readable before the whole PDF has searchable text.
+  useEffect(() => {
+    if (!state.findBarOpen || !isPdf || !query.trim()) return;
+    const refresh = () => void runSearch(query, activeIndex);
+    document.addEventListener("jtype:pdf-text-ready", refresh);
+    return () => document.removeEventListener("jtype:pdf-text-ready", refresh);
+  }, [state.findBarOpen, isPdf, query, activeIndex, runSearch]);
+
   // Re-apply preview highlights after the markdown re-renders (morphdom wipes
   // our <mark> nodes). editorContentVersion bumps on every content change.
   useEffect(() => {
