@@ -622,4 +622,62 @@ async fn reads_follow_active_membership_and_the_document_workspace() {
         .bind(&ws).execute(&pool).await.unwrap();
     let (status, _) = common::req(app.clone(), "GET", &url, Some(&reader), None).await;
     assert_eq!(status, StatusCode::NOT_FOUND);
+    for path in [format!("{url}/publish"), format!("{wrong}/publish")] {
+        let (status, _) = common::req(app.clone(), "GET", &path, Some(&reader), None).await;
+        assert_eq!(status, StatusCode::NOT_FOUND);
+    }
+    for suffix in ["documents", "manifest"] {
+        let path = format!("/api/v1/workspaces/{ws}/{suffix}");
+        let (status, _) = common::req(app.clone(), "GET", &path, Some(&reader), None).await;
+        assert_eq!(status, StatusCode::NOT_FOUND);
+    }
+}
+
+#[tokio::test]
+async fn metadata_reads_keep_legacy_versions_order_and_fresh_account_state() {
+    let (app, pool) = common::setup().await;
+    let (token, username) = common::register_user(app.clone(), &common::uid()).await;
+    let ws = common::create_workspace(app.clone(), &token, &common::wname()).await;
+    let root = format!("/api/v1/workspaces/{ws}");
+    let docs = format!("{root}/documents");
+    let manifest = format!("{root}/manifest");
+    let (status, empty) = common::req(app.clone(), "GET", &docs, Some(&token), None).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(empty, json!([]));
+    let last = common::save_doc(app.clone(), &token, &ws, "z.md", "周末 🚉").await;
+    let first = common::save_doc(app.clone(), &token, &ws, "a.md", "# City").await;
+    let id = first["documentId"].as_str().unwrap();
+    sqlx::query("UPDATE documents SET current_version_id=NULL WHERE id=?")
+        .bind(id)
+        .execute(&pool)
+        .await
+        .unwrap();
+    let (tree_status, rows) = common::req(app.clone(), "GET", &docs, Some(&token), None).await;
+    let (sync_status, sync) = common::req(app.clone(), "GET", &manifest, Some(&token), None).await;
+    assert_eq!(tree_status, StatusCode::OK);
+    assert_eq!(sync_status, StatusCode::OK);
+    assert_eq!(rows[0]["relativePath"], "a.md");
+    assert_eq!(rows[0]["title"], "a");
+    assert_eq!(rows[0]["contentHash"], first["contentHash"]);
+    assert_eq!(rows[1]["versionId"], last["versionId"]);
+    assert_eq!(rows[0]["id"], id);
+    assert_eq!(rows[0].get("versionId"), Some(&json!(null)));
+    assert_eq!(sync["documents"][0]["versionId"], id);
+    assert_eq!(sync["documents"][1]["versionId"], last["versionId"]);
+    for i in 0..2 {
+        for key in ["relativePath", "title", "contentHash", "updatedClock", "isPublished"] {
+            assert!(rows[i].get(key).is_some());
+            assert_eq!(rows[i][key], sync["documents"][i][key]);
+        }
+        assert!(rows[i].get("content").is_none());
+    }
+    sqlx::query("UPDATE users SET disabled_at=CURRENT_TIMESTAMP WHERE username=?")
+        .bind(username)
+        .execute(&pool)
+        .await
+        .unwrap();
+    for path in ["/api/v1/workspaces", &root, &docs, &manifest, &format!("{docs}/{id}"), &format!("{docs}/{id}/publish")] {
+        let (status, _) = common::req(app.clone(), "GET", path, Some(&token), None).await;
+        assert_eq!(status, StatusCode::FORBIDDEN, "{path}");
+    }
 }

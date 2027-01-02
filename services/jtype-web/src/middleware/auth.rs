@@ -1,12 +1,27 @@
 use axum::http::{header, HeaderMap};
-use sqlx::{MySql, Pool, Row};
+use sqlx::{MySql, Pool, Row, ValueRef};
 
 use crate::db::models::AuthUser;
 use crate::error::AppError;
 use crate::util::sha256_hex;
 
 pub async fn extract_user(pool: &Pool<MySql>, headers: &HeaderMap) -> Result<AuthUser, AppError> {
+    authenticate(pool, bearer_token(headers)?).await
+}
+
+/// Keep the authenticated read on one checkout. Validate the header before
+/// waiting for the pool, and query the session on every request.
+pub async fn authenticated_reader(
+    pool: &Pool<MySql>,
+    headers: &HeaderMap,
+) -> Result<(AuthUser, sqlx::pool::PoolConnection<MySql>), AppError> {
     let token = bearer_token(headers)?;
+    let mut conn = pool.acquire().await?;
+    let user = authenticate(&mut *conn, token).await?;
+    Ok((user, conn))
+}
+
+async fn authenticate(db: impl sqlx::MySqlExecutor<'_>, token: &str) -> Result<AuthUser, AppError> {
     let token_hash = sha256_hex(token);
     let row = sqlx::query(
         r#"SELECT u.id, u.username, u.role, u.disabled_at, s.scope, s.label AS session_label
@@ -16,12 +31,11 @@ pub async fn extract_user(pool: &Pool<MySql>, headers: &HeaderMap) -> Result<Aut
              AND (s.expires_at IS NULL OR s.expires_at > CURRENT_TIMESTAMP)"#,
     )
     .bind(token_hash)
-    .fetch_optional(pool)
+    .fetch_optional(db)
     .await?
     .ok_or(AppError::Unauthorized)?;
 
-    let disabled_at: Option<String> = row.try_get("disabled_at").unwrap_or(None);
-    if disabled_at.is_some() {
+    if !row.try_get_raw("disabled_at")?.is_null() {
         return Err(AppError::Forbidden);
     }
 

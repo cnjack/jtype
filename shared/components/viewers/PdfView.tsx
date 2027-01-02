@@ -53,6 +53,28 @@ interface PageArtifact {
 let worker: pdfjsLib.PDFWorker | undefined;
 let leases = 0;
 let idle: ReturnType<typeof setTimeout> | undefined;
+function releaseWhenIdle() {
+  if (leases) return;
+  clearTimeout(idle);
+  idle = setTimeout(() => {
+    worker?.destroy();
+    worker = undefined;
+  }, 15_000);
+}
+
+/** Start only the parser, without requesting a document or its metadata. */
+export function warmPdfWorker() {
+  const warmed = worker ??= new pdfjsLib.PDFWorker();
+  releaseWhenIdle();
+  return warmed.promise.catch(() => {
+    if (worker === warmed) {
+      clearTimeout(idle);
+      worker = undefined;
+      warmed.destroy();
+    }
+  });
+}
+
 function openPdf(data: Uint8Array) {
   clearTimeout(idle);
   worker ??= new pdfjsLib.PDFWorker();
@@ -62,11 +84,8 @@ function openPdf(data: Uint8Array) {
     task,
     close() {
       void task.destroy().catch(() => {}).finally(() => {
-        if (--leases > 0) return;
-        idle = setTimeout(() => {
-          worker?.destroy();
-          worker = undefined;
-        }, 15_000);
+        leases--;
+        releaseWhenIdle();
       });
     },
   };
@@ -118,6 +137,9 @@ const PdfView = forwardRef<PdfViewHandle, PdfViewProps>(function PdfView(
         wrapper.style.width = sample.width + "px";
         wrapper.style.height = sample.height + "px";
         wrapper.style.margin = "0 auto 1rem";
+        // Page dimensions are explicit. Keep text in DOM order for find/copy
+        // without laying out every off-screen line on each navigation.
+        if (n !== target) wrapper.style.contentVisibility = "auto";
         const textLayer = document.createElement("div");
         textLayer.className = "textLayer";
         wrapper.appendChild(textLayer);

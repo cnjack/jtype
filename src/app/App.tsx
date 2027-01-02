@@ -1,3 +1,4 @@
+import { warmPdf } from "@shared/lib/warmPdf";
 import { msg, t } from "@lingui/core/macro";
 import { ArrowUturnLeftIcon } from "@heroicons/react/24/outline";
 import { useLingui } from "@lingui/react";
@@ -38,7 +39,7 @@ import { useReading } from "@shared/hooks/useReading";
 import { tauri as vaultFiles } from "../lib/tauri";
 import { PromptDialogProvider, usePrompt } from "@shared/components/PromptDialogContext";
 import { AppVersion } from "@shared/components";
-import { basename, isTauriRuntime, relativePathFromWorkspace } from "../lib/utils";
+import { basename, isTauriRuntime } from "../lib/utils";
 import { isBinaryDocumentPath, isDiagramTextPath } from "@shared/lib/fileTypes";
 import { invoke } from "@tauri-apps/api/core";
 import { nativeMenuLabels } from "../i18n/nativeMenu";
@@ -158,6 +159,13 @@ function AppContent() {
   const files = React.useMemo(() => flattenNodes(state.workspace?.entries), [state.workspace?.entries]);
   const pdfFiles = React.useMemo(() => files
     .filter(node => node.kind === "asset" && isBinaryDocumentPath(node.relativePath)), [files]);
+  const hasPdf = pdfFiles.length > 0;
+  useEffect(() => {
+    if (!hasPdf) return;
+    // The module is bundled locally. Let the restored editor paint first.
+    const timer = setTimeout(warmPdf, 250);
+    return () => clearTimeout(timer);
+  }, [root, hasPdf]);
   const [pdfTarget, setPdfTarget] = useState<{ path: string; page: number }>();
   useEffect(() => {
     if (state.currentPath !== pdfTarget?.path) setPdfTarget(undefined);
@@ -617,13 +625,7 @@ function AppContent() {
         if (targetFile) {
           fs.openMarkdownFile(targetFile);
         } else if (state.lastWorkspacePath) {
-          const opened = await fs.openWorkspace(state.lastWorkspacePath);
-          if (opened && state.lastFilePath && active.current.workspace?.rootPath === opened.rootPath && !active.current.currentPath && !active.current.opening) {
-            const relPath = relativePathFromWorkspace(state.lastFilePath, opened.rootPath);
-            if (!relPath || relPath.split("/").includes("..")) return;
-            if (isDiagramTextPath(state.lastFilePath)) fs.openDiagramFile(state.lastFilePath, relPath);
-            else fs.openMarkdownFile(state.lastFilePath, relPath);
-          }
+          await fs.restoreWorkspace(state.lastWorkspacePath, state.lastFilePath);
         } else if (state.lastFilePath) {
           // Restore previous single-file session
           if (isDiagramTextPath(state.lastFilePath)) fs.openDiagramFile(state.lastFilePath);

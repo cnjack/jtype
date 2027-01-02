@@ -1,4 +1,7 @@
+import { useScrollSync } from '@shared/hooks/useScrollSync'
 import { usePreviewSchedule } from '@shared/hooks/usePreviewSchedule'
+import { useRowAction } from '@shared/hooks/useRowAction'
+import { warmPdf } from '@shared/lib/warmPdf'
 import { FileTreeList } from '@shared/components/FileTreeList'
 import { roleLabel, statusLabel, displayError } from "@shared/i18n/labels";
 import { ReadingTabs, OpenBeside, ReferencePane, FocusAction } from "@shared/components/Reading";
@@ -13,7 +16,7 @@ import { commandCatalog } from '@shared/lib/commandCatalog'
 import { QuickOpen, type PaletteItem } from '@shared/components/PaletteModal'
 import { useNoteNames, usePaletteQuery } from '@shared/hooks/usePaletteQuery'
 import { quickName } from '@shared/lib/quickOpen'
-import { useEffect, useLayoutEffect, useState, useRef, useCallback, useMemo, memo } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useState, useRef, useCallback, useMemo, memo } from 'react'
 import { Menu, MenuButton, MenuItems, MenuItem, Dialog, DialogPanel } from '@headlessui/react'
 import { Link, useLocation, useNavigate, useOutletContext, useParams, useSearchParams } from 'react-router-dom'
 import { api, getStoredToken, getStoredUsername, setSessionId, type WorkspaceSummary, type DocumentListItem, type FolderListItem, type DomainResponse, type TrashItem, type MemberInfo, type InviteListItem, type InviteResponse, type PublishStatusResponse, type BlobManifestEntry } from '../api'
@@ -27,7 +30,7 @@ import { inspectProperties } from '@shared/lib/noteProperties'
 import type { EditorMode } from '@shared/lib/types'
 import { isBoardPath, isBinaryDocumentPath, isDiagramTextPath, isMarkdownPath, resourceTypeForPath } from '@shared/lib/fileTypes'
 import { usePrompt, useConfirm } from '@shared/components/PromptDialogContext'
-import { WebBoardView } from './WebBoardView'
+import { BoardLoadError } from "@shared/components/BoardLoadError";
 import { AppVersion, DiagramView } from '@shared/components'
 import { useWorkspaceSocket } from '../hooks/useWorkspaceSocket'
 import { applyListKey, editorSource } from "@shared/lib/markdownTasks";
@@ -91,7 +94,12 @@ import type { MessageDescriptor } from '@lingui/core'
 import { msg, t, plural } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 
-// pdf.js is heavy — only load it when a PDF is actually opened.
+// Keep the board chunk off the Markdown startup path. A missing chunk
+// should still leave the tree and other documents accessible.
+const WebBoardView = lazy(() => import('./WebBoardView')
+  .then(m => ({ default: m.WebBoardView }))
+  .catch(() => ({ default: BoardLoadError })));
+
 type PdfComponent = typeof import('@shared/components/viewers/PdfView').default
 
 type WorkspaceSection = 'documents' | 'trash' | 'publishing' | 'domains'
@@ -143,6 +151,7 @@ export function Workspace() {
   const [treeContextMenu, setTreeContextMenu] = useState<{ node: WebTreeNode; x: number; y: number } | null>(null)
   const [floatingTooltip, setFloatingTooltip] = useState<FloatingTooltipState | null>(null)
   const [dirty, setDirty] = useState(false)
+  const publishRequest = useRef(0)
   const [publishState, setPublishState] = useState<PublishStatusResponse | null>(null)
   const { prefs, temporary } = useAppearance()
   const sidebarCollapsed = !prefs.showSidebar
@@ -244,9 +253,8 @@ export function Workspace() {
   const importInputRef = useRef<HTMLInputElement>(null)
   const [editorNotice, setEditorNotice] = useState('')
   const previewRef = useRef<HTMLElement>(null)
-  const schedulePreview = usePreviewSchedule()
+  const schedulePreview = usePreviewSchedule(!!selectedBlob)
   const jump = useRef<{ id: string; fragment: string } | null>(null)
-  const isSyncingScroll = useRef(false)
 
   useEffect(() => {
     if (!workspaceId) return
@@ -257,6 +265,7 @@ export function Workspace() {
     setDirty(false)
     setDocContent('')
     setStaleWarning(null)
+    publishRequest.current++
     setPublishState(null)
     setWorkspace(null)
     setDocuments([])
@@ -297,35 +306,7 @@ export function Workspace() {
     setSettingsOpen(true)
   }, [location.state])
 
-  useEffect(() => {
-    if (activeSection !== 'documents' || !selectedDoc) return
-    const editor = editorRef.current
-    const preview = previewRef.current
-    if (!editor || !preview) return
-
-    const syncScroll = (source: HTMLElement, target: HTMLElement) => {
-      if (isSyncingScroll.current || !target.clientHeight || !source.clientHeight) return
-      isSyncingScroll.current = true
-      const sourceRange = Math.max(1, source.scrollHeight - source.clientHeight)
-      const targetRange = Math.max(1, target.scrollHeight - target.clientHeight)
-      const ratio = source.scrollTop / sourceRange
-      target.scrollTop = ratio * targetRange
-      requestAnimationFrame(() => {
-        isSyncingScroll.current = false
-      })
-    }
-
-    const onEditorScroll = () => syncScroll(editor, preview)
-    const onPreviewScroll = () => syncScroll(preview, editor)
-
-    editor.addEventListener('scroll', onEditorScroll)
-    preview.addEventListener('scroll', onPreviewScroll)
-
-    return () => {
-      editor.removeEventListener('scroll', onEditorScroll)
-      preview.removeEventListener('scroll', onPreviewScroll)
-    }
-  }, [activeSection, selectedDoc, editorMode, infoPanel])
+  useScrollSync(editorRef, previewRef, activeSection === 'documents' && !!selectedDoc && editorMode === 'split', selectedDoc)
 
   // On mobile, picking a document from the drawer should close it so the
   // editor takes the full width.
@@ -337,7 +318,7 @@ export function Workspace() {
     if (!previewRef.current) return
     if (editorMode === 'write') return
     const container = previewRef.current
-    return schedulePreview(container, selectedDoc ?? '', async current => {
+    return schedulePreview(container, selectedDoc ?? '', editorMode === 'split' ? docContent.length : 0, async current => {
       await renderToContainer(docContent, container, taskNote)
       if (!current()) return
       reader.previewReady(container, jump.current?.id === selectedDoc)
@@ -426,7 +407,7 @@ export function Workspace() {
         case 'document:publish-changed':
           api.listDocuments(workspace.id).then(setDocuments)
           if (selectedDoc && event.documentId === selectedDoc) {
-            api.getPublishStatus(workspace.id, selectedDoc).then(setPublishState).catch(() => undefined)
+            void refreshPublishState(selectedDoc)
           }
           break
       }
@@ -543,10 +524,7 @@ export function Workspace() {
     const seq = ++opening.current
     if (!workspaceId || !sameSession() || (!alreadySaved && !(await flushNote()))) return
     const start = active.current
-    const [doc, publish] = await Promise.all([
-      api.getDocument(workspaceId, docId),
-      api.getPublishStatus(workspaceId, docId).catch(() => null),
-    ])
+    const doc = await api.getDocument(workspaceId, docId)
     if (expectedPath && (doc.relativePath !== expectedPath || doc.documentId !== docId)) return false
     const pending = await pendingFor(docId)
     flushCanvas()
@@ -560,7 +538,10 @@ export function Workspace() {
     setDocContent(offline?.content ?? doc.content)
     setLoadedContentHash(offline?.baseContentHash ?? doc.contentHash)
     setLoadedContent(offline?.baseContent ?? doc.content)
-    setPublishState(publish)
+    // Publication metadata is independent of the editable revision. The file
+    // list supplies the initial flag while the current snapshot loads.
+    setPublishState(null)
+    if (selectedDoc === docId) void refreshPublishState(docId)
     setDirty(false)
     return true
   }
@@ -868,16 +849,24 @@ export function Workspace() {
   }
 
   async function refreshPublishState(docId: string, fallback?: { isPublished: boolean; publishedAt: string; contentHash: string }) {
-    if (!workspaceId) return
-    setPublishState(await api.getPublishStatus(workspaceId, docId).catch(() => fallback ? ({
+    const currentDoc = () => sameSession() && active.current.workspaceId === workspaceId && active.current.selectedDoc === docId
+    if (!workspaceId || !currentDoc()) return
+    const request = ++publishRequest.current
+    const result = await api.getPublishStatus(workspaceId, docId).catch(() => fallback ? ({
       documentId: docId,
       isPublished: fallback.isPublished,
       publishedAt: fallback.publishedAt,
       currentHash: fallback.contentHash,
       publishedHash: fallback.contentHash,
       hasUnpublishedChanges: false,
-    }) : null))
+    }) : null)
+    if (request === publishRequest.current && currentDoc()) setPublishState(result)
   }
+
+  useEffect(() => {
+    if (selectedDoc && workspace?.id === workspaceId) void refreshPublishState(selectedDoc)
+    return () => { publishRequest.current++ }
+  }, [workspaceId, workspace?.id, selectedDoc, token, user])
 
   async function publishDocumentsByIds(docIds: string[]) {
     if (!workspaceId || docIds.length === 0) return
@@ -1086,7 +1075,12 @@ export function Workspace() {
     : ''
   const documentPublicUrl = publicUrl && documentPublicPath ? `${publicUrl}/${documentPublicPath}` : publicUrl
   const isPublished = publishState?.isPublished ?? selectedDocument?.isPublished ?? false
-  const hasUnpublishedChanges = Boolean(isPublished && (dirty || publishState?.hasUnpublishedChanges))
+  // An edit may have been saved while the publication request was in flight.
+  const hasUnpublishedChanges = Boolean(isPublished && (dirty || (
+    loadedContentHash && publishState?.publishedHash
+      ? loadedContentHash !== publishState.publishedHash
+      : publishState?.hasUnpublishedChanges
+  )))
   const publishedDocuments = useMemo(() => documents.filter(doc => doc.isPublished), [documents])
   // Only Markdown drafts are publishable — exclude diagrams/boards from bulk publish.
   const unpublishedDocuments = useMemo(() => documents.filter(doc => !doc.isPublished && isMarkdownPath(doc.relativePath)), [documents])
@@ -1501,17 +1495,19 @@ export function Workspace() {
             isBoardFile && selectedDocument && workspaceId ? (
               <>
                 {!focusMode && <div className="reading-title bg-white/60"><ReadingTabs reader={reader} /></div>}
-                <WebBoardView
-                  key={`${workspaceId}:${selectedDoc}`}
-                  workspaceId={workspaceId}
-                  boardDocId={selectedDoc}
-                  boardRelativePath={selectedDocument.relativePath}
-                  fullscreen={focusMode}
-                  onToggleFullscreen={() => setFocusMode(p => !p)}
-                  readOnly={!canEditContent}
-                  sessionId={wsSessionId}
-                  subscribe={wsSubscribe}
-                />
+                <Suspense fallback={<div className="m-auto size-6 animate-spin rounded-full border-2 border-brand border-t-transparent" />}>
+                  <WebBoardView
+                    key={`${workspaceId}:${selectedDoc}`}
+                    workspaceId={workspaceId}
+                    boardDocId={selectedDoc}
+                    boardRelativePath={selectedDocument.relativePath}
+                    fullscreen={focusMode}
+                    onToggleFullscreen={() => setFocusMode(p => !p)}
+                    readOnly={!canEditContent}
+                    sessionId={wsSessionId}
+                    subscribe={wsSubscribe}
+                  />
+                </Suspense>
               </>
             ) : (
             <>
@@ -3365,6 +3361,9 @@ function WebDocExplorer({
   const prompt = usePrompt()
   const confirmDialog = useConfirm()
   const tree = useMemo(() => buildDocTree(folders, documents, pdfBlobs), [folders, documents, pdfBlobs])
+  const openNote = useRowAction(onOpen)
+  const openPdf = useRowAction(onOpenBlob)
+  const openMenu = useRowAction((node: WebTreeNode, x: number, y: number) => setTreeContextMenu({ node, x, y }))
   const folderPaths = useMemo(() => allFolderPaths(tree), [tree])
   const allExpanded = folderPaths.size > 0 && folderPaths.size === expanded.size
 
@@ -3532,13 +3531,12 @@ function WebDocExplorer({
                   <WebTreeNodeRow
                     node={node}
                     depth={depth}
-                    expanded={expanded}
-                    selectedDoc={selectedDoc}
-                    selectedBlob={selectedBlob}
+                    isExpanded={expanded.has(node.path)}
+                    isActive={node.kind === 'pdf' ? node.blobPath === selectedBlob : node.kind !== 'folder' && node.doc?.id === selectedDoc}
                     onToggle={handleToggle}
-                    onOpen={onOpen}
-                    onOpenBlob={onOpenBlob}
-                    onContextMenu={(n, x, y) => setTreeContextMenu({ node: n, x, y })}
+                    onOpen={openNote}
+                    onOpenBlob={openPdf}
+                    onContextMenu={openMenu}
                   />
                 )}
               </FileTreeList>
@@ -3725,9 +3723,10 @@ function PdfPane({
 }) {
   const [state, setState] = useState<{ status: 'loading' | 'error' } | { status: 'ready'; bytes: Uint8Array; Viewer: PdfComponent }>({ status: 'loading' })
 
-  useEffect(() => {
+  // Start the request at commit and clear a previous PDF before paint.
+  useLayoutEffect(() => {
     let cancelled = false
-    setState({ status: 'loading' })
+    setState(current => current.status === 'loading' ? current : { status: 'loading' })
     Promise.all([api.downloadBlob(workspaceId, relativePath), import('@shared/components/viewers/PdfView')])
       .then(([buf, pdf]) => { if (!cancelled) setState({ status: 'ready', bytes: new Uint8Array(buf), Viewer: pdf.default }) })
       .catch(() => { if (!cancelled) setState({ status: 'error' }) })
@@ -3783,9 +3782,8 @@ function docTreeIcon(name: string) {
 const WebTreeNodeRow = memo(function WebTreeNodeRow({
   node,
   depth,
-  expanded,
-  selectedDoc,
-  selectedBlob,
+  isExpanded,
+  isActive,
   onToggle,
   onOpen,
   onOpenBlob,
@@ -3793,27 +3791,27 @@ const WebTreeNodeRow = memo(function WebTreeNodeRow({
 }: {
   node: WebTreeNode
   depth: number
-  expanded: Set<string>
-  selectedDoc: string | null
-  selectedBlob: string | null
+  isExpanded: boolean
+  isActive: boolean
   onToggle: (path: string) => void
   onOpen: (docId: string) => void
   onOpenBlob: (relativePath: string) => void
   onContextMenu: (node: WebTreeNode, x: number, y: number) => void
 }) {
+  useLingui()
   const isFolder = node.kind === 'folder'
   const isBoard = node.kind === 'board'
   const isPdf = node.kind === 'pdf'
   // A board with merged card children is expandable too (chevron toggles, row opens it).
   const isExpandable = isFolder || (isBoard && node.children.length > 0)
-  const isExpanded = isExpandable && expanded.has(node.path)
-  const isActive = isPdf ? node.blobPath === selectedBlob : !isFolder && node.doc?.id === selectedDoc
 
   return (
     <button
       type="button"
       className={`tree-button ${isActive ? 'tree-button-active' : ''}`}
       style={{ paddingLeft: `${0.5 + depth * 0.75}rem` }}
+      onPointerEnter={isPdf ? warmPdf : undefined}
+      onFocus={isPdf ? warmPdf : undefined}
       onClick={() => {
         if (isFolder) onToggle(node.path)
         else if (isPdf && node.blobPath) onOpenBlob(node.blobPath)

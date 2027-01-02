@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import {
@@ -14,7 +14,7 @@ import { tauri } from "../../lib/tauri";
 import { basename } from "../../lib/utils";
 import { resourceTypeForPath, mimeForPath } from "@shared/lib/fileTypes";
 
-// pdf.js is heavy; only load it when a PDF is actually opened.
+// The host can warm pdf.js, but only an opened file may trigger a read.
 type PdfComponent = typeof import("@shared/components/viewers/PdfView").default;
 
 type LoadState =
@@ -54,7 +54,8 @@ export function ResourceViewer({ path, relativePath, zoom, page }: { page?: numb
   const name = relativePath ? basename(relativePath) : basename(path);
   const TypeIcon = iconForType(def.id);
 
-  useEffect(() => {
+  // Start IPC on commit, in parallel with painting the loading indicator.
+  useLayoutEffect(() => {
     let revoked = false;
     let objectUrl = "";
 
@@ -67,7 +68,7 @@ export function ResourceViewer({ path, relativePath, zoom, page }: { page?: numb
       return;
     }
 
-    setState({ status: "loading" });
+    setState(current => current.status === "loading" ? current : { status: "loading" });
     Promise.all([
       tauri.readBinaryFile(path),
       def.viewer === "pdf" ? import("@shared/components/viewers/PdfView") : undefined,

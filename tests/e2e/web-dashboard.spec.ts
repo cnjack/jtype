@@ -1,4 +1,4 @@
-import { checkFragment, checkTreeEnd, deepSetup } from "./performance";
+import { checkFragment, checkLongSplit, checkTreeEnd, deepSetup, longIntro } from "./performance";
 import { checkUndoneRecovery, checkRecovery } from "./recovery";
 import { checkReading, checkTabOverflow, longTabs, sampleNote } from "./reading";
 import { editTasks, toggled, taskSample } from "./markdownTasks";
@@ -2483,4 +2483,66 @@ test("web immediate preview respects split view heading jumps", async ({ page })
   await loginAs(page);
   await page.goto("/workspaces/ws-1?doc=doc-2");
   await checkFragment(page);
+});
+
+test("web long split note accepts input before preview and late publication status", async ({ page }) => {
+  await mockApi(page);
+  for (const [id, path, content] of [
+    ["doc-1", "intro.md", longIntro],
+    ["doc-2", "guides/setup.md", "[[intro|Previous note]]"],
+  ]) await page.route("**/ws-1/documents/" + id, route => route.fulfill({ json: {
+    documentId: id, relativePath: path, content, contentHash: "h" + id,
+  } }));
+  let release!: () => void;
+  const held = new Promise<void>(resolve => { release = resolve; });
+  await page.route("**/ws-1/documents/doc-2/publish", async route => {
+    await held;
+    await route.fulfill({ json: { documentId: "doc-2", isPublished: true } });
+  });
+  await page.route("**/ws-1/documents/doc-1/publish", route =>
+    route.fulfill({ json: { documentId: "doc-1", isPublished: false } }));
+  await loginAs(page);
+  const waiting = page.waitForRequest("**/ws-1/documents/doc-2/publish");
+  await page.goto("/workspaces/ws-1?doc=doc-2", { waitUntil: "domcontentloaded" });
+  await waiting;
+  try {
+    await checkLongSplit(page);
+  } finally {
+    release();
+  }
+  await page.locator("#editor").fill("New content");
+  await expect(page.locator(".preview")).toHaveText("New content");
+  await expect(page.locator(".header-action-group").getByRole("button", { name: "Publish", exact: true })).toBeVisible();
+  await expect(page.locator(".header-action-group").getByRole("button", { name: "Unpublish", exact: true })).toHaveCount(0);
+});
+
+test("web long wrapped line syncs and a late status cannot hide changes saved during the request", async ({ page }) => {
+  await mockApi(page);
+  let release!: () => void;
+  const held = new Promise<void>(resolve => { release = resolve; });
+  await page.route("**/ws-1/documents/doc-1/publish", async route => {
+    await held;
+    await route.fulfill({ json: {
+      documentId: "doc-1", isPublished: true, currentHash: "abc",
+      publishedHash: "abc", hasUnpublishedChanges: false,
+    } });
+  });
+  await loginAs(page);
+  const waiting = page.waitForRequest("**/ws-1/documents/doc-1/publish");
+  await page.goto("/workspaces/ws-1?doc=doc-1", { waitUntil: "domcontentloaded" });
+  const editor = page.locator("#editor");
+  try {
+    await waiting;
+    await expect(editor).toHaveValue(/Intro/);
+    const saved = page.waitForResponse("**/ws-1/documents/save");
+    await editor.fill("City line ".repeat(4500) + "End of line");
+    await editor.press("Control+s");
+    expect((await saved).ok()).toBe(true);
+    await expect(page.locator(".preview")).toContainText("End of line");
+    await editor.evaluate(el => { el.scrollTop = el.scrollHeight / 2; });
+    await expect.poll(() => page.locator(".preview").evaluate(el => el.scrollTop)).toBeGreaterThan(500);
+  } finally {
+    release();
+  }
+  await expect(page.locator(".header-action-group").getByRole("button", { name: "Republish" })).toBeVisible();
 });

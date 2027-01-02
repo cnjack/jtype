@@ -130,11 +130,13 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
   ) => {
     if ((!approved && !(await leaveNote())) || !valid()) return;
     const id = Symbol();
-    flushSync(() => dispatch({ type: "BEGIN_OPEN", id, valid }));
     const start = latest.current;
     const isCurrent = () => valid() && stillEditing(start) && latest.current.opening?.id === id;
     try {
-      const value = await read();
+      // Let the disk read overlap the loading-state render.
+      const pending = read();
+      flushSync(() => dispatch({ type: "BEGIN_OPEN", id, valid }));
+      const value = await pending;
       if (!isCurrent()) return;
       // Startup may immediately restore a document in the newly committed vault.
       flushSync(() => commit(value));
@@ -194,16 +196,38 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
     }
   }, [dispatch]);
 
-  const loadVault = useCallback((path?: string) => runOpen(
-    () => path === undefined ? tauri.openDefaultVault() : tauri.openWorkspace(path),
-    workspace => {
+  const loadVault = useCallback(async (path?: string, restorePath?: string) => {
+    const result = await runOpen(async () => {
+      const workspace = await (path === undefined ? tauri.openDefaultVault() : tauri.openWorkspace(path));
+      // Restore only after the vault has opened and supplied its actual root.
+      // A missing note must still leave the vault accessible.
+      if (typeof restorePath !== "string" || !restorePath) return { workspace };
+      const relativePath = relativePathFromWorkspace(restorePath, workspace.rootPath);
+      const kind = isDiagramTextPath(restorePath) ? "diagram" : isMarkdownPath(restorePath) ? "markdown" : null;
+      if (!kind || !relativePath || relativePath.split("/").includes("..")) return { workspace };
+      try {
+        const content = await (kind === "markdown" ? tauri.readFile(restorePath) : tauri.readDiagramFile(restorePath));
+        const note = { type: "OPEN_FILE", path: restorePath, relativePath, kind, content } as const;
+        return { workspace, note };
+      } catch (error) {
+        return { workspace, error: String(error) };
+      }
+    }, ({ workspace, note, error }) => {
       dispatch({ type: "OPEN_WORKSPACE", workspace });
-      dispatch({ type: "SET_STATUS", message: path === undefined
-        ? (workspace.metadataCreated ? msg`Default vault created.` : msg`Default vault opened.`)
-        : (workspace.metadataCreated ? msg`Vault opened and .jtype metadata created.` : msg`Vault opened.`) });
       addRecent({ kind: "workspace", name: workspace.name, path: workspace.rootPath });
-    },
-  ), [dispatch, runOpen]);
+      if (note) {
+        dispatch(note);
+        addRecent({ kind: "file", name: basename(note.path), path: note.path });
+      } else if (error !== undefined) {
+        dispatch({ type: "SET_STATUS", message: msg`Could not open: ${String(error)}` });
+      } else {
+        dispatch({ type: "SET_STATUS", message: path === undefined
+          ? (workspace.metadataCreated ? msg`Default vault created.` : msg`Default vault opened.`)
+          : (workspace.metadataCreated ? msg`Vault opened and .jtype metadata created.` : msg`Vault opened.`) });
+      }
+    });
+    return result?.workspace;
+  }, [dispatch, runOpen]);
   const openWorkspace = useCallback((path: string) => loadVault(path), [loadVault]);
   const openDefaultVault = useCallback(async () => {
     if (tauri.isAvailable) await loadVault();
@@ -1199,6 +1223,7 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
     chooseMarkdownFile,
     chooseWorkspaceFolder,
     openWorkspace,
+    restoreWorkspace: loadVault,
     openDefaultVault,
     saveCurrentFile,
     saveDraftAs,

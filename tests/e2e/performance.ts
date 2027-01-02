@@ -1,7 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
 export const deepSetup =
-  "# Guide\n\n" + "Read this first.\n\n".repeat(175) + "## Deep\n\n" + "Additional information.\n\n".repeat(45);
+  "# Guide\n\n" + "Read this first.\n\n".repeat(1000) + "## Deep\n\n" + "Additional information.\n\n".repeat(45);
 
 // First remember a location near the top. An explicit fragment on a later
 // visit must win over that location, in both halves of the split view.
@@ -35,4 +35,32 @@ export async function checkTreeEnd(page: Page, file: string) {
   expect(await scroll.locator(".tree-button").count()).toBeLessThan(100);
   await target.click();
   await expect(page.locator("#editor")).toHaveValue("# Reached the end");
+}
+
+export const longIntro = "# Morning train\n\n" + "换乘地铁 City line.\n\n".repeat(1300)
+  + "\n- [ ] Destination\n\n## Terminus\n\n<script>window.untrusted = true</script>";
+
+// Probe the first frame with the new source, without assuming a machine speed.
+// Ensure the previous note is gone and the sanitized preview eventually completes.
+export async function checkLongSplit(page: Page, fromPdf = false) {
+  if (fromPdf) await expect(page.locator("canvas.pdf-page").first()).toBeVisible();
+  else await expect(page.locator(".preview")).toContainText("Previous note");
+  const first = await page.evaluate(() => new Promise<string>((resolve, reject) => {
+    const button = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-file-scroll] .tree-button"))
+      .find(b => b.textContent?.trim() === "intro.md");
+    if (!button) return reject(new Error("missing intro.md"));
+    const sample = () => {
+      const editor = document.querySelector<HTMLTextAreaElement>("#editor");
+      if (!editor?.value.startsWith("# Morning train")) return requestAnimationFrame(sample);
+      resolve(document.querySelector(".preview")?.textContent?.trim() ?? "no preview");
+    };
+    requestAnimationFrame(sample);
+    button.click();
+  }));
+  expect(first).toBe("");
+  const preview = page.locator(".preview");
+  await expect(preview.locator("h2")).toHaveText("Terminus");
+  await expect(preview.locator("input[type=checkbox]")).toBeEnabled();
+  await expect(preview.locator("script")).toHaveCount(0);
+  await expect(page.locator("#editor")).toHaveValue(longIntro);
 }

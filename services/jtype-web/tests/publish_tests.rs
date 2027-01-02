@@ -448,7 +448,7 @@ async fn republish_updates_snapshot() {
     let doc_id = setup_doc(app.clone(), &token, &ws_id, "repub.md").await;
 
     // First publish
-    let (s1, _) = common::req(
+    let (s1, first) = common::req(
         app.clone(),
         "POST",
         &format!("/api/v1/workspaces/{ws_id}/documents/{doc_id}/publish"),
@@ -459,11 +459,18 @@ async fn republish_updates_snapshot() {
     assert_eq!(s1, StatusCode::OK);
 
     // Save new content
-    common::save_doc(app.clone(), &token, &ws_id, "repub.md", "# Updated Content").await;
+    let new = common::save_doc(app.clone(), &token, &ws_id, "repub.md", "# Updated Content").await;
+
+    let path = format!("/api/v1/workspaces/{ws_id}/documents/{doc_id}/publish");
+    let (status, pending) = common::req(app.clone(), "GET", &path, Some(&token), None).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(pending["currentHash"], new["contentHash"]);
+    assert_eq!(pending["publishedHash"], first["contentHash"]);
+    assert_eq!(pending["hasUnpublishedChanges"], true);
 
     // Publish again
     let (s2, body2) = common::req(
-        app,
+        app.clone(),
         "POST",
         &format!("/api/v1/workspaces/{ws_id}/documents/{doc_id}/publish"),
         Some(&token),
@@ -471,6 +478,9 @@ async fn republish_updates_snapshot() {
     )
     .await;
     assert_eq!(s2, StatusCode::OK);
+    let (_, latest) = common::req(app, "GET", &path, Some(&token), None).await;
+    assert_eq!(latest["publishedHash"], new["contentHash"]);
+    assert_eq!(latest["hasUnpublishedChanges"], false);
     assert!(body2["isPublished"].as_bool().unwrap_or(false));
 }
 

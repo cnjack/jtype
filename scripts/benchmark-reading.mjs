@@ -4,15 +4,18 @@ import { chromium } from "@playwright/test";
 import { preview } from "vite";
 import { resolve } from "node:path";
 
-const [directory = "dist", count = "30", repetitions = "7", lastPage = "200"] = process.argv.slice(2);
+const [directory = "dist", count = "30", repetitions = "7", lastPage = "200", sections = "0", pause = "110"] = process.argv.slice(2);
 const size = Number(count),
   rounds = Number(repetitions),
-  pages = Number(lastPage);
-if (![size, rounds, pages].every(Number.isSafeInteger) || size < 3 || rounds < 1 || pages < 2) {
-  throw new Error("Usage: node scripts/benchmark-reading.mjs dist notes rounds pages");
+  pages = Number(lastPage),
+  length = Number(sections),
+  dwell = Number(pause);
+if (![size, rounds, pages, length, dwell].every(Number.isSafeInteger) ||
+    size < 3 || rounds < 1 || pages < 2 || length < 0 || dwell < 0) {
+  throw new Error("Usage: node scripts/benchmark-reading.mjs dist notes rounds pages [long-note-sections] [dwell-ms]");
 }
 
-function desktop({ size, pdf, other, pages }) {
+function desktop({ size, pdf, other, pages, length }) {
   const root = "/test/Vault";
   localStorage.setItem("jtype.lastWorkspacePath", JSON.stringify(root));
   localStorage.setItem("jtype.lastFilePath", JSON.stringify(root + "/A.md"));
@@ -50,6 +53,14 @@ function desktop({ size, pdf, other, pages }) {
         case "open_workspace":
           return { rootPath: root, name: "Vault", entries: inventory(), metadataCreated: false };
         case "read_markdown_file":
+          if (length) {
+            const name = args.path.split("/").pop().replace(".md", "");
+            const part = (i) =>
+              "## " + name + " 车站 " + i + "\n\n" +
+              ("Train departures. 沿途换乘，经过六个车站。 **City walk** / 地铁 " + name + " 路线和时间，夜间请注意运营时间变化。\n\n").repeat(5) +
+              "- First line\n- Second line\n\n```text\nroute " + name + " " + i + "\n```\n\n";
+            return "# " + name + " stop\n\n" + Array.from({ length }, (_, i) => part(i + 1)).join("") + "END OF " + name;
+          }
           return (
             "# " +
             args.path.split("/").pop().replace(".md", "") +
@@ -85,7 +96,7 @@ async function makePdf(browser, count, label) {
 }
 
 // Require a real painted bitmap and selectable text, not just a reserved page.
-function installProbe(pages) {
+function installProbe({ pages, length }) {
   function visible(name) {
     if (name !== "1" && name !== String(pages)) {
       const input = document.querySelector("#editor");
@@ -93,6 +104,8 @@ function installProbe(pages) {
       return (
         input?.value.startsWith("# " + name + " stop") &&
         heading?.textContent === name + " stop" &&
+        (!length || (input.value.endsWith("END OF " + name) &&
+          heading.closest("#preview").textContent.includes("END OF " + name))) &&
         heading.getBoundingClientRect().height > 0
       );
     }
@@ -109,9 +122,13 @@ function installProbe(pages) {
   }
   window.untilVisible = (name, start) =>
     new Promise((resolve, reject) => {
+      let input;
       function check() {
         if (performance.now() - start > 30000) return reject(new Error("Timeout for " + name));
-        if (visible(name)) requestAnimationFrame(() => resolve(performance.now() - start));
+        if (input === undefined && document.querySelector("#editor")?.value.startsWith("# " + name + " stop")) {
+          input = performance.now() - start;
+        }
+        if (visible(name)) requestAnimationFrame(() => resolve({ frame: performance.now() - start, input }));
         else requestAnimationFrame(check);
       }
       check();
@@ -132,15 +149,21 @@ const service = await preview({
 try {
   const url = service.resolvedUrls.local[0];
   const pdf = size <= 30 ? await makePdf(browser, 200, "Keep the map. ") : "";
-  const other = pdf ? await makePdf(browser, pages, "Atlas street. ") : "";
+  const other = pdf && !length ? await makePdf(browser, pages, "Atlas street. ") : "";
   for (let i = 0; i < rounds; i++) {
     const page = await browser.newPage({ viewport: { width: 1360, height: 850 }, locale: "en-US" });
-    await page.addInitScript(desktop, { size, pdf, other, pages });
-    await page.addInitScript(installProbe, pages);
+    await page.addInitScript(desktop, { size, pdf, other, pages, length });
+    await page.addInitScript(installProbe, { pages, length });
     await page.goto(url, { waitUntil: "domcontentloaded" });
-    record("start", await page.evaluate(() => window.firstNote));
+    const first = await page.evaluate(() => window.firstNote);
+    record("start", first.frame);
+    record("startEditor", first.input);
     await page.waitForTimeout(175);
-    for (const name of ["B", "C", "A", ...(pdf ? ["1", "A", String(pages)] : [])]) {
+    let previousPdf = false;
+    const files = ["B", "C", "A"];
+    if (pdf) files.push("1", "A");
+    if (other) files.push(String(pages));
+    for (const name of files) {
       const elapsed = await page.evaluate(
         ({ name, pages }) => {
           const trigger =
@@ -155,12 +178,20 @@ try {
         },
         { name, pages },
       );
-      record(/^\d+$/.test(name) ? "pdf" + name : "md", elapsed);
-      await page.waitForTimeout(110);
+      const isPdf = /^\d+$/.test(name);
+      if (isPdf) record("pdf" + name, elapsed.frame);
+      else {
+        record("md", elapsed.frame);
+        record("input", elapsed.input);
+        record(previousPdf ? "pdfToEditor" : "mdToEditor", elapsed.input);
+        record(previousPdf ? "pdfToMd" : "mdToMd", elapsed.frame);
+      }
+      previousPdf = isPdf;
+      await page.waitForTimeout(dwell);
     }
     await page.close();
   }
-  console.log(JSON.stringify({ size, rounds, pages, unit: "ms", samples }));
+  console.log(JSON.stringify({ size, rounds, pages, length, dwell, unit: "ms", samples }));
 } finally {
   await browser.close();
   await service.close();

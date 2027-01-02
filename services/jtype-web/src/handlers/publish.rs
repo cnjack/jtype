@@ -278,44 +278,32 @@ pub async fn get_publish_status(
     headers: HeaderMap,
     Path((workspace_id, document_id)): Path<(String, String)>,
 ) -> Result<Json<PublishStatusResponse>, AppError> {
-    let user = extract_user(&state.pool, &headers).await?;
-    require_workspace_role(
-        &state.pool,
-        &workspace_id,
-        &user.id,
-        &["owner", "admin", "editor", "viewer"],
+    let (user, mut conn) = crate::middleware::auth::authenticated_reader(&state.pool, &headers).await?;
+    // Look up the live and published revisions in one snapshot. Keep a row
+    // for members even if this document has never been published.
+    let row = sqlx::query(
+        r#"SELECT COALESCE(m.role, 'owner') AS role, d.content_hash, d.is_published,
+                  pp.content_hash AS published_hash, DATE_FORMAT(pp.published_at, '%Y-%m-%dT%H:%i:%sZ') AS ts
+           FROM workspaces w
+           LEFT JOIN workspace_members m ON m.workspace_id = w.id AND m.user_id = ? AND m.status = 'active'
+           LEFT JOIN documents d ON d.workspace_id = w.id AND d.id = ?
+           LEFT JOIN sites s ON s.workspace_id = w.id
+           LEFT JOIN published_pages pp ON pp.site_id = s.id AND pp.workspace_id = w.id AND pp.document_id = d.id
+           WHERE w.id = ? AND (m.user_id IS NOT NULL OR w.user_id = ? OR w.owner_user_id = ?)"#,
     )
-    .await?;
-
-    let doc_row = sqlx::query(
-        "SELECT is_published, content_hash FROM documents WHERE id = ? AND workspace_id = ?",
-    )
+    .bind(&user.id)
     .bind(&document_id)
     .bind(&workspace_id)
-    .fetch_optional(&state.pool)
+    .bind(&user.id)
+    .bind(&user.id)
+    .fetch_optional(&mut *conn)
     .await?
     .ok_or(AppError::NotFound)?;
-    let is_published: bool = doc_row.try_get::<i8, _>("is_published").unwrap_or(0) != 0;
-    let current_hash: String = doc_row.try_get("content_hash")?;
-
-    let pub_row = sqlx::query(
-        r#"SELECT pp.content_hash, DATE_FORMAT(pp.published_at, '%Y-%m-%dT%H:%i:%sZ') AS ts
-           FROM published_pages pp
-           JOIN sites s ON s.id = pp.site_id
-           WHERE s.workspace_id = ? AND pp.document_id = ?"#,
-    )
-    .bind(&workspace_id)
-    .bind(&document_id)
-    .fetch_optional(&state.pool)
-    .await?;
-
-    let (published_at, published_hash) = if let Some(row) = pub_row {
-        let ts: String = row.try_get("ts")?;
-        let hash: String = row.try_get("content_hash")?;
-        (Some(ts), Some(hash))
-    } else {
-        (None, None)
-    };
+    super::workspace::check_read_role(row.try_get("role")?)?;
+    let current_hash = row.try_get::<Option<String>, _>("content_hash")?.ok_or(AppError::NotFound)?;
+    let is_published = row.try_get::<i8, _>("is_published")? != 0;
+    let published_at = row.try_get("ts")?;
+    let published_hash: Option<String> = row.try_get("published_hash")?;
 
     let has_unpublished_changes = match &published_hash {
         Some(ph) => *ph != current_hash,

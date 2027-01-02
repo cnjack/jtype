@@ -20,9 +20,6 @@ import type {
 } from "./types";
 
 export const tauri = {
-  appReady() {
-    return invoke<void>("app_ready");
-  },
   readFile(path: string, referenceRoot?: string) {
     return invoke<string>("read_markdown_file", { path, referenceRoot });
   },

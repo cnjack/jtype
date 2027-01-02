@@ -140,7 +140,8 @@ function proportional(source: HTMLElement, target: HTMLElement) {
 export function useScrollSync(
   editorRef: RefObject<HTMLTextAreaElement | null>,
   previewRef: RefObject<HTMLElement | null>,
-  enabled: boolean
+  enabled: boolean,
+  documentId?: string | null,
 ) {
   const activeSource = useRef<HTMLElement | null>(null);
   const releaseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -196,7 +197,7 @@ export function useScrollSync(
       const offsets = getEditorOffsets();
       if (!offsets) return proportional(editor, preview);
       const anchors = getPreviewAnchors(offsets.totalLines, offsets.frontmatterLines);
-      if (anchors.length < 2) return proportional(editor, preview);
+      if (anchors.length <= 2) return proportional(editor, preview);
       const editorLine = interpolateScrollTopToLine(offsets.offsets, editor.scrollTop);
       const bodyLine = editorLine - offsets.frontmatterLines;
       preview.scrollTop = interpolate(anchors, bodyLine, true);
@@ -206,7 +207,7 @@ export function useScrollSync(
       const offsets = getEditorOffsets();
       if (!offsets) return proportional(preview, editor);
       const anchors = getPreviewAnchors(offsets.totalLines, offsets.frontmatterLines);
-      if (anchors.length < 2) return proportional(preview, editor);
+      if (anchors.length <= 2) return proportional(preview, editor);
       const bodyLine = interpolate(anchors, preview.scrollTop, false);
       const editorLine = bodyLine + offsets.frontmatterLines;
       editor.scrollTop = interpolateLineToScrollTop(offsets.offsets, editorLine);
@@ -217,6 +218,7 @@ export function useScrollSync(
     // instead of racing it with a rAF-cleared flag (which let the echo sync back
     // and quantize the position upward).
     const drive = (source: HTMLElement, run: () => void) => {
+      if (!editor.clientHeight || !preview.clientHeight || !preview.hasChildNodes()) return;
       if (activeSource.current && activeSource.current !== source) return;
       activeSource.current = source;
       run();
@@ -236,18 +238,28 @@ export function useScrollSync(
       previewCache = null;
       handlePreviewScroll();
     };
+    const resumeEditor = () => {
+      editorCache = null;
+      previewCache = null;
+      if (editor.scrollTop && !preview.scrollTop) {
+        activeSource.current = null;
+        handleEditorScroll();
+      }
+    };
+    preview.addEventListener("jtype:split-ready", resumeEditor);
     preview.addEventListener("jtype:heading-jump", followHeading);
     editor.addEventListener("scroll", handleEditorScroll, { passive: true });
     preview.addEventListener("scroll", handlePreviewScroll, { passive: true });
 
     return () => {
+      preview.removeEventListener("jtype:split-ready", resumeEditor);
       preview.removeEventListener("jtype:heading-jump", followHeading);
       editor.removeEventListener("scroll", handleEditorScroll);
       preview.removeEventListener("scroll", handlePreviewScroll);
       if (releaseTimer.current) clearTimeout(releaseTimer.current);
       activeSource.current = null;
     };
-  }, [editorRef, previewRef, enabled]);
+  }, [editorRef, previewRef, enabled, documentId]);
 }
 
 // offsets[i] is the scrollTop at which line i sits at the viewport top; convert a

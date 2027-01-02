@@ -15,7 +15,7 @@ use crate::domain_events::{
 use crate::error::AppError;
 use crate::handlers::workspace::require_workspace_role;
 use crate::hub::WorkspaceEvent;
-use crate::middleware::auth::extract_user;
+use crate::middleware::auth::{authenticated_reader, extract_user};
 use crate::util::*;
 use crate::AppState;
 
@@ -24,37 +24,43 @@ pub async fn list_documents(
     headers: HeaderMap,
     Path(workspace_id): Path<String>,
 ) -> Result<Json<Vec<DocumentListItem>>, AppError> {
-    let user = extract_user(&state.pool, &headers).await?;
+    Ok(Json(read_document_list(&state.pool, &headers, &workspace_id).await?))
+}
+
+// Both views use the same ordered metadata. Keep the membership check out
+// of the large result set, then decode each row as it arrives.
+pub(super) async fn read_document_list(
+    pool: &sqlx::MySqlPool,
+    headers: &HeaderMap,
+    workspace_id: &str,
+) -> Result<Vec<DocumentListItem>, AppError> {
+    let (user, mut conn) = authenticated_reader(pool, headers).await?;
     require_workspace_role(
-        &state.pool,
-        &workspace_id,
+        &mut *conn,
+        workspace_id,
         &user.id,
         &["owner", "admin", "editor", "viewer"],
     )
     .await?;
-
-    let rows = sqlx::query(
+    let docs = sqlx::query(
         r#"SELECT id, relative_path, title, is_published, content_hash, updated_clock, current_version_id
            FROM documents WHERE workspace_id = ? ORDER BY relative_path"#,
     )
-    .bind(&workspace_id)
-    .fetch_all(&state.pool)
-    .await?;
-
-    let docs = rows
-        .into_iter()
-        .map(|row| DocumentListItem {
-            id: row.try_get("id").unwrap_or_default(),
-            relative_path: row.try_get("relative_path").unwrap_or_default(),
-            title: row.try_get("title").unwrap_or_default(),
-            is_published: row.try_get::<i8, _>("is_published").unwrap_or(0) != 0,
-            content_hash: row.try_get("content_hash").unwrap_or_default(),
-            updated_clock: row.try_get("updated_clock").unwrap_or(0),
-            version_id: row.try_get("current_version_id").unwrap_or(None),
+    .bind(workspace_id)
+    .try_map(|row: sqlx::mysql::MySqlRow| {
+        Ok(DocumentListItem {
+            id: row.try_get(0)?,
+            relative_path: row.try_get(1)?,
+            title: row.try_get(2)?,
+            is_published: row.try_get::<i8, _>(3)? != 0,
+            content_hash: row.try_get(4)?,
+            updated_clock: row.try_get(5)?,
+            version_id: row.try_get(6)?,
         })
-        .collect();
-
-    Ok(Json(docs))
+    })
+    .fetch_all(&mut *conn)
+    .await?;
+    Ok(docs)
 }
 
 /// Return the current Markdown documents projected onto one logical board.
@@ -119,7 +125,7 @@ pub async fn get_document(
     headers: HeaderMap,
     Path((workspace_id, document_id)): Path<(String, String)>,
 ) -> Result<Json<CloudDocument>, AppError> {
-    let user = extract_user(&state.pool, &headers).await?;
+    let (user, mut conn) = authenticated_reader(&state.pool, &headers).await?;
     // Read the active membership and document in a single snapshot. Scope
     // both joins to this workspace and keep the owner fallback used by
     // require_workspace_role. Missing access and missing documents return 404.
@@ -137,7 +143,7 @@ pub async fn get_document(
     .bind(&workspace_id)
     .bind(&user.id)
     .bind(&user.id)
-    .fetch_optional(&state.pool)
+    .fetch_optional(&mut *conn)
     .await?
     .ok_or(AppError::NotFound)?;
     super::workspace::check_read_role(row.try_get("role")?)?;

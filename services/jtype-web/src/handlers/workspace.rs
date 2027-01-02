@@ -9,7 +9,7 @@ use uuid::Uuid;
 use crate::db::models::*;
 use crate::error::AppError;
 use crate::hub::WorkspaceEvent;
-use crate::middleware::auth::extract_user;
+use crate::middleware::auth::{authenticated_reader, extract_user};
 use crate::util::*;
 use crate::AppState;
 
@@ -17,7 +17,7 @@ pub async fn list_workspaces(
     State(state): State<AppState>,
     headers: HeaderMap,
 ) -> Result<Json<WorkspaceListResponse>, AppError> {
-    let user = extract_user(&state.pool, &headers).await?;
+    let (user, mut conn) = authenticated_reader(&state.pool, &headers).await?;
     // Aggregate only the caller's workspaces. Joining every document to the
     // wide workspace row would materialize a large GROUP BY temporary table.
     let rows = sqlx::query(
@@ -38,7 +38,7 @@ pub async fn list_workspaces(
     .bind(&user.id)
     .bind(&user.id)
     .bind(&user.id)
-    .fetch_all(&state.pool)
+    .fetch_all(&mut *conn)
     .await?;
 
     let workspaces = rows
@@ -134,10 +134,10 @@ pub async fn get_workspace(
     headers: HeaderMap,
     Path(workspace_id): Path<String>,
 ) -> Result<Json<WorkspaceSummary>, AppError> {
-    let user = extract_user(&state.pool, &headers).await?;
+    let (user, mut conn) = authenticated_reader(&state.pool, &headers).await?;
     // The summary enforces the same active membership / ownership predicate.
     // Check the role from that snapshot rather than re-reading it first.
-    let summary = load_workspace_summary(&state.pool, &user.id, &workspace_id).await?;
+    let summary = load_workspace_summary(&mut *conn, &user.id, &workspace_id).await?;
     check_read_role(&summary.role)?;
     Ok(Json(summary))
 }
@@ -154,35 +154,18 @@ pub async fn get_workspace_manifest(
     headers: HeaderMap,
     Path(workspace_id): Path<String>,
 ) -> Result<Json<WorkspaceManifestResponse>, AppError> {
-    let user = extract_user(&state.pool, &headers).await?;
-    require_workspace_role(
-        &state.pool,
-        &workspace_id,
-        &user.id,
-        &["owner", "admin", "editor", "viewer"],
-    )
-    .await?;
-    let rows = sqlx::query(
-        r#"SELECT relative_path, title, is_published, content_hash,
-                  COALESCE(current_version_id, id) AS version_id, updated_clock
-           FROM documents WHERE workspace_id = ? ORDER BY relative_path"#,
-    )
-    .bind(&workspace_id)
-    .fetch_all(&state.pool)
-    .await?;
-    let documents = rows
+    let documents = super::document::read_document_list(&state.pool, &headers, &workspace_id)
+        .await?
         .into_iter()
-        .map(|row| {
-            Ok(ManifestDocument {
-                relative_path: row.try_get("relative_path")?,
-                title: row.try_get("title")?,
-                is_published: row.try_get::<i8, _>("is_published").unwrap_or(0) != 0,
-                content_hash: row.try_get("content_hash")?,
-                version_id: row.try_get("version_id")?,
-                updated_clock: row.try_get("updated_clock")?,
-            })
+        .map(|doc| ManifestDocument {
+            relative_path: doc.relative_path,
+            title: doc.title,
+            is_published: doc.is_published,
+            content_hash: doc.content_hash,
+            version_id: doc.version_id.unwrap_or(doc.id),
+            updated_clock: doc.updated_clock,
         })
-        .collect::<Result<Vec<_>, sqlx::Error>>()?;
+        .collect();
     Ok(Json(WorkspaceManifestResponse {
         workspace_id,
         documents,
@@ -457,7 +440,7 @@ pub async fn upsert_workspace(
 }
 
 pub async fn load_workspace_summary(
-    pool: &sqlx::Pool<sqlx::MySql>,
+    pool: impl sqlx::MySqlExecutor<'_>,
     user_id: &str,
     workspace_id: &str,
 ) -> Result<WorkspaceSummary, AppError> {
@@ -528,7 +511,7 @@ pub async fn delete_workspace(
 }
 
 pub async fn require_workspace_role(
-    pool: &sqlx::Pool<sqlx::MySql>,
+    pool: impl sqlx::MySqlExecutor<'_>,
     workspace_id: &str,
     user_id: &str,
     allowed: &[&str],
