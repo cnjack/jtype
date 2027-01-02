@@ -356,6 +356,10 @@ msgstr "카드를 찾을 수 없습니다"
 msgid "card not synced to cloud yet"
 msgstr "카드가 아직 클라우드에 동기화되지 않았습니다"
 
+#: src/components/SettingsTools.tsx
+msgid "Change password"
+msgstr "비밀번호 변경"
+
 #: src/components/sidebar/Sidebar.tsx
 msgid "Choose a local folder"
 msgstr "로컬 폴더 선택"
@@ -397,6 +401,10 @@ msgstr "충돌 대화상자 닫기"
 #: src/components/editor/FindBar.tsx
 msgid "Close find bar"
 msgstr "검색 창 닫기"
+
+#: src/i18n/nativeMenu.ts
+msgid "Close tab"
+msgstr "탭 닫기"
 
 #: src/components/sidebar/Sidebar.tsx
 msgid "Close vault"
@@ -498,11 +506,6 @@ msgid "Command line setup failed"
 msgstr "명령줄 설정 실패"
 
 #: src/components/SettingsTools.tsx
-msgid "Connect desktop sync through the browser and choose the service "
-"endpoint."
-msgstr "브라우저를 통해 데스크탑 동기화를 연결하고 서비스 엔드포인트를 선택합니다."
-
-#: src/components/SettingsTools.tsx
 msgid "Connect in browser"
 msgstr "브라우저에서 연결"
 
@@ -515,6 +518,7 @@ msgid "Connect to load workspaces."
 msgstr "연결하여 워크스페이스를 불러옵니다."
 
 #: src/app/App.tsx
+#: src/components/SettingsTools.tsx
 msgid "Connected"
 msgstr "연결됨"
 
@@ -535,6 +539,10 @@ msgstr "복사하기"
 #: src/components/sidebar/Sidebar.tsx
 msgid "Copy path"
 msgstr "경로 복사"
+
+#: src/app/App.tsx
+msgid "Could not close window."
+msgstr "창을 닫을 수 없습니다."
 
 #: src/components/editor/ResourceViewer.tsx
 msgid "Could not open this file."
@@ -717,6 +725,10 @@ msgid "Disconnect \"{0}\" from this vault?\n"
 msgstr "\"{0}\"을(를) 이 볼트에서 연결 해제하시겠습니까?\n"
 "\n"
 "로컬 파일은 디스크에 그대로 남습니다. 클라우드 데이터와 워크스페이스 멤버십은 변경되지 않습니다."
+
+#: src/components/SettingsTools.tsx
+msgid "Disconnect before switching servers."
+msgstr "서버를 전환하기 전에 연결을 끊으세요."
 
 #: src/components/SettingsTools.tsx
 msgid "Disconnect cloud sync"
@@ -1131,6 +1143,10 @@ msgstr "로그아웃"
 msgid "Login or register before syncing."
 msgstr "동기화하려면 먼저 로그인하거나 가입하세요."
 
+#: src/components/SettingsTools.tsx
+msgid "Manage your password in your browser."
+msgstr "브라우저에서 비밀번호를 관리하세요."
+
 #: src/components/editor/EditorShell.tsx
 #: src/components/layout/VaultHome.tsx
 msgid "Markdown"
@@ -1403,10 +1419,6 @@ msgstr "Markdown 파일 열기"
 msgid "Open or drop a Markdown file to start editing."
 msgstr "Markdown 파일을 열거나 드롭하여 편집을 시작합니다."
 
-#: src/components/SettingsTools.tsx
-msgid "Open site: {displaySiteUrl}"
-msgstr "사이트 열기: {displaySiteUrl}"
-
 #: src/components/layout/WelcomeScreen.tsx
 msgid "Open vault"
 msgstr "볼트 열기"
@@ -1435,6 +1447,10 @@ msgstr "작업에 실패했습니다. {0}"
 #: src/components/editor/EditorShell.tsx
 msgid "Outgoing links"
 msgstr "나가는 링크"
+
+#: src/components/SettingsTools.tsx
+msgid "Password"
+msgstr "비밀번호"
 
 #: src/i18n/nativeMenu.ts
 msgctxt "Native menu"
@@ -1479,6 +1495,10 @@ msgstr "이전 일치"
 msgid "Profile"
 msgstr "프로필"
 
+#: src/components/SettingsTools.tsx
+msgid "Profile updated"
+msgstr "프로필이 업데이트되었습니다"
+
 #: src/components/editor/EditorShell.tsx
 msgid "Properties, outline, links, and publish."
 msgstr "속성, 개요, 링크 및 게시."
@@ -1486,6 +1506,10 @@ msgstr "속성, 개요, 링크 및 게시."
 #: src/hooks/useFileSystem.ts
 msgid "Propose title frontmatter"
 msgstr "메타데이터에 제목 추가 제안"
+
+#: src/components/SettingsTools.tsx
+msgid "Public site"
+msgstr "공개 사이트"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Public URL"
@@ -1676,6 +1700,7 @@ msgid "Restored from trash."
 msgstr "휴지통에서 복원했습니다."
 
 #: src/components/layout/UpdateBanner.tsx
+#: src/components/SettingsTools.tsx
 msgid "Retry"
 msgstr "다시 시도"
 
@@ -1746,6 +1771,14 @@ msgstr "모두 선택"
 msgid "Select destination for \"{sourceName}\""
 msgstr "\"{sourceName}\"의 대상 선택"
 
+#: src/components/SettingsTools.tsx
+msgid "Server"
+msgstr "서버"
+
+#: src/components/SettingsTools.tsx
+msgid "Server address"
+msgstr "서버 주소"
+
 #: src/i18n/nativeMenu.ts
 msgctxt "Native menu"
 msgid "Services"
@@ -1754,7 +1787,6 @@ msgstr "서비스"
 #: src/app/App.tsx
 #: src/components/DesktopSettings.tsx
 #: src/components/layout/Header.tsx
-#: src/components/sidebar/Sidebar.tsx
 msgid "Settings"
 msgstr "설정"
 
@@ -1767,8 +1799,21 @@ msgid "Show replace"
 msgstr "바꾸기 표시"
 
 #: src/components/layout/Header.tsx
+#: src/components/SettingsTools.tsx
 msgid "Sign in"
 msgstr "로그인"
+
+#: src/hooks/useSettingsAccount.ts
+msgid "Sign in again to continue."
+msgstr "다시 로그인하여 계속하세요."
+
+#: src/components/SettingsTools.tsx
+msgid "Sign in through your browser."
+msgstr "브라우저에서 로그인하세요."
+
+#: src/components/SettingsTools.tsx
+msgid "Sign-in and security"
+msgstr "로그인 및 보안"
 
 #: src/components/modals/DeviceAuthWaiting.tsx
 msgid "Start again"
@@ -1979,6 +2024,10 @@ msgstr "문서 제목이나 파일 이름으로 {0}의 제목 메타데이터를
 msgid "Use the print dialog to save as PDF."
 msgstr "인쇄 대화상자를 사용하여 PDF로 저장합니다."
 
+#: src/components/SettingsTools.tsx
+msgid "Username"
+msgstr "사용자 이름"
+
 #: src/components/layout/VaultHome.tsx
 #: src/components/layout/WelcomeScreen.tsx
 msgid "Vault"
@@ -2013,6 +2062,10 @@ msgstr "볼트 루트"
 #: src/components/modals/DeviceAuthWaiting.tsx
 msgid "Verification code expired"
 msgstr "인증 코드가 만료되었습니다"
+
+#: src/components/SettingsTools.tsx
+msgid "Verify email in browser"
+msgstr "브라우저에서 이메일 인증"
 
 #: src/hooks/useCommands.ts
 msgid "Verifying cloud sync…"

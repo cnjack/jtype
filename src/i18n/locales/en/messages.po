@@ -361,6 +361,10 @@ msgstr "card not found"
 msgid "card not synced to cloud yet"
 msgstr "card not synced to cloud yet"
 
+#: src/components/SettingsTools.tsx
+msgid "Change password"
+msgstr "Change password"
+
 #: src/components/sidebar/Sidebar.tsx
 msgid "Choose a local folder"
 msgstr "Choose a local folder"
@@ -402,6 +406,10 @@ msgstr "Close conflicts dialog"
 #: src/components/editor/FindBar.tsx
 msgid "Close find bar"
 msgstr "Close find bar"
+
+#: src/i18n/nativeMenu.ts
+msgid "Close tab"
+msgstr "Close tab"
 
 #: src/components/sidebar/Sidebar.tsx
 msgid "Close vault"
@@ -505,12 +513,6 @@ msgid "Command line setup failed"
 msgstr "Command line setup failed"
 
 #: src/components/SettingsTools.tsx
-msgid "Connect desktop sync through the browser and choose the service "
-"endpoint."
-msgstr "Connect desktop sync through the browser and choose the service "
-"endpoint."
-
-#: src/components/SettingsTools.tsx
 msgid "Connect in browser"
 msgstr "Connect in browser"
 
@@ -523,6 +525,7 @@ msgid "Connect to load workspaces."
 msgstr "Connect to load workspaces."
 
 #: src/app/App.tsx
+#: src/components/SettingsTools.tsx
 msgid "Connected"
 msgstr "Connected"
 
@@ -543,6 +546,10 @@ msgstr "Copy"
 #: src/components/sidebar/Sidebar.tsx
 msgid "Copy path"
 msgstr "Copy path"
+
+#: src/app/App.tsx
+msgid "Could not close window."
+msgstr "Could not close window."
 
 #: src/components/editor/ResourceViewer.tsx
 msgid "Could not open this file."
@@ -727,6 +734,10 @@ msgstr "Disconnect \"{0}\" from this vault?\n"
 "\n"
 "Local files will stay on disk. Cloud data and workspace membership are not "
 "changed."
+
+#: src/components/SettingsTools.tsx
+msgid "Disconnect before switching servers."
+msgstr "Disconnect before switching servers."
 
 #: src/components/SettingsTools.tsx
 msgid "Disconnect cloud sync"
@@ -1142,6 +1153,10 @@ msgstr "Log out"
 msgid "Login or register before syncing."
 msgstr "Login or register before syncing."
 
+#: src/components/SettingsTools.tsx
+msgid "Manage your password in your browser."
+msgstr "Manage your password in your browser."
+
 #: src/components/editor/EditorShell.tsx
 #: src/components/layout/VaultHome.tsx
 msgid "Markdown"
@@ -1415,10 +1430,6 @@ msgstr "Open Markdown file"
 msgid "Open or drop a Markdown file to start editing."
 msgstr "Open or drop a Markdown file to start editing."
 
-#: src/components/SettingsTools.tsx
-msgid "Open site: {displaySiteUrl}"
-msgstr "Open site: {displaySiteUrl}"
-
 #: src/components/layout/WelcomeScreen.tsx
 msgid "Open vault"
 msgstr "Open vault"
@@ -1447,6 +1458,10 @@ msgstr "Operation failed: {0}"
 #: src/components/editor/EditorShell.tsx
 msgid "Outgoing links"
 msgstr "Outgoing links"
+
+#: src/components/SettingsTools.tsx
+msgid "Password"
+msgstr "Password"
 
 #: src/i18n/nativeMenu.ts
 msgctxt "Native menu"
@@ -1491,6 +1506,10 @@ msgstr "Previous match"
 msgid "Profile"
 msgstr "Profile"
 
+#: src/components/SettingsTools.tsx
+msgid "Profile updated"
+msgstr "Profile updated"
+
 #: src/components/editor/EditorShell.tsx
 msgid "Properties, outline, links, and publish."
 msgstr "Properties, outline, links, and publish."
@@ -1498,6 +1517,10 @@ msgstr "Properties, outline, links, and publish."
 #: src/hooks/useFileSystem.ts
 msgid "Propose title frontmatter"
 msgstr "Propose title frontmatter"
+
+#: src/components/SettingsTools.tsx
+msgid "Public site"
+msgstr "Public site"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Public URL"
@@ -1690,6 +1713,7 @@ msgid "Restored from trash."
 msgstr "Restored from trash."
 
 #: src/components/layout/UpdateBanner.tsx
+#: src/components/SettingsTools.tsx
 msgid "Retry"
 msgstr "Retry"
 
@@ -1760,6 +1784,14 @@ msgstr "Select All"
 msgid "Select destination for \"{sourceName}\""
 msgstr "Select destination for \"{sourceName}\""
 
+#: src/components/SettingsTools.tsx
+msgid "Server"
+msgstr "Server"
+
+#: src/components/SettingsTools.tsx
+msgid "Server address"
+msgstr "Server address"
+
 #: src/i18n/nativeMenu.ts
 msgctxt "Native menu"
 msgid "Services"
@@ -1768,7 +1800,6 @@ msgstr "Services"
 #: src/app/App.tsx
 #: src/components/DesktopSettings.tsx
 #: src/components/layout/Header.tsx
-#: src/components/sidebar/Sidebar.tsx
 msgid "Settings"
 msgstr "Settings"
 
@@ -1781,8 +1812,21 @@ msgid "Show replace"
 msgstr "Show replace"
 
 #: src/components/layout/Header.tsx
+#: src/components/SettingsTools.tsx
 msgid "Sign in"
 msgstr "Sign in"
+
+#: src/hooks/useSettingsAccount.ts
+msgid "Sign in again to continue."
+msgstr "Sign in again to continue."
+
+#: src/components/SettingsTools.tsx
+msgid "Sign in through your browser."
+msgstr "Sign in through your browser."
+
+#: src/components/SettingsTools.tsx
+msgid "Sign-in and security"
+msgstr "Sign-in and security"
 
 #: src/components/modals/DeviceAuthWaiting.tsx
 msgid "Start again"
@@ -1995,6 +2039,10 @@ msgstr "Use the document heading or filename to stage title metadata for {0}."
 msgid "Use the print dialog to save as PDF."
 msgstr "Use the print dialog to save as PDF."
 
+#: src/components/SettingsTools.tsx
+msgid "Username"
+msgstr "Username"
+
 #: src/components/layout/VaultHome.tsx
 #: src/components/layout/WelcomeScreen.tsx
 msgid "Vault"
@@ -2029,6 +2077,10 @@ msgstr "vault root"
 #: src/components/modals/DeviceAuthWaiting.tsx
 msgid "Verification code expired"
 msgstr "Verification code expired"
+
+#: src/components/SettingsTools.tsx
+msgid "Verify email in browser"
+msgstr "Verify email in browser"
 
 #: src/hooks/useCommands.ts
 msgid "Verifying cloud sync…"

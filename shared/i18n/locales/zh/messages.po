@@ -464,6 +464,10 @@ msgstr "请更换 Markdown 文件路径"
 msgid "Choose a different name."
 msgstr "名称已存在，请换一个。"
 
+#: ../../../shared/i18n/labels.ts
+msgid "Choose a different password."
+msgstr "新密码不能与当前密码相同。"
+
 #: ../../../shared/components/NoteRelations.tsx
 msgid "Choose a link destination"
 msgstr "选择链接目标"
@@ -704,6 +708,10 @@ msgstr "创建了卡片"
 msgid "Creating…"
 msgstr "创建中…"
 
+#: ../../../shared/i18n/labels.ts
+msgid "Current password is incorrect."
+msgstr "当前密码不正确。"
+
 #. placeholder {0}: temporary.value
 #: ../../../shared/components/SettingsPanel.tsx
 msgid "Currently {0}% for this document. The control sets the default."
@@ -822,6 +830,14 @@ msgstr "忽略"
 msgid "Dismiss {0}"
 msgstr "忽略“{0}”"
 
+#: ../../../shared/components/Account.tsx
+msgid "Display name"
+msgstr "显示名"
+
+#: ../../../shared/i18n/labels.ts
+msgid "Display name is too long."
+msgstr "显示名过长。"
+
 #: ../../../shared/components/board/SwimlaneDeleteDialog.tsx
 msgid "Do not close this dialog."
 msgstr "请勿关闭此对话框。"
@@ -907,6 +923,10 @@ msgstr "编辑与预览同步缩放。快捷键调整仅对当前文档生效。
 msgid "Edits are written back to YAML frontmatter."
 msgstr "编辑内容将写回 YAML 头部。"
 
+#: ../../../shared/components/Account.tsx
+msgid "Email address"
+msgstr "邮箱地址"
+
 #: ../../../shared/i18n/labels.ts
 msgid "Email already in use"
 msgstr "此邮箱已被使用"
@@ -930,6 +950,10 @@ msgstr "已启用"
 #: ../../../shared/i18n/labels.ts
 msgid "Error"
 msgstr "错误"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Exact match"
+msgstr "精确匹配"
 
 #: ../../../shared/components/Reading.tsx
 msgid "Exit focus mode"
@@ -1111,6 +1135,10 @@ msgid "Invalid credentials"
 msgstr "用户名或密码错误"
 
 #: ../../../shared/i18n/labels.ts
+msgid "Invalid email address"
+msgstr "邮箱地址无效"
+
+#: ../../../shared/i18n/labels.ts
 msgid "Invalid verification code"
 msgstr "验证码无效"
 
@@ -1255,6 +1283,14 @@ msgstr "支持 Markdown"
 #: ../../../shared/components/SettingsPanel.tsx
 msgid "Markdown zoom"
 msgstr "Markdown 缩放"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Match all terms and rank notes with BM25"
+msgstr "匹配全部关键词，按 BM25 相关度排列笔记"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Match consecutive text on one line"
+msgstr "匹配同一行内的连续文本"
 
 #: ../../../shared/components/VaultSearch.tsx
 msgid "matches"
@@ -1573,6 +1609,10 @@ msgstr "父卡片"
 msgid "Parent card"
 msgstr "父卡片"
 
+#: ../../../shared/components/Account.tsx
+msgid "Password"
+msgstr "密码"
+
 #: ../../../shared/i18n/labels.ts
 msgid "Password must be at least 6 characters"
 msgstr "密码至少需要 6 个字符"
@@ -1729,6 +1769,10 @@ msgstr "相关"
 #: ../../../shared/components/board/BoardPeek.tsx
 msgid "Relations"
 msgstr "关联"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Relevance"
+msgstr "相关度"
 
 #: ../../../shared/components/board/BoardPeek.tsx
 msgid "Reminder"
@@ -1895,6 +1939,10 @@ msgstr "保存当前文件"
 msgid "Save merged result"
 msgstr "保存合并结果"
 
+#: ../../../shared/components/Account.tsx
+msgid "Save profile"
+msgstr "保存资料"
+
 #: ../../../shared/components/board/ProjectSettingsDialog.tsx
 msgid "Save project"
 msgstr "保存项目"
@@ -1972,6 +2020,10 @@ msgstr "请先在已保存的笔记正文中选择一段文字"
 msgid "Serif"
 msgstr "宋体"
 
+#: ../../../shared/components/Account.tsx
+msgid "Server"
+msgstr "服务器"
+
 #: ../../../shared/i18n/labels.ts
 msgid "Set an email address in your profile first."
 msgstr "请先在个人资料中设置邮箱。"
@@ -2003,13 +2055,16 @@ msgid "Set WIP limit"
 msgstr "设置 WIP 限制"
 
 #: ../../../shared/components/SettingsPanel.tsx
-#: ../../../shared/components/ZoomControls.tsx
 msgid "Settings"
 msgstr "设置"
 
 #: ../../../shared/components/SettingsPanel.tsx
 msgid "Shared by the editor and preview."
 msgstr "编辑和预览使用相同的设置。"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Shorten your search to 4096 characters."
+msgstr "请将搜索内容缩短至 4096 个字符以内。"
 
 #: ../../../shared/components/board/SwimlaneManagerDialog.tsx
 msgid "Show affected cards"
@@ -2051,6 +2106,10 @@ msgstr "用于侧栏、菜单和设置窗口。"
 #: ../../../shared/components/SettingsPanel.tsx
 msgid "Sidebars, toolbars and settings only."
 msgstr "单独调整侧栏、工具栏和设置窗口。"
+
+#: ../../../shared/components/Account.tsx
+msgid "Sign in"
+msgstr "登录"
 
 #: ../../../shared/i18n/labels.ts
 msgid "Sign in again to continue."
@@ -2455,6 +2514,10 @@ msgstr "使用情况"
 msgid "User"
 msgstr "用户"
 
+#: ../../../shared/components/Account.tsx
+msgid "Username"
+msgstr "用户名"
+
 #: ../../../shared/i18n/labels.ts
 msgid "Username already exists"
 msgstr "用户名已存在"
@@ -2466,6 +2529,10 @@ msgstr "已验证"
 #: ../../../shared/lib/commandCatalog.ts
 msgid "Verify and repair cloud sync"
 msgstr "检查并修复云同步"
+
+#: ../../../shared/components/Account.tsx
+msgid "Verify your email to sign in by code or reset your password."
+msgstr "验证邮箱后，可用验证码登录或重置密码。"
 
 #: ../../../shared/components/WritingTools.tsx
 #: ../../../shared/lib/commandCatalog.ts
@@ -2528,6 +2595,10 @@ msgstr "输入 Mermaid 语法以查看图表。"
 #: ../../../shared/components/board/BoardWorkScope.tsx
 msgid "You're caught up. New mentions, reminders, due work and blockers appear here."
 msgstr "你已处理完毕。新的提及、提醒、到期工作和阻塞项会显示在这里。"
+
+#: ../../../shared/components/Account.tsx
+msgid "Your sign-in name and public site address stay the same."
+msgstr "登录用户名和公开站点地址固定。"
 
 #: ../../../shared/components/SettingsPanel.tsx
 msgid "Zoom"

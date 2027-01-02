@@ -1,3 +1,4 @@
+import { AccountGroup, AccountRow, ProfileEditor } from "@shared/components/Account";
 import { roleLabel, displayError } from "@shared/i18n/labels";
 import { useEffect, useRef, useState } from "react";
 import { useConfirm } from "@shared/components/PromptDialogContext";
@@ -16,6 +17,17 @@ export function SettingsTools({ activeSection, view, onAction, error }: {
 }) {
   const confirm = useConfirm();
   const endpoint = useRef<HTMLInputElement>(null);
+  const [emailDirty, setEmailDirty] = useState(false);
+  useEffect(() => setEmailDirty(false), [activeSection, view?.username, view?.profile?.email, view?.profile?.displayName]);
+  const action = useRef(onAction);
+  action.current = onAction;
+  useEffect(() => {
+    if (activeSection !== "account" || !view?.connected) return;
+    const load = () => action.current({ kind: "profile" });
+    load();
+    window.addEventListener("focus", load);
+    return () => window.removeEventListener("focus", load);
+  }, [activeSection, view?.connected, view?.username, view?.serviceUrl]);
   if (activeSection === "cli") return <CliPage />;
   if (activeSection !== "account" && activeSection !== "workspace") return null;
   if (error && !view) return <p role="alert" className="text-sm text-red-600"><Trans>Cloud request failed</Trans></p>;
@@ -66,44 +78,53 @@ export function SettingsTools({ activeSection, view, onAction, error }: {
             }}
           />
         ) : (
-          <section className="min-w-0">
-            <h2 className="px-2 text-base font-semibold"><Trans>Profile</Trans></h2>
-            <p className="mt-1 px-2 text-xs leading-relaxed text-stone-600"><Trans>Connect desktop sync through the browser and choose the service endpoint.</Trans></p>
-            <div className="mt-3 space-y-3 rounded-xl bg-stone-50 p-4 sm:p-5">
-              <input
-                className="sync-input"
-                ref={endpoint}
-                key={view.connected ? view.serviceUrl : "edit"}
-                defaultValue={view.serviceUrl}
-                readOnly={view.connected || view.loading}
-                onChange={(e) => onAction({ kind: "endpoint", url: e.target.value })}
-                aria-label={t`Account service URL`}
-              />
-              <div className="grid grid-cols-2 gap-2">
-                {!view.connected ? (
-                  <button className="sidebar-action" type="button" disabled={view.loading}
-                    onClick={() => onAction({ kind: "login", url: endpoint.current?.value ?? view.serviceUrl })}><Trans>Connect in browser</Trans></button>
-                ) : (
-                  <button className="sidebar-action" type="button" disabled={view.loading} onClick={() => onAction({ kind: "logout" })}><Trans>Disconnect</Trans></button>
-                )}
-                <button
-                  id="account-sync"
-                  className="sidebar-action"
-                  type="button"
-                  disabled={!canSyncCurrentVault || view.loading}
+          <div className="space-y-6">
+            {view.connected && <AccountGroup title={t`Profile`}>
+              {view.profile ? <ProfileEditor username={view.username} name={view.profile.displayName} email={view.profile.email}
+                onEmailDirty={setEmailDirty} busy={view.profileStatus === "saving" || view.profileStatus === "loading"}
+                onSave={(name, email) => onAction({ kind: "saveProfile", name, email })}>
+                {view.profileStatus === "saved" && <span role="status" className="text-xs text-brand-dark">{t`Profile updated`}</span>}
+                {!emailDirty && view.profile.email && !view.profile.emailVerified &&
+                  <button type="button" onClick={() => onAction({ kind: "verifyEmail" })} className="text-xs text-brand-dark">{t`Verify email in browser`}</button>}
+              </ProfileEditor> :
+                <AccountRow label={t`Username`}><span>{view.username}</span></AccountRow>}
+              {view.profileStatus === "error" && <div role="alert" className="flex items-center justify-between py-3 text-xs text-red-700">
+                {view.profileError ? displayError(new Error(view.profileError)) : t`Cloud request failed`}
+                {!view.profile && <button type="button" className="sidebar-action" onClick={() => onAction({ kind: "profile" })}>{t`Retry`}</button>}
+              </div>}
+              {displaySiteUrl && <AccountRow label={t`Public site`}>
+                <a id="account-site-link" className="truncate text-brand-dark" href={displaySiteUrl} target="_blank" rel="noreferrer">{displaySiteUrl}</a>
+              </AccountRow>}
+            </AccountGroup>}
+
+            <AccountGroup title={t`Server`}>
+              <AccountRow label={t`Server address`} hint={view.connected ? t`Disconnect before switching servers.` : undefined}>
+                <input className="sync-input w-72 max-w-full" ref={endpoint}
+                  key={view.connected ? view.serviceUrl : "edit"} defaultValue={view.serviceUrl}
+                  readOnly={view.connected || view.loading}
+                  onChange={e => onAction({ kind: "endpoint", url: e.target.value })} aria-label={t`Account service URL`} />
+              </AccountRow>
+              {view.connected && view.vault && <AccountRow label={t`Cloud sync`} hint={view.vault.name}>
+                <button id="account-sync" className="sidebar-action" type="button" disabled={!canSyncCurrentVault || view.loading}
                   onClick={() => activeVaultBinding ? onAction({ kind: "sync" }) : onAction({ kind: "start" })}
-                  title={isLocalMode ? t`Enable cloud sync for this vault first` : t`Sync current vault`}
-                >
+                  title={isLocalMode ? t`Enable cloud sync for this vault first` : t`Sync current vault`}>
                   {activeVaultBinding ? t`Sync now` : t`Start sync`}
                 </button>
-              </div>
-              {displaySiteUrl && (
-                <a id="account-site-link" className="block truncate text-xs font-semibold text-brand-dark" href={displaySiteUrl} target="_blank" rel="noreferrer">
-                  <Trans>Open site: {displaySiteUrl}</Trans>
-                </a>
-              )}
-            </div>
-          </section>
+              </AccountRow>}
+            </AccountGroup>
+
+            <AccountGroup title={t`Sign-in and security`}>
+              <AccountRow label={view.connected ? view.username : t`Sign in`} hint={view.connected ? t`Connected` : t`Sign in through your browser.`}>
+                {view.connected
+                  ? <button className="sidebar-action" type="button" disabled={view.loading} onClick={() => onAction({ kind: "logout" })}>{t`Disconnect`}</button>
+                  : <button className="sidebar-action" type="button" disabled={view.loading}
+                    onClick={() => onAction({ kind: "login", url: endpoint.current?.value ?? view.serviceUrl })}>{t`Connect in browser`}</button>}
+              </AccountRow>
+              {view.connected && <AccountRow label={t`Password`} hint={t`Manage your password in your browser.`}>
+                <button type="button" className="sidebar-action" onClick={() => onAction({ kind: "security" })}>{t`Change password`}</button>
+              </AccountRow>}
+            </AccountGroup>
+          </div>
         )
       )}
 

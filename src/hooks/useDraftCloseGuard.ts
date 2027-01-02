@@ -16,7 +16,7 @@ import { tauri } from "../lib/tauri";
  * `ask()` dialog — the React `useConfirm` provider can't survive the close
  * event, so we rely on the OS dialog instead.
  */
-export function useDraftCloseGuard(flushNote: () => Promise<boolean>, persistReading: () => void) {
+export function useDraftCloseGuard(flushNote: () => Promise<boolean>, persistReading: () => void, onTabClose: React.MutableRefObject<(() => void) | null>) {
   const state = useAppState();
   const dispatch = useAppDispatch();
 
@@ -34,16 +34,21 @@ export function useDraftCloseGuard(flushNote: () => Promise<boolean>, persistRea
     const unlistenPromise: Promise<() => void> = win
       .onCloseRequested(async (event) => {
         if (cancelled) return;
+        const commit = onTabClose.current;
+        onTabClose.current = null;
         persistReading();
         flushCanvas();
         const current = latest.current;
         if ((current.isDirty || hasPendingWrite(current.currentPath)) && current.currentPath && (current.currentKind === "markdown" || current.currentKind === "diagram") && !current.isDraft) {
           event.preventDefault();
-          if (await flushNote() && !cancelled) await win.destroy();
+          if (await flushNote() && !cancelled) {
+            commit?.();
+            await win.destroy();
+          }
           return;
         }
         const hasUnsavedDraft = current.isDraft && current.editorContent.trim() !== "";
-        if (!hasUnsavedDraft) return; // let the window close normally
+        if (!hasUnsavedDraft) { commit?.(); return; }
 
         event.preventDefault();
         const confirmed = await ask(
@@ -52,6 +57,7 @@ export function useDraftCloseGuard(flushNote: () => Promise<boolean>, persistRea
         );
         if (cancelled) return;
         if (confirmed) {
+          commit?.();
           dispatch({ type: "DISCARD_DRAFT" });
           // Use destroy() rather than close(): close() re-emits CloseRequested,
           // which re-enters this same handler with stale (still-draft) state and
@@ -67,5 +73,5 @@ export function useDraftCloseGuard(flushNote: () => Promise<boolean>, persistRea
       cancelled = true;
       void unlistenPromise.then((unlisten) => unlisten());
     };
-  }, [flushNote, dispatch, persistReading]);
+  }, [flushNote, dispatch, persistReading, onTabClose]);
 }

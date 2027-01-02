@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { blankTrail, currentVisit, decodeReading, initialReading, openTab, pair, removeTab, visit, visitKey } from "../../shared/lib/reading";
+import { blankTrail, currentVisit, decodeReading, initialReading, neighbor, openTab, pair, removeTab, visit, visitKey } from "../../shared/lib/reading";
 
 test("reading trails branch independently and don't keep content", () => {
   const a = { path: "A.md", id: "1", content: "private" };
@@ -33,4 +33,19 @@ test("reading storage rejects malformed data and bounds tabs and history", () =>
   expect(state.pairs.length).toBe(10);
   expect(currentVisit(state.main)?.path).toBe("79.md");
   expect(decodeReading(JSON.stringify(state))).toEqual(state);
+});
+
+test("closing chooses the right neighbor then the left and removes stale history entries", () => {
+  const a = { id: "1", path: "a/note.md" };
+  const b = { id: "2", path: "b/note.md" };
+  const c = { id: "3", path: "chart.pdf" };
+  const tabs = [a, b, c];
+  expect(neighbor(tabs, b)).toEqual(c);
+  expect(neighbor(tabs, c)).toEqual(b);
+  expect(neighbor([c], c)).toBeUndefined();
+  const state = [a, b, a, c, b].reduce((s, v) => openTab(s, v), initialReading());
+  const closed = removeTab(openTab(state, c), b);
+  expect(currentVisit(closed.main)).toEqual(c);
+  expect(closed.tabs).toEqual([a, c]);
+  expect(closed.main.visits).not.toContainEqual(b);
 });

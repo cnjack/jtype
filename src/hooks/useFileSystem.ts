@@ -163,8 +163,8 @@ export function useFileSystem(onAfterSave?: (content: string) => Promise<void> |
   const openMarkdownFile = useCallback(async (path: string, relativePath = "", approved = false, valid?: () => boolean) =>
     isMarkdownPath(path) && openTextFile("markdown", path, relativePath, approved, valid), [openTextFile]);
 
-  const openDiagramFile = useCallback(async (path: string, relativePath = "", approved = false) =>
-    openTextFile("diagram", path, relativePath, approved), [openTextFile]);
+  const openDiagramFile = useCallback(async (path: string, relativePath = "", approved = false, valid?: () => boolean) =>
+    openTextFile("diagram", path, relativePath, approved, valid), [openTextFile]);
 
   const chooseMarkdownFile = useCallback(async () => {
     if (!tauri.isAvailable) return;

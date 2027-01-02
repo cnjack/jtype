@@ -221,6 +221,10 @@ msgstr "액세스 키"
 msgid "Access token"
 msgstr "액세스 토큰"
 
+#: src/components/Layout.tsx
+msgid "Account changed. Reload this tab before editing your profile."
+msgstr "계정이 변경되었습니다. 프로필을 수정하기 전에 이 탭을 새로고침하세요."
+
 #: src/pages/Login.tsx
 msgid "Account email"
 msgstr "계정 이메일"
@@ -388,17 +392,9 @@ msgstr "배경"
 msgid "Base size"
 msgstr "기본 크기"
 
-#: src/components/Layout.tsx
-msgid "Bind an email to enable password reset and email-code sign in."
-msgstr "이메일을 연결하면 비밀번호 재설정과 이메일 코드 로그인이 가능합니다."
-
 #: src/pages/Workspace.tsx
 msgid "Bind custom domains and manage certificates."
 msgstr "커스텀 도메인을 바인딩하고 인증서를 관리합니다."
-
-#: src/components/Layout.tsx
-msgid "Bind email"
-msgstr "이메일 연결"
 
 #: src/pages/Workspace.tsx
 msgid "Bind here"
@@ -525,9 +521,17 @@ msgstr "사례 연구가 곧 제공됩니다."
 msgid "Certificate management"
 msgstr "인증서 관리"
 
+#: src/components/Layout.tsx
+msgid "Change password"
+msgstr "비밀번호 변경"
+
 #: src/pages/Workspace.tsx
 msgid "Changed"
 msgstr "변경됨"
+
+#: src/components/Layout.tsx
+msgid "Changing your password signs out other sessions and revokes API tokens."
+msgstr "비밀번호를 변경하면 다른 세션에서 로그아웃되고 API 토큰이 무효화됩니다."
 
 #: src/pages/Admin.tsx
 msgid "Check the running server version against the latest published release."
@@ -653,6 +657,10 @@ msgstr "서버 객체 스토리지를 구성합니다."
 msgid "Configure server object storage. Saved values override the JTYPED_STORAGE_* environment variables and apply immediately."
 msgstr "서버 객체 스토리지를 구성합니다. 저장된 값은 JTYPED_STORAGE_* 환경 변수보다 우선하며 즉시 적용됩니다."
 
+#: src/components/Layout.tsx
+msgid "Confirm new password"
+msgstr "새 비밀번호 확인"
+
 #: src/pages/ResetPassword.tsx
 msgid "Confirm password"
 msgstr "비밀번호 확인"
@@ -673,6 +681,7 @@ msgstr "내장 MCP 서버를 통해 Claude, Cursor, Cline, 또는 jcode를 내 �
 msgid "Connect your AI"
 msgstr "AI 연결"
 
+#: src/components/Layout.tsx
 #: src/pages/Workspace.tsx
 msgid "Connected"
 msgstr "연결됨"
@@ -792,6 +801,10 @@ msgstr "만드는 중…"
 #: src/pages/AiConnections.tsx
 msgid "current"
 msgstr "현재"
+
+#: src/components/Layout.tsx
+msgid "Current password"
+msgstr "현재 비밀번호"
 
 #: src/components/BoardSettingsDialog.tsx
 msgid "cursor:"
@@ -946,10 +959,6 @@ msgstr "비활성화"
 msgid "Disabled"
 msgstr "비활성화됨"
 
-#: src/components/Layout.tsx
-msgid "Display name"
-msgstr "표시 이름"
-
 #: src/pages/Workspace.tsx
 msgid "DNS pending"
 msgstr "DNS 대기 중"
@@ -1032,7 +1041,6 @@ msgstr "초안만"
 msgid "Drawing name"
 msgstr "그림 이름"
 
-#: src/components/Layout.tsx
 #: src/pages/Admin.tsx
 #: src/pages/Login.tsx
 msgid "Email"
@@ -1041,18 +1049,6 @@ msgstr "이메일"
 #: src/pages/Workspace.tsx
 msgid "Email (optional)"
 msgstr "이메일 (선택사항)"
-
-#: src/components/Layout.tsx
-msgid "Email address"
-msgstr "이메일 주소"
-
-#: src/components/Layout.tsx
-msgid "Email saved."
-msgstr "이메일을 저장했습니다."
-
-#: src/components/Layout.tsx
-msgid "Email saved. Send a verification email to confirm it."
-msgstr "이메일을 저장했습니다. 인증 메일을 보내 확인하세요."
 
 #: src/pages/VerifyEmail.tsx
 msgid "Email verified"
@@ -1729,6 +1725,7 @@ msgstr "새 폴더 이름:"
 msgid "New Mermaid diagram"
 msgstr "새 Mermaid 다이어그램"
 
+#: src/components/Layout.tsx
 #: src/pages/ResetPassword.tsx
 msgid "New password"
 msgstr "새 비밀번호"
@@ -1812,10 +1809,6 @@ msgstr "없음 (포트 25, 권장하지 않음)"
 #: src/pages/Workspace.tsx
 msgid "Not published"
 msgstr "게시 안 됨"
-
-#: src/components/Layout.tsx
-msgid "Not verified — email-code sign in is disabled until verified."
-msgstr "미인증 상태입니다. 인증 전에는 이메일 코드로 로그인할 수 없습니다."
 
 #: src/pages/Workspace.tsx
 msgid "Note access changed. Reload to check access."
@@ -1949,10 +1942,15 @@ msgstr "소유권이 이전되었습니다."
 msgid "Pass ownership to another admin member."
 msgstr "다른 관리자 멤버에게 소유권을 넘깁니다."
 
+#: src/components/Layout.tsx
 #: src/pages/Admin.tsx
 #: src/pages/Login.tsx
 msgid "Password"
 msgstr "비밀번호"
+
+#: src/components/Layout.tsx
+msgid "Password changed."
+msgstr "비밀번호가 변경되었습니다."
 
 #: src/pages/ResetPassword.tsx
 msgid "Password must be at least 8 characters"
@@ -1961,6 +1959,10 @@ msgstr "비밀번호는 8자 이상이어야 합니다"
 #: src/pages/ResetPassword.tsx
 msgid "Password reset"
 msgstr "비밀번호 재설정"
+
+#: src/components/Layout.tsx
+msgid "Passwords do not match."
+msgstr "비밀번호가 일치하지 않습니다."
 
 #: src/components/BoardSettingsDialog.tsx
 msgid "Payloads are HMAC-SHA256 signed; the secret is shown once on create."
@@ -2043,6 +2045,7 @@ msgstr "프로필이 업데이트되었습니다"
 msgid "Promote a member to admin first before transferring ownership."
 msgstr "소유권을 이전하기 전에 먼저 멤버를 관리자로 승격시키세요."
 
+#: src/components/Layout.tsx
 #: src/pages/Landing.tsx
 msgid "Public site"
 msgstr "공개 사이트"
@@ -2254,10 +2257,6 @@ msgstr "앱이 JType 계정 액세스를 요청합니다."
 msgid "Resend code"
 msgstr "코드 다시 보내기"
 
-#: src/components/Layout.tsx
-msgid "Resend verification"
-msgstr "인증 메일 재전송"
-
 #: src/pages/ResetPassword.tsx
 msgid "Reset failed"
 msgstr "재설정 실패"
@@ -2282,6 +2281,7 @@ msgstr "삭제된 문서를 복원하거나 영구 삭제합니다."
 msgid "Restore or delete cloud documents"
 msgstr "클라우드 문서 복원 또는 삭제"
 
+#: src/components/Layout.tsx
 #: src/main.tsx
 msgid "Retry"
 msgstr "다시 시도"
@@ -2343,8 +2343,8 @@ msgid "Save mine"
 msgstr "내 것 저장"
 
 #: src/components/Layout.tsx
-msgid "Save profile"
-msgstr "프로필 저장"
+msgid "Save password"
+msgstr "비밀번호 저장"
 
 #: src/components/SiteThemePanel.tsx
 msgid "Save site settings"
@@ -2378,7 +2378,6 @@ msgstr "저장 시 연결을 검증한 후 적용합니다."
 msgid "Saving verifies the SMTP connection before applying."
 msgstr "저장 시 SMTP 연결을 확인한 뒤 적용합니다."
 
-#: src/components/Layout.tsx
 #: src/pages/Admin.tsx
 #: src/pages/Workspace.tsx
 msgid "Saving..."
@@ -2448,10 +2447,6 @@ msgstr "코드 보내기"
 msgid "Send verification email"
 msgstr "인증 메일 보내기"
 
-#: src/components/Layout.tsx
-msgid "Sending..."
-msgstr "보내는 중…"
-
 #: src/pages/Login.tsx
 msgid "Sending…"
 msgstr "보내는 중…"
@@ -2467,6 +2462,14 @@ msgstr "세리프 (Georgia)"
 #: src/components/SiteThemePanel.tsx
 msgid "Serif body, narrow column, top navigation — a journal-paper feel."
 msgstr "세리프 본문, 좁은 단과 상단 탐색을 갖춘 학술지 스타일."
+
+#: src/components/Layout.tsx
+msgid "Server"
+msgstr "서버"
+
+#: src/components/Layout.tsx
+msgid "Server address"
+msgstr "서버 주소"
 
 #: src/pages/Workspace.tsx
 msgid "Session changed"
@@ -2501,6 +2504,10 @@ msgstr "사이드바 너비"
 msgid "Sign in"
 msgstr "로그인"
 
+#: src/components/Layout.tsx
+msgid "Sign in again to continue."
+msgstr "다시 로그인하여 계속하세요."
+
 #: src/pages/DeviceOAuth.tsx
 msgid "Sign in to JType to continue authorizing this device."
 msgstr "이 기기의 승인을 계속하려면 JType에 로그인하세요."
@@ -2514,6 +2521,10 @@ msgid "Sign in with email code"
 msgstr "이메일 코드로 로그인"
 
 #: src/components/Layout.tsx
+msgid "Sign in with the same account as on your desktop."
+msgstr "데스크톱과 동일한 계정으로 로그인하세요."
+
+#: src/components/Layout.tsx
 #: src/pages/Landing.tsx
 msgid "Sign out"
 msgstr "로그아웃"
@@ -2521,6 +2532,10 @@ msgstr "로그아웃"
 #: src/pages/Login.tsx
 msgid "Sign up to start syncing your vaults."
 msgstr "볼트 동기화를 시작하려면 회원가입하세요."
+
+#: src/components/Layout.tsx
+msgid "Sign-in and security"
+msgstr "로그인 및 보안"
 
 #. placeholder {0}: user.username
 #: src/pages/Landing.tsx
@@ -2932,10 +2947,6 @@ msgstr "최신 버전"
 msgid "Update available"
 msgstr "업데이트 사용 가능"
 
-#: src/components/Layout.tsx
-msgid "Update email"
-msgstr "이메일 변경"
-
 #: src/pages/Workspace.tsx
 msgid "Upload a PEM certificate for a verified domain. The private key is stored as a hash in the current backend model."
 msgstr "확인된 도메인에 대한 PEM 인증서를 업로드합니다. 개인 키는 현재 백엔드 모델에서 해시로 저장됩니다."
@@ -2960,7 +2971,6 @@ msgstr "사용자"
 msgid "User menu"
 msgstr "사용자 메뉴"
 
-#: src/components/Layout.tsx
 #: src/pages/Admin.tsx
 #: src/pages/Login.tsx
 msgid "Username"
@@ -3095,6 +3105,10 @@ msgstr "JType 소개"
 #: src/pages/WebBoardView.tsx
 msgid "WIP limit (blank to clear)"
 msgstr "WIP 한도 (지우려면 비워두기)"
+
+#: src/components/Layout.tsx
+msgid "Working…"
+msgstr "처리 중…"
 
 #: src/components/BoardSettingsDialog.tsx
 msgid "workspace"

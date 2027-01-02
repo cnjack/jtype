@@ -10,7 +10,7 @@ use crate::db::models::*;
 use crate::error::AppError;
 use crate::handlers::auth::create_scoped_session;
 use crate::middleware::auth::extract_user;
-use crate::util::sha256_hex;
+use crate::util::{hash_password, sha256_hex, validate_password, verify_password};
 use crate::AppState;
 
 pub async fn get_profile(
@@ -50,6 +50,7 @@ pub async fn update_profile(
 ) -> Result<Json<ProfileResponse>, AppError> {
     let user = extract_user(&state.pool, &headers).await?;
 
+    let mut tx = state.pool.begin().await?;
     if let Some(ref display_name) = payload.display_name {
         if display_name.len() > 255 {
             return Err(AppError::BadRequest("display name too long".to_string()));
@@ -57,36 +58,113 @@ pub async fn update_profile(
         sqlx::query("UPDATE users SET display_name = ? WHERE id = ?")
             .bind(display_name.trim())
             .bind(&user.id)
-            .execute(&state.pool)
+            .execute(&mut *tx)
             .await?;
     }
 
-    if let Some(ref email) = payload.email {
-        if !email.is_empty() && !email.contains('@') {
+    if let Some(ref raw) = payload.email {
+        let email = raw.trim().to_ascii_lowercase();
+        if !email.is_empty()
+            && (email.len() > 255
+                || email.chars().any(char::is_whitespace)
+                || !matches!(email.split_once('@'), Some((a,b)) if !a.is_empty() && !b.is_empty() && !b.contains('@')))
+        {
             return Err(AppError::BadRequest("invalid email".to_string()));
         }
-        let email_val = if email.is_empty() {
-            None
-        } else {
-            Some(email.trim().to_ascii_lowercase())
-        };
-        // A change of address invalidates prior verification; the user must
-        // re-verify via the verification email. Clearing is done unconditionally
-        // so even setting the same address is idempotent + re-verifiable.
-        sqlx::query("UPDATE users SET email = ?, email_verified_at = NULL WHERE id = ?")
-            .bind(&email_val)
-            .bind(&user.id)
-            .execute(&state.pool)
-            .await
-            .map_err(|e| match e {
-                sqlx::Error::Database(db_err) if db_err.is_unique_violation() => {
-                    AppError::BadRequest("email already in use".to_string())
-                }
-                other => AppError::Database(other),
-            })?;
+        let value = (!email.is_empty()).then_some(email);
+        // MySQL null-safe equality also makes a repeated clear idempotent.
+        let changed = sqlx::query(
+            "UPDATE users SET email = ?, email_verified_at = NULL WHERE id = ? AND NOT (email <=> ?)",
+        )
+        .bind(&value)
+        .bind(&user.id)
+        .bind(&value)
+        .execute(&mut *tx)
+        .await
+        .map_err(|e| match e {
+            sqlx::Error::Database(db_err) if db_err.is_unique_violation() => {
+                AppError::BadRequest("email already in use".to_string())
+            }
+            other => AppError::Database(other),
+        })?;
+        if changed.rows_affected() > 0 {
+            expire_codes(&mut tx, &user.id).await?;
+        }
     }
-
+    tx.commit().await?;
     get_profile(State(state), headers).await
+}
+
+async fn expire_codes(tx: &mut sqlx::MySqlConnection, id: &str) -> Result<(), AppError> {
+    for statement in [
+        "UPDATE password_reset_tokens SET consumed_at = CURRENT_TIMESTAMP WHERE user_id = ? AND consumed_at IS NULL",
+        "UPDATE login_otp_tokens SET consumed_at = CURRENT_TIMESTAMP WHERE user_id = ? AND consumed_at IS NULL",
+        "UPDATE email_verification_tokens SET consumed_at = CURRENT_TIMESTAMP WHERE user_id = ? AND consumed_at IS NULL",
+    ] {
+        sqlx::query(statement).bind(id).execute(&mut *tx).await?;
+    }
+    Ok(())
+}
+
+pub async fn change_password(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Json(payload): Json<ChangePasswordRequest>,
+) -> Result<StatusCode, AppError> {
+    let user = extract_user(&state.pool, &headers).await?;
+    if user.scope != "full" {
+        return Err(AppError::Forbidden);
+    }
+    let current = current_token_hash(&headers).ok_or(AppError::Unauthorized)?;
+    validate_password(&payload.new_password)?;
+    if payload.current_password == payload.new_password {
+        return Err(AppError::BadRequest("choose a different password".into()));
+    }
+    let old: String = sqlx::query_scalar("SELECT password_hash FROM users WHERE id = ?")
+        .bind(&user.id)
+        .fetch_one(&state.pool)
+        .await?;
+    // Run Argon2 outside the async executor and before taking any row locks.
+    let (old, new) = tokio::task::spawn_blocking(move || {
+        verify_password(&payload.current_password, &old)
+            .map_err(|_| AppError::BadRequest("current password is incorrect".into()))?;
+        Ok::<_, AppError>((old, hash_password(&payload.new_password)?))
+    })
+    .await
+    .map_err(|_| AppError::Password)??;
+
+    let mut tx = state.pool.begin().await?;
+    let changed = sqlx::query(
+        r#"UPDATE users u JOIN sessions s ON s.user_id = u.id
+           SET u.password_hash = ?
+           WHERE u.id = ? AND BINARY u.password_hash = ? AND u.disabled_at IS NULL
+             AND s.token_hash = ? AND s.scope = 'full'
+             AND (s.expires_at IS NULL OR s.expires_at > CURRENT_TIMESTAMP)"#,
+    )
+    .bind(new)
+    .bind(&user.id)
+    .bind(old)
+    .bind(&current)
+    .execute(&mut *tx)
+    .await?;
+    if changed.rows_affected() != 1 {
+        return Err(AppError::Unauthorized);
+    }
+    expire_codes(&mut tx, &user.id).await?;
+    for query in [
+        "UPDATE oauth_device_codes SET consumed_at = CURRENT_TIMESTAMP WHERE user_id = ? AND consumed_at IS NULL",
+        "UPDATE oauth_auth_codes SET consumed_at = CURRENT_TIMESTAMP WHERE user_id = ? AND consumed_at IS NULL",
+    ] {
+        sqlx::query(query).bind(&user.id).execute(&mut *tx).await?;
+    }
+    sqlx::query("DELETE FROM sessions WHERE user_id = ? AND token_hash <> ?")
+        .bind(&user.id)
+        .bind(current)
+        .execute(&mut *tx)
+        .await?;
+    tx.commit().await?;
+    state.hub.disconnect_user(&user.id);
+    Ok(StatusCode::NO_CONTENT)
 }
 
 pub async fn update_site_settings(

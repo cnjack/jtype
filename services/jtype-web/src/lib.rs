@@ -197,6 +197,7 @@ pub fn build_app_with_trusted_oauth(
         .route("/api/login", post(handlers::auth::login))
         .route("/api/me", get(handlers::auth::me))
         // User profile API
+        .route("/api/me/password", post(handlers::user::change_password))
         .route(
             "/api/me/profile",
             get(handlers::user::get_profile).put(handlers::user::update_profile),

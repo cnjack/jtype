@@ -1097,8 +1097,39 @@ test.describe("Settings", () => {
     await page.getByRole("button", { name: "Profile", exact: true }).click();
     await expect(page.getByLabel("Username")).toHaveValue("testuser");
     await expect(page.getByLabel("Display name")).toHaveValue("Test User");
-    await page.getByRole("button", { name: "Email", exact: true }).click();
+    await expect(page.getByLabel("Username")).toHaveAttribute("readonly", "");
     await expect(page.getByLabel("Email address")).toHaveValue("test@example.com");
+  });
+
+  test("checks password confirmation, session changes and the target username", async ({ page }) => {
+    let count = 0;
+    await page.route("**/api/me/password", route => {
+      expect(route.request().postDataJSON()).toEqual({ currentPassword: "test-current", newPassword: "test-replacement" });
+      count++;
+      return route.fulfill({ json: { ok: true } });
+    });
+    await page.goto("/settings/security?user=someone-else");
+    await expect(page.getByText("Sign in with the same account as on your desktop.")).toBeVisible();
+    await expect(page.getByLabel("Current password")).toHaveCount(0);
+    await page.goto("/settings/security?user=testuser");
+    await page.getByLabel("Current password").fill("test-current");
+    await page.getByLabel("New password", { exact: true }).fill("test-replacement");
+    await page.getByLabel("Confirm new password").fill("mismatch");
+    const save = page.getByRole("button", { name: "Save password" });
+    await save.click();
+    await expect(page.getByText("Passwords do not match.")).toBeVisible();
+    expect(count).toBe(0);
+    await page.getByLabel("Confirm new password").fill("test-replacement");
+    await save.click();
+    await expect(page.getByText("Password changed.")).toBeVisible();
+    await expect(page.getByLabel("Current password")).toHaveValue("");
+    expect(count).toBe(1);
+    await page.evaluate(() => {
+      localStorage.setItem("jtype.token", "other-session");
+      window.dispatchEvent(new StorageEvent("storage"));
+    });
+    await expect(page.getByText(/Account changed/)).toBeVisible();
+    await expect(save).toHaveCount(0);
   });
 
   test("updates profile", async ({ page }) => {
@@ -1661,6 +1692,13 @@ test("web full-text hits navigate without losing results and modern views reload
   await page.keyboard.press("Control+Shift+F");
   const input = page.getByLabel("Search note contents");
   const results = page.getByTestId("note-matches");
+  await expect(page.getByRole("button", { name: "Relevance", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await input.fill("Lin 复查");
+  await expect(results).toContainText("intro.md");
+  await expect(results).not.toContainText("setup.md");
+  await page.getByRole("button", { name: "Exact match", exact: true }).click();
+  await expect(page.getByText("No matches", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Relevance", exact: true }).click();
   await input.fill("雨燕回声");
   const hits = results.getByRole("button").filter({ hasText: "雨燕回声" });
   await expect(hits).toHaveCount(3);
@@ -1686,6 +1724,7 @@ test("web full-text hits navigate without losing results and modern views reload
   await page.getByText("View existing notes", { exact: true }).click();
   await expect(results.getByRole("table")).toContainText("Lin");
   await input.fill("[owner:Lin]");
+  await page.getByRole("button", { name: "Exact match", exact: true }).click();
   await page.getByRole("button", { name: "Card view", exact: true }).click();
   await expect(results).not.toContainText("guides/setup.md");
   await page.getByRole("button", { name: "Save view", exact: true }).click();
@@ -1696,6 +1735,7 @@ test("web full-text hits navigate without losing results and modern views reload
   notes[1].content = "---\nowner: Lin\n---\n" + notes[1].content;
   await page.getByText("Research owner", { exact: true }).click();
   await expect(input).toHaveValue("[owner:Lin]");
+  await expect(page.getByRole("button", { name: "Exact match", exact: true })).toHaveAttribute("aria-pressed", "true");
   await expect(results).toContainText("intro.md");
   await expect(results).toContainText("guides/setup.md");
   await page.getByText("Research heading", { exact: true }).click();
@@ -2122,7 +2162,8 @@ test("web changes language without replacing a note or translating board data", 
   await page.getByRole("button", { name: "intro.md", exact: true }).click();
   const log = page.locator("#operation-log");
   await expect(log).toContainText("Opened intro.md.");
-  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await page.getByRole("button", { name: "User menu", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Settings", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Settings" });
   await dialog.getByRole("button", { name: "About", exact: true }).click();
   await dialog.getByLabel("Language", { exact: true }).selectOption("zh");

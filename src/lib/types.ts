@@ -364,7 +364,12 @@ export type AppCommand = {
 
 // Explicit display model for the desktop preferences webview. Never send
 // AppState, a CloudProfile, device credentials, or file contents over IPC.
+export type AccountDetails = { displayName: string; email: string; emailVerified: boolean };
 export type SettingsAccountView = {
+  username: string;
+  profile?: AccountDetails;
+  profileStatus?: "loading" | "saving" | "saved" | "error" | "ready";
+  profileError?: string;
   scope: string;
   connected: boolean;
   serviceUrl: string;
@@ -383,6 +388,7 @@ export type SettingsAccountAction =
   | { kind: "endpoint"; url: string }
   | { kind: "bind"; id: string }
   | { kind: "login"; url: string }
-  | { kind: "logout" | "sync" | "start" | "cancel" | "reopen" | "disconnect" };
+  | { kind: "saveProfile"; name: string; email: string }
+  | { kind: "security" | "verifyEmail" | "profile" | "logout" | "sync" | "start" | "cancel" | "reopen" | "disconnect" };
 
 export type SettingsRequest = { kind: "ready" } | (SettingsAccountAction & { scope: string });

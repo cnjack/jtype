@@ -112,4 +112,19 @@ export async function checkReading(page: Page, host: string, reopen: () => Promi
   await action("Previous note").click();
   await expect(preview).toContainText("Observation 568");
   await expect.poll(() => preview.evaluate(el => el.scrollTop)).toBe(1832);
+  const tabs = page.locator(".reading-title .reading-tabs");
+  await expect(tabs).toHaveCount(1);
+  await page.screenshot({ path: test.info().outputPath("tabs-" + host + ".png") });
+  if (host === "desktop") await page.keyboard.press("Meta+w");
+  else await action("Close tab intro.md").click();
+  await expect(action("Close tab intro.md")).toHaveCount(0);
+  await expect(editor).toHaveValue(/Setup/);
+  if (host === "desktop") {
+    await page.keyboard.press("Meta+w");
+    await expect.poll(() => page.evaluate(() => window.__CLOSE_TRACE__)).toEqual(["close", "destroy"]);
+  } else {
+    await action("Close tab guides/setup.md").click();
+    await expect(tabs).toHaveCount(0);
+    await expect(editor).toHaveCount(0);
+  }
 }

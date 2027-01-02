@@ -356,6 +356,10 @@ msgstr "找不到卡片"
 msgid "card not synced to cloud yet"
 msgstr "卡片尚未同步到云端"
 
+#: src/components/SettingsTools.tsx
+msgid "Change password"
+msgstr "修改密码"
+
 #: src/components/sidebar/Sidebar.tsx
 msgid "Choose a local folder"
 msgstr "选择本地文件夹"
@@ -397,6 +401,10 @@ msgstr "关闭冲突对话框"
 #: src/components/editor/FindBar.tsx
 msgid "Close find bar"
 msgstr "关闭查找栏"
+
+#: src/i18n/nativeMenu.ts
+msgid "Close tab"
+msgstr "关闭标签页"
 
 #: src/components/sidebar/Sidebar.tsx
 msgid "Close vault"
@@ -498,11 +506,6 @@ msgid "Command line setup failed"
 msgstr "命令行工具设置失败"
 
 #: src/components/SettingsTools.tsx
-msgid "Connect desktop sync through the browser and choose the service "
-"endpoint."
-msgstr "通过浏览器连接桌面同步并选择服务端点。"
-
-#: src/components/SettingsTools.tsx
 msgid "Connect in browser"
 msgstr "在浏览器中连接"
 
@@ -515,6 +518,7 @@ msgid "Connect to load workspaces."
 msgstr "连接以加载工作区。"
 
 #: src/app/App.tsx
+#: src/components/SettingsTools.tsx
 msgid "Connected"
 msgstr "已连接"
 
@@ -535,6 +539,10 @@ msgstr "复制"
 #: src/components/sidebar/Sidebar.tsx
 msgid "Copy path"
 msgstr "复制路径"
+
+#: src/app/App.tsx
+msgid "Could not close window."
+msgstr "无法关闭窗口。"
 
 #: src/components/editor/ResourceViewer.tsx
 msgid "Could not open this file."
@@ -717,6 +725,10 @@ msgid "Disconnect \"{0}\" from this vault?\n"
 msgstr "将\"{0}\"从此库断开连接？\n"
 "\n"
 "本地文件将保留在磁盘上。云端数据和工作区成员资格不会改变。"
+
+#: src/components/SettingsTools.tsx
+msgid "Disconnect before switching servers."
+msgstr "切换服务器前，请先断开连接。"
 
 #: src/components/SettingsTools.tsx
 msgid "Disconnect cloud sync"
@@ -1131,6 +1143,10 @@ msgstr "退出登录"
 msgid "Login or register before syncing."
 msgstr "请先登录或注册再同步。"
 
+#: src/components/SettingsTools.tsx
+msgid "Manage your password in your browser."
+msgstr "在浏览器中修改登录密码。"
+
 #: src/components/editor/EditorShell.tsx
 #: src/components/layout/VaultHome.tsx
 msgid "Markdown"
@@ -1403,10 +1419,6 @@ msgstr "打开 Markdown 文件"
 msgid "Open or drop a Markdown file to start editing."
 msgstr "打开或拖入 Markdown 文件以开始编辑。"
 
-#: src/components/SettingsTools.tsx
-msgid "Open site: {displaySiteUrl}"
-msgstr "打开站点：{displaySiteUrl}"
-
 #: src/components/layout/WelcomeScreen.tsx
 msgid "Open vault"
 msgstr "打开库"
@@ -1435,6 +1447,10 @@ msgstr "操作失败，{0}"
 #: src/components/editor/EditorShell.tsx
 msgid "Outgoing links"
 msgstr "出站链接"
+
+#: src/components/SettingsTools.tsx
+msgid "Password"
+msgstr "密码"
 
 #: src/i18n/nativeMenu.ts
 msgctxt "Native menu"
@@ -1479,6 +1495,10 @@ msgstr "上一个匹配"
 msgid "Profile"
 msgstr "个人资料"
 
+#: src/components/SettingsTools.tsx
+msgid "Profile updated"
+msgstr "个人资料已更新"
+
 #: src/components/editor/EditorShell.tsx
 msgid "Properties, outline, links, and publish."
 msgstr "属性、大纲、链接和发布。"
@@ -1486,6 +1506,10 @@ msgstr "属性、大纲、链接和发布。"
 #: src/hooks/useFileSystem.ts
 msgid "Propose title frontmatter"
 msgstr "建议在文档元数据中添加标题"
+
+#: src/components/SettingsTools.tsx
+msgid "Public site"
+msgstr "公开站点"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Public URL"
@@ -1676,6 +1700,7 @@ msgid "Restored from trash."
 msgstr "已从回收站恢复。"
 
 #: src/components/layout/UpdateBanner.tsx
+#: src/components/SettingsTools.tsx
 msgid "Retry"
 msgstr "重试"
 
@@ -1746,6 +1771,14 @@ msgstr "全选"
 msgid "Select destination for \"{sourceName}\""
 msgstr "为\"{sourceName}\"选择目标位置"
 
+#: src/components/SettingsTools.tsx
+msgid "Server"
+msgstr "服务器"
+
+#: src/components/SettingsTools.tsx
+msgid "Server address"
+msgstr "服务器地址"
+
 #: src/i18n/nativeMenu.ts
 msgctxt "Native menu"
 msgid "Services"
@@ -1754,7 +1787,6 @@ msgstr "服务"
 #: src/app/App.tsx
 #: src/components/DesktopSettings.tsx
 #: src/components/layout/Header.tsx
-#: src/components/sidebar/Sidebar.tsx
 msgid "Settings"
 msgstr "设置"
 
@@ -1767,8 +1799,21 @@ msgid "Show replace"
 msgstr "显示替换"
 
 #: src/components/layout/Header.tsx
+#: src/components/SettingsTools.tsx
 msgid "Sign in"
 msgstr "登录"
+
+#: src/hooks/useSettingsAccount.ts
+msgid "Sign in again to continue."
+msgstr "请重新登录后继续。"
+
+#: src/components/SettingsTools.tsx
+msgid "Sign in through your browser."
+msgstr "通过浏览器登录。"
+
+#: src/components/SettingsTools.tsx
+msgid "Sign-in and security"
+msgstr "登录与安全"
 
 #: src/components/modals/DeviceAuthWaiting.tsx
 msgid "Start again"
@@ -1979,6 +2024,10 @@ msgstr "用文档标题或文件名为 {0} 生成标题元数据草案。"
 msgid "Use the print dialog to save as PDF."
 msgstr "使用打印对话框另存为 PDF。"
 
+#: src/components/SettingsTools.tsx
+msgid "Username"
+msgstr "用户名"
+
 #: src/components/layout/VaultHome.tsx
 #: src/components/layout/WelcomeScreen.tsx
 msgid "Vault"
@@ -2013,6 +2062,10 @@ msgstr "库根目录"
 #: src/components/modals/DeviceAuthWaiting.tsx
 msgid "Verification code expired"
 msgstr "验证码已过期"
+
+#: src/components/SettingsTools.tsx
+msgid "Verify email in browser"
+msgstr "在浏览器中验证邮箱"
 
 #: src/hooks/useCommands.ts
 msgid "Verifying cloud sync…"

@@ -34,18 +34,22 @@ export function ReadingTabs({ reader: r }: WithReader) {
   }, [r.primary?.path, r.tabs.length]);
   if (!r.primary) return null;
   return <>
-    {(r.tabs.length > 1 || r.paired) && <div className="flex min-h-9 shrink-0 items-center gap-1 border-b border-line bg-white/60 px-2" aria-label={t`Open notes`}>
-      <Action icon={ArrowLeftIcon} label={t`Previous note`} run={r.opening ? undefined : r.back}/>
-      <Action icon={ArrowRightIcon} label={t`Next note`} run={r.opening ? undefined : r.forward}/>
+    <div className="reading-tabs flex min-w-0 flex-1 items-center gap-0.5" aria-label={t`Open notes`}>
+      {r.tabs.length > 1 && <><Action icon={ArrowLeftIcon} label={t`Previous note`} run={r.opening ? undefined : r.back}/>
+      <Action icon={ArrowRightIcon} label={t`Next note`} run={r.opening ? undefined : r.forward}/></>}
       <div ref={row} className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
         {r.tabs.map(tab => {
           const selected = sameVisit(tab, r.primary);
-          return <span key={JSON.stringify([tab.id, tab.path])} className={"flex max-w-52 shrink-0 items-center rounded-md text-xs " +
-            (selected ? "bg-brand-soft font-medium text-brand-dark" : "text-stone-600 hover:bg-stone-100")}>
-            <button type="button" title={tab.path} className="truncate px-2 py-1.5" disabled={r.opening}
+          const name = tab.path.split("/").pop()!;
+          const duplicate = r.tabs.some(other => other.path !== tab.path && other.path.split("/").pop() === name);
+          return <span key={JSON.stringify([tab.id, tab.path])} className={"reading-tab flex shrink-0 items-center rounded-lg text-[13px] " +
+            (selected ? "bg-brand-soft font-semibold text-brand-dark" : "text-stone-600 hover:bg-stone-100")}>
+            <button type="button" title={tab.path} className="min-w-0 truncate py-1.5 pl-3 text-left" disabled={r.opening}
               aria-current={selected ? "page" : undefined} aria-label={t`Switch note` + " " + tab.path}
-              onClick={() => { r.setSecondary(false); void r.go(tab); }}>{tab.path.replace(/\.md$/i, "")}</button>
-            {!selected && <Action label={t`Close tab` + " " + tab.path} icon={XMarkIcon} run={() => r.remove(tab)}/>}
+              onClick={() => { r.setSecondary(false); void r.go(tab); }}>
+              {duplicate && <span className="font-normal text-brand-gray">{tab.path.slice(0, -name.length)}</span>}{name}
+            </button>
+            <Action label={t`Close tab` + " " + tab.path} icon={XMarkIcon} run={r.opening ? undefined : () => void r.closeTab(tab)}/>
           </span>;
         })}
       </div>
@@ -53,7 +57,7 @@ export function ReadingTabs({ reader: r }: WithReader) {
         <Action label={r.secondary ? t`Show editor` : t`Show reference`} icon={r.secondary ? DocumentTextIcon : BookOpenIcon}
           run={() => r.setSecondary(!r.secondary)}/>
       </div>}
-    </div>}
+    </div>
     <Dialog open={r.picker} onClose={r.dismiss} className="relative z-[120]">
       <div className="fixed inset-0 grid place-items-center bg-black/20 p-3">
         <DialogPanel className="flex max-h-[80vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white p-3 text-sm shadow-xl">

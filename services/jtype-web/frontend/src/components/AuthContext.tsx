@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, type ReactNode } from 'react'
+import { createContext, useContext, useState, useRef, useEffect, type ReactNode } from 'react'
 import {
   api,
   setToken,
@@ -10,6 +10,7 @@ import {
 
 interface AuthState {
   user: AuthResponse | null
+  currentSession: () => boolean
   loading: boolean
   login: (username: string, password: string) => Promise<void>
   register: (username: string, password: string, email?: string) => Promise<void>
@@ -22,6 +23,8 @@ const AuthContext = createContext<AuthState | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthResponse | null>(null)
+  const session = useRef("")
+  const currentSession = () => !!session.current && session.current === getStoredToken()
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -37,11 +40,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       try {
         const currentUser = await api.me()
-        if (cancelled) return
+        if (cancelled || getStoredToken() !== token) return
+        session.current = token
         setStoredUsername(currentUser.username)
         setUser(currentUser)
       } catch {
-        if (!cancelled) {
+        if (!cancelled && getStoredToken() === token) {
           clearStoredAuth()
           setUser(null)
         }
@@ -68,18 +72,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   function completeLogin(res: AuthResponse) {
+    session.current = res.token
     setToken(res.token)
     setStoredUsername(res.username)
     setUser(res)
   }
 
   function logout() {
-    clearStoredAuth()
+    if (currentSession()) clearStoredAuth()
+    session.current = ""
     setUser(null)
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, completeLogin, logout }}>
+    <AuthContext.Provider value={{ user, loading, currentSession, login, register, completeLogin, logout }}>
       {children}
     </AuthContext.Provider>
   )

@@ -743,45 +743,34 @@ export function EditorShell({ reader, pdfZoom, zoom, links, pdfPage, tools }: { 
     >
       {!reader.referenceOnly && <FindBar />}
       <SlashMenu enabled={canEditMarkdown && (state.editorMode === "write" || state.editorMode === "split")} />
-      <div hidden={reader.referenceOnly} className="reading-title relative z-30 flex min-h-[56px] min-w-0 items-center justify-between gap-3 bg-white/60 px-5 backdrop-blur-xl">
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <div className="flex min-w-0 items-baseline gap-1">
-              {state.workspace && state.currentRelativePath && (
-                <span className="shrink-0 truncate text-xs text-[#9aa6a1]">
-                  {state.workspace.name}
-                  {documentLocation ? ` / ${documentLocation.replace(/\//g, " / ")}` : ""}
-                  {" / "}
-                </span>
-              )}
-              <p className="truncate text-sm font-semibold text-stone-950">{fileName}</p>
-            </div>
-            {state.currentPath && (
-              <button
-                type="button"
-                className={`editor-tool h-8 w-8 px-0 ${isFavorite ? "text-amber-500 hover:text-amber-600" : ""}`}
-                aria-label={isFavorite ? t`Remove from favorites` : t`Add to favorites`}
-                aria-pressed={isFavorite}
-                title={isFavorite ? t`Remove from favorites` : t`Add to favorites`}
-                onClick={toggleFavorite}
-              >
-                <StarIcon className="h-4 w-4" fill={isFavorite ? "currentColor" : "none"} />
-              </button>
-            )}
-            {state.workspace && state.currentRelativePath && (
-              <button
-                type="button"
-                className="editor-tool h-8 w-8 px-0 hover:text-red-700"
-                aria-label={t`Move to trash`}
-                title={t`Move to trash`}
-                disabled={isCloudViewer}
-                onClick={() => runCommand("file.delete")}
-              >
-                <TrashIcon className="h-4 w-4" />
-              </button>
-            )}
-          </div>
-        </div>
+      {reader.referenceOnly && <div className="flex min-h-10 items-center px-2"><ReadingTabs reader={reader} /></div>}
+      <div hidden={reader.referenceOnly} className="reading-title relative z-30 min-w-0 bg-white/60 backdrop-blur-xl">
+        {!reader.referenceOnly && (reader.primary ? <ReadingTabs reader={reader} /> :
+          <p className="min-w-0 flex-1 truncate pl-2 text-sm font-semibold text-stone-950">{fileName}</p>)}
+        {state.currentPath && (
+          <button
+            type="button"
+            className={`editor-tool h-8 w-8 px-0 ${isFavorite ? "text-amber-500 hover:text-amber-600" : ""}`}
+            aria-label={isFavorite ? t`Remove from favorites` : t`Add to favorites`}
+            aria-pressed={isFavorite}
+            title={isFavorite ? t`Remove from favorites` : t`Add to favorites`}
+            onClick={toggleFavorite}
+          >
+            <StarIcon className="h-4 w-4" fill={isFavorite ? "currentColor" : "none"} />
+          </button>
+        )}
+        {state.workspace && state.currentRelativePath && (
+          <button
+            type="button"
+            className="editor-tool h-8 w-8 px-0 hover:text-red-700"
+            aria-label={t`Move to trash`}
+            title={t`Move to trash`}
+            disabled={isCloudViewer}
+            onClick={() => runCommand("file.delete")}
+          >
+            <TrashIcon className="h-4 w-4" />
+          </button>
+        )}
         <div className="header-action-group">
           {!state.isDirty || <span id="file-state" className="status-chip status-chip-warning">{fileStateLabel}</span>}
           {canPublishToCloud && canEditMarkdown && (!isPublished || hasUnpublishedChanges) && (
@@ -903,9 +892,7 @@ export function EditorShell({ reader, pdfZoom, zoom, links, pdfPage, tools }: { 
         </div>
       </div>
 
-      {isMarkdown && (state.focusMode
-        ? <FocusAction active toggle={() => dispatch({ type: "TOGGLE_FOCUS_MODE" })} />
-        : <ReadingTabs reader={reader} />)}
+      {isMarkdown && state.focusMode && <FocusAction active toggle={() => dispatch({ type: "TOGGLE_FOCUS_MODE" })} />}
       {isMarkdown && (
       <div hidden={reader.referenceOnly} className="reading-toolbar flex min-h-12 min-w-0 items-center gap-1 overflow-x-auto bg-[#fbfdfb] px-5">
         <UndoTask undo={tasks.undo} />

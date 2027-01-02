@@ -32,6 +32,10 @@ export function displayError(error: unknown, fallback?: string): string {
     case "invalid credentials":
     case "invalid username or password": return t`Invalid credentials`;
     case "username already exists": return t`Username already exists`;
+    case "invalid email": return t`Invalid email address`;
+    case "display name too long": return t`Display name is too long.`;
+    case "choose a different password": return t`Choose a different password.`;
+    case "current password is incorrect": return t`Current password is incorrect.`;
     case "email already in use": return t`Email already in use`;
     case "invalid verification code":
     case "wrong code":

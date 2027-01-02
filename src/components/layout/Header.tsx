@@ -1,6 +1,4 @@
 import { openPreferences } from "../DesktopSettings";
-import { SettingsButton } from "@shared/components/ZoomControls";
-import { useAppearance } from "@shared/hooks/useAppearance";
 import { useState } from "react";
 import { useAppDispatch, useAppState } from "../../app/AppState";
 import { useFileSystem, useCloudSync } from "../../hooks";
@@ -25,7 +23,6 @@ import { LanguageSwitcherMenuPanel } from "@shared/components/LanguageSwitcher";
 
 export function Header() {
   const state = useAppState();
-  const { prefs } = useAppearance();
   const dispatch = useAppDispatch();
   const fs = useFileSystem();
   const sync = useCloudSync();
@@ -87,7 +84,6 @@ export function Header() {
         )}
       </div>
       <div className="flex flex-wrap items-center justify-end gap-2">
-        {(!state.workspace || !prefs.showSidebar || state.focusMode) && <SettingsButton onOpen={() => void openPreferences(dispatch)} />}
         {state.mode === "workspace" && (
           <>
             <button

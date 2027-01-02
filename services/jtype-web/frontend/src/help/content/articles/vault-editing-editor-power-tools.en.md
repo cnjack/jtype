@@ -2,7 +2,7 @@ The JType editor is a plain-Markdown editor on purpose — what you type is what
 
 ## Fonts and zoom
 
-Click the gear at the bottom of the file tree or press **⌘,** on Mac or **Ctrl+,** on Windows and Linux. You can also search for **Open settings** in the command palette (**⌘/Ctrl+Shift+P**). The desktop app opens a separate settings window. The web app opens the same controls in the current tab.
+Open your avatar menu and choose **Settings** or press **⌘,** on Mac or **Ctrl+,** on Windows and Linux. You can also search for **Open settings** in the command palette (**⌘/Ctrl+Shift+P**). The desktop app opens a separate settings window. The web app opens the same controls in the current tab.
 
 - In **Appearance → Fonts**, choose the interface, text and monospace fonts. The editor and preview both start with 16 px text in the interface font. Code uses the monospace font.
 - In **Editor**, adjust the line height (default 1.75) or turn on **Use monospace in the editor**. The preview keeps the text font.
@@ -73,3 +73,10 @@ Add up to ten families and use the arrows to reorder them. Check the mixed-langu
 In an editable Markdown note, type `- [ ] Book tickets`. Click its checkbox in split or preview mode to change that line to `- [x] Book tickets`. Duplicate labels are independent. **Undo task change** in the toolbar undoes the last toggle until you edit again or leave the note. Read-only notes, published pages and code samples remain noninteractive.
 
 Enter continues a list and starts new tasks unchecked. Enter on an empty item exits the list. Tab and Shift+Tab change indentation. Shift+Enter inserts a plain newline.
+
+## Manage your account
+
+Open **Avatar → Settings → Profile**. On desktop, check **Server address** and choose **Connect in browser**. Disconnect before switching servers. Web uses the current site.
+
+- In **Profile**, edit your display name and email, then save. Verify a new address to receive sign-in codes or password resets. Clear the field to remove the address. Your username and public `/u/username` address stay the same.
+- In **Sign-in and security**, sign out or choose **Change password**. Desktop opens your browser. Use the same account, enter the current password and confirm the new one. After saving, this browser session stays signed in. Sign in again on other devices and replace revoked API tokens.

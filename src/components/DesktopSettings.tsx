@@ -1,5 +1,6 @@
 import { PromptDialogProvider } from "@shared/components/PromptDialogContext";
 import { useRemoteSettingsAccount } from "../hooks/useSettingsAccount";
+import { profileKeywords } from "@shared/components/Account";
 import { SettingsTools } from "./SettingsTools";
 import { desktopKeys, shortcutRows } from "@shared/lib/commandCatalog";
 import { useEffect, useRef, useState } from "react";
@@ -46,7 +47,7 @@ export async function openPreferences(
 export function desktopSections(singleFile: boolean) {
   return [
     ...singleFile ? [] : [
-      { id: "account", label: t`Profile`, icon: UserCircleIcon },
+      { id: "account", keywords: profileKeywords(), label: t`Profile`, icon: UserCircleIcon },
       { id: "workspace", label: t`General`, icon: CloudIcon },
     ],
     { id: "cli", label: t`Command line`, icon: CommandLineIcon },

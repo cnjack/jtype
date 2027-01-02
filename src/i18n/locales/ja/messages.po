@@ -356,6 +356,10 @@ msgstr "カードが見つかりません"
 msgid "card not synced to cloud yet"
 msgstr "カードはまだクラウドに同期されていません"
 
+#: src/components/SettingsTools.tsx
+msgid "Change password"
+msgstr "パスワードを変更"
+
 #: src/components/sidebar/Sidebar.tsx
 msgid "Choose a local folder"
 msgstr "ローカルフォルダーを選択"
@@ -397,6 +401,10 @@ msgstr "競合ダイアログを閉じる"
 #: src/components/editor/FindBar.tsx
 msgid "Close find bar"
 msgstr "検索バーを閉じる"
+
+#: src/i18n/nativeMenu.ts
+msgid "Close tab"
+msgstr "タブを閉じる"
 
 #: src/components/sidebar/Sidebar.tsx
 msgid "Close vault"
@@ -498,11 +506,6 @@ msgid "Command line setup failed"
 msgstr "コマンドライン設定に失敗しました"
 
 #: src/components/SettingsTools.tsx
-msgid "Connect desktop sync through the browser and choose the service "
-"endpoint."
-msgstr "ブラウザを通じてデスクトップ同期を接続し、サービスエンドポイントを選択します。"
-
-#: src/components/SettingsTools.tsx
 msgid "Connect in browser"
 msgstr "ブラウザで接続"
 
@@ -515,6 +518,7 @@ msgid "Connect to load workspaces."
 msgstr "接続してワークスペースを読み込みます。"
 
 #: src/app/App.tsx
+#: src/components/SettingsTools.tsx
 msgid "Connected"
 msgstr "接続済み"
 
@@ -535,6 +539,10 @@ msgstr "コピー"
 #: src/components/sidebar/Sidebar.tsx
 msgid "Copy path"
 msgstr "パスをコピー"
+
+#: src/app/App.tsx
+msgid "Could not close window."
+msgstr "ウインドウを閉じられませんでした。"
 
 #: src/components/editor/ResourceViewer.tsx
 msgid "Could not open this file."
@@ -717,6 +725,10 @@ msgid "Disconnect \"{0}\" from this vault?\n"
 msgstr "\"{0}\" をこのボルトから切断しますか？\n"
 "\n"
 "ローカルファイルはディスクに残ります。クラウドデータとワークスペースのメンバーシップは変更されません。"
+
+#: src/components/SettingsTools.tsx
+msgid "Disconnect before switching servers."
+msgstr "サーバーの切り替え前に接続を解除してください。"
 
 #: src/components/SettingsTools.tsx
 msgid "Disconnect cloud sync"
@@ -1131,6 +1143,10 @@ msgstr "ログアウト"
 msgid "Login or register before syncing."
 msgstr "同期する前にログインまたは登録してください。"
 
+#: src/components/SettingsTools.tsx
+msgid "Manage your password in your browser."
+msgstr "ブラウザでパスワードを管理します。"
+
 #: src/components/editor/EditorShell.tsx
 #: src/components/layout/VaultHome.tsx
 msgid "Markdown"
@@ -1403,10 +1419,6 @@ msgstr "Markdown ファイルを開く"
 msgid "Open or drop a Markdown file to start editing."
 msgstr "Markdown ファイルを開くかドロップして編集を開始します。"
 
-#: src/components/SettingsTools.tsx
-msgid "Open site: {displaySiteUrl}"
-msgstr "サイトを開く：{displaySiteUrl}"
-
 #: src/components/layout/WelcomeScreen.tsx
 msgid "Open vault"
 msgstr "ボルトを開く"
@@ -1435,6 +1447,10 @@ msgstr "操作に失敗しました（{0}）"
 #: src/components/editor/EditorShell.tsx
 msgid "Outgoing links"
 msgstr "発信リンク"
+
+#: src/components/SettingsTools.tsx
+msgid "Password"
+msgstr "パスワード"
 
 #: src/i18n/nativeMenu.ts
 msgctxt "Native menu"
@@ -1479,6 +1495,10 @@ msgstr "前の一致"
 msgid "Profile"
 msgstr "プロフィール"
 
+#: src/components/SettingsTools.tsx
+msgid "Profile updated"
+msgstr "プロフィールを更新しました"
+
 #: src/components/editor/EditorShell.tsx
 msgid "Properties, outline, links, and publish."
 msgstr "プロパティ、アウトライン、リンク、公開。"
@@ -1486,6 +1506,10 @@ msgstr "プロパティ、アウトライン、リンク、公開。"
 #: src/hooks/useFileSystem.ts
 msgid "Propose title frontmatter"
 msgstr "メタデータへのタイトル追加を提案"
+
+#: src/components/SettingsTools.tsx
+msgid "Public site"
+msgstr "公開サイト"
 
 #: src/components/editor/EditorShell.tsx
 msgid "Public URL"
@@ -1676,6 +1700,7 @@ msgid "Restored from trash."
 msgstr "ゴミ箱から復元しました。"
 
 #: src/components/layout/UpdateBanner.tsx
+#: src/components/SettingsTools.tsx
 msgid "Retry"
 msgstr "再試行"
 
@@ -1746,6 +1771,14 @@ msgstr "すべてを選択"
 msgid "Select destination for \"{sourceName}\""
 msgstr "\"{sourceName}\" の移動先を選択"
 
+#: src/components/SettingsTools.tsx
+msgid "Server"
+msgstr "サーバー"
+
+#: src/components/SettingsTools.tsx
+msgid "Server address"
+msgstr "サーバーのアドレス"
+
 #: src/i18n/nativeMenu.ts
 msgctxt "Native menu"
 msgid "Services"
@@ -1754,7 +1787,6 @@ msgstr "サービス"
 #: src/app/App.tsx
 #: src/components/DesktopSettings.tsx
 #: src/components/layout/Header.tsx
-#: src/components/sidebar/Sidebar.tsx
 msgid "Settings"
 msgstr "設定"
 
@@ -1767,8 +1799,21 @@ msgid "Show replace"
 msgstr "置換を表示"
 
 #: src/components/layout/Header.tsx
+#: src/components/SettingsTools.tsx
 msgid "Sign in"
 msgstr "サインイン"
+
+#: src/hooks/useSettingsAccount.ts
+msgid "Sign in again to continue."
+msgstr "再度ログインして続行してください。"
+
+#: src/components/SettingsTools.tsx
+msgid "Sign in through your browser."
+msgstr "ブラウザでログインします。"
+
+#: src/components/SettingsTools.tsx
+msgid "Sign-in and security"
+msgstr "ログインとセキュリティ"
 
 #: src/components/modals/DeviceAuthWaiting.tsx
 msgid "Start again"
@@ -1979,6 +2024,10 @@ msgstr "見出しまたはファイル名から {0} のタイトル情報を提�
 msgid "Use the print dialog to save as PDF."
 msgstr "印刷ダイアログを使用して PDF として保存します。"
 
+#: src/components/SettingsTools.tsx
+msgid "Username"
+msgstr "ユーザー名"
+
 #: src/components/layout/VaultHome.tsx
 #: src/components/layout/WelcomeScreen.tsx
 msgid "Vault"
@@ -2013,6 +2062,10 @@ msgstr "ボルトルート"
 #: src/components/modals/DeviceAuthWaiting.tsx
 msgid "Verification code expired"
 msgstr "確認コードの期限が切れました"
+
+#: src/components/SettingsTools.tsx
+msgid "Verify email in browser"
+msgstr "ブラウザでメールアドレスを確認"
 
 #: src/hooks/useCommands.ts
 msgid "Verifying cloud sync…"

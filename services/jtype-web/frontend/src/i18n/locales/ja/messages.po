@@ -221,6 +221,10 @@ msgstr "アクセスキー"
 msgid "Access token"
 msgstr "アクセストークン"
 
+#: src/components/Layout.tsx
+msgid "Account changed. Reload this tab before editing your profile."
+msgstr "アカウントが変更されました。プロフィールを編集する前にタブを再読み込みしてください。"
+
 #: src/pages/Login.tsx
 msgid "Account email"
 msgstr "アカウントのメールアドレス"
@@ -388,17 +392,9 @@ msgstr "背景"
 msgid "Base size"
 msgstr "ベースサイズ"
 
-#: src/components/Layout.tsx
-msgid "Bind an email to enable password reset and email-code sign in."
-msgstr "メールアドレスを登録すると、パスワードの再設定や確認コードでのログインができます。"
-
 #: src/pages/Workspace.tsx
 msgid "Bind custom domains and manage certificates."
 msgstr "カスタムドメインをバインドし、証明書を管理します。"
-
-#: src/components/Layout.tsx
-msgid "Bind email"
-msgstr "メールアドレスを登録"
 
 #: src/pages/Workspace.tsx
 msgid "Bind here"
@@ -525,9 +521,17 @@ msgstr "ケーススタディは近日公開です。"
 msgid "Certificate management"
 msgstr "証明書管理"
 
+#: src/components/Layout.tsx
+msgid "Change password"
+msgstr "パスワードを変更"
+
 #: src/pages/Workspace.tsx
 msgid "Changed"
 msgstr "変更済み"
+
+#: src/components/Layout.tsx
+msgid "Changing your password signs out other sessions and revokes API tokens."
+msgstr "パスワードを変更すると、他のセッションはログアウトし、API トークンは無効になります。"
 
 #: src/pages/Admin.tsx
 msgid "Check the running server version against the latest published release."
@@ -653,6 +657,10 @@ msgstr "サーバーのオブジェクトストレージを設定します。"
 msgid "Configure server object storage. Saved values override the JTYPED_STORAGE_* environment variables and apply immediately."
 msgstr "サーバーのオブジェクトストレージを設定します。保存した値は JTYPED_STORAGE_* 環境変数より優先され、即座に適用されます。"
 
+#: src/components/Layout.tsx
+msgid "Confirm new password"
+msgstr "新しいパスワードを確認"
+
 #: src/pages/ResetPassword.tsx
 msgid "Confirm password"
 msgstr "パスワードの確認"
@@ -673,6 +681,7 @@ msgstr "組み込みの MCP サーバーを経由して、Claude、Cursor、Clin
 msgid "Connect your AI"
 msgstr "AI を接続"
 
+#: src/components/Layout.tsx
 #: src/pages/Workspace.tsx
 msgid "Connected"
 msgstr "接続済み"
@@ -792,6 +801,10 @@ msgstr "作成中…"
 #: src/pages/AiConnections.tsx
 msgid "current"
 msgstr "現在"
+
+#: src/components/Layout.tsx
+msgid "Current password"
+msgstr "現在のパスワード"
 
 #: src/components/BoardSettingsDialog.tsx
 msgid "cursor:"
@@ -946,10 +959,6 @@ msgstr "無効化"
 msgid "Disabled"
 msgstr "無効"
 
-#: src/components/Layout.tsx
-msgid "Display name"
-msgstr "表示名"
-
 #: src/pages/Workspace.tsx
 msgid "DNS pending"
 msgstr "DNS 保留中"
@@ -1032,7 +1041,6 @@ msgstr "下書きのみ"
 msgid "Drawing name"
 msgstr "描画の名前"
 
-#: src/components/Layout.tsx
 #: src/pages/Admin.tsx
 #: src/pages/Login.tsx
 msgid "Email"
@@ -1041,18 +1049,6 @@ msgstr "メール"
 #: src/pages/Workspace.tsx
 msgid "Email (optional)"
 msgstr "メール（任意）"
-
-#: src/components/Layout.tsx
-msgid "Email address"
-msgstr "メールアドレス"
-
-#: src/components/Layout.tsx
-msgid "Email saved."
-msgstr "メールアドレスを保存しました。"
-
-#: src/components/Layout.tsx
-msgid "Email saved. Send a verification email to confirm it."
-msgstr "メールアドレスを保存しました。確認メールを送信してください。"
 
 #: src/pages/VerifyEmail.tsx
 msgid "Email verified"
@@ -1729,6 +1725,7 @@ msgstr "新規フォルダー名："
 msgid "New Mermaid diagram"
 msgstr "新規 Mermaid 図"
 
+#: src/components/Layout.tsx
 #: src/pages/ResetPassword.tsx
 msgid "New password"
 msgstr "新しいパスワード"
@@ -1812,10 +1809,6 @@ msgstr "なし（ポート 25、非推奨）"
 #: src/pages/Workspace.tsx
 msgid "Not published"
 msgstr "未公開"
-
-#: src/components/Layout.tsx
-msgid "Not verified — email-code sign in is disabled until verified."
-msgstr "未確認です。確認するまでメールコードでログインできません。"
 
 #: src/pages/Workspace.tsx
 msgid "Note access changed. Reload to check access."
@@ -1949,10 +1942,15 @@ msgstr "所有権を移転しました。"
 msgid "Pass ownership to another admin member."
 msgstr "別の管理者メンバーに所有権を渡します。"
 
+#: src/components/Layout.tsx
 #: src/pages/Admin.tsx
 #: src/pages/Login.tsx
 msgid "Password"
 msgstr "パスワード"
+
+#: src/components/Layout.tsx
+msgid "Password changed."
+msgstr "パスワードを変更しました。"
 
 #: src/pages/ResetPassword.tsx
 msgid "Password must be at least 8 characters"
@@ -1961,6 +1959,10 @@ msgstr "パスワードは 8 文字以上必要です"
 #: src/pages/ResetPassword.tsx
 msgid "Password reset"
 msgstr "パスワードの再設定"
+
+#: src/components/Layout.tsx
+msgid "Passwords do not match."
+msgstr "パスワードが一致しません。"
 
 #: src/components/BoardSettingsDialog.tsx
 msgid "Payloads are HMAC-SHA256 signed; the secret is shown once on create."
@@ -2043,6 +2045,7 @@ msgstr "プロフィールを更新しました"
 msgid "Promote a member to admin first before transferring ownership."
 msgstr "所有権を移転する前に、まずメンバーを管理者に昇格させてください。"
 
+#: src/components/Layout.tsx
 #: src/pages/Landing.tsx
 msgid "Public site"
 msgstr "公開サイト"
@@ -2254,10 +2257,6 @@ msgstr "があなたの JType アカウントへのアクセスを要求して�
 msgid "Resend code"
 msgstr "コードを再送信"
 
-#: src/components/Layout.tsx
-msgid "Resend verification"
-msgstr "確認メールを再送信"
-
 #: src/pages/ResetPassword.tsx
 msgid "Reset failed"
 msgstr "再設定に失敗しました"
@@ -2282,6 +2281,7 @@ msgstr "削除済みドキュメントを復元するか、完全に削除しま
 msgid "Restore or delete cloud documents"
 msgstr "クラウドドキュメントを復元または削除"
 
+#: src/components/Layout.tsx
 #: src/main.tsx
 msgid "Retry"
 msgstr "再試行"
@@ -2343,8 +2343,8 @@ msgid "Save mine"
 msgstr "自分のを保存"
 
 #: src/components/Layout.tsx
-msgid "Save profile"
-msgstr "プロフィールを保存"
+msgid "Save password"
+msgstr "パスワードを保存"
 
 #: src/components/SiteThemePanel.tsx
 msgid "Save site settings"
@@ -2378,7 +2378,6 @@ msgstr "保存時に接続を検証してから適用します。"
 msgid "Saving verifies the SMTP connection before applying."
 msgstr "保存時に SMTP 接続を確認してから適用します。"
 
-#: src/components/Layout.tsx
 #: src/pages/Admin.tsx
 #: src/pages/Workspace.tsx
 msgid "Saving..."
@@ -2448,10 +2447,6 @@ msgstr "コードを送信"
 msgid "Send verification email"
 msgstr "確認メールを送信"
 
-#: src/components/Layout.tsx
-msgid "Sending..."
-msgstr "送信中…"
-
 #: src/pages/Login.tsx
 msgid "Sending…"
 msgstr "送信中…"
@@ -2467,6 +2462,14 @@ msgstr "セリフ (Georgia)"
 #: src/components/SiteThemePanel.tsx
 msgid "Serif body, narrow column, top navigation — a journal-paper feel."
 msgstr "明朝体の本文、狭い段幅、上部ナビゲーションの学術誌風。"
+
+#: src/components/Layout.tsx
+msgid "Server"
+msgstr "サーバー"
+
+#: src/components/Layout.tsx
+msgid "Server address"
+msgstr "サーバーのアドレス"
 
 #: src/pages/Workspace.tsx
 msgid "Session changed"
@@ -2501,6 +2504,10 @@ msgstr "サイドバーの幅"
 msgid "Sign in"
 msgstr "サインイン"
 
+#: src/components/Layout.tsx
+msgid "Sign in again to continue."
+msgstr "再度ログインして続行してください。"
+
 #: src/pages/DeviceOAuth.tsx
 msgid "Sign in to JType to continue authorizing this device."
 msgstr "このデバイスを承認するには、JType にサインインしてください。"
@@ -2514,6 +2521,10 @@ msgid "Sign in with email code"
 msgstr "メールコードでログイン"
 
 #: src/components/Layout.tsx
+msgid "Sign in with the same account as on your desktop."
+msgstr "デスクトップと同じアカウントでログインしてください。"
+
+#: src/components/Layout.tsx
 #: src/pages/Landing.tsx
 msgid "Sign out"
 msgstr "サインアウト"
@@ -2521,6 +2532,10 @@ msgstr "サインアウト"
 #: src/pages/Login.tsx
 msgid "Sign up to start syncing your vaults."
 msgstr "サインアップしてボルトの同期を開始します。"
+
+#: src/components/Layout.tsx
+msgid "Sign-in and security"
+msgstr "ログインとセキュリティ"
 
 #. placeholder {0}: user.username
 #: src/pages/Landing.tsx
@@ -2932,10 +2947,6 @@ msgstr "最新版です"
 msgid "Update available"
 msgstr "更新があります"
 
-#: src/components/Layout.tsx
-msgid "Update email"
-msgstr "メールアドレスを更新"
-
 #: src/pages/Workspace.tsx
 msgid "Upload a PEM certificate for a verified domain. The private key is stored as a hash in the current backend model."
 msgstr "確認済みドメインの PEM 証明書をアップロードします。秘密鍵は現在のバックエンドモデルでハッシュとして保存されます。"
@@ -2960,7 +2971,6 @@ msgstr "ユーザー"
 msgid "User menu"
 msgstr "ユーザーメニュー"
 
-#: src/components/Layout.tsx
 #: src/pages/Admin.tsx
 #: src/pages/Login.tsx
 msgid "Username"
@@ -3095,6 +3105,10 @@ msgstr "JType とは"
 #: src/pages/WebBoardView.tsx
 msgid "WIP limit (blank to clear)"
 msgstr "WIP 制限（解除する場合は空欄）"
+
+#: src/components/Layout.tsx
+msgid "Working…"
+msgstr "処理中…"
 
 #: src/components/BoardSettingsDialog.tsx
 msgid "workspace"

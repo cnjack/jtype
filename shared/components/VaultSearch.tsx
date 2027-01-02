@@ -31,7 +31,7 @@ export function SavedViews({ search }: { search: VaultSearch }) {
       const Icon = v.layout === "table" ? TableCellsIcon : v.layout === "cards" ? Squares2X2Icon : ListBulletIcon;
       return <div className="group flex items-center gap-1" key={v.name}>
         <button type="button" className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-brand-soft"
-          onClick={() => search.show(v.layout, v.query)} title={v.query || v.name}>
+          onClick={() => search.show(v.layout, v.query, v.mode === "ranked" ? "ranked" : "exact")} title={v.query || v.name}>
           <Icon className="size-4 shrink-0 text-brand-gray" /><span className="truncate">{v.name}</span>
         </button>
         <button type="button" className={tool} title={t`Remove saved view`} aria-label={t`Remove saved view` + " " + v.name}
@@ -133,20 +133,31 @@ export function SearchPanel({ search }: { search: VaultSearch }) {
             if (event.key === "Escape") { event.preventDefault(); search.close(); }
           }} />
       </label>
-      <div className="mt-1 flex items-center justify-between">
-        <span role="status" className="text-xs text-brand-gray">
-          {busy ? t`Searching…` : failure || empty ? "" : matches.count + " " + (layout === "lines" ? t`matches` : t`notes`)}
-        </span>
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-1">
+        <div className="inline-flex rounded-md bg-stone-100 p-0.5 text-xs text-stone-600">
+          {(["ranked", "exact"] as const).map(mode => <button type="button" key={mode}
+            className="rounded px-2 py-1 aria-pressed:bg-white aria-pressed:text-brand-dark aria-pressed:shadow-sm"
+            aria-pressed={search.mode === mode} onClick={() => search.changeMode(mode)}
+            title={mode === "ranked" ? t`Match all terms and rank notes with BM25` : t`Match consecutive text on one line`}>
+            {mode === "ranked" ? t`Relevance` : t`Exact match`}
+          </button>)}
+        </div>
         <div className="flex items-center gap-0.5">
           {modes.map(([key, label, Icon]) => <button key={key} type="button" title={label} aria-label={label} aria-pressed={layout === key}
             className={tool + " aria-pressed:bg-brand-soft aria-pressed:text-brand-dark"} onClick={() => search.changeLayout(key as ViewLayout)}>
             <Icon className="size-4" /></button>)}
         </div>
       </div>
+      <div className="mt-1 flex items-center justify-between">
+        <span role="status" className="text-xs text-brand-gray">
+          {busy ? t`Searching…` : failure || empty ? "" : matches.count + " " + (layout === "lines" ? t`matches` : t`notes`)}
+        </span>
+      </div>
       {search.message && <p role="alert" className="mt-2 text-xs text-amber-800">{search.message}</p>}
     </div>
     <div onScroll={search.rememberScroll} ref={search.resultsRef} className="min-h-0 flex-1 overflow-y-auto px-3 pb-3">
       {failure ? <p role="alert" className="text-sm text-amber-800">{t`Search unavailable. Refresh to retry.`}</p>
+        : matches.tooLong ? <p role="alert" className="text-sm text-amber-800">{t`Shorten your search to 4096 characters.`}</p>
         : empty ? <div className="space-y-2 py-2 text-xs text-brand-gray">
           <p>{t`Try a filter`}</p>
           {["path:", "tag:#", 'task-todo:""', "[owner:]", "heading:"].map(value =>

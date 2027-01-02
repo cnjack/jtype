@@ -1,3 +1,4 @@
+import { profileKeywords, AccountGroup, AccountRow, ProfileEditor } from "@shared/components/Account";
 import { roleLabel, displayError } from "@shared/i18n/labels";
 import { commandCatalog, shortcutCommand, shortcutRows, webKeys } from '@shared/lib/commandCatalog'
 import { CommandPalette, type PaletteItem } from '@shared/components/PaletteModal'
@@ -5,8 +6,9 @@ import { usePaletteQuery } from '@shared/hooks/usePaletteQuery'
 import { SettingsDialog, SettingsPanel, preferenceSections } from '@shared/components/SettingsPanel'
 import { useSettingsPanel } from '@shared/hooks/useSettingsPanel'
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link, Outlet, useNavigate } from 'react-router-dom'
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
+  Disclosure, DisclosureButton, DisclosurePanel,
   Menu,
   MenuButton,
   MenuItems,
@@ -16,7 +18,7 @@ import { t } from '@lingui/core/macro'
 import { Trans } from '@lingui/react/macro'
 import { useLingui } from '@lingui/react'
 import {
-  api,
+  api, getStoredToken,
   type DeviceInfo,
   type ProfileResponse,
   type StorageUsageResponse,
@@ -30,9 +32,8 @@ import {
   ShieldCheckIcon,
   SparklesIcon,
   ArrowLeftOnRectangleIcon,
-  EnvelopeIcon,
+  KeyIcon,
   CheckCircleIcon,
-  ExclamationCircleIcon,
   UserCircleIcon,
 } from '@heroicons/react/24/outline'
 import { LanguageSwitcherMenuPanel } from '@shared/components/LanguageSwitcher'
@@ -42,7 +43,9 @@ export function Layout() {
   const { user, loading, logout } = useAuth()
   const { i18n } = useLingui()
   const navigate = useNavigate()
-  const [settingsTab, setSettingsTab] = useState<string | null>(null)
+  const location = useLocation()
+  const securityLink = location.pathname === '/settings/security'
+  const [settingsTab, setSettingsTab] = useState<string | null>(securityLink ? 'profile' : null)
   const openPreferences = () => setSettingsTab('appearance')
   const [paletteOpen, setPaletteOpen] = useState(false)
   const palette = usePaletteQuery(paletteOpen)
@@ -73,9 +76,10 @@ export function Layout() {
 
   useEffect(() => {
     if (!loading && !user) {
-      navigate('/login', { replace: true })
+      const next = securityLink ? '?next=' + encodeURIComponent(location.pathname + location.search) : ''
+      navigate('/login' + next, { replace: true })
     }
-  }, [loading, navigate, user])
+  }, [loading, navigate, user, securityLink, location.pathname, location.search])
 
   function handleLogout() {
     logout()
@@ -198,128 +202,136 @@ export function Layout() {
           id: section.id, title: section.label, detail: t`Settings`, run: () => setSettingsTab(section.id),
         })),
       ]} />}
-      {settingsTab && <UserSettingsDialog settingsTab={settingsTab} onSelect={setSettingsTab} onClose={() => setSettingsTab(null)} />}
+      {settingsTab && user && <UserSettingsDialog key={user.username} settingsTab={settingsTab} onSelect={setSettingsTab}
+        securityLink={securityLink} expectedUser={securityLink ? new URLSearchParams(location.search).get('user') : null}
+        onClose={() => { setSettingsTab(null); if (securityLink) navigate('/workspaces', { replace: true }) }} />}
       {adminOpen && <AdminDialog onClose={() => setAdminOpen(false)} />}
     </div>
   )
 }
 
-function UserSettingsDialog({ settingsTab, onSelect, onClose }: {
+function UserSettingsDialog({ settingsTab, onSelect, onClose, securityLink, expectedUser }: {
+  securityLink: boolean
+  expectedUser: string | null
   settingsTab: string
   onSelect: (id: string) => void
   onClose: () => void
 }) {
   const panel = useSettingsPanel(true, settingsTab)
-  const showAccount = settingsTab === 'profile' || settingsTab === 'email'
+  const showAccount = settingsTab === 'profile'
+  const { user, logout, currentSession } = useAuth()
+  const [token] = useState(getStoredToken)
+  const authorized = () => currentSession() && token === getStoredToken()
+  const [, refreshSession] = useState(0)
+  useEffect(() => {
+    const check = () => refreshSession(n => n + 1)
+    window.addEventListener('storage', check)
+    return () => window.removeEventListener('storage', check)
+  }, [])
   const [profile, setProfile] = useState<ProfileResponse | null>(null)
   const [storage, setStorage] = useState<StorageUsageResponse | null>(null)
   const [devices, setDevices] = useState<DeviceInfo[]>([])
-  const [displayName, setDisplayName] = useState('')
-  const [email, setEmail] = useState('')
   const [message, setMessage] = useState('')
-  // Email binding/verification sub-state.
-  const [emailSaving, setEmailSaving] = useState(false)
-  const [emailMessage, setEmailMessage] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null)
-  const [verifySending, setVerifySending] = useState(false)
-
-  const refreshProfile = () => {
-    api.getProfile().then(p => {
-      setProfile(p)
-      setDisplayName(p.displayName || '')
-      setEmail(p.email || '')
-    })
-  }
+  const [error, setError] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [emailDirty, setEmailDirty] = useState(false)
+  useEffect(() => setEmailDirty(false), [showAccount, profile?.email, profile?.displayName])
+  const [attempt, retry] = useState(0)
+  const mismatch = !!expectedUser && user?.username !== expectedUser
 
   useEffect(() => {
-    if (!showAccount) return
-    refreshProfile()
-    api.getStorage().then(setStorage)
-    api.getDevices().then(setDevices)
-    // Email verification happens in a separate tab (/verify-email). When the
-    // user returns to this dialog, re-fetch the profile so the "verified"
-    // badge updates without a manual reload.
-    const onFocus = () => refreshProfile()
+    if (!showAccount || !authorized() || mismatch) return
+    let live = true
+    setError('')
+    api.getProfile().then(p => {
+      if (!live || !authorized()) return
+      if (p.username !== user?.username) setError(t`Sign in again to continue.`)
+      else setProfile(p)
+    }).catch(err => { if (live) setError(displayError(err)) })
+    api.getStorage().then(s => { if (live && authorized()) setStorage(s) }).catch(() => {})
+    api.getDevices().then(d => { if (live && authorized()) setDevices(d) }).catch(() => {})
+    // A verification tab can change the badge. Never replace unsaved edits on focus.
+    const onFocus = () => {
+      if (authorized()) void api.getProfile().then(p => {
+        if (live && authorized()) setProfile(prev => prev && prev.id === p.id && prev.email === p.email
+          ? { ...prev, emailVerified: p.emailVerified } : prev)
+      }).catch(() => {})
+    }
     window.addEventListener('focus', onFocus)
-    return () => window.removeEventListener('focus', onFocus)
-  }, [showAccount])
+    return () => { live = false; window.removeEventListener('focus', onFocus) }
+  }, [showAccount, token, user?.username, retry, mismatch, attempt])
 
-  async function handleProfileSubmit(e: FormEvent) {
-    e.preventDefault()
-    await api.updateProfile({ displayName: displayName || undefined })
-    setMessage(t`Profile updated`)
-    setTimeout(() => setMessage(''), 2500)
-  }
-
-  async function handleEmailSubmit(e: FormEvent) {
-    e.preventDefault()
-    setEmailSaving(true)
-    setEmailMessage(null)
+  async function update(change?: { name: string; email: string }) {
+    if (!profile || saving) return
+    setMessage('')
+    setError('')
+    if (!authorized()) { setError(t`Sign in again to continue.`); return }
+    setSaving(true)
     try {
-      const updated = await api.updateProfile({ email: email.trim() || undefined })
-      setProfile(updated)
-      // A change clears verification; prompt the user to verify.
-      setEmailMessage({
-        kind: 'ok',
-        text: updated.emailVerified
-          ? t`Email saved.`
-          : t`Email saved. Send a verification email to confirm it.`,
-      })
+      if (change) {
+        const updated = await api.updateProfile({
+          displayName: change.name === (profile.displayName ?? '') ? undefined : change.name,
+          email: change.email === (profile.email ?? '') ? undefined : change.email,
+        })
+        if (!authorized() || updated.id !== profile.id) return
+        setProfile(updated)
+        setMessage(t`Profile updated`)
+      } else {
+        await api.sendEmailVerification()
+        setMessage(t`Verification email sent. Check your inbox.`)
+      }
     } catch (err) {
-      setEmailMessage({ kind: 'err', text: displayError(err) })
-    } finally {
-      setEmailSaving(false)
-    }
-  }
-
-  async function handleSendVerification() {
-    setVerifySending(true)
-    setEmailMessage(null)
-    try {
-      await api.sendEmailVerification()
-      setEmailMessage({ kind: 'ok', text: t`Verification email sent. Check your inbox.` })
-    } catch (err) {
-      setEmailMessage({ kind: 'err', text: displayError(err) })
-    } finally {
-      setVerifySending(false)
-    }
+      setError(displayError(err))
+    } finally { setSaving(false) }
   }
 
   return (
     <SettingsDialog onClose={onClose}>
       <SettingsPanel {...panel} active={settingsTab} onSelect={onSelect}
-        extras={[
-          { id: 'profile', label: t`Profile`, icon: UserCircleIcon },
-          { id: 'email', label: t`Email`, icon: EnvelopeIcon },
-        ]}
+        extras={[{ id: 'profile', keywords: profileKeywords(), label: t`Profile`, icon: UserCircleIcon }]}
         shortcuts={shortcutRows(webKeys)}>
-        <h2 className="text-lg font-semibold">{settingsTab === 'profile' ? t`Profile` : t`Email`}</h2>
-          {!profile ? (
-            <div className="h-6 w-6 animate-spin rounded-full border-2 border-brand border-t-transparent" />
-          ) : (
-            <div className="max-w-3xl space-y-8">
-              {settingsTab === 'email' ? (
-                <EmailSection
-                  profile={profile}
-                  email={email}
-                  setEmail={setEmail}
-                  emailSaving={emailSaving}
-                  emailMessage={emailMessage}
-                  verifySending={verifySending}
-                  onSubmit={handleEmailSubmit}
-                  onSendVerification={handleSendVerification}
-                />
-              ) : (
-                <>
-                  {message && <p className="rounded-lg bg-[#e8f6f2] px-3 py-2 text-sm font-semibold text-brand">{message}</p>}
-                  <form onSubmit={handleProfileSubmit} className="space-y-4">
-                    <SettingsField label={t`Username`} value={profile.username} disabled />
-                    <SettingsField label={t`Display name`} value={displayName} onChange={setDisplayName} />
-                    <button type="submit" className="sidebar-action bg-brand text-white hover:bg-brand-dark hover:text-white"><Trans>Save profile</Trans></button>
-                  </form>
-                </>
-              )}
+        {!authorized() ? <p role="alert">{t`Account changed. Reload this tab before editing your profile.`}</p> : mismatch ? (
+          <AccountGroup title={t`Sign-in and security`}>
+            <AccountRow label={t`Sign in with the same account as on your desktop.`}>
+              <button type="button" className="sidebar-action" onClick={logout}>{t`Sign out`}</button>
+            </AccountRow>
+          </AccountGroup>
+        ) : !profile ? (
+          error ? <div role="alert">{error} <button type="button" className="sidebar-action" onClick={() => retry(n => n+1)}>{t`Retry`}</button></div>
+            : <div role="status">{t`Working…`}</div>
+        ) : (
+          <div className="space-y-6">
+            <AccountGroup title={t`Profile`}>
+              <ProfileEditor name={profile.displayName ?? ''} username={profile.username} email={profile.email ?? ''}
+                onEmailDirty={setEmailDirty} busy={saving} onSave={(name, email) => void update({ name, email })}>
+                {!emailDirty && profile.email && (profile.emailVerified
+                  ? <span className="flex items-center gap-1 text-xs text-brand-dark"><CheckCircleIcon className="size-4"/>{t`Verified`}</span>
+                  : <button type="button" className="text-xs font-medium text-brand-dark" disabled={saving} onClick={() => void update()}>{t`Send verification email`}</button>)}
+                {message && <span role="status" className="text-xs text-brand-dark">{message}</span>}
+                {error && <span role="alert" className="text-xs text-red-700">{error}</span>}
+              </ProfileEditor>
+              <AccountRow label={t`Public site`}>
+                <a className="truncate text-brand-dark" href={'/u/' + encodeURIComponent(profile.username)} target="_blank" rel="noreferrer">
+                  {window.location.origin}/u/{profile.username}
+                </a>
+              </AccountRow>
+            </AccountGroup>
+            <AccountGroup title={t`Server`}>
+              <AccountRow label={t`Server address`}><span className="truncate">{window.location.origin}</span></AccountRow>
+            </AccountGroup>
+            <AccountGroup title={t`Sign-in and security`}>
+              <AccountRow label={profile.username} hint={t`Connected`}>
+                <button type="button" className="sidebar-action" onClick={logout}>{t`Sign out`}</button>
+              </AccountRow>
+              <Disclosure defaultOpen={securityLink && new URLSearchParams(window.location.search).get("section") !== "email"}>
+                <AccountRow label={t`Password`}>
+                  <DisclosureButton className="sidebar-action"><KeyIcon className="size-4"/>{t`Change password`}</DisclosureButton>
+                </AccountRow>
+                <DisclosurePanel><PasswordForm username={profile.username} authorized={authorized} /></DisclosurePanel>
+              </Disclosure>
+            </AccountGroup>
 
-              {settingsTab !== 'email' && storage && (
+              {storage && (
                 <section>
                   <h3 className="text-sm font-semibold text-zinc-950"><Trans>Storage</Trans></h3>
                   <div className="mt-3 rounded-2xl bg-[#f7faf8] p-5 ring-1 ring-black/[0.04]">
@@ -334,7 +346,7 @@ function UserSettingsDialog({ settingsTab, onSelect, onClose }: {
                 </section>
               )}
 
-              {settingsTab !== 'email' && devices.length > 0 && (
+              {devices.length > 0 && (
                 <section>
                   <h3 className="text-sm font-semibold text-zinc-950"><Trans>Connected devices</Trans></h3>
                   <div className="mt-3 space-y-2">
@@ -357,101 +369,47 @@ function UserSettingsDialog({ settingsTab, onSelect, onClose }: {
   )
 }
 
-function EmailSection({ profile, email, setEmail, emailSaving, emailMessage, verifySending, onSubmit, onSendVerification }: {
-  profile: ProfileResponse
-  email: string
-  setEmail: (v: string) => void
-  emailSaving: boolean
-  emailMessage: { kind: 'ok' | 'err'; text: string } | null
-  verifySending: boolean
-  onSubmit: (e: FormEvent) => void
-  onSendVerification: () => void
-}) {
-  return (
-    <section className="space-y-5">
-      <div>
-        <h3 className="text-sm font-semibold text-zinc-950"><Trans>Email</Trans></h3>
-        <p className="mt-1 text-xs text-zinc-500">
-          <Trans>Bind an email to enable password reset and email-code sign in.</Trans>
-        </p>
-      </div>
+function PasswordForm({ username, authorized }: { username: string; authorized: () => boolean }) {
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+  const [done, setDone] = useState(false)
 
-      {/* Verification status badge */}
-      {profile.email && (
-        <div className={`flex items-center gap-2 rounded-xl px-4 py-3 text-sm ring-1 ${
-          profile.emailVerified
-            ? 'bg-[#e8f6f2] text-brand ring-brand/10'
-            : 'bg-amber-50 text-amber-700 ring-amber-100'
-        }`}>
-          {profile.emailVerified
-            ? <><CheckCircleIcon className="h-4 w-4" /><Trans>Verified</Trans></>
-            : <><ExclamationCircleIcon className="h-4 w-4" /><Trans>Not verified — email-code sign in is disabled until verified.</Trans></>}
-        </div>
-      )}
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (saving) return
+    const form = event.currentTarget
+    const data = new FormData(form)
+    const current = String(data.get('currentPassword'))
+    const next = String(data.get('newPassword'))
+    setDone(false)
+    if (next !== data.get('confirm')) { setError(t`Passwords do not match.`); return }
+    if (!authorized()) { setError(t`Sign in again to continue.`); return }
+    setSaving(true)
+    setError('')
+    try {
+      await api.changePassword(current, next)
+      form.reset()
+      setDone(true)
+    } catch (err) {
+      setError(displayError(err))
+    } finally { setSaving(false) }
+  }
 
-      <form onSubmit={onSubmit} className="space-y-4">
-        <SettingsField label={t`Email address`} value={email} onChange={setEmail} type="email" />
-        <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="submit"
-            disabled={emailSaving}
-            className="sidebar-action bg-brand text-white hover:bg-brand-dark hover:text-white"
-          >
-            {emailSaving ? t`Saving...` : profile.email ? t`Update email` : t`Bind email`}
-          </button>
-          {profile.email && !profile.emailVerified && (
-            <button
-              type="button"
-              onClick={onSendVerification}
-              disabled={verifySending}
-              className="sidebar-action"
-            >
-              {verifySending ? t`Sending...` : t`Send verification email`}
-            </button>
-          )}
-          {profile.email && profile.emailVerified && (
-            <button
-              type="button"
-              onClick={onSendVerification}
-              disabled={verifySending}
-              className="sidebar-action"
-            >
-              {verifySending ? t`Sending...` : t`Resend verification`}
-            </button>
-          )}
-        </div>
-      </form>
-
-      {emailMessage && (
-        <p className={`rounded-lg px-3 py-2 text-sm font-semibold ${
-          emailMessage.kind === 'ok' ? 'bg-[#e8f6f2] text-brand' : 'bg-red-50 text-red-700'
-        }`}>
-          {emailMessage.text}
-        </p>
-      )}
-    </section>
-  )
-}
-
-function SettingsField({ label, value, onChange, type = 'text', disabled = false }: {
-  label: string
-  value: string
-  onChange?: (value: string) => void
-  type?: string
-  disabled?: boolean
-}) {
-  return (
-    <label className="block">
-      <span className="field-label">{label}</span>
-      <input
-        type={type}
-        value={value}
-        disabled={disabled}
-        onChange={onChange ? e => onChange(e.target.value) : undefined}
-        className="field-input"
-      />
-    </label>
-  )
+  return <form onSubmit={submit} className="divide-y divide-stone-200">
+    <input type="text" hidden readOnly autoComplete="username" value={username} />
+    {([['currentPassword', t`Current password`], ['newPassword', t`New password`], ['confirm', t`Confirm new password`]] as const)
+      .map(([name, label]) => <AccountRow key={name} label={label}>
+        <input type="password" required name={name} aria-label={label} disabled={saving}
+          autoFocus={name === 'currentPassword'} minLength={name === 'currentPassword' ? 1 : 6} autoComplete={name === 'currentPassword' ? 'current-password' : 'new-password'}
+          className="sync-input w-64 max-w-full" />
+      </AccountRow>)}
+    <div className="flex flex-wrap items-center gap-3 py-4">
+      <p className="min-w-36 flex-1 text-xs text-stone-600">{t`Changing your password signs out other sessions and revokes API tokens.`}</p>
+      <button type="submit" className="sidebar-action" disabled={saving}>{t`Save password`}</button>
+    </div>
+    {error && <p role="alert" className="pb-3 text-xs text-red-700">{error}</p>}
+    {done && <p role="status" className="pb-3 text-xs text-brand-dark">{t`Password changed.`}</p>}
+  </form>
 }
 
 function formatBytes(bytes: number): string {

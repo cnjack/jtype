@@ -1,24 +1,6 @@
-import { ArrowPathIcon, Cog6ToothIcon, MinusIcon, PlusIcon } from "@heroicons/react/24/outline";
+import { ArrowPathIcon, MinusIcon, PlusIcon } from "@heroicons/react/24/outline";
 import { t } from "@lingui/core/macro";
 import { ranges, type ZoomTarget } from "../lib/appearance";
-
-export function SettingsButton({ onOpen }: { onOpen: () => void }) {
-  return (
-    <button type="button" className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-stone-600 hover:bg-brand-soft hover:text-brand-dark"
-      title={t`Settings`} aria-label={t`Settings`} onClick={onOpen}>
-      <Cog6ToothIcon className="size-5" />
-    </button>
-  );
-}
-
-export function SidebarSettings({ onOpen, shortcut }: { onOpen: () => void; shortcut: string }) {
-  return (
-    <div className="mx-4 flex shrink-0 items-center justify-between border-t border-line py-1">
-      <SettingsButton onOpen={onOpen} />
-      <kbd className="pr-2 font-sans text-xs text-brand-gray">{shortcut}</kbd>
-    </div>
-  );
-}
 
 export function ZoomControls({ target, value, onAdjust, onOpen }: {
   target: ZoomTarget; value: number; onAdjust: (delta: number) => void; onOpen: () => void;

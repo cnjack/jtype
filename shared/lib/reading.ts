@@ -1,5 +1,5 @@
 export type Visit = { path: string; id: string };
-export type ReadingFile = Visit & { pdf: boolean; version?: string };
+export type ReadingFile = Visit & { pdf: boolean; tabOnly?: boolean; version?: string };
 export type Trail = { visits: Visit[]; index: number };
 export type Place = { top: number; start: number; end: number; page: number; offset: number };
 export type ReadingState = { main: Trail; pairs: [string, Trail][]; tabs: Visit[]; places: [string, Place][] };
@@ -26,6 +26,10 @@ export function pair(state: ReadingState, key: string, trail: Trail): ReadingSta
   const pairs = state.pairs.filter(([id]) => id !== key);
   if (trail.visits.length) pairs.push([key, trail]);
   return { ...state, pairs: pairs.slice(-10) };
+}
+export function neighbor(tabs: Visit[], current: Visit) {
+  const i = tabs.findIndex(tab => sameVisit(tab, current));
+  return i < 0 ? undefined : tabs[i + 1] ?? tabs[i - 1];
 }
 export function removeTab(state: ReadingState, file: Visit): ReadingState {
   const keep = (v: Visit) => !sameVisit(v, file);

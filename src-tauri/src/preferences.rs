@@ -10,19 +10,41 @@ use tauri::{
 // Keep the native items so their roles, shortcuts and IDs do not change.
 struct NativeMenu {
     settings: MenuItem<tauri::Wry>,
+    closing: Vec<(&'static str, MenuItem<tauri::Wry>)>,
     groups: Vec<(String, Submenu<tauri::Wry>)>,
     actions: Vec<(String, PredefinedMenuItem<tauri::Wry>)>,
 }
 
 impl NativeMenu {
-    fn capture(menu: &Menu<tauri::Wry>, settings: MenuItem<tauri::Wry>) -> tauri::Result<Self> {
+    fn capture(
+        _app: &AppHandle,
+        menu: &Menu<tauri::Wry>,
+        settings: MenuItem<tauri::Wry>,
+    ) -> tauri::Result<Self> {
         let mut groups = Vec::new();
         let mut actions = Vec::new();
+        #[allow(unused_mut)]
+        let mut closing = Vec::new();
         for item in menu.items()? {
             if let MenuItemKind::Submenu(group) = item {
-                for child in group.items()? {
+                for (_position, child) in group.items()?.into_iter().enumerate() {
                     if let MenuItemKind::Predefined(action) = child {
                         let text = action.text()?;
+                        // macOS installs Cmd+W in both File and Window. Route only
+                        // the former through the document host. Red close stays native.
+                        #[cfg(target_os = "macos")]
+                        if text == "Close Window" {
+                            let (id, title, shortcut) = if closing.is_empty() {
+                                ("jtype.close-tab", "Close tab", "Cmd+W")
+                            } else {
+                                ("jtype.close-window", "Close Window", "Cmd+Shift+W")
+                            };
+                            let button = MenuItem::with_id(_app, id, title, true, Some(shortcut))?;
+                            group.remove(&action)?;
+                            group.insert(&button, _position)?;
+                            closing.push((title, button));
+                            continue;
+                        }
                         if !text.is_empty() {
                             actions.push((text, action));
                         }
@@ -34,12 +56,18 @@ impl NativeMenu {
         Ok(Self {
             settings,
             groups,
+            closing,
             actions,
         })
     }
 
     fn translate(&self, settings: &str, labels: &HashMap<String, String>) -> tauri::Result<()> {
         self.settings.set_text(format!("{settings}…"))?;
+        for (original, action) in &self.closing {
+            if let Some(text) = labels.get(*original) {
+                action.set_text(text)?;
+            }
+        }
         for (original, group) in &self.groups {
             if let Some(text) = menu_label(original, labels) {
                 group.set_text(text)?;
@@ -109,12 +137,26 @@ pub fn install(app: &AppHandle) -> tauri::Result<()> {
     }
     #[cfg(not(target_os = "macos"))]
     menu.prepend(&Submenu::with_items(app, "JType", true, &[&settings])?)?;
-    let native = NativeMenu::capture(&menu, settings)?;
+    let native = NativeMenu::capture(app, &menu, settings)?;
     app.set_menu(menu)?;
     app.manage(native);
     app.on_menu_event(|app, event| {
         if event.id().as_ref() == "jtype.settings" {
             let _ = app.emit_to("main", "open-preferences", ());
+        } else if matches!(
+            event.id().as_ref(),
+            "jtype.close-tab" | "jtype.close-window"
+        ) {
+            for window in app.webview_windows().values() {
+                if window.is_focused().unwrap_or(false) {
+                    if window.label() == "main" && event.id().as_ref() == "jtype.close-tab" {
+                        let _ = window.emit("close-current-tab", ());
+                    } else {
+                        let _ = window.close();
+                    }
+                    break;
+                }
+            }
         }
     });
     if let Some(main) = app.get_webview_window("main") {
@@ -175,6 +217,10 @@ pub enum SettingsRequest {
     Cancel { scope: String },
     Reopen { scope: String },
     Logout { scope: String },
+    VerifyEmail { scope: String },
+    Security { scope: String },
+    Profile { scope: String },
+    SaveProfile { scope: String, name: String, email: String },
     Sync { scope: String },
     Start { scope: String },
     Disconnect { scope: String },
