@@ -233,6 +233,11 @@ test.beforeEach(async ({ page }) => {
             }
             return id;
           }
+          if (cmd === "plugin:window|close") {
+            window.__CLOSE_TRACE__.push("close");
+            window.__REQUEST_CLOSE__();
+            return null;
+          }
           if (cmd === "plugin:window|destroy") {
             window.__CLOSE_TRACE__.push("destroy");
             return null;
@@ -426,7 +431,10 @@ test.beforeEach(async ({ page }) => {
             return { errors: [], warnings: [] };
           }
           if (cmd === "plugin:opener|open_path") return null;
-          if (cmd === "plugin:opener|open_url") return null;
+          if (cmd === "plugin:opener|open_url") {
+            document.body.dataset.openUrl = String(args.url);
+            return null;
+          }
           if (cmd === "build_ai_index") {
             return { outputFile: "C:/workspace/.jtype/ai-context.jsonl", documents: 2, chunks: 2, links: 1, assets: 1 };
           }
@@ -477,8 +485,18 @@ test.beforeEach(async ({ page }) => {
       },
     });
 
+    const account = { username: "jack", displayName: "Jack", email: "", emailVerified: false };
     window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input);
+      if (url.endsWith("/api/me/profile")) {
+        if (document.body.dataset.expired) return Response.json({}, { status: 401 });
+        if (init?.method === "PUT") {
+          const patch = JSON.parse(String(init.body));
+          document.body.dataset.accountUpdate = JSON.stringify(patch);
+          Object.assign(account, patch);
+        }
+        return Response.json(account);
+      }
       if (url.endsWith("/api/register") || url.endsWith("/api/login")) {
         return new Response(
           JSON.stringify({
@@ -1155,6 +1173,7 @@ test("pulls cloud edits into local vault after sync", async ({ page }) => {
       },
     ];
     const origFetch = window.fetch;
+    const account = { username: "jack", displayName: "Jack", email: "", emailVerified: false };
     window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input);
       if (url.includes("/sync/pull")) {
@@ -1214,6 +1233,7 @@ test("pushes desktop edits to cloud workspace", async ({ page }) => {
   await page.addInitScript(() => {
     let pushReceived: unknown = null;
     const origFetch = window.fetch;
+    const account = { username: "jack", displayName: "Jack", email: "", emailVerified: false };
     window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input);
       if (url.includes("/sync/pull")) {
@@ -1270,6 +1290,7 @@ test("pushes local deletions to cloud workspace trash", async ({ page }) => {
       "intro.md": "# Intro\n\nHello from workspace.",
       "guides/setup.md": "# Setup\n\nInstall and run.",
     };
+    const account = { username: "jack", displayName: "Jack", email: "", emailVerified: false };
     window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input);
       if (url.includes("/sync/pull")) {
@@ -1377,6 +1398,7 @@ test("shows and resolves sync conflicts", async ({ page }) => {
   await page.addInitScript(() => {
     const origFetch = window.fetch;
     let conflictResolved = false;
+    const account = { username: "jack", displayName: "Jack", email: "", emailVerified: false };
     window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input);
       if (url.includes("/sync/pull")) {
@@ -1456,6 +1478,7 @@ test("shows and resolves sync conflicts", async ({ page }) => {
 test("accepts workspace invite and creates local vault binding", async ({ page }) => {
   await page.addInitScript(() => {
     const origFetch = window.fetch;
+    const account = { username: "jack", displayName: "Jack", email: "", emailVerified: false };
     window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input);
       if (url.endsWith("/api/v1/workspaces")) {
@@ -1517,6 +1540,23 @@ test("draft inside a vault shows the sidebar", async ({ page }) => {
   await expect(page.locator("#app-context-title")).toHaveText("Untitled");
   // …and the vault sidebar stays visible so the user can browse notes.
   await expect(page.locator("#workspace-sidebar")).toBeVisible();
+});
+
+test("Cmd+W respects draft cancellation and returns to the last note", async ({ page }) => {
+  await openWorkspace(page);
+  await page.locator("#workspace-sidebar").getByRole("button", { name: /intro\.md/ }).click();
+  await expect(page.locator("#editor")).toHaveValue(/Intro/);
+  await createDraft(page);
+  await page.getByLabel("Markdown editor").fill("keep draft");
+  await page.keyboard.press("Meta+w");
+  const dialog = page.getByRole("dialog", { name: "Discard draft" });
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByLabel("Markdown editor")).toHaveValue("keep draft");
+  await expect(dialog).toHaveCount(0);
+  await page.keyboard.press("Meta+w");
+  await dialog.getByRole("button", { name: "OK" }).click();
+  await expect(page.locator("#editor")).toHaveValue(/Intro/);
+  expect(await page.evaluate(() => window.__CLOSE_TRACE__)).toEqual([]);
 });
 
 test("draft is dirty after editing and can be discarded", async ({ page }) => {
@@ -1646,7 +1686,8 @@ test("appearance settings are reachable without a vault and respect single-file 
   });
   await page.reload();
   const dialog = page.getByRole("dialog", { name: "Settings" });
-  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await page.locator("#sync-panel-button").click();
+  await page.getByRole("menuitem", { name: "Settings", exact: true }).click();
   await expect(dialog.getByRole("heading", { name: "Fonts" })).toBeVisible();
   await page.keyboard.press("Escape");
   await openFile(page);
@@ -1669,10 +1710,39 @@ test("appearance settings isolate PDF and Markdown zoom in a local vault", async
     () => tree.getByRole("button", { name: /sample\.pdf/ }).click());
 });
 
+test("desktop profile persists through the main session and password stays in the browser", async ({ page }) => {
+  await enableSettingsWindow(page);
+  await openWorkspace(page);
+  await openProfileSettings(page);
+  const settings = await openSettingsWindow(page);
+  await settings.getByRole("button", { name: "Connect in browser" }).click();
+  await expect(settings.getByLabel("Username", { exact: true })).toHaveValue("jack");
+  await expect(settings.getByLabel("Username", { exact: true })).not.toBeEditable();
+  await settings.getByLabel("Display name").fill("Oak");
+  await settings.getByLabel("Email address").fill("oak@example.com");
+  await settings.getByRole("button", { name: "Save profile" }).click();
+  await expect(settings.getByText("Profile updated")).toBeVisible();
+  expect(JSON.parse((await page.locator("body").getAttribute("data-account-update"))!)).toEqual({
+    displayName: "Oak", email: "oak@example.com",
+  });
+  await settings.getByRole("button", { name: "Appearance", exact: true }).click();
+  await settings.getByRole("button", { name: "Profile", exact: true }).click();
+  await expect(settings.getByLabel("Email address")).toHaveValue("oak@example.com");
+  await expect(settings.locator('input[type="password"]')).toHaveCount(0);
+  await settings.getByRole("button", { name: "Change password" }).click();
+  await expect(page.locator("body")).toHaveAttribute("data-open-url", /\/settings\/security\?user=jack$/);
+  await assertIsolated(page, settings);
+  await page.evaluate(() => { document.body.dataset.expired = "true"; });
+  await settings.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await expect(settings.getByRole("button", { name: "Connect in browser" })).toBeVisible();
+  await expect(settings.getByLabel("Display name")).toHaveCount(0);
+});
+
 test("one desktop settings window keeps all sections, login and sync in place", async ({ page }) => {
   await enableSettingsWindow(page);
   await openWorkspace(page);
-  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await page.locator("#sync-panel-button").click();
+  await page.getByRole("menuitem", { name: "Settings", exact: true }).click();
   const settings = await openSettingsWindow(page);
   const origin = await settings.evaluate(() => performance.timeOrigin);
   const section = (name: string) => settings.getByRole("navigation").getByRole("button", { name, exact: true });
@@ -1740,7 +1810,8 @@ test("desktop profile opens directly on first launch and restores appearance on 
   await settings.keyboard.press("Escape");
   await expect(settings.locator("body")).toHaveAttribute("data-closed", "yes");
   await settings.close();
-  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await page.locator("#sync-panel-button").click();
+  await page.getByRole("menuitem", { name: "Settings", exact: true }).click();
   const reopened = await openSettingsWindow(page, 2);
   await expect(reopened.getByRole("heading", { name: "Fonts" })).toBeVisible();
   await reopened.getByRole("button", { name: "Profile", exact: true }).click();
@@ -1987,7 +2058,8 @@ test("external Markdown changes survive save and local edits can be saved separa
   });
 });
 
-test("named Markdown flushes before quick open, autosaves idle edits and blocks a conflicted switch", async ({ page }) => {
+for (const trigger of ["switch", "close"] as const)
+test(`named Markdown flushes before quick open, autosaves idle edits and blocks a conflicted ${trigger}`, async ({ page }) => {
   await openWorkspace(page);
   const note = page.locator("#workspace-sidebar").getByRole("button", { name: /intro\.md/ });
   const editor = page.locator("#editor");
@@ -2005,8 +2077,11 @@ test("named Markdown flushes before quick open, autosaves idle edits and blocks 
   await expect.poll(() => page.evaluate(() => window.__E2E_FS__["C:/workspace/intro.md"])).toBe("IDLE-472");
   await editor.fill("KEEP-821");
   await page.evaluate(() => { window.__E2E_FS__["C:/workspace/intro.md"] = "external"; });
-  await switchToSetup();
+  if (trigger === "close") await page.keyboard.press("Meta+w");
+  else await switchToSetup();
   await expect(page.getByRole("dialog", { name: "File changed on disk" }).getByLabel("Your edits")).toBeVisible();
+  await expect(page.locator(".reading-tabs [aria-current=page]")).toContainText("intro.md");
+  await expect(page.locator(".reading-tab")).toHaveCount(2);
   await expect(editor).toHaveValue("KEEP-821");
   expect(await page.evaluate(() => window.__E2E_FS__["C:/workspace/intro.md"])).toBe("external");
 });
@@ -2087,7 +2162,8 @@ for (const occupied of [false, true]) {
       window.__SYNC_BASES__["intro.md"] = content;
       if (occupied) window.__E2E_FS__["C:/workspace/Visit.md"] = "important local data";
       const original = window.fetch;
-      window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+      const account = { username: "jack", displayName: "Jack", email: "", emailVerified: false };
+    window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
         const url = String(input);
         if (url.includes("/sync/pull")) return Response.json({
           workspaceId: "workspace-e2e",
@@ -2131,6 +2207,7 @@ test("disconnecting while a move is in flight leaves the vault local and unchang
     const content = "# Intro\n\nHello from workspace.";
     window.__SYNC_BASES__["intro.md"] = content;
     const original = window.fetch;
+    const account = { username: "jack", displayName: "Jack", email: "", emailVerified: false };
     window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
       if (String(input).includes("/sync/pull")) {
         await new Promise<void>(resolve => {
@@ -2309,6 +2386,7 @@ test("independent creations without a sync base keep both local and remote bytes
     }];
     window.__E2E_FS__["C:/workspace/Receipt.md"] = "Unsynced local";
     const original = window.fetch;
+    const account = { username: "jack", displayName: "Jack", email: "", emailVerified: false };
     window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input);
       if (url.includes("/sync/pull")) return Response.json({
@@ -2340,6 +2418,7 @@ test("verify sync replaces a stale file only after checking its common revision"
     }];
     window.__SYNC_BASES__["intro.md"] = window.__E2E_FS__["C:/workspace/intro.md"];
     const original = window.fetch;
+    const account = { username: "jack", displayName: "Jack", email: "", emailVerified: false };
     window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input);
       const doc = { documentId: "intro", relativePath: "intro.md", contentHash: "new", updatedClock: 7, content: "B", title: "New" };
@@ -2375,6 +2454,13 @@ test("desktop full-text hits navigate without losing results and modern views re
   await page.keyboard.press("Control+Shift+F");
   const input = page.getByLabel("Search note contents");
   const results = page.getByTestId("note-matches");
+  await expect(page.getByRole("button", { name: "Relevance", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await input.fill("Lin 复查");
+  await expect(results).toContainText("intro.md");
+  await expect(results).not.toContainText("setup.md");
+  await page.getByRole("button", { name: "Exact match", exact: true }).click();
+  await expect(page.getByText("No matches", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Relevance", exact: true }).click();
   await input.fill("雨燕回声");
   const hits = results.getByRole("button").filter({ hasText: "雨燕回声" });
   await expect(hits).toHaveCount(3);
@@ -2400,6 +2486,7 @@ test("desktop full-text hits navigate without losing results and modern views re
   await page.getByText("View existing notes", { exact: true }).click();
   await expect(results.getByRole("table")).toContainText("Lin");
   await input.fill("[owner:Lin]");
+  await page.getByRole("button", { name: "Exact match", exact: true }).click();
   await page.getByRole("button", { name: "Card view", exact: true }).click();
   await expect(results).not.toContainText("guides/setup.md");
   await page.getByRole("button", { name: "Save view", exact: true }).click();
@@ -2411,6 +2498,7 @@ test("desktop full-text hits navigate without losing results and modern views re
   await page.evaluate(rows => { for (const n of rows) window.__E2E_FS__["C:/workspace/" + n.relativePath] = n.content; }, notes);
   await page.getByText("Research owner", { exact: true }).click();
   await expect(input).toHaveValue("[owner:Lin]");
+  await expect(page.getByRole("button", { name: "Exact match", exact: true })).toHaveAttribute("aria-pressed", "true");
   await expect(results).toContainText("intro.md");
   await expect(results).toContainText("guides/setup.md");
   await page.getByText("Research heading", { exact: true }).click();
@@ -2637,6 +2725,7 @@ test("writing tools recognize a matching daily note without pushing a second cre
     }];
     window.__E2E_FS__["C:/workspace/intro.md"] = "Shared template";
     const original = window.fetch;
+    const account = { username: "jack", displayName: "Jack", email: "", emailVerified: false };
     window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
       if (String(input).includes("/sync/pull")) return Response.json({
         workspaceId:"workspace-e2e", deletedPaths:[], conflicts:[],
@@ -2838,7 +2927,8 @@ test("desktop language changes redraw the current status and persist across relo
     ["ja", "设置", "关于", "语言", "intro.md を開きました。", { File: "ファイル", Copy: "コピー", "Quit JType": "JType を終了" }],
     ["ko", "設定", "概要", "言語", "intro.md을 열었습니다.", { File: "파일", Copy: "복사하기", "Quit JType": "JType 종료" }],
   ] as const) {
-    await page.getByRole("button", { name: gear, exact: true }).click();
+    await page.locator("#sync-panel-button").click();
+    await page.getByRole("menuitem", { name: gear, exact: true }).click();
     const dialog = page.getByRole("dialog");
     await dialog.getByRole("button", { name: about, exact: true }).click();
     await dialog.getByLabel(label, { exact: true }).selectOption(language);

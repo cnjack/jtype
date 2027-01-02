@@ -5,7 +5,7 @@ import { isMarkdownPath } from "../lib/fileTypes";
 import type { IndexedNote } from "../lib/quickOpen";
 import {
   headingQuery, indexNote, readViews, searchNotes, viewsKey,
-  type SearchHit, type SearchNote, type SavedSearch, type ViewLayout,
+  type SearchMode, type SearchHit, type SearchNote, type SavedSearch, type ViewLayout,
 } from "../lib/vaultSearch";
 
 export function useVaultSearch(options: {
@@ -25,6 +25,7 @@ export function useVaultSearch(options: {
   host.current = options;
   const [owner, setOwner] = useState("");
   const [query, setText] = useState("");
+  const [mode, setMode] = useState<SearchMode>("ranked");
   const [layout, setLayout] = useState<ViewLayout>("lines");
   const [limit, setLimit] = useState(80);
   const [revisionKey, refresh] = useState(0);
@@ -97,7 +98,7 @@ export function useVaultSearch(options: {
     if (!item || item.content === liveContent.replace(/\r\n?/g, "\n")) return snapshot.notes;
     return snapshot.notes.map(note => note === item ? indexNote(current) : note);
   }, [indexing, scope, revision, snapshot, current?.relativePath, liveContent]);
-  const matches = useMemo(() => searchNotes(index, query, layout, limit), [index, query, layout, limit]);
+  const matches = useMemo(() => searchNotes(index, query, layout, limit, mode), [index, query, layout, limit, mode]);
 
   useEffect(() => {
     if (!busy && open && resultsRef.current) resultsRef.current.scrollTop = scrollPosition.current;
@@ -110,10 +111,10 @@ export function useVaultSearch(options: {
     if (resultsRef.current) resultsRef.current.scrollTop = 0;
   }
 
-  function show(mode: ViewLayout = "lines", filter = "") {
+  function show(view: ViewLayout = "lines", filter = "", method: SearchMode = "ranked") {
     if (!scope) return;
     host.current.reveal();
-    setGraphMode(false); setOwner(scope); setLayout(mode); setText(filter);
+    setGraphMode(false); setOwner(scope); setLayout(view); setMode(method); setText(filter);
     reset();
     refresh(n => n + 1);
     requestAnimationFrame(() => { input.current?.focus(); input.current?.select(); });
@@ -140,7 +141,7 @@ export function useVaultSearch(options: {
     if (previous.some(item => item.name === name)) {
       setMessage(t`Choose a different name.`); return;
     }
-    store([...previous, { name, layout: hit ? "lines" : layout, query: filter }]);
+    store([...previous, { name, mode, layout: hit ? "lines" : layout, query: filter }]);
   }
 
   async function select(hit: SearchHit) {
@@ -213,7 +214,7 @@ export function useVaultSearch(options: {
     host.current.reveal(); refresh(n => n + 1);
   }
   return {
-    links, graph,
+    links, graph, mode, changeMode: (value: SearchMode) => { setMode(value); reset(); },
     input, resultsRef, open, layout, query, selected, matches, views, message, busy, failure, show, bookmark, select,
     rememberScroll: () => {
       if (!busy && !failure && snapshot?.revision === revision && resultsRef.current) scrollPosition.current = resultsRef.current.scrollTop;

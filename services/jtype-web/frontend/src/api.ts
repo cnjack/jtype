@@ -95,6 +95,8 @@ export const api = {
     request<AuthResponse>('/api/auth/otp/verify', { method: 'POST', body: JSON.stringify({ email, code }) }),
 
   // Profile
+  changePassword: (currentPassword: string, newPassword: string) =>
+    request<void>('/api/me/password', { method: 'POST', redirect: 'error', body: JSON.stringify({ currentPassword, newPassword }) }),
   getProfile: () => request<ProfileResponse>('/api/me/profile'),
   updateProfile: (data: { displayName?: string; email?: string }) =>
     request<ProfileResponse>('/api/me/profile', { method: 'PUT', body: JSON.stringify(data) }),

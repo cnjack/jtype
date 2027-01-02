@@ -464,6 +464,10 @@ msgstr "Choose a different Markdown path"
 msgid "Choose a different name."
 msgstr "Choose a different name."
 
+#: ../../../shared/i18n/labels.ts
+msgid "Choose a different password."
+msgstr "Choose a different password."
+
 #: ../../../shared/components/NoteRelations.tsx
 msgid "Choose a link destination"
 msgstr "Choose a link destination"
@@ -704,6 +708,10 @@ msgstr "Created card"
 msgid "Creating…"
 msgstr "Creating…"
 
+#: ../../../shared/i18n/labels.ts
+msgid "Current password is incorrect."
+msgstr "Current password is incorrect."
+
 #. placeholder {0}: temporary.value
 #: ../../../shared/components/SettingsPanel.tsx
 msgid "Currently {0}% for this document. The control sets the default."
@@ -822,6 +830,14 @@ msgstr "Dismiss"
 msgid "Dismiss {0}"
 msgstr "Dismiss {0}"
 
+#: ../../../shared/components/Account.tsx
+msgid "Display name"
+msgstr "Display name"
+
+#: ../../../shared/i18n/labels.ts
+msgid "Display name is too long."
+msgstr "Display name is too long."
+
 #: ../../../shared/components/board/SwimlaneDeleteDialog.tsx
 msgid "Do not close this dialog."
 msgstr "Do not close this dialog."
@@ -907,6 +923,10 @@ msgstr "Editor and preview. Keyboard changes last until you switch documents."
 msgid "Edits are written back to YAML frontmatter."
 msgstr "Edits are written back to YAML frontmatter."
 
+#: ../../../shared/components/Account.tsx
+msgid "Email address"
+msgstr "Email address"
+
 #: ../../../shared/i18n/labels.ts
 msgid "Email already in use"
 msgstr "Email already in use"
@@ -930,6 +950,10 @@ msgstr "Enabled"
 #: ../../../shared/i18n/labels.ts
 msgid "Error"
 msgstr "Error"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Exact match"
+msgstr "Exact match"
 
 #: ../../../shared/components/Reading.tsx
 msgid "Exit focus mode"
@@ -1111,6 +1135,10 @@ msgid "Invalid credentials"
 msgstr "Invalid credentials"
 
 #: ../../../shared/i18n/labels.ts
+msgid "Invalid email address"
+msgstr "Invalid email address"
+
+#: ../../../shared/i18n/labels.ts
 msgid "Invalid verification code"
 msgstr "Invalid verification code"
 
@@ -1255,6 +1283,14 @@ msgstr "Markdown is supported"
 #: ../../../shared/components/SettingsPanel.tsx
 msgid "Markdown zoom"
 msgstr "Markdown zoom"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Match all terms and rank notes with BM25"
+msgstr "Match all terms and rank notes with BM25"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Match consecutive text on one line"
+msgstr "Match consecutive text on one line"
 
 #: ../../../shared/components/VaultSearch.tsx
 msgid "matches"
@@ -1573,6 +1609,10 @@ msgstr "Parent"
 msgid "Parent card"
 msgstr "Parent card"
 
+#: ../../../shared/components/Account.tsx
+msgid "Password"
+msgstr "Password"
+
 #: ../../../shared/i18n/labels.ts
 msgid "Password must be at least 6 characters"
 msgstr "Password must be at least 6 characters"
@@ -1729,6 +1769,10 @@ msgstr "Relates"
 #: ../../../shared/components/board/BoardPeek.tsx
 msgid "Relations"
 msgstr "Relations"
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Relevance"
+msgstr "Relevance"
 
 #: ../../../shared/components/board/BoardPeek.tsx
 msgid "Reminder"
@@ -1895,6 +1939,10 @@ msgstr "Save current file"
 msgid "Save merged result"
 msgstr "Save merged result"
 
+#: ../../../shared/components/Account.tsx
+msgid "Save profile"
+msgstr "Save profile"
+
 #: ../../../shared/components/board/ProjectSettingsDialog.tsx
 msgid "Save project"
 msgstr "Save project"
@@ -1972,6 +2020,10 @@ msgstr "Select a passage in the saved note body first"
 msgid "Serif"
 msgstr "Serif"
 
+#: ../../../shared/components/Account.tsx
+msgid "Server"
+msgstr "Server"
+
 #: ../../../shared/i18n/labels.ts
 msgid "Set an email address in your profile first."
 msgstr "Set an email address in your profile first."
@@ -2003,13 +2055,16 @@ msgid "Set WIP limit"
 msgstr "Set WIP limit"
 
 #: ../../../shared/components/SettingsPanel.tsx
-#: ../../../shared/components/ZoomControls.tsx
 msgid "Settings"
 msgstr "Settings"
 
 #: ../../../shared/components/SettingsPanel.tsx
 msgid "Shared by the editor and preview."
 msgstr "Shared by the editor and preview."
+
+#: ../../../shared/components/VaultSearch.tsx
+msgid "Shorten your search to 4096 characters."
+msgstr "Shorten your search to 4096 characters."
 
 #: ../../../shared/components/board/SwimlaneManagerDialog.tsx
 msgid "Show affected cards"
@@ -2051,6 +2106,10 @@ msgstr "Sidebars, menus and settings."
 #: ../../../shared/components/SettingsPanel.tsx
 msgid "Sidebars, toolbars and settings only."
 msgstr "Sidebars, toolbars and settings only."
+
+#: ../../../shared/components/Account.tsx
+msgid "Sign in"
+msgstr "Sign in"
 
 #: ../../../shared/i18n/labels.ts
 msgid "Sign in again to continue."
@@ -2455,6 +2514,10 @@ msgstr "Used by"
 msgid "User"
 msgstr "User"
 
+#: ../../../shared/components/Account.tsx
+msgid "Username"
+msgstr "Username"
+
 #: ../../../shared/i18n/labels.ts
 msgid "Username already exists"
 msgstr "Username already exists"
@@ -2466,6 +2529,10 @@ msgstr "Verified"
 #: ../../../shared/lib/commandCatalog.ts
 msgid "Verify and repair cloud sync"
 msgstr "Verify and repair cloud sync"
+
+#: ../../../shared/components/Account.tsx
+msgid "Verify your email to sign in by code or reset your password."
+msgstr "Verify your email to sign in by code or reset your password."
 
 #: ../../../shared/components/WritingTools.tsx
 #: ../../../shared/lib/commandCatalog.ts
@@ -2528,6 +2595,10 @@ msgstr "Write Mermaid syntax to see the diagram."
 #: ../../../shared/components/board/BoardWorkScope.tsx
 msgid "You're caught up. New mentions, reminders, due work and blockers appear here."
 msgstr "You're caught up. New mentions, reminders, due work and blockers appear here."
+
+#: ../../../shared/components/Account.tsx
+msgid "Your sign-in name and public site address stay the same."
+msgstr "Your sign-in name and public site address stay the same."
 
 #: ../../../shared/components/SettingsPanel.tsx
 msgid "Zoom"

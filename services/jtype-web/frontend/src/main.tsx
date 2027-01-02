@@ -87,6 +87,7 @@ function AppRoutes() {
         <Route path="/verify-email" element={<VerifyEmail />} />
         <Route path="/invites/:token" element={<InviteAccept />} />
         <Route element={<Layout />}>
+          <Route path="/settings/security" element={null} />
           <Route path="/dashboard" element={<WorkspaceRedirect />} />
           <Route path="/workspaces" element={<WorkspaceRedirect />} />
           <Route path="/admin" element={<Admin />} />

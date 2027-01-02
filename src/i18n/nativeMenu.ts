@@ -19,6 +19,7 @@ export function nativeMenuLabels() {
     "Quit": t({ context: "Native menu", message: "Quit" }),
     "Exit": t({ context: "Native menu", message: "Exit" }),
     "Close": t({ context: "Native menu", message: "Close" }),
+    "Close tab": t`Close tab`,
     "Close Window": t({ context: "Native menu", message: "Close Window" }),
     "Undo": t({ context: "Native menu", message: "Undo" }),
     "Redo": t({ context: "Native menu", message: "Redo" }),

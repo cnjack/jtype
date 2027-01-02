@@ -220,6 +220,10 @@ msgstr "Access key"
 msgid "Access token"
 msgstr "Access token"
 
+#: src/components/Layout.tsx
+msgid "Account changed. Reload this tab before editing your profile."
+msgstr "Account changed. Reload this tab before editing your profile."
+
 #: src/pages/Login.tsx
 msgid "Account email"
 msgstr "Account email"
@@ -387,17 +391,9 @@ msgstr "Background"
 msgid "Base size"
 msgstr "Base size"
 
-#: src/components/Layout.tsx
-msgid "Bind an email to enable password reset and email-code sign in."
-msgstr "Bind an email to enable password reset and email-code sign in."
-
 #: src/pages/Workspace.tsx
 msgid "Bind custom domains and manage certificates."
 msgstr "Bind custom domains and manage certificates."
-
-#: src/components/Layout.tsx
-msgid "Bind email"
-msgstr "Bind email"
 
 #: src/pages/Workspace.tsx
 msgid "Bind here"
@@ -524,9 +520,17 @@ msgstr "Case studies are coming soon."
 msgid "Certificate management"
 msgstr "Certificate management"
 
+#: src/components/Layout.tsx
+msgid "Change password"
+msgstr "Change password"
+
 #: src/pages/Workspace.tsx
 msgid "Changed"
 msgstr "Changed"
+
+#: src/components/Layout.tsx
+msgid "Changing your password signs out other sessions and revokes API tokens."
+msgstr "Changing your password signs out other sessions and revokes API tokens."
 
 #: src/pages/Admin.tsx
 msgid "Check the running server version against the latest published release."
@@ -652,6 +656,10 @@ msgstr "Configure server object storage."
 msgid "Configure server object storage. Saved values override the JTYPED_STORAGE_* environment variables and apply immediately."
 msgstr "Configure server object storage. Saved values override the JTYPED_STORAGE_* environment variables and apply immediately."
 
+#: src/components/Layout.tsx
+msgid "Confirm new password"
+msgstr "Confirm new password"
+
 #: src/pages/ResetPassword.tsx
 msgid "Confirm password"
 msgstr "Confirm password"
@@ -672,6 +680,7 @@ msgstr "Connect Claude, Cursor, Cline, or jcode to your notes & kanban through t
 msgid "Connect your AI"
 msgstr "Connect your AI"
 
+#: src/components/Layout.tsx
 #: src/pages/Workspace.tsx
 msgid "Connected"
 msgstr "Connected"
@@ -791,6 +800,10 @@ msgstr "Creating..."
 #: src/pages/AiConnections.tsx
 msgid "current"
 msgstr "current"
+
+#: src/components/Layout.tsx
+msgid "Current password"
+msgstr "Current password"
 
 #: src/components/BoardSettingsDialog.tsx
 msgid "cursor:"
@@ -945,10 +958,6 @@ msgstr "Disable"
 msgid "Disabled"
 msgstr "Disabled"
 
-#: src/components/Layout.tsx
-msgid "Display name"
-msgstr "Display name"
-
 #: src/pages/Workspace.tsx
 msgid "DNS pending"
 msgstr "DNS pending"
@@ -1031,7 +1040,6 @@ msgstr "Draft only"
 msgid "Drawing name"
 msgstr "Drawing name"
 
-#: src/components/Layout.tsx
 #: src/pages/Admin.tsx
 #: src/pages/Login.tsx
 msgid "Email"
@@ -1040,18 +1048,6 @@ msgstr "Email"
 #: src/pages/Workspace.tsx
 msgid "Email (optional)"
 msgstr "Email (optional)"
-
-#: src/components/Layout.tsx
-msgid "Email address"
-msgstr "Email address"
-
-#: src/components/Layout.tsx
-msgid "Email saved."
-msgstr "Email saved."
-
-#: src/components/Layout.tsx
-msgid "Email saved. Send a verification email to confirm it."
-msgstr "Email saved. Send a verification email to confirm it."
 
 #: src/pages/VerifyEmail.tsx
 msgid "Email verified"
@@ -1728,6 +1724,7 @@ msgstr "New folder name:"
 msgid "New Mermaid diagram"
 msgstr "New Mermaid diagram"
 
+#: src/components/Layout.tsx
 #: src/pages/ResetPassword.tsx
 msgid "New password"
 msgstr "New password"
@@ -1811,10 +1808,6 @@ msgstr "None (port 25, not recommended)"
 #: src/pages/Workspace.tsx
 msgid "Not published"
 msgstr "Not published"
-
-#: src/components/Layout.tsx
-msgid "Not verified — email-code sign in is disabled until verified."
-msgstr "Not verified — email-code sign in is disabled until verified."
 
 #: src/pages/Workspace.tsx
 msgid "Note access changed. Reload to check access."
@@ -1948,10 +1941,15 @@ msgstr "Ownership transferred."
 msgid "Pass ownership to another admin member."
 msgstr "Pass ownership to another admin member."
 
+#: src/components/Layout.tsx
 #: src/pages/Admin.tsx
 #: src/pages/Login.tsx
 msgid "Password"
 msgstr "Password"
+
+#: src/components/Layout.tsx
+msgid "Password changed."
+msgstr "Password changed."
 
 #: src/pages/ResetPassword.tsx
 msgid "Password must be at least 8 characters"
@@ -1960,6 +1958,10 @@ msgstr "Password must be at least 8 characters"
 #: src/pages/ResetPassword.tsx
 msgid "Password reset"
 msgstr "Password reset"
+
+#: src/components/Layout.tsx
+msgid "Passwords do not match."
+msgstr "Passwords do not match."
 
 #: src/components/BoardSettingsDialog.tsx
 msgid "Payloads are HMAC-SHA256 signed; the secret is shown once on create."
@@ -2042,6 +2044,7 @@ msgstr "Profile updated"
 msgid "Promote a member to admin first before transferring ownership."
 msgstr "Promote a member to admin first before transferring ownership."
 
+#: src/components/Layout.tsx
 #: src/pages/Landing.tsx
 msgid "Public site"
 msgstr "Public site"
@@ -2253,10 +2256,6 @@ msgstr "requests access to your JType account."
 msgid "Resend code"
 msgstr "Resend code"
 
-#: src/components/Layout.tsx
-msgid "Resend verification"
-msgstr "Resend verification"
-
 #: src/pages/ResetPassword.tsx
 msgid "Reset failed"
 msgstr "Reset failed"
@@ -2281,6 +2280,7 @@ msgstr "Restore deleted documents or remove them permanently."
 msgid "Restore or delete cloud documents"
 msgstr "Restore or delete cloud documents"
 
+#: src/components/Layout.tsx
 #: src/main.tsx
 msgid "Retry"
 msgstr "Retry"
@@ -2342,8 +2342,8 @@ msgid "Save mine"
 msgstr "Save mine"
 
 #: src/components/Layout.tsx
-msgid "Save profile"
-msgstr "Save profile"
+msgid "Save password"
+msgstr "Save password"
 
 #: src/components/SiteThemePanel.tsx
 msgid "Save site settings"
@@ -2377,7 +2377,6 @@ msgstr "Saving verifies the connection before applying."
 msgid "Saving verifies the SMTP connection before applying."
 msgstr "Saving verifies the SMTP connection before applying."
 
-#: src/components/Layout.tsx
 #: src/pages/Admin.tsx
 #: src/pages/Workspace.tsx
 msgid "Saving..."
@@ -2447,10 +2446,6 @@ msgstr "Send code"
 msgid "Send verification email"
 msgstr "Send verification email"
 
-#: src/components/Layout.tsx
-msgid "Sending..."
-msgstr "Sending..."
-
 #: src/pages/Login.tsx
 msgid "Sending…"
 msgstr "Sending…"
@@ -2466,6 +2461,14 @@ msgstr "Serif (Georgia)"
 #: src/components/SiteThemePanel.tsx
 msgid "Serif body, narrow column, top navigation — a journal-paper feel."
 msgstr "Serif body, narrow column, top navigation — a journal-paper feel."
+
+#: src/components/Layout.tsx
+msgid "Server"
+msgstr "Server"
+
+#: src/components/Layout.tsx
+msgid "Server address"
+msgstr "Server address"
 
 #: src/pages/Workspace.tsx
 msgid "Session changed"
@@ -2500,6 +2503,10 @@ msgstr "Sidebar width"
 msgid "Sign in"
 msgstr "Sign in"
 
+#: src/components/Layout.tsx
+msgid "Sign in again to continue."
+msgstr "Sign in again to continue."
+
 #: src/pages/DeviceOAuth.tsx
 msgid "Sign in to JType to continue authorizing this device."
 msgstr "Sign in to JType to continue authorizing this device."
@@ -2513,6 +2520,10 @@ msgid "Sign in with email code"
 msgstr "Sign in with email code"
 
 #: src/components/Layout.tsx
+msgid "Sign in with the same account as on your desktop."
+msgstr "Sign in with the same account as on your desktop."
+
+#: src/components/Layout.tsx
 #: src/pages/Landing.tsx
 msgid "Sign out"
 msgstr "Sign out"
@@ -2520,6 +2531,10 @@ msgstr "Sign out"
 #: src/pages/Login.tsx
 msgid "Sign up to start syncing your vaults."
 msgstr "Sign up to start syncing your vaults."
+
+#: src/components/Layout.tsx
+msgid "Sign-in and security"
+msgstr "Sign-in and security"
 
 #. placeholder {0}: user.username
 #: src/pages/Landing.tsx
@@ -2931,10 +2946,6 @@ msgstr "Up to date"
 msgid "Update available"
 msgstr "Update available"
 
-#: src/components/Layout.tsx
-msgid "Update email"
-msgstr "Update email"
-
 #: src/pages/Workspace.tsx
 msgid "Upload a PEM certificate for a verified domain. The private key is stored as a hash in the current backend model."
 msgstr "Upload a PEM certificate for a verified domain. The private key is stored as a hash in the current backend model."
@@ -2959,7 +2970,6 @@ msgstr "User"
 msgid "User menu"
 msgstr "User menu"
 
-#: src/components/Layout.tsx
 #: src/pages/Admin.tsx
 #: src/pages/Login.tsx
 msgid "Username"
@@ -3094,6 +3104,10 @@ msgstr "What is JType"
 #: src/pages/WebBoardView.tsx
 msgid "WIP limit (blank to clear)"
 msgstr "WIP limit (blank to clear)"
+
+#: src/components/Layout.tsx
+msgid "Working…"
+msgstr "Working…"
 
 #: src/components/BoardSettingsDialog.tsx
 msgid "workspace"

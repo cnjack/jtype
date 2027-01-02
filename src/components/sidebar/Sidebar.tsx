@@ -1,6 +1,3 @@
-import { openPreferences } from "../DesktopSettings";
-import { shortcutLabel } from "@shared/lib/appearance";
-import { SidebarSettings } from "@shared/components/ZoomControls";
 import { msg, t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useAppDispatch, useAppState } from "../../app/AppState";
@@ -17,7 +14,6 @@ import { MoveFolderDialog } from "../modals/MoveFolderDialog";
 import { usePrompt, useConfirm } from "@shared/components/PromptDialogContext";
 import {
   DocumentPlusIcon,
-  Cog6ToothIcon,
   XMarkIcon,
   StarIcon,
   TrashIcon,
@@ -168,15 +164,6 @@ export function Sidebar({ search, tools }: { search: VaultSearch; tools: import(
                   <span className="block truncate text-xs text-zinc-500"><Trans>Choose a local folder</Trans></span>
                 </span>
               </MenuItem>
-              <MenuItem
-                as="button"
-                type="button"
-                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-zinc-700 transition hover:bg-[#e8f6f2]"
-                onClick={() => void openPreferences(dispatch)}
-              >
-                <Cog6ToothIcon className="h-4 w-4 shrink-0 text-zinc-500" />
-                <span className="font-semibold"><Trans>Settings</Trans></span>
-              </MenuItem>
               {state.workspace && (
                 <MenuItem
                   as="button"
@@ -216,7 +203,6 @@ export function Sidebar({ search, tools }: { search: VaultSearch; tools: import(
         <SavedViews search={search} />
         <ExplorerPanel />
       </div>}
-      <SidebarSettings shortcut={shortcutLabel("Mod+,", navigator.platform)} onOpen={() => void openPreferences(dispatch)} />
     </aside>
   );
 }

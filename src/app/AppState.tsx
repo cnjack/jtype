@@ -529,8 +529,11 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       return { ...state, lastSyncSnapshot: action.snapshot };
     }
     case "SELECT_TREE_NODE":
+      appStorage.set("lastFilePath", "");
       return {
         ...state,
+        mode: getMode({ workspace: state.workspace, currentPath: action.node.path, isDraft: false }),
+        lastFilePath: "",
         currentPath: action.node.path,
         currentRelativePath: action.node.relativePath,
         currentKind: action.node.kind,

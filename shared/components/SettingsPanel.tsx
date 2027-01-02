@@ -14,7 +14,7 @@ import { FontOrder } from "./FontOrder";
 import { formatAppVersion } from "../lib/version";
 
 export type PreferenceSection = "about" | "appearance" | "interface" | "editor" | "shortcuts";
-export type SettingsItem = { id: string; label: string; icon: ComponentType<{ className: string }> };
+export type SettingsItem = { keywords?: string; id: string; label: string; icon: ComponentType<{ className: string }> };
 export type Shortcut = { label: string; keys: string; aliases?: string[] };
 interface SettingsProps {
   fontDraft: FontDraft | null;
@@ -204,7 +204,7 @@ export function SettingsPanel(props: SettingsProps) {
     return { ...group, rows: group.rows.filter(row =>
       [section, group.title, row.name, row.hint, row.keywords].join(" ").toLowerCase().includes(search)) };
   }).filter(group => search ? group.rows.length > 0 : group.id === active);
-  const matchedExtras = search ? extras.filter(item => item.label.toLowerCase().includes(search)) : [];
+  const matchedExtras = search ? extras.filter(item => [item.label, item.keywords].join(" ").toLowerCase().includes(search)) : [];
   const zoom = zoomFor(prefs, temporary, "markdownZoom");
   const preview = matching.some(group => group.id === "appearance" || group.id === "editor");
   return (

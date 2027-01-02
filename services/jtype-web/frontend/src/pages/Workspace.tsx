@@ -4,9 +4,8 @@ import { useReading } from "@shared/hooks/useReading";
 import { planCloudRename } from '@shared/lib/cloudRename'
 import { keepNoteExtension } from '@shared/lib/noteLinks'
 import { useLingui } from '@lingui/react'
-import { shortcutLabel } from '@shared/lib/appearance'
-import { SettingsButton, SidebarSettings, ZoomControls } from '@shared/components/ZoomControls'
 import { adjustZoom, changeAppearance, useAppearance, useDocumentZoom } from '@shared/hooks/useAppearance'
+import { ZoomControls } from '@shared/components/ZoomControls'
 import { flushCanvas } from '@shared/lib/pendingCanvas'
 import { commandCatalog } from '@shared/lib/commandCatalog'
 import { QuickOpen, type PaletteItem } from '@shared/components/PaletteModal'
@@ -1074,7 +1073,6 @@ export function Workspace() {
   })
   const zoomTarget = activeSection !== 'documents' ? null : selectedBlob ? 'pdfZoom' : isMarkdownDoc ? 'markdownZoom' : null
   const zoom = useDocumentZoom(zoomTarget, [workspaceId, selectedBlob ?? selectedDoc].join('/'))
-  const documentLocation = selectedDocument?.relativePath && selectedDocument.relativePath.includes('/') ? selectedDocument.relativePath.replace(/\/[^/]+$/, '') : ''
   const fileName = selectedDocument?.relativePath ? selectedDocument.relativePath.split('/').pop() || '' : ''
   const isFavorite = selectedDoc ? (() => {
     const key = `web-favorites:${workspaceId || 'global'}`
@@ -1113,6 +1111,7 @@ export function Workspace() {
       const detail = (event as CustomEvent).detail
       if (detail?.workspaceId !== workspaceId) return
       setBlobFailure(n => n + 1)
+      setSelectedBlob(current => current === detail.relativePath ? null : current)
       setBlobs(files => files.filter(file => file.relativePath !== detail.relativePath))
       void reloadBlobs()
     }
@@ -1245,10 +1244,11 @@ export function Workspace() {
   const readingNote = activeSection === 'documents' && isMarkdownDoc && !selectedBlob && selectedDocument
   const reader = useReading({
     scope: activeSection === 'documents' ? scope : '',
-    active: readingNote ? { id: readingNote.id, path: readingNote.relativePath } : undefined,
+    active: selectedBlob ? { id: 'pdf:' + selectedBlob, path: selectedBlob }
+      : selectedDocument ? { id: selectedDocument.id, path: selectedDocument.relativePath } : undefined,
     files: useMemo(() => [
-      ...documents.filter(d => isMarkdownPath(d.relativePath)).map(d => ({
-        path: d.relativePath, id: d.id, pdf: false, version: d.contentHash,
+      ...documents.map(d => ({
+        path: d.relativePath, id: d.id, pdf: false, tabOnly: !isMarkdownPath(d.relativePath), version: d.contentHash,
       })),
       ...pdfBlobs.map(b => ({ path: b.relativePath, id: 'pdf:' + b.relativePath, pdf: true, version: b.sha256 })),
     ], [documents, pdfBlobs]),
@@ -1259,7 +1259,19 @@ export function Workspace() {
       if (!sameBook() || doc.documentId !== f.id || doc.relativePath !== f.path) throw new Error()
       return doc.content
     },
-    navigate: async (f, valid) => !!await openDocument(f.id, false, () => sameBook() && valid(), f.path),
+    closeLast: async (valid, commit) => {
+      const seq = ++opening.current
+      if (!await flushNote() || seq !== opening.current || !valid() || !sameBook()) return
+      commit()
+      setSelectedDoc(null)
+      setSelectedBlob(null)
+      setStatusMessage('')
+      setStaleWarning(null)
+      setDirty(false)
+    },
+    navigate: async (f, valid) => f.id === 'pdf:' + f.path
+      ? !!await openBlob(f.path, () => sameBook() && valid())
+      : !!await openDocument(f.id, false, () => sameBook() && valid(), f.path),
     mode: editorMode,
     focused: focusMode && !!readingNote,
     exitFocus: () => setFocusMode(false),
@@ -1463,14 +1475,13 @@ export function Workspace() {
                   readOnly={!canEditContent}
                 />
               </div>}
-              <SidebarSettings shortcut={shortcutLabel('Mod+,', navigator.platform)}
-                onOpen={() => { setMobileSidebarOpen(false); openPreferences() }} />
             </aside>
           )}
 
         <section className={`reading-host relative ${focusMode && readingNote ? "reading-focus" : ""} m-2.5 flex min-w-0 flex-col overflow-hidden rounded-2xl bg-[#fbfdfb] shadow-[0_1px_2px_rgba(20,45,38,0.04),0_16px_38px_-24px_rgba(20,45,38,0.22)] ring-1 ring-black/[0.035] max-md:m-0 max-md:rounded-none max-md:shadow-none max-md:ring-0`}>
           {selectedBlob && workspaceId ? (
             <PdfPane
+              tabs={<ReadingTabs reader={reader} />}
               page={pdfTarget?.path === selectedBlob ? pdfTarget.page : 1}
               zoom={zoom}
               workspaceId={workspaceId}
@@ -1487,57 +1498,49 @@ export function Workspace() {
             />
           ) : selectedDoc ? (
             isBoardFile && selectedDocument && workspaceId ? (
-              <WebBoardView
-                key={`${workspaceId}:${selectedDoc}`}
-                workspaceId={workspaceId}
-                boardDocId={selectedDoc}
-                boardRelativePath={selectedDocument.relativePath}
-                fullscreen={focusMode}
-                onToggleFullscreen={() => setFocusMode(p => !p)}
-                readOnly={!canEditContent}
-                sessionId={wsSessionId}
-                subscribe={wsSubscribe}
-              />
+              <>
+                {!focusMode && <div className="reading-title bg-white/60"><ReadingTabs reader={reader} /></div>}
+                <WebBoardView
+                  key={`${workspaceId}:${selectedDoc}`}
+                  workspaceId={workspaceId}
+                  boardDocId={selectedDoc}
+                  boardRelativePath={selectedDocument.relativePath}
+                  fullscreen={focusMode}
+                  onToggleFullscreen={() => setFocusMode(p => !p)}
+                  readOnly={!canEditContent}
+                  sessionId={wsSessionId}
+                  subscribe={wsSubscribe}
+                />
+              </>
             ) : (
             <>
-              <div hidden={reader.referenceOnly} className="reading-title flex min-h-[56px] items-center justify-between gap-3 bg-white/60 px-5 backdrop-blur-xl">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <div className="flex min-w-0 items-baseline gap-1">
-                      {workspace && documentLocation && (
-                        <span className="shrink-0 truncate text-xs text-[#9aa6a1]">
-                          {workspace.name}
-                          {documentLocation ? ` / ${documentLocation.replace(/\//g, " / ")}` : ""}
-                          {" / "}
-                        </span>
-                      )}
-                      <p className="truncate text-sm font-semibold text-stone-950">{fileName}</p>
-                    </div>
-                    {selectedDoc && (
-                      <button
-                        type="button"
-                        className={`editor-tool h-8 w-8 px-0 ${isFavorite ? "text-amber-500 hover:text-amber-600" : ""}`}
-                        aria-label={isFavorite ? t`Remove from favorites` : t`Add to favorites`}
-                        aria-pressed={isFavorite}
-                        title={isFavorite ? t`Remove from favorites` : t`Add to favorites`}
-                        onClick={toggleFavorite}
-                      >
-                        <StarIcon className="h-4 w-4" fill={isFavorite ? "currentColor" : "none"} />
-                      </button>
-                    )}
-                    {workspace && selectedDocument?.relativePath && canEditContent && (
-                      <button
-                        type="button"
-                        className="editor-tool h-8 w-8 px-0 hover:text-red-700"
-                        aria-label={t`Move to trash`}
-                        title={t`Move to trash`}
-                        onClick={() => { if (selectedDoc) { void deleteDocument(selectedDoc) } }}
-                      >
-                        <TrashIcon className="h-4 w-4" />
-                      </button>
-                    )}
-                  </div>
-                </div>
+              {reader.referenceOnly && <div className="flex min-h-10 items-center px-2"><ReadingTabs reader={reader} /></div>}
+              <div hidden={reader.referenceOnly} className="reading-title min-w-0 bg-white/60 backdrop-blur-xl">
+                {!reader.referenceOnly && (reader.primary ? <ReadingTabs reader={reader} /> :
+                  <p className="min-w-0 flex-1 truncate pl-2 text-sm font-semibold text-stone-950">{fileName}</p>)}
+                {selectedDoc && (
+                  <button
+                    type="button"
+                    className={`editor-tool h-8 w-8 px-0 ${isFavorite ? "text-amber-500 hover:text-amber-600" : ""}`}
+                    aria-label={isFavorite ? t`Remove from favorites` : t`Add to favorites`}
+                    aria-pressed={isFavorite}
+                    title={isFavorite ? t`Remove from favorites` : t`Add to favorites`}
+                    onClick={toggleFavorite}
+                  >
+                    <StarIcon className="h-4 w-4" fill={isFavorite ? "currentColor" : "none"} />
+                  </button>
+                )}
+                {workspace && selectedDocument?.relativePath && canEditContent && (
+                  <button
+                    type="button"
+                    className="editor-tool h-8 w-8 px-0 hover:text-red-700"
+                    aria-label={t`Move to trash`}
+                    title={t`Move to trash`}
+                    onClick={() => { if (selectedDoc) { void deleteDocument(selectedDoc) } }}
+                  >
+                    <TrashIcon className="h-4 w-4" />
+                  </button>
+                )}
                 <div className="header-action-group">
                   {!dirty || <span className="status-chip status-chip-warning"><Trans>Unsaved</Trans></span>}
                   {selectedDoc && isMarkdownDoc && canEditContent && (!isPublished || hasUnpublishedChanges) && (
@@ -1634,7 +1637,7 @@ export function Workspace() {
                 </div>
               ) : (
               <>
-              {focusMode ? <FocusAction active toggle={() => setFocusMode(false)} /> : <ReadingTabs reader={reader} />}
+              {focusMode && <FocusAction active toggle={() => setFocusMode(false)} />}
               <div hidden={reader.referenceOnly} className="reading-toolbar editor-toolbar-row flex min-h-12 items-center gap-1 bg-[#fbfdfb] px-5">
                 <button
                   type="button"
@@ -1956,7 +1959,6 @@ export function Workspace() {
       )}
 
       <div id="operation-log" className="col-span-full flex min-w-0 items-center justify-between bg-transparent px-2 sm:px-5 pb-1.5 pt-1 text-xs text-[#6b7773]">
-        {(sidebarCollapsed || focusMode) && <SettingsButton onOpen={openPreferences} />}
         <span className="min-w-0 flex-1 truncate">{statusMessage || (openedPath ? t`Opened ${openedPath}.` : t`Select a document to edit.`)}</span>
         <span className="flex min-w-0 items-center gap-1 sm:shrink-0 sm:gap-3">
           {zoomTarget && (prefs.showZoom || temporary) && (
@@ -3701,6 +3703,7 @@ function WebDocExplorer({
 
 /** Read-only viewer pane for a binary document (PDF) from the blob store. */
 function PdfPane({
+  tabs,
   page,
   zoom,
   workspaceId,
@@ -3709,6 +3712,7 @@ function PdfPane({
   onOpenSidebar,
   onDelete,
 }: {
+  tabs: React.ReactNode
   page: number
   zoom: number
   workspaceId: string
@@ -3718,7 +3722,6 @@ function PdfPane({
   onDelete: () => void | Promise<void>
 }) {
   const [state, setState] = useState<{ status: 'loading' | 'ready' | 'error'; bytes?: Uint8Array }>({ status: 'loading' })
-  const fileName = relativePath.split('/').pop() || relativePath
 
   useEffect(() => {
     let cancelled = false
@@ -3731,14 +3734,11 @@ function PdfPane({
 
   return (
     <>
-      <div className="flex min-h-[56px] items-center justify-between gap-3 border-b border-black/[0.04] bg-white/60 px-5 backdrop-blur-xl">
-        <div className="flex min-w-0 items-center gap-2">
+      <div className="reading-title bg-white/60 backdrop-blur-xl">
           <button type="button" className="editor-tool mr-1 shrink-0 md:hidden" aria-label={t`Open sidebar`} onClick={onOpenSidebar}>
             <Bars3Icon className="h-4 w-4" />
           </button>
-          <DocumentIcon className="h-4 w-4 shrink-0 text-[#8a9691]" />
-          <p className="truncate text-sm font-semibold text-stone-950">{fileName}</p>
-        </div>
+          {tabs}
         {canEdit && (
           <button type="button" className="editor-tool h-8 w-8 px-0 hover:text-red-700" aria-label={t`Move to trash`} title={t`Move to trash`} onClick={() => { void onDelete() }}>
             <TrashIcon className="h-4 w-4" />

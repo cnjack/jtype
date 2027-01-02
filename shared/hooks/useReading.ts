@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
-  blankTrail, currentVisit, decodeReading, initialReading, openTab, pair, removeTab, sameVisit, visit, visitKey,
+  blankTrail, currentVisit, decodeReading, initialReading, neighbor, openTab, pair, removeTab, sameVisit, visit, visitKey,
   type Place, type ReadingFile, type ReadingState, type Trail, type Visit,
 } from "../lib/reading";
 
@@ -8,6 +8,8 @@ interface ReadingHost {
   scope: string;
   active?: Visit;
   files: ReadingFile[];
+  draft?: boolean;
+  closeLast: (valid: () => boolean, commit: () => void) => Promise<void>;
   navigate: (target: Visit, valid: () => boolean) => Promise<boolean>;
   read: (target: ReadingFile) => Promise<string | Uint8Array>;
   mode: string;
@@ -89,7 +91,7 @@ export function useReading(host: ReadingHost) {
   const [term, setTerm] = useState("");
   const [secondary, setSecondary] = useState(false);
   const [opening, setOpening] = useState(false);
-  const pending = useRef<{ target: Visit; index?: number } | null>(null);
+  const pending = useRef<{ target: Visit; index?: number; closing?: Visit } | null>(null);
   const [, redraw] = useState(0);
   const store = (next: ReadingState) => {
     book.change(next);
@@ -99,8 +101,9 @@ export function useReading(host: ReadingHost) {
   const key = primary ? visitKey("main", primary) : "";
   const { main, pairs, tabs } = book.state;
   const side = pairs.find(([id]) => id === key)?.[1] ?? blankTrail();
-  const available = (v: Visit) => files.some(f => sameVisit(v, f) && !f.pdf);
-  const reference = primary && files.find(f => sameVisit(f, currentVisit(side)) && !sameVisit(f, primary));
+  const available = (v: Visit) => files.some(f => sameVisit(v, f));
+  const canPair = !!primary && files.some(f => sameVisit(primary, f) && !f.tabOnly && !f.pdf);
+  const reference = primary && files.find(f => canPair && !f.tabOnly && sameVisit(f, currentVisit(side)) && !sameVisit(f, primary));
   const paired = !!reference && !focused;
   const [narrow, setNarrow] = useState(false);
   useLayoutEffect(() => {
@@ -126,7 +129,10 @@ export function useReading(host: ReadingHost) {
     const choice = pending.current;
     pending.current = null;
     if (!primary) return;
-    store(openTab(book.state, primary, choice && sameVisit(primary, choice.target) ? choice.index : undefined));
+    const arrived = choice && sameVisit(primary, choice.target) ? choice : null;
+    const next = openTab(book.state, primary, arrived?.index);
+    // A failed read, cancelled draft or unrelated navigation leaves the old tab intact.
+    store(arrived?.closing ? removeTab(next, arrived.closing) : next);
   }, [book, key]);
 
   useEffect(() => {
@@ -235,9 +241,9 @@ export function useReading(host: ReadingHost) {
     };
   }, [book, key, focused, previewOnly]);
 
-  const go = async (file: Visit, index?: number) => {
-    if (pending.current || !primary || !available(file) || sameVisit(primary, file)) return;
-    const task = { target: file, index };
+  const go = async (file: Visit, index?: number, closing?: Visit) => {
+    if (pending.current || (!primary && !host.draft) || !available(file) || sameVisit(primary, file)) return;
+    const task = { target: file, index, closing };
     pending.current = task;
     setOpening(true);
     const valid = () => pending.current === task && live.current.scope === scope &&
@@ -247,6 +253,30 @@ export function useReading(host: ReadingHost) {
     } catch { if (pending.current === task) pending.current = null; }
     finally { setOpening(false); }
   };
+  const visible = primary ? tabs.filter(tab => available(tab) || sameVisit(tab, primary)) : [];
+  const lastPending = useRef(false);
+  async function closeTab(file = primary) {
+    if (pending.current || lastPending.current || opening) return;
+    if (!file && host.draft) {
+      const previous = currentVisit(main);
+      const resume = previous && available(previous) ? previous : tabs.filter(available).pop();
+      if (resume) return go(resume);
+    }
+    if (file && !sameVisit(file, primary)) {
+      store(removeTab(book.state, file));
+      return;
+    }
+    const next = file && neighbor(visible, file);
+    if (next) return go(next, undefined, file);
+    const valid = () => live.current.scope === scope &&
+      (primary ? sameVisit(primary, live.current.active) : !live.current.active);
+    lastPending.current = true;
+    try {
+      await host.closeLast(valid, () => {
+        if (file) store(removeTab(book.state, file));
+      });
+    } finally { lastPending.current = false; }
+  }
   function pick(file: ReadingFile) {
     setPicker(false);
     setSecondary(true);
@@ -261,10 +291,10 @@ export function useReading(host: ReadingHost) {
     };
   }
   return {
-    scope, primary, referenceOnly, previewReady, available: !!primary, picker: picker && !!primary, show: () => { setTerm(""); setPicker(true); },
-    dismiss: () => setPicker(false), term, setTerm, pick, options: files.filter(f => !sameVisit(f, primary) &&
+    scope, primary, referenceOnly, previewReady, available: canPair, picker: picker && canPair, show: () => { setTerm(""); setPicker(true); },
+    dismiss: () => setPicker(false), term, setTerm, pick, options: files.filter(f => !f.tabOnly && !sameVisit(f, primary) &&
       f.path.toLowerCase().includes(term.trim().toLowerCase())),
-    tabs: primary ? tabs.filter(available) : [], remove: (file: Visit) => store(removeTab(book.state, file)),
+    tabs: visible, closeTab,
     go, opening, back: control(main, -1), forward: control(main, 1),
     reference, paired, secondary, setSecondary, read: host.read, refresh, reload: () => setRefresh(v => v + 1),
     previous: control(side, -1), next: control(side, 1),

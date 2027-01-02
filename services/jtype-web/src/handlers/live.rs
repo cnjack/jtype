@@ -41,7 +41,9 @@ pub async fn board_events_stream(
     Path((workspace_id, board_ref)): Path<(String, String)>,
     Query(auth): Query<SseAuth>,
 ) -> Result<Sse<impl futures::Stream<Item = Result<Event, Infallible>>>, AppError> {
+    let changes = state.hub.revocations();
     let user = validate_ws_token(&state.pool, &auth.token).await?;
+    let revoked = crate::hub::ConnectionHub::disconnected(changes, user.id.clone());
     require_workspace_role(
         &state.pool,
         &workspace_id,
@@ -74,7 +76,7 @@ pub async fn board_events_stream(
             }
         }
     });
-    Ok(Sse::new(stream).keep_alive(KeepAlive::default()))
+    Ok(Sse::new(stream.take_until(revoked)).keep_alive(KeepAlive::default()))
 }
 
 pub async fn ws_upgrade(
@@ -83,7 +85,9 @@ pub async fn ws_upgrade(
     Path(workspace_id): Path<String>,
     Query(auth): Query<WsAuth>,
 ) -> Result<impl IntoResponse, AppError> {
+    let changes = state.hub.revocations();
     let user = validate_ws_token(&state.pool, &auth.token).await?;
+    let revoked = crate::hub::ConnectionHub::disconnected(changes, user.id.clone());
     let role = require_workspace_role(
         &state.pool,
         &workspace_id,
@@ -99,6 +103,7 @@ pub async fn ws_upgrade(
     Ok(ws.on_upgrade(move |socket| {
         handle_ws(
             socket,
+            revoked,
             state,
             workspace_id,
             user.id,
@@ -119,7 +124,9 @@ pub async fn ws_upgrade_user(
     State(state): State<AppState>,
     Query(auth): Query<WsAuth>,
 ) -> Result<impl IntoResponse, AppError> {
+    let changes = state.hub.revocations();
     let user = validate_ws_token(&state.pool, &auth.token).await?;
+    let revoked = crate::hub::ConnectionHub::disconnected(changes, user.id.clone());
     let session_id = Uuid::new_v4().to_string();
     let requested_client = auth.client_type.unwrap_or_else(|| "desktop".to_string());
     let client_type =
@@ -128,6 +135,7 @@ pub async fn ws_upgrade_user(
     Ok(ws.on_upgrade(move |socket| {
         handle_user_ws(
             socket,
+            revoked,
             state,
             user.id,
             user.username,
@@ -184,6 +192,7 @@ async fn validate_ws_token(
 
 async fn handle_ws(
     socket: WebSocket,
+    revoked: impl std::future::Future<Output = ()> + Send,
     state: AppState,
     workspace_id: String,
     user_id: String,
@@ -296,6 +305,7 @@ async fn handle_ws(
     let stream_abort = stream_task.abort_handle();
 
     tokio::select! {
+        _ = revoked => { sink_abort.abort(); stream_abort.abort(); }
         _ = sink_task => { stream_abort.abort(); }
         _ = stream_task => { sink_abort.abort(); }
     }
@@ -828,6 +838,7 @@ async fn fetch_user_workspace_ids(pool: &sqlx::Pool<sqlx::MySql>, user_id: &str)
 
 async fn handle_user_ws(
     socket: axum::extract::ws::WebSocket,
+    revoked: impl std::future::Future<Output = ()> + Send,
     state: AppState,
     user_id: String,
     username: String,
@@ -935,6 +946,7 @@ async fn handle_user_ws(
     let stream_abort = stream_task.abort_handle();
 
     tokio::select! {
+        _ = revoked => { sink_abort.abort(); stream_abort.abort(); }
         _ = sink_task => { stream_abort.abort(); }
         _ = stream_task => { sink_abort.abort(); }
     }

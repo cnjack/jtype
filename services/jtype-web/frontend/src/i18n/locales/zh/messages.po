@@ -221,6 +221,10 @@ msgstr "访问密钥（Access Key）"
 msgid "Access token"
 msgstr "访问令牌"
 
+#: src/components/Layout.tsx
+msgid "Account changed. Reload this tab before editing your profile."
+msgstr "账户已切换。请刷新此标签页后再编辑个人资料。"
+
 #: src/pages/Login.tsx
 msgid "Account email"
 msgstr "账户邮箱"
@@ -388,17 +392,9 @@ msgstr "背景"
 msgid "Base size"
 msgstr "基础字号"
 
-#: src/components/Layout.tsx
-msgid "Bind an email to enable password reset and email-code sign in."
-msgstr "绑定邮箱以启用密码重置和邮箱验证码登录。"
-
 #: src/pages/Workspace.tsx
 msgid "Bind custom domains and manage certificates."
 msgstr "绑定自定义域名并管理证书。"
-
-#: src/components/Layout.tsx
-msgid "Bind email"
-msgstr "绑定邮箱"
 
 #: src/pages/Workspace.tsx
 msgid "Bind here"
@@ -525,9 +521,17 @@ msgstr "案例即将上线。"
 msgid "Certificate management"
 msgstr "证书管理"
 
+#: src/components/Layout.tsx
+msgid "Change password"
+msgstr "修改密码"
+
 #: src/pages/Workspace.tsx
 msgid "Changed"
 msgstr "已更改"
+
+#: src/components/Layout.tsx
+msgid "Changing your password signs out other sessions and revokes API tokens."
+msgstr "修改后，其他设备和浏览器将退出登录，所有 API 令牌将失效。"
 
 #: src/pages/Admin.tsx
 msgid "Check the running server version against the latest published release."
@@ -653,6 +657,10 @@ msgstr "配置服务端对象存储。"
 msgid "Configure server object storage. Saved values override the JTYPED_STORAGE_* environment variables and apply immediately."
 msgstr "配置服务端对象存储。保存的值会覆盖 JTYPED_STORAGE_* 环境变量并立即生效。"
 
+#: src/components/Layout.tsx
+msgid "Confirm new password"
+msgstr "确认新密码"
+
 #: src/pages/ResetPassword.tsx
 msgid "Confirm password"
 msgstr "确认密码"
@@ -673,6 +681,7 @@ msgstr "通过内置 MCP 服务器，将 Claude、Cursor、Cline 或 jcode 连�
 msgid "Connect your AI"
 msgstr "连接你的 AI"
 
+#: src/components/Layout.tsx
 #: src/pages/Workspace.tsx
 msgid "Connected"
 msgstr "已连接"
@@ -792,6 +801,10 @@ msgstr "创建中…"
 #: src/pages/AiConnections.tsx
 msgid "current"
 msgstr "当前"
+
+#: src/components/Layout.tsx
+msgid "Current password"
+msgstr "当前密码"
 
 #: src/components/BoardSettingsDialog.tsx
 msgid "cursor:"
@@ -946,10 +959,6 @@ msgstr "禁用"
 msgid "Disabled"
 msgstr "已禁用"
 
-#: src/components/Layout.tsx
-msgid "Display name"
-msgstr "显示名称"
-
 #: src/pages/Workspace.tsx
 msgid "DNS pending"
 msgstr "DNS 待验证"
@@ -1032,7 +1041,6 @@ msgstr "仅草稿"
 msgid "Drawing name"
 msgstr "绘图名称"
 
-#: src/components/Layout.tsx
 #: src/pages/Admin.tsx
 #: src/pages/Login.tsx
 msgid "Email"
@@ -1041,18 +1049,6 @@ msgstr "邮箱"
 #: src/pages/Workspace.tsx
 msgid "Email (optional)"
 msgstr "邮箱（可选）"
-
-#: src/components/Layout.tsx
-msgid "Email address"
-msgstr "邮箱地址"
-
-#: src/components/Layout.tsx
-msgid "Email saved."
-msgstr "邮箱已保存。"
-
-#: src/components/Layout.tsx
-msgid "Email saved. Send a verification email to confirm it."
-msgstr "邮箱已保存。请发送验证邮件以确认。"
 
 #: src/pages/VerifyEmail.tsx
 msgid "Email verified"
@@ -1729,6 +1725,7 @@ msgstr "新文件夹名称："
 msgid "New Mermaid diagram"
 msgstr "新建 Mermaid 图表"
 
+#: src/components/Layout.tsx
 #: src/pages/ResetPassword.tsx
 msgid "New password"
 msgstr "新密码"
@@ -1812,10 +1809,6 @@ msgstr "无 (端口 25，不推荐)"
 #: src/pages/Workspace.tsx
 msgid "Not published"
 msgstr "未发布"
-
-#: src/components/Layout.tsx
-msgid "Not verified — email-code sign in is disabled until verified."
-msgstr "未验证 — 验证前邮箱验证码登录不可用。"
 
 #: src/pages/Workspace.tsx
 msgid "Note access changed. Reload to check access."
@@ -1949,10 +1942,15 @@ msgstr "所有权已转让。"
 msgid "Pass ownership to another admin member."
 msgstr "将所有权转让给另一个管理员成员。"
 
+#: src/components/Layout.tsx
 #: src/pages/Admin.tsx
 #: src/pages/Login.tsx
 msgid "Password"
 msgstr "密码"
+
+#: src/components/Layout.tsx
+msgid "Password changed."
+msgstr "密码已修改。"
 
 #: src/pages/ResetPassword.tsx
 msgid "Password must be at least 8 characters"
@@ -1961,6 +1959,10 @@ msgstr "密码至少需要 8 个字符"
 #: src/pages/ResetPassword.tsx
 msgid "Password reset"
 msgstr "密码已重置"
+
+#: src/components/Layout.tsx
+msgid "Passwords do not match."
+msgstr "两次输入的新密码不一致。"
 
 #: src/components/BoardSettingsDialog.tsx
 msgid "Payloads are HMAC-SHA256 signed; the secret is shown once on create."
@@ -2043,6 +2045,7 @@ msgstr "资料已更新"
 msgid "Promote a member to admin first before transferring ownership."
 msgstr "转让所有权前，请先将成员提升为管理员。"
 
+#: src/components/Layout.tsx
 #: src/pages/Landing.tsx
 msgid "Public site"
 msgstr "公开站点"
@@ -2254,10 +2257,6 @@ msgstr "请求访问你的 JType 账户。"
 msgid "Resend code"
 msgstr "重新发送验证码"
 
-#: src/components/Layout.tsx
-msgid "Resend verification"
-msgstr "重新发送验证邮件"
-
 #: src/pages/ResetPassword.tsx
 msgid "Reset failed"
 msgstr "重置失败"
@@ -2282,6 +2281,7 @@ msgstr "恢复已删除文档或永久删除。"
 msgid "Restore or delete cloud documents"
 msgstr "恢复或删除云文档"
 
+#: src/components/Layout.tsx
 #: src/main.tsx
 msgid "Retry"
 msgstr "重试"
@@ -2343,8 +2343,8 @@ msgid "Save mine"
 msgstr "保存我的版本"
 
 #: src/components/Layout.tsx
-msgid "Save profile"
-msgstr "保存资料"
+msgid "Save password"
+msgstr "保存密码"
 
 #: src/components/SiteThemePanel.tsx
 msgid "Save site settings"
@@ -2378,7 +2378,6 @@ msgstr "保存时会先验证连接再应用。"
 msgid "Saving verifies the SMTP connection before applying."
 msgstr "保存时会先验证 SMTP 连接再应用。"
 
-#: src/components/Layout.tsx
 #: src/pages/Admin.tsx
 #: src/pages/Workspace.tsx
 msgid "Saving..."
@@ -2448,10 +2447,6 @@ msgstr "发送验证码"
 msgid "Send verification email"
 msgstr "发送验证邮件"
 
-#: src/components/Layout.tsx
-msgid "Sending..."
-msgstr "发送中…"
-
 #: src/pages/Login.tsx
 msgid "Sending…"
 msgstr "发送中…"
@@ -2467,6 +2462,14 @@ msgstr "衬线 (Georgia)"
 #: src/components/SiteThemePanel.tsx
 msgid "Serif body, narrow column, top navigation — a journal-paper feel."
 msgstr "衬线正文、窄版面、顶部导航，类似学术期刊。"
+
+#: src/components/Layout.tsx
+msgid "Server"
+msgstr "服务器"
+
+#: src/components/Layout.tsx
+msgid "Server address"
+msgstr "服务器地址"
 
 #: src/pages/Workspace.tsx
 msgid "Session changed"
@@ -2501,6 +2504,10 @@ msgstr "侧栏宽度"
 msgid "Sign in"
 msgstr "登录"
 
+#: src/components/Layout.tsx
+msgid "Sign in again to continue."
+msgstr "请重新登录后继续。"
+
 #: src/pages/DeviceOAuth.tsx
 msgid "Sign in to JType to continue authorizing this device."
 msgstr "登录 JType 以继续授权此设备。"
@@ -2514,6 +2521,10 @@ msgid "Sign in with email code"
 msgstr "用邮箱验证码登录"
 
 #: src/components/Layout.tsx
+msgid "Sign in with the same account as on your desktop."
+msgstr "请使用与桌面端相同的账户登录。"
+
+#: src/components/Layout.tsx
 #: src/pages/Landing.tsx
 msgid "Sign out"
 msgstr "退出登录"
@@ -2521,6 +2532,10 @@ msgstr "退出登录"
 #: src/pages/Login.tsx
 msgid "Sign up to start syncing your vaults."
 msgstr "注册以开始同步您的库。"
+
+#: src/components/Layout.tsx
+msgid "Sign-in and security"
+msgstr "登录与安全"
 
 #. placeholder {0}: user.username
 #: src/pages/Landing.tsx
@@ -2932,10 +2947,6 @@ msgstr "已是最新"
 msgid "Update available"
 msgstr "有可用更新"
 
-#: src/components/Layout.tsx
-msgid "Update email"
-msgstr "更新邮箱"
-
 #: src/pages/Workspace.tsx
 msgid "Upload a PEM certificate for a verified domain. The private key is stored as a hash in the current backend model."
 msgstr "为已验证域名上传 PEM 证书。私钥在当前后端模型中以哈希形式存储。"
@@ -2960,7 +2971,6 @@ msgstr "用户"
 msgid "User menu"
 msgstr "用户菜单"
 
-#: src/components/Layout.tsx
 #: src/pages/Admin.tsx
 #: src/pages/Login.tsx
 msgid "Username"
@@ -3095,6 +3105,10 @@ msgstr "JType 是什么"
 #: src/pages/WebBoardView.tsx
 msgid "WIP limit (blank to clear)"
 msgstr "WIP 限制（留空清除）"
+
+#: src/components/Layout.tsx
+msgid "Working…"
+msgstr "处理中…"
 
 #: src/components/BoardSettingsDialog.tsx
 msgid "workspace"

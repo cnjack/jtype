@@ -6,8 +6,10 @@ import { taskMarkers } from "./markdownTasks";
 import type { IndexedNote } from "./quickOpen";
 
 export type ViewLayout = "lines" | "cards" | "table";
-export type SavedSearch = { name: string; query: string; layout: ViewLayout };
+export type SearchMode = "ranked" | "exact";
+export type SavedSearch = { mode?: SearchMode; name: string; query: string; layout: ViewLayout };
 export type SearchNote = IndexedNote & {
+  words: number;
   title: string;
   summary: string;
   lines: string[];
@@ -76,7 +78,7 @@ export function indexNote(note: IndexedNote): SearchNote {
     if (!excluded[code] || excluded[code]![0] > pos) tags.add(cleanTag(tag[1]!));
   }
   return {
-    relativePath: note.relativePath, content, tags, properties, headings, lines: content.split("\n"),
+    words: wordCount(content), relativePath: note.relativePath, content, tags, properties, headings, lines: content.split("\n"),
     tasks: taskMarkers(content).filter(offset => content[offset + 1] === " "),
     title: properties.get("title")?.[0] || titleFromMarkdown(content, note.relativePath.split("/").pop()!.replace(/\.[^.]+$/, "")),
     summary: properties.get("description")?.[0] ?? body.split("\n").find(line => line.trim() && !/^#{1,6}\s/.test(line))?.trim().slice(0, 150) ?? "",
@@ -85,7 +87,7 @@ export function indexNote(note: IndexedNote): SearchNote {
 
 const unquote = (s: string) => s.startsWith('"') && s.endsWith('"') ? s.slice(1, -1).replace(/\\(["\\])/g, "$1") : s;
 export function parseSearch(input: string) {
-  let path = "", exact = "", tag = "", heading = "", todo = false;
+  let path = "", exact = "", tag = "", heading = "", todo = false, quotedTask = false;
   const props: [string, string][] = [];
   // A quoted literal consumes the entire token (including filter-like text).
   const text = input.replace(/(?:^|\s)(?:"(?:[^"\\]|\\.)*"|(path|file|tag|heading|task-todo):("(?:[^"\\]|\\.)*"|\S*)|\[([^\]:\n]+):([^\]\n]*)\])/gi,
@@ -99,39 +101,92 @@ export function parseSearch(input: string) {
           case "file": exact = token; break;
           case "tag": tag = cleanTag(token); break;
           case "heading": heading = lower(token); break;
-          case "task-todo": todo = true; return " " + token;
+          case "task-todo":
+            todo = true;
+            quotedTask ||= !!token && raw !== token;
+            return " " + token;
         }
       }
       return "";
     }).trim();
-  return { path, exact, tag, heading, todo, props, text: unquote(text) };
+  return { path, exact, tag, heading, todo, props, text: unquote(text), quoted: quotedTask || (text.startsWith('"') && text.endsWith('"')) };
 }
 
-export function searchNotes(notes: SearchNote[], query: string, layout: ViewLayout, limit = 100) {
-  const { path, exact, tag, props, text, todo, heading } = parseSearch(query);
-  const pattern = text ? new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "iu") : null;
+// Count Han characters individually so text without spaces is length-normalized
+// consistently in WebKit and Chromium. Other scripts use alphanumeric runs.
+function wordCount(text: string) {
+  return text.match(/[\p{Script=Han}]|(?:(?!\p{Script=Han})[\p{L}\p{N}])+/gu)?.length ?? 0;
+}
+
+function* searchableLines(note: SearchNote, todo: boolean, heading: string) {
+  let pos = 0, task = 0;
+  for (let i = 0; i < note.lines.length; i++) {
+    const line = note.lines[i]!;
+    const start = pos;
+    pos += line.length + 1;
+    if (todo) {
+      while (task < note.tasks.length && note.tasks[task]! < start) task++;
+      if (note.tasks[task] === undefined || note.tasks[task]! >= pos) continue;
+    }
+    if (heading && lower(note.headings.get(start) ?? "") !== heading) continue;
+    yield { line, start, i };
+  }
+}
+
+function literal(text: string) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+// Terms are literal substrings, including CJK and punctuation. All terms
+// must occur in the eligible part of the same note.
+function rank(notes: SearchNote[], terms: string[], todo: boolean, heading: string) {
+  const patterns = terms.map(term => new RegExp(literal(term), "giu"));
+  const df = terms.map(() => 0);
+  let totalLength = 0;
+  const candidates = [];
+  for (const note of notes) {
+    const restricted = todo || heading;
+    const text = restricted ? Array.from(searchableLines(note, todo, heading), row => row.line).join("\n") : note.content;
+    const length = Math.max(1, restricted ? wordCount(text) : note.words);
+    totalLength += length;
+    const counts = patterns.map((pattern, i) => {
+      let frequency = 0;
+      while (pattern.test(text)) frequency++;
+      if (frequency) df[i]!++;
+      return frequency;
+    });
+    if (counts.every(Boolean)) candidates.push({ note, length, counts, score: 0 });
+  }
+  const k1 = 1.2, b = 0.75;
+  const avg = totalLength / (notes.length || 1);
+  const idf = df.map(n => Math.log1p((notes.length - n + 0.5) / (n + 0.5)));
+  for (const item of candidates) {
+    const norm = k1 * (1 - b + b * item.length / avg);
+    item.score = item.counts.reduce((score, tf, i) => score + idf[i]! * tf * (k1 + 1) / (tf + norm), 0);
+  }
+  return candidates.sort((a, b) => b.score - a.score).map(item => item.note);
+}
+
+export function searchNotes(notes: SearchNote[], query: string, layout: ViewLayout, limit = 100, mode: SearchMode = "ranked") {
+  const { path, exact, tag, props, text, todo, heading, quoted } = parseSearch(query);
   const results: SearchHit[] = [];
   let count = 0;
   if (!query.trim() && layout === "lines") return { results, count };
-  for (const note of notes) {
-    if (!isMarkdownPath(note.relativePath) || (path && !lower(note.relativePath).includes(path)) ||
-        (exact && note.relativePath !== exact) || (tag && !note.tags.has(tag)) ||
-        props.some(([field, value]) => !note.properties.get(field)?.some(s => !value || lower(s) === value))) continue;
-    const lines = note.lines;
-    let pos = 0;
-    let task = 0;
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i]!;
-      const start = pos;
-      pos += line.length + 1;
-      if (todo) {
-        while (task < note.tasks.length && note.tasks[task]! < start) task++;
-        if (note.tasks[task] === undefined || note.tasks[task]! >= pos) continue;
-      }
-      if (heading && lower(note.headings.get(start) ?? "") !== heading) continue;
+  const eligible = notes.filter(note => isMarkdownPath(note.relativePath) && (!path || lower(note.relativePath).includes(path)) &&
+    (!exact || note.relativePath === exact) && (!tag || note.tags.has(tag)) &&
+    props.every(([field, value]) => note.properties.get(field)?.some(s => !value || lower(s) === value)));
+  // Bound the number of full-corpus passes for long pasted fragments.
+  if (text.length > 4096) return { results, count, tooLong: true };
+  const tokens = [...new Map(text.trim().split(/\s+/).map(s => [lower(s), s])).values()];
+  const ranked = mode === "ranked" && !quoted && !!text.trim() && tokens.length <= 32;
+  const terms = ranked ? tokens : [text];
+  const ordered = ranked ? rank(eligible, terms, todo, heading) : eligible;
+  const pattern = text ? new RegExp(terms.sort((a, b) => b.length - a.length).map(literal).join("|"), "iu") : null;
+  for (const note of ordered) {
+    for (const { line, start, i } of searchableLines(note, todo, heading)) {
       const match = pattern?.exec(line);
       if (pattern && !match) continue;
-      if (!pattern && !todo && !heading && !line.trim() && i < lines.length - 1) continue;
+      if (!pattern && !todo && !heading && !line.trim() && i < note.lines.length - 1) continue;
       count++;
       if (results.length < limit) {
         const at = match?.index ?? 0;

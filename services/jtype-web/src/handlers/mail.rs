@@ -177,6 +177,7 @@ pub async fn reset_password(
         .execute(&state.pool)
         .await;
 
+    state.hub.disconnect_user(&user_id);
     Ok(StatusCode::NO_CONTENT)
 }
 

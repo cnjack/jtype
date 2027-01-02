@@ -170,6 +170,7 @@ GET  /api/me
 ```
 GET  /api/me/profile
 PUT  /api/me/profile
+POST /api/me/password
 PUT  /api/me/site
 GET  /api/me/storage
 GET  /api/me/devices

@@ -104,9 +104,9 @@ export function DeviceOAuth() {
         subtitle={t`Sign in to JType to continue authorizing this device.`}
         icon={icon}
         footer={
-          <p className="mt-5 text-center text-xs text-stone-400">
+          <div className="mt-5 text-center text-xs text-stone-400">
             <JTypeWordmark variant="dark" />
-          </p>
+          </div>
         }
       >
         <div className="flex flex-col items-center gap-3 py-6">
@@ -122,9 +122,9 @@ export function DeviceOAuth() {
       subtitle={t`Review and approve an app requesting access to JType`}
       icon={icon}
       footer={
-        <p className="mt-5 text-center text-xs text-stone-400">
+        <div className="mt-5 text-center text-xs text-stone-400">
           <JTypeWordmark variant="dark" />
-        </p>
+        </div>
       }
     >
       {status ? (

@@ -116,16 +116,37 @@ struct HubInner {
 #[derive(Clone)]
 pub struct ConnectionHub {
     inner: Arc<RwLock<HubInner>>,
+    revocations: tokio::sync::broadcast::Sender<String>,
 }
 
 impl ConnectionHub {
     pub fn new() -> Self {
         Self {
+            revocations: tokio::sync::broadcast::channel(64).0,
             inner: Arc::new(RwLock::new(HubInner {
                 sessions: HashMap::new(),
                 user_sessions: HashMap::new(),
                 workspace_sessions: HashMap::new(),
             })),
+        }
+    }
+
+    // Subscribe before the handshake checks the token, so password changes
+    // between validation and registration cannot leave a stale feed open.
+    pub fn revocations(&self) -> tokio::sync::broadcast::Receiver<String> {
+        self.revocations.subscribe()
+    }
+
+    pub fn disconnect_user(&self, id: &str) {
+        let _ = self.revocations.send(id.to_owned());
+    }
+
+    pub async fn disconnected(mut events: tokio::sync::broadcast::Receiver<String>, id: String) {
+        // Fail closed on lag. Unaffected clients can reconnect normally.
+        while let Ok(changed) = events.recv().await {
+            if changed == id {
+                break;
+            }
         }
     }
 
@@ -313,6 +334,18 @@ impl ConnectionHub {
 
 #[cfg(test)]
 mod tests {
+    #[tokio::test]
+    async fn credentials_changed_only_disconnects_matching_live_feeds() {
+        let hub = super::ConnectionHub::new();
+        let first = hub.revocations();
+        let mut second = Box::pin(super::ConnectionHub::disconnected(hub.revocations(), "b".into()));
+        hub.disconnect_user("a");
+        super::ConnectionHub::disconnected(first, "a".into()).await;
+        assert!(futures::poll!(second.as_mut()).is_pending());
+        hub.disconnect_user("b");
+        second.await;
+    }
+
     use super::*;
     use tokio::sync::mpsc;
 

@@ -42,6 +42,8 @@ import { basename, isTauriRuntime, relativePathFromWorkspace } from "../lib/util
 import { isBinaryDocumentPath, isDiagramTextPath } from "@shared/lib/fileTypes";
 import { invoke } from "@tauri-apps/api/core";
 import { nativeMenuLabels } from "../i18n/nativeMenu";
+import { appStorage } from "../lib/storage";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { listen } from "@tauri-apps/api/event";
 
 const CommandsContext = createContext<CommandDef[]>([]);
@@ -240,15 +242,39 @@ function AppContent() {
       return true;
     },
   });
+  const onTabClose = useRef<(() => void) | null>(null);
   const reader = useReading({
     scope: root ? "vault:" + root : "",
-    active: named && state.currentRelativePath ? { id: state.currentRelativePath, path: state.currentRelativePath } : undefined,
-    files: React.useMemo(() => files.filter(f => f.kind === "markdown" ||
-      (f.kind === "asset" && isBinaryDocumentPath(f.relativePath)))
-      .map(f => ({ id: f.relativePath, path: f.relativePath, pdf: f.kind === "asset" })), [files]),
+    active: !state.isDraft && state.currentRelativePath ? { id: state.currentRelativePath, path: state.currentRelativePath } : undefined,
+    files: React.useMemo(() => files.filter(f => f.kind !== "folder").map(f => ({
+      id: f.relativePath, path: f.relativePath, pdf: f.kind === "asset" && isBinaryDocumentPath(f.relativePath),
+      tabOnly: f.kind !== "markdown" && !(f.kind === "asset" && isBinaryDocumentPath(f.relativePath)),
+    })), [files]),
+    draft: state.isDraft,
+    closeLast: async (valid, commit) => {
+      if (!valid() || !vaultFiles.isAvailable || onTabClose.current) return;
+      onTabClose.current = () => {
+        if (valid()) {
+          appStorage.set("lastFilePath", "");
+          commit();
+        }
+      };
+      try {
+        await getCurrentWindow().close();
+      } catch {
+        onTabClose.current = null;
+        dispatch({ type: "SET_STATUS", message: msg`Could not close window.` });
+      }
+    },
     navigate: async (f, valid) => {
-      const node = files.find(file => file.relativePath === f.path && file.kind === "markdown");
-      return !!node && inVault() && !!await fs.openMarkdownFile(node.path, f.path, false, () => valid() && inVault());
+      const node = files.find(file => file.relativePath === f.path && file.kind !== "folder");
+      const allowed = () => valid() && inVault();
+      if (!node || !allowed()) return false;
+      if (node.kind === "markdown") return !!await fs.openMarkdownFile(node.path, f.path, false, allowed);
+      if (node.kind === "diagram") return !!await fs.openDiagramFile(node.path, f.path, false, allowed);
+      if (!await fs.leaveNote() || !allowed()) return false;
+      dispatch({ type: "SELECT_TREE_NODE", node });
+      return true;
     },
     read: async f => {
       const node = files.find(file => file.relativePath === f.path && file.kind === (f.pdf ? "asset" : "markdown"));
@@ -310,7 +336,26 @@ function AppContent() {
   }, [findCommand]);
 
   useKeyboardShortcuts(handleAction);
-  useDraftCloseGuard(fs.flushNote, reader.persist);
+  useDraftCloseGuard(fs.flushNote, reader.persist, onTabClose);
+  const closeCurrent = useRef(reader.closeTab);
+  closeCurrent.current = reader.closeTab;
+  useEffect(() => {
+    const close = () => {
+      if (!document.querySelector('[role="dialog"], [role="menu"]')) void closeCurrent.current();
+    };
+    const key = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.isComposing || event.altKey || event.shiftKey ||
+          !(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "w") return;
+      event.preventDefault();
+      if (!event.repeat) close();
+    };
+    const native = vaultFiles.isAvailable ? listen("close-current-tab", close).catch(() => undefined) : undefined;
+    window.addEventListener("keydown", key);
+    return () => {
+      window.removeEventListener("keydown", key);
+      void native?.then(stop => stop?.());
+    };
+  }, []);
   useDesktopPreferences();
   const { prefs, temporary } = useAppearance();
   const target = state.currentKind === "markdown" ? "markdownZoom"

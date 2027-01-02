@@ -7,7 +7,12 @@ export async function checkAppearance(page: Page, reopen: () => Promise<void>) {
   const indicator = page.locator("#zoom-indicator");
   const dialog = page.getByRole("dialog", { name: "Settings" });
   const group = (name: string) => dialog.getByRole("group", { name, exact: true });
-  const gear = page.getByRole("button", { name: "Settings", exact: true });
+  const avatar = page.locator("#sync-panel-button").or(page.getByRole("button", { name: "User menu", exact: true }));
+  await expect(page.getByRole("button", { name: "Settings", exact: true })).toHaveCount(0);
+  const openSettings = async () => {
+    await avatar.click();
+    await page.getByRole("menuitem", { name: "Settings", exact: true }).click();
+  };
   const nav = (name: string) => dialog.getByRole("button", { name, exact: true }).click();
 
   await expect(indicator).toHaveText("100%");
@@ -15,7 +20,7 @@ export async function checkAppearance(page: Page, reopen: () => Promise<void>) {
   await expect(editor).toHaveCSS("line-height", "28px");
   await expect(editor).toHaveCSS("font-family", /system-ui/);
   await expect(preview).toHaveCSS("font-family", await editor.evaluate(el => getComputedStyle(el).fontFamily));
-  await gear.click();
+  await openSettings();
   for (const name of ["Interface zoom", "Markdown zoom", "PDF zoom"]) {
     await expect(group(name).locator("output")).toHaveText("100%");
   }
@@ -47,7 +52,7 @@ export async function checkAppearance(page: Page, reopen: () => Promise<void>) {
   await page.reload();
   await reopen();
   await expect(preview).toHaveCSS("font-family", /JType Missing Face.*Georgia.*system-ui/);
-  await gear.click();
+  await openSettings();
   await fontOrder.click();
   await expect(rows.first()).toContainText("JType Missing Face");
   await picker.getByTitle("Reset").click();
@@ -84,7 +89,7 @@ export async function checkAppearance(page: Page, reopen: () => Promise<void>) {
   await dialog.getByRole("switch", { name: "Show sidebar" }).click();
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
-  await expect(gear).toBeVisible();
+  await expect(avatar).toBeVisible();
   await page.keyboard.press("Control+Equal");
   await expect(indicator).toHaveText("120%");
   await indicator.getByTitle("Open zoom settings").click();
@@ -107,7 +112,7 @@ export async function checkAppearance(page: Page, reopen: () => Promise<void>) {
   await page.keyboard.press("Escape");
   await expect(indicator).toHaveText("100%");
   await page.setViewportSize({ width: 1280, height: 920 });
-  await gear.click();
+  await openSettings();
   await nav("Editor");
   await dialog.getByRole("switch", { name: "Use monospace in the editor" }).click();
   await nav("Appearance");

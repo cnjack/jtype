@@ -34,7 +34,7 @@
 |--------|-----------|
 | Auth | `POST /api/register`, `POST /api/login`, `GET /api/me` |
 | Device OAuth | `POST /api/oauth/device/start`, `GET /api/oauth/device/request`, `POST /api/oauth/device/approve`, `/poll` |
-| User Profile | `GET/PUT /api/me/profile`, `PUT /api/me/site`, `GET /api/me/storage`, `GET /api/me/devices` |
+| User Profile | `GET/PUT /api/me/profile`, `POST /api/me/password`, `PUT /api/me/site`, `GET /api/me/storage`, `GET /api/me/devices` |
 | Admin | `GET/PUT /api/admin/users`, `GET /api/admin/workspaces`, `/domains`, `/stats` |
 | Domains | `GET/POST/PUT /api/v1/domains`, verify, certificate |
 | Public Sites | `GET /u/:site_user/...` |
@@ -116,3 +116,9 @@
 
 - [ws-lookup-redesign.md](../ws-lookup-redesign.md) — WS 架构重设计 (per-user singleton, ConnectionHub, auto-subscribe)
 - [api-ws-operations.md](../api-ws-operations.md) — 原始完整 API 参考 (含 Auth, Admin, Domains 等非 WS 域)
+
+### Account updates
+
+`PUT /api/me/profile` accepts optional `displayName` and `email` fields. The update is atomic. An empty email clears it. A changed address requires verification. Saving the same normalized address preserves verification. The login username and public site path remain fixed.
+
+`POST /api/me/password` requires a full bearer session and a JSON body with `currentPassword` and `newPassword`. It returns 204 on success, 400 for invalid credentials or replacement, 401 for a stale session and 403 for a scoped token. The initiating session survives. Other sessions and API tokens are revoked, outstanding codes expire and live clients must reconnect. Desktop sends users to `/settings/security?user=<username>` on their connected service. Password entry stays in the browser.
